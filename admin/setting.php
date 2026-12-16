@@ -42,6 +42,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'maintenance_mode' => $maintenance_mode
                 ];
                 
+                // Handle Site Header Logo Upload
+                if (isset($_FILES['site_logo']) && $_FILES['site_logo']['error'] === UPLOAD_ERR_OK) {
+                    $file = $_FILES['site_logo'];
+                    $allowed_types = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+                    $file_type = mime_content_type($file['tmp_name']);
+                    if (in_array($file_type, $allowed_types)) {
+                        $upload_dir = '../uploads/logo/';
+                        if (!is_dir($upload_dir)) {
+                            mkdir($upload_dir, 0755, true);
+                        }
+                        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+                        $logo_name = 'logo_' . time() . '.' . $ext;
+                        if (move_uploaded_file($file['tmp_name'], $upload_dir . $logo_name)) {
+                            $configs['logo_path'] = 'uploads/logo/' . $logo_name;
+                        }
+                    } else {
+                        $error_message = "Invalid logo file type. Only PNG, JPG, WEBP, and SVG formats are accepted.";
+                    }
+                }
+
                 // Handle Favicon Upload
                 if (isset($_FILES['favicon']) && $_FILES['favicon']['error'] === UPLOAD_ERR_OK) {
                     $file = $_FILES['favicon'];
@@ -547,6 +567,7 @@ $contact_phone = $settings['contact_phone'] ?? '+92 300 1234567';
 $contact_address = $settings['contact_address'] ?? 'Software House Block A, Islamabad, Pakistan';
 $maintenance_mode = $settings['maintenance_mode'] ?? '0';
 $favicon_path = $settings['favicon_path'] ?? 'assets/logo/favicon.png';
+$logo_path = $settings['logo_path'] ?? '';
 $map_embed_link = $settings['map_embed_link'] ?? '';
 
 // Robots.txt default setup and loading
@@ -729,6 +750,21 @@ include '../assets/php/admin_sidebar.php';
                     <div class="space-y-1.5 col-span-1">
                         <label for="site_name" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Website Name *</label>
                         <input type="text" id="site_name" name="site_name" required value="<?php echo h($site_name); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                    </div>
+
+                    <!-- Header Logo upload -->
+                    <div class="space-y-1.5 col-span-1">
+                        <label for="site_logo" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Header Logo (PNG, JPG, WEBP, SVG)</label>
+                        <div class="flex items-center gap-4">
+                            <div class="h-10 min-w-[40px] px-2 rounded-lg overflow-hidden border border-slate-200/50 dark:border-slate-800/50 shrink-0 bg-slate-50 flex items-center justify-center">
+                                <?php if (!empty($logo_path)): ?>
+                                    <img src="../<?php echo h($logo_path); ?>" class="max-h-8 w-auto object-contain">
+                                <?php else: ?>
+                                    <span class="text-[10px] text-slate-400">None</span>
+                                <?php endif; ?>
+                            </div>
+                            <input type="file" id="site_logo" name="site_logo" accept="image/*" class="w-full text-slate-450 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-50 dark:file:bg-blue-950/20 file:text-[#0066ff] dark:file:text-blue-400 cursor-pointer">
+                        </div>
                     </div>
 
                     <!-- Favicon upload -->

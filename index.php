@@ -222,11 +222,11 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Featured Projects Section (Parchment) -->
-<section data-aos="fade-up" class="py-12 bg-[#f5f5f7] border-b border-[#e0e0e0]">
+<section data-aos="fade-up" class="py-12 bg-[#f8fafc] border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Marketplace Selections</span>
-            <h2 class="font-display font-semibold text-3xl md:text-[40px] text-[#1d1d1f] tracking-apple-tight mt-2 leading-[1.10]">Featured Projects</h2>
+            <h2 class="font-display font-semibold text-3xl md:text-[40px] text-[#0a0a0a] tracking-apple-tight mt-2 leading-[1.10]">Featured Projects</h2>
         </div>
         
         <!-- Grid list of featured products -->
@@ -243,13 +243,13 @@ if (empty($testimonials_list)) {
                     }
                 ?>
                     <!-- store-utility-card -->
-                    <div class="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-[#333333] rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 dark:hover:border-[#444] transition-all duration-300 shadow-sm">
-                        <div class="relative aspect-square bg-[#f5f5f7] dark:bg-[#2a2a2c] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='projects/<?php echo slugify($product['title']); ?>'">
+                    <div class="bg-white dark:bg-[#272729] border border-slate-200/80 dark:border-[#333333] rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 dark:hover:border-[#444] transition-all duration-300 shadow-sm">
+                        <div class="relative aspect-square bg-[#f8fafc] dark:bg-[#2a2a2c] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='projects/<?php echo slugify($product['title']); ?>'">
                             <img src="<?php echo h($product['image']); ?>" alt="<?php echo h($product['title']); ?>" class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-500 shadow-apple-product rounded-[12px]">
                             <div class="absolute top-2 left-2 z-10">
-                                <span class="bg-[#0066cc] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Featured</span>
+                                <span class="bg-[#0066ff] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Featured</span>
                             </div>
-                            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-[#333333] hover:text-[#0066cc] transition-colors flex items-center justify-center text-slate-500 shadow-sm product-wishlist-btn z-10" data-id="<?php echo $product['id']; ?>" onclick="toggleWishlist('<?php echo $product['id']; ?>'); event.stopPropagation();">
+                            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white dark:bg-[#272729] border border-slate-200/80 dark:border-[#333333] hover:text-[#0066ff] transition-colors flex items-center justify-center text-slate-500 shadow-sm product-wishlist-btn z-10" data-id="<?php echo $product['id']; ?>" onclick="toggleWishlist('<?php echo $product['id']; ?>'); event.stopPropagation();">
                                 <span class="iconify text-sm" data-icon="ph:heart-bold"></span>
                             </button>
                             <?php if ($is_discounted): ?>
@@ -261,8 +261,8 @@ if (empty($testimonials_list)) {
                         </div>
                         <div class="flex flex-col flex-grow pt-4">
                             <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1"><?php echo h($product['category']); ?></span>
-                            <h4 class="font-display font-semibold text-[17px] text-[#1d1d1f] dark:text-white leading-snug hover:text-[#0066cc] dark:hover:text-[#2997ff] cursor-pointer flex-grow" onclick="window.location.href='projects/<?php echo slugify($product['title']); ?>'"><?php echo h($product['title']); ?></h4>
-                            <div class="flex justify-between items-center mt-5 pt-3 border-t border-[#e0e0e0] dark:border-[#333333]/30 shrink-0">
+                            <h4 class="font-display font-semibold text-[17px] text-[#0a0a0a] dark:text-white leading-snug hover:text-[#0066ff] dark:hover:text-[#2997ff] cursor-pointer flex-grow" onclick="window.location.href='projects/<?php echo slugify($product['title']); ?>'"><?php echo h($product['title']); ?></h4>
+                            <div class="flex justify-between items-center mt-5 pt-3 border-t border-slate-200/80 dark:border-[#333333]/30 shrink-0">
                                 <?php if ($is_free): ?>
                                     <span class="text-[15px] font-bold text-emerald-600 dark:text-emerald-400">Free Download</span>
                                     <a href="<?php echo $base_url; ?>download?id=<?php echo $product['id']; ?>" download class="h-8 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all flex items-center gap-1.5 active-scale shadow-sm" title="Free Download" onclick="event.stopPropagation();">
@@ -274,12 +274,12 @@ if (empty($testimonials_list)) {
                                         <span class="text-[16px] font-bold text-emerald-600 dark:text-emerald-400">Rs. <?php echo number_format($product['discounted_price']); ?></span>
                                         <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($product['original_price']); ?></span>
                                     </div>
-                                    <button class="w-8 h-8 rounded-full bg-[#0066cc]/10 hover:bg-[#0066cc] dark:bg-[#2997ff]/10 dark:hover:bg-[#2997ff] text-[#0066cc] dark:text-[#2997ff] hover:text-white dark:hover:text-[#1d1d1f] transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
+                                    <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] dark:bg-[#2997ff]/10 dark:hover:bg-[#2997ff] text-[#0066ff] dark:text-[#2997ff] hover:text-white dark:hover:text-[#0a0a0a] transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
                                         <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                     </button>
                                 <?php else: ?>
-                                    <span class="text-[17px] font-normal text-[#1d1d1f] dark:text-white">Rs. <?php echo number_format($product['price']); ?></span>
-                                    <button class="w-8 h-8 rounded-full bg-[#0066cc]/10 hover:bg-[#0066cc] dark:bg-[#2997ff]/10 dark:hover:bg-[#2997ff] text-[#0066cc] dark:text-[#2997ff] hover:text-white dark:hover:text-[#1d1d1f] transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
+                                    <span class="text-[17px] font-normal text-[#0a0a0a] dark:text-white">Rs. <?php echo number_format($product['price']); ?></span>
+                                    <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] dark:bg-[#2997ff]/10 dark:hover:bg-[#2997ff] text-[#0066ff] dark:text-[#2997ff] hover:text-white dark:hover:text-[#0a0a0a] transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
                                         <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                     </button>
                                 <?php endif; ?>
@@ -295,12 +295,12 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Technologies Showcase Section -->
-<section data-aos="fade-up" class="py-12 bg-white border-b border-[#e0e0e0] overflow-hidden">
+<section data-aos="fade-up" class="py-12 bg-white border-b border-slate-200/80 overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <p class="text-center text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] mb-8 font-display">Our Core Technology Stack</p>
         <div class="marquee-container">
             <!-- First list of items -->
-            <div class="marquee-content text-[#1d1d1f]">
+            <div class="marquee-content text-[#0a0a0a]">
                 <?php foreach ($technologies_list as $tech): ?>
                     <div class="marquee-item">
                         <iconify-icon icon="<?php echo h($tech['icon']); ?>" class="text-3xl"></iconify-icon>
@@ -309,7 +309,7 @@ if (empty($testimonials_list)) {
                 <?php endforeach; ?>
             </div>
             <!-- Duplicate list of items for seamless looping -->
-            <div class="marquee-content text-[#1d1d1f]" aria-hidden="true">
+            <div class="marquee-content text-[#0a0a0a]" aria-hidden="true">
                 <?php foreach ($technologies_list as $tech): ?>
                     <div class="marquee-item">
                         <iconify-icon icon="<?php echo h($tech['icon']); ?>" class="text-3xl"></iconify-icon>
@@ -329,7 +329,7 @@ if (empty($testimonials_list)) {
             <div id="about-video-trigger" class="relative rounded-2xl overflow-hidden shadow-apple-product aspect-video border border-zinc-700 bg-zinc-850 cursor-pointer group">
                 <div class="absolute inset-0 bg-gradient-to-tr from-black/40 via-transparent to-transparent z-10"></div>
                 <div class="absolute inset-0 flex items-center justify-center z-20">
-                    <span class="w-16 h-16 rounded-full bg-white/90 text-[#0066cc] flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform duration-300 active-scale"><span class="iconify" data-icon="solar:play-bold"></span></span>
+                    <span class="w-16 h-16 rounded-full bg-white/90 text-[#0066ff] flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform duration-300 active-scale"><span class="iconify" data-icon="solar:play-bold"></span></span>
                 </div>
                 <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=800&q=80" alt="Code base" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500">
             </div>
@@ -344,7 +344,7 @@ if (empty($testimonials_list)) {
                     Founded by software architects <strong>Talha Abdullah Bangyal</strong>, <strong>Muhammad Uzair Ajmal</strong> and <strong>Akash Rasheed</strong>, Dameosai represents a standard of engineering that rejects sloppy code frameworks. Every SaaS template, API script, and custom deployment is crafted with premium design elements, strict security layers, and test suites.
                 </p>
                 <div class="pt-4">
-                    <a href="about" class="bg-[#0066cc] hover:bg-[#0071e3] text-white px-6 py-2.5 rounded-full font-semibold transition-colors text-xs active-scale">
+                    <a href="about" class="bg-[#0066ff] hover:bg-[#0071e3] text-white px-6 py-2.5 rounded-full font-semibold transition-colors text-xs active-scale">
                         Learn Our Story &rarr;
                     </a>
                 </div>
@@ -354,11 +354,11 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Best Sellers Section (Light) -->
-<section data-aos="fade-up" class="py-12 bg-white border-b border-[#e0e0e0]">
+<section data-aos="fade-up" class="py-12 bg-white border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Popular choices</span>
-            <h2 class="font-display font-semibold text-3xl md:text-[40px] text-[#1d1d1f] tracking-apple-tight mt-2 leading-[1.10]">Best Sellers</h2>
+            <h2 class="font-display font-semibold text-3xl md:text-[40px] text-[#0a0a0a] tracking-apple-tight mt-2 leading-[1.10]">Best Sellers</h2>
         </div>
         
         <!-- Grid list of best sellers -->
@@ -375,13 +375,13 @@ if (empty($testimonials_list)) {
                     }
                 ?>
                     <!-- store-utility-card -->
-                    <div class="bg-white border border-[#e0e0e0] rounded-lg overflow-hidden flex flex-col h-full group p-6 transition-transform hover:shadow-md">
-                        <div class="relative aspect-square bg-[#f5f5f7] rounded-sm overflow-hidden shrink-0 flex items-center justify-center p-4">
+                    <div class="bg-white border border-slate-200/80 rounded-lg overflow-hidden flex flex-col h-full group p-6 transition-transform hover:shadow-md">
+                        <div class="relative aspect-square bg-[#f8fafc] rounded-sm overflow-hidden shrink-0 flex items-center justify-center p-4">
                             <img src="<?php echo h($product['image']); ?>" alt="<?php echo h($product['title']); ?>" class="max-h-full max-w-full object-contain shadow-apple-product rounded-sm group-hover:scale-102 transition-transform duration-500">
                             <div class="absolute top-2 left-2 z-10">
-                                <span class="bg-[#0066cc] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Best Seller</span>
+                                <span class="bg-[#0066ff] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Best Seller</span>
                             </div>
-                            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white border border-[#e0e0e0] hover:text-[#0066cc] transition-colors flex items-center justify-center text-slate-500 shadow-sm product-wishlist-btn z-10" data-id="<?php echo $product['id']; ?>" onclick="toggleWishlist('<?php echo $product['id']; ?>'); event.stopPropagation();">
+                            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white border border-slate-200/80 hover:text-[#0066ff] transition-colors flex items-center justify-center text-slate-500 shadow-sm product-wishlist-btn z-10" data-id="<?php echo $product['id']; ?>" onclick="toggleWishlist('<?php echo $product['id']; ?>'); event.stopPropagation();">
                                 <span class="iconify text-sm" data-icon="ph:heart-bold"></span>
                             </button>
                             <?php if ($is_discounted): ?>
@@ -393,7 +393,7 @@ if (empty($testimonials_list)) {
                         </div>
                         <div class="flex flex-col flex-grow pt-4">
                             <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1"><?php echo h($product['category']); ?></span>
-                            <h4 class="font-display font-semibold text-[17px] text-[#1d1d1f] leading-snug hover:text-[#0066cc] cursor-pointer flex-grow" onclick="window.location.href='projects/<?php echo slugify($product['title']); ?>'"><?php echo h($product['title']); ?></h4>
+                            <h4 class="font-display font-semibold text-[17px] text-[#0a0a0a] leading-snug hover:text-[#0066ff] cursor-pointer flex-grow" onclick="window.location.href='projects/<?php echo slugify($product['title']); ?>'"><?php echo h($product['title']); ?></h4>
                             <div class="flex justify-between items-center mt-5 pt-3 border-t border-slate-100 shrink-0">
                                 <?php if ($is_free): ?>
                                     <span class="text-[15px] font-bold text-emerald-600">Free Download</span>
@@ -406,12 +406,12 @@ if (empty($testimonials_list)) {
                                         <span class="text-[16px] font-bold text-emerald-600">Rs. <?php echo number_format($product['discounted_price']); ?></span>
                                         <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($product['original_price']); ?></span>
                                     </div>
-                                    <button class="w-8 h-8 rounded-full bg-[#0066cc]/10 hover:bg-[#0066cc] text-[#0066cc] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
+                                    <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] text-[#0066ff] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
                                         <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                     </button>
                                 <?php else: ?>
-                                    <span class="text-[17px] font-normal text-[#1d1d1f]">Rs. <?php echo number_format($product['price']); ?></span>
-                                    <button class="w-8 h-8 rounded-full bg-[#0066cc]/10 hover:bg-[#0066cc] text-[#0066cc] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
+                                    <span class="text-[17px] font-normal text-[#0a0a0a]">Rs. <?php echo number_format($product['price']); ?></span>
+                                    <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] text-[#0066ff] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
                                         <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                     </button>
                                 <?php endif; ?>
@@ -437,7 +437,7 @@ if (empty($testimonials_list)) {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <?php foreach ($features_list as $feat): ?>
                 <div class="p-6 border border-zinc-800 bg-[#272729] rounded-lg">
-                    <div class="w-10 h-10 bg-[#0066cc]/20 text-[#2997ff] rounded-full flex items-center justify-center text-lg mx-auto mb-4">
+                    <div class="w-10 h-10 bg-[#0066ff]/20 text-[#2997ff] rounded-full flex items-center justify-center text-lg mx-auto mb-4">
                         <span class="iconify" data-icon="<?php echo h($feat['icon']); ?>"></span>
                     </div>
                     <h3 class="font-display font-semibold text-[17px] text-white mb-2"><?php echo h($feat['title']); ?></h3>
@@ -451,28 +451,28 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Testimonials Section (Parchment) -->
-<section data-aos="fade-up" class="py-24 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-b border-[#e0e0e0] dark:border-[#333333] overflow-hidden">
+<section data-aos="fade-up" class="py-24 bg-[#f8fafc] dark:bg-[#1d1d1f] border-b border-slate-200/80 dark:border-[#333333] overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div class="max-w-2xl mx-auto mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Client reviews</span>
-            <h2 class="font-display font-semibold text-3xl md:text-[40px] text-[#1d1d1f] dark:text-white tracking-apple-tight mt-2 leading-[1.10]">What Partners Say</h2>
+            <h2 class="font-display font-semibold text-3xl md:text-[40px] text-[#0a0a0a] dark:text-white tracking-apple-tight mt-2 leading-[1.10]">What Partners Say</h2>
         </div>
         
         <!-- Infinite reviews scroll marquee -->
         <div class="marquee-container overflow-hidden whitespace-nowrap">
             <div class="marquee-content flex gap-8 items-center text-left">
                 <?php foreach ($testimonials_list as $test): ?>
-                    <div class="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-[#333333] p-8 rounded-[18px] relative active-scale transition-transform shrink-0 w-[350px] sm:w-[400px] whitespace-normal">
+                    <div class="bg-white dark:bg-[#272729] border border-slate-200/80 dark:border-[#333333] p-8 rounded-[18px] relative active-scale transition-transform shrink-0 w-[350px] sm:w-[400px] whitespace-normal">
                         <div class="flex items-center gap-3.5 mb-4">
                             <div>
-                                <h4 class="text-sm font-semibold text-[#1d1d1f] dark:text-white"><?php echo h($test['name']); ?></h4>
+                                <h4 class="text-sm font-semibold text-[#0a0a0a] dark:text-white"><?php echo h($test['name']); ?></h4>
                                 <span class="text-[9px] text-[#7a7a7a] dark:text-slate-455 uppercase tracking-widest font-semibold"><?php echo h($test['designation']); ?></span>
                             </div>
                         </div>
                         <p class="text-[14px] text-slate-650 dark:text-slate-300 leading-[1.47] font-normal mb-4">
                             "<?php echo h($test['comment']); ?>"
                         </p>
-                        <div class="text-[#0066cc] dark:text-[#2997ff] text-xs flex gap-0.5">
+                        <div class="text-[#0066ff] dark:text-[#2997ff] text-xs flex gap-0.5">
                             <?php for ($i = 1; $i <= 5; $i++): ?>
                                 <?php if ($i <= intval($test['rating'])): ?>
                                     <span class="iconify" data-icon="solar:star-bold"></span>
@@ -488,17 +488,17 @@ if (empty($testimonials_list)) {
             <!-- Duplicate list of reviews for seamless looping -->
             <div class="marquee-content flex gap-8 items-center text-left" aria-hidden="true">
                 <?php foreach ($testimonials_list as $test): ?>
-                    <div class="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-[#333333] p-8 rounded-[18px] relative active-scale transition-transform shrink-0 w-[350px] sm:w-[400px] whitespace-normal">
+                    <div class="bg-white dark:bg-[#272729] border border-slate-200/80 dark:border-[#333333] p-8 rounded-[18px] relative active-scale transition-transform shrink-0 w-[350px] sm:w-[400px] whitespace-normal">
                         <div class="flex items-center gap-3.5 mb-4">
                             <div>
-                                <h4 class="text-sm font-semibold text-[#1d1d1f] dark:text-white"><?php echo h($test['name']); ?></h4>
+                                <h4 class="text-sm font-semibold text-[#0a0a0a] dark:text-white"><?php echo h($test['name']); ?></h4>
                                 <span class="text-[9px] text-[#7a7a7a] dark:text-slate-455 uppercase tracking-widest font-semibold"><?php echo h($test['designation']); ?></span>
                             </div>
                         </div>
                         <p class="text-[14px] text-slate-650 dark:text-slate-300 leading-[1.47] font-normal mb-4">
                             "<?php echo h($test['comment']); ?>"
                         </p>
-                        <div class="text-[#0066cc] dark:text-[#2997ff] text-xs flex gap-0.5">
+                        <div class="text-[#0066ff] dark:text-[#2997ff] text-xs flex gap-0.5">
                             <?php for ($i = 1; $i <= 5; $i++): ?>
                                 <?php if ($i <= intval($test['rating'])): ?>
                                     <span class="iconify" data-icon="solar:star-bold"></span>
@@ -524,27 +524,27 @@ if (empty($testimonials_list)) {
         </p>
         <div class="flex flex-wrap justify-center gap-3 pt-4">
             <a href="projects" class="bg-white hover:bg-[#fafafc] text-zinc-900 font-semibold px-6 py-2.5 rounded-full text-xs active-scale">Browse Marketplace</a>
-            <a href="contact" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold px-6 py-2.5 rounded-full text-xs active-scale">Contact Us</a>
+            <a href="contact" class="bg-[#0066ff] hover:bg-[#0071e3] text-white font-semibold px-6 py-2.5 rounded-full text-xs active-scale">Contact Us</a>
         </div>
     </div>
 </section>
 
 <!-- Newsletter Signup (Parchment Tile) -->
-<section data-aos="fade-up" class="py-16 bg-[#f5f5f7] text-center border-t border-[#e0e0e0]">
+<section data-aos="fade-up" class="py-16 bg-[#f8fafc] text-center border-t border-slate-200/80">
     <div class="max-w-md mx-auto px-4 space-y-4 font-text">
-        <h4 class="font-display font-semibold text-lg text-[#1d1d1f]">Subscribe to Code Drops</h4>
+        <h4 class="font-display font-semibold text-lg text-[#0a0a0a]">Subscribe to Code Drops</h4>
         <p class="text-[#7a7a7a] text-[14px] font-normal leading-[1.47]">
             Get notified of new database migrations, API bots, and exclusive coupon codes directly in your inbox.
         </p>
         <form id="newsletter-form" action="subscribe" method="POST" class="flex gap-2 pt-2">
-            <input type="email" name="email" class="flex-grow px-4 py-2.5 rounded-full bg-white border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter your email" required>
-            <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition-all active-scale">Subscribe</button>
+            <input type="email" name="email" class="flex-grow px-4 py-2.5 rounded-full bg-white border border-slate-200/80 text-sm outline-none text-[#0a0a0a] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter your email" required>
+            <button type="submit" class="bg-[#0066ff] hover:bg-[#0071e3] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition-all active-scale">Subscribe</button>
         </form>
     </div>
 </section>
 
 <!-- Project detail modal placeholder for QuickView -->
-<div id="quickview-modal" class="drawer fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl bg-white shadow-2xl z-50 rounded-lg border border-[#e0e0e0] hidden flex flex-col max-h-[90vh]"></div>
+<div id="quickview-modal" class="drawer fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl bg-white shadow-2xl z-50 rounded-lg border border-slate-200/80 hidden flex flex-col max-h-[90vh]"></div>
 
 <!-- Video Modal Popup -->
 <div id="video-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4 sm:p-6 animate-fade-in">

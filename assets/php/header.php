@@ -253,22 +253,22 @@ try {
                         $target_url = $menu['url'];
                     }
                     ?>
-                    <a href="<?php echo h($target_url); ?>" class="hover:text-slate-900 dark:hover:text-white transition-colors <?php echo $current_page === $menu['url'] ? 'text-slate-900 dark:text-white font-semibold' : ''; ?>"><?php echo h($menu['label']); ?></a>
+                    <a href="<?php echo h($target_url); ?>" class="hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors <?php echo $current_page === $menu['url'] ? 'text-[#0066ff] dark:text-[#3b82f6] font-semibold' : ''; ?>"><?php echo h($menu['label']); ?></a>
                 <?php endforeach; ?>
             </nav>
 
             <!-- Right: Actions -->
-            <div class="flex items-center gap-4 text-slate-500 dark:text-slate-400 text-[14px]">
+            <div class="flex items-center gap-4 text-slate-600 dark:text-slate-400 text-[14px]">
                 <!-- Favorites button -->
-                <button class="hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors relative active-scale" id="wishlist-open-btn" aria-label="Favorites list">
+                <button class="hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors relative active-scale cursor-pointer" id="wishlist-open-btn" aria-label="Favorites list">
                     <span class="iconify text-lg" data-icon="solar:heart-bold"></span>
-                    <span class="wishlist-count absolute -top-1.5 -right-1.5 bg-indigo-600 text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white dark:border-zinc-950" style="display: none;">0</span>
+                    <span class="wishlist-count absolute -top-1.5 -right-1.5 bg-[#0066ff] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white dark:border-zinc-950" style="display: none;">0</span>
                 </button>
 
                 <!-- Cart button -->
-                <button class="hover:text-white transition-colors relative active-scale" id="cart-open-btn" aria-label="Shopping Cart">
+                <button class="hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors relative active-scale cursor-pointer" id="cart-open-btn" aria-label="Shopping Cart">
                     <span class="iconify text-lg" data-icon="solar:bag-bold"></span>
-                    <span class="cart-count absolute -top-1.5 -right-1.5 bg-[#0066cc] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-black" style="display: none;">0</span>
+                    <span class="cart-count absolute -top-1.5 -right-1.5 bg-[#0066ff] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white dark:border-zinc-950" style="display: none;">0</span>
                 </button>
 
                 <!-- User Account Dropdown -->
@@ -311,7 +311,7 @@ try {
                             </div>
                         </div>
                     <?php else: ?>
-                        <button class="account-avatar-btn hover:text-white transition-colors active-scale" id="account-dropdown-btn">
+                        <button class="account-avatar-btn hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors active-scale cursor-pointer" id="account-dropdown-btn">
                             <span class="iconify text-lg" data-icon="solar:user-bold"></span>
                         </button>
                         <!-- Guest Menu -->
@@ -321,7 +321,7 @@ try {
                                 <span class="text-slate-500 block mt-0.5 text-left">Explore Premium Code</span>
                             </div>
                             <div class="p-1">
-                                <a href="<?php echo $base_url; ?>auth/login" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#0066cc] hover:bg-[#0066cc]/5">
+                                <a href="<?php echo $base_url; ?>auth/login" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#0066ff] hover:bg-[#0066ff]/5">
                                     <span class="iconify" data-icon="solar:login-bold"></span> Sign In / Signup
                                 </a>
                             </div>
@@ -330,7 +330,7 @@ try {
                 </div>
 
                 <!-- Hamburger menu (Mobile) -->
-                <button class="md:hidden hover:text-white transition-colors mobile-menu-btn active-scale" aria-label="Mobile Navigation Menu">
+                <button class="md:hidden hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors mobile-menu-btn active-scale cursor-pointer" aria-label="Mobile Navigation Menu">
                     <span class="iconify text-xl" data-icon="solar:hamburger-menu-linear"></span>
                 </button>
             </div>
@@ -338,7 +338,7 @@ try {
     </div>
 
     <!-- Mobile Navigation Menu Dropdown -->
-    <div class="md:hidden nav-menu hidden border-b border-[#e0e0e0] bg-[#f5f5f7]/95 backdrop-blur-md px-4 py-3 space-y-2 z-30 sticky top-[96px]">
+    <div class="md:hidden nav-menu hidden border-b border-slate-200 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md px-4 py-3 space-y-2 z-30 sticky top-16">
         <?php foreach ($header_menus as $menu): ?>
             <?php 
             $target_url = $base_url . $menu['url'];
