@@ -15,13 +15,9 @@ try {
     // Fail silently
 }
 
-// Calculate base URL relative to current script
+// Resolve app root so moved pages and clean routes use correct asset/link paths.
 if (!isset($base_url)) {
-    $request_uri = $_SERVER['SCRIPT_NAME'];
-    $base_url = "./";
-    if (strpos($request_uri, '/auth/') !== false || strpos($request_uri, '/admin/') !== false || strpos($request_uri, '/policies/') !== false) {
-        $base_url = "../";
-    }
+    $base_url = app_base_url();
 }
 
 // Fetch header navigation links from database

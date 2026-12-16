@@ -2,7 +2,7 @@
 /**
  * Dameosai - Public Testimonial Submission Form
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 $email = $_GET['email'] ?? '';
 $token = $_GET['token'] ?? '';
@@ -28,12 +28,12 @@ if (!empty($email) && !empty($token) && $token === $expected_token) {
 
 if (!$authorized && !$already_submitted) {
     // Redirect completely unauthorized users to homepage
-    header('Location: index.php');
+    header('Location: ' . app_base_url());
     exit;
 }
 
 $page_title = "Submit a Review";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 $error_message = '';
 $success_message = '';
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $authorized) {
                 log_activity('system', 'Received Customer Review', "From: $name ($designation)\nRating: $rating stars");
                 
                 // Clear homepage cache file on new review submissions
-                @unlink(__DIR__ . '/db/cache_homepage.json');
+                @unlink(dirname(__DIR__) . '/db/cache_homepage.json');
 
                 $authorized = false;
                 $_POST = [];
@@ -120,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $authorized) {
                     </div>
                 </div>
             <?php elseif ($authorized): ?>
-                <form action="review.php?email=<?php echo urlencode($email); ?>&token=<?php echo urlencode($token); ?>" method="POST" class="space-y-6">
+                <form action="<?php echo h($base_url); ?>review?email=<?php echo urlencode($email); ?>&token=<?php echo urlencode($token); ?>" method="POST" class="space-y-6">
                     <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     
                     <!-- Rating selector -->
@@ -237,4 +237,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

@@ -16,9 +16,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !empty($slug) && strpos($
     exit;
 }
 
-$base_url = (strpos($req_path, '/blog/') !== false) ? "../" : "./";
-
-require_once __DIR__ . '/db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
+$base_url = app_base_url();
 
 $post = null;
 $post_tags = [];
@@ -116,7 +115,7 @@ if ($post) {
     $page_title = "Publication Not Found";
 }
 
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <!-- Main Content Area -->
@@ -318,5 +317,5 @@ include 'assets/php/header.php';
 
 
 <?php
-include 'assets/php/footer.php';
+include dirname(__DIR__) . '/assets/php/footer.php';
 ?>

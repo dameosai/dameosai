@@ -2,7 +2,7 @@
 /**
  * Dameosai - Shopping Cart & Checkout Portal
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 // Helper: Calculate database cart subtotal
 function get_db_cart_summary($pdo, $user_id) {
@@ -194,7 +194,7 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
 // RENDER HTML PAGE
 // =======================================================
 $page_title = "Checkout Shopping Cart";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 $cart_items = [];
 $subtotal = 0;
@@ -574,4 +574,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

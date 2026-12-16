@@ -2,10 +2,10 @@
 /**
  * Dameosai - Contact Information & Messaging Portal
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 $page_title = "Contact Us";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 <main id="main-content" class="site-page-content">
 <?php if (is_recaptcha_enabled('contact')): ?>
@@ -141,4 +141,4 @@ try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_o
 
 
 </main>
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

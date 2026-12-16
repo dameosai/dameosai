@@ -195,7 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $secret = "dameosai_review_secret_2026";
                         $to_email = $order_info['email'];
                         $token = md5($to_email . $secret);
-                        $review_url = $site_url . "review.php?email=" . urlencode($to_email) . "&token=" . $token;
+                        $review_url = $site_url . "review?email=" . urlencode($to_email) . "&token=" . $token;
                         
                         $review_section = '
                         <div style="background-color: #fafafc; border: 1px solid #e0e0e0; padding: 15px 20px; border-radius: 12px; margin-top: 25px; margin-bottom: 20px; text-align: left; font-family: sans-serif;">

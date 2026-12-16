@@ -2,7 +2,7 @@
 /**
  * Dameosai - Learning Programs & Application Portal
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 $error_message = '';
 $success_message = '';
@@ -177,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_learning_verify
                 if (!in_array($file_ext, $allowed_exts)) {
                     $error_message = "Only JPG, JPEG, PNG, and PDF files are allowed for the payment screenshot.";
                 } else {
-                    $upload_dir = __DIR__ . '/uploads/learning/';
+                    $upload_dir = dirname(__DIR__) . '/uploads/learning/';
                     if (!is_dir($upload_dir)) {
                         mkdir($upload_dir, 0777, true);
                     }
@@ -230,7 +230,7 @@ try {
 }
 
 $page_title = "Learning Portal & Courses";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 <?php if (is_recaptcha_enabled('learning')): ?>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
@@ -273,8 +273,8 @@ include 'assets/php/header.php';
                         
                         <!-- Program Image Banner -->
                         <div class="relative h-56 bg-[#f5f5f7] overflow-hidden border-b border-[#e0e0e0]">
-                            <?php if (!empty($program['image']) && file_exists($program['image'])): ?>
-                                <img src="<?php echo h($program['image']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($program['title']); ?>">
+                            <?php if (!empty($program['image']) && file_exists(dirname(__DIR__) . '/' . ltrim($program['image'], '/'))): ?>
+                                <img src="<?php echo h($base_url . ltrim($program['image'], '/')); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($program['title']); ?>">
                             <?php else: ?>
                                 <!-- Premium fallback -->
                                 <div class="w-full h-full bg-[#f5f5f7] flex items-center justify-center p-6 relative">
@@ -784,4 +784,4 @@ document.addEventListener("DOMContentLoaded", function() {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

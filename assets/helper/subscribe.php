@@ -2,7 +2,7 @@
 /**
  * Dameosai - Newsletter Subscribe Handler
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__, 2) . '/db/config.php';
 
 $is_ajax = (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') || isset($_GET['ajax']);
 

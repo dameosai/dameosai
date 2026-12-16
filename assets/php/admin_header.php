@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/db/config.php';
 require_admin();
 
 // Determine base URL relative to admin directory
-$base_url = "../";
+$base_url = app_base_url();
 
 // Active page helper
 $current_page = basename($_SERVER['SCRIPT_NAME'], '.php');

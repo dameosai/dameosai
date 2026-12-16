@@ -4,6 +4,17 @@ Disallow: /auth/
 Disallow: /assets/
 Disallow: /db/
 Disallow: /uploads/
+Disallow: /system/
+Disallow: /pages/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /profile
+Disallow: /setting
+Disallow: /track-order
+Disallow: /review
+Disallow: /subscribe
+Disallow: /download
+Disallow: /learning-details
 Disallow: /cart.php
 Disallow: /checkout.php
 Disallow: /profile.php

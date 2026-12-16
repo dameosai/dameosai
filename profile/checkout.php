@@ -2,7 +2,7 @@
 /**
  * Dameosai - Checkout Portal & Order Placement
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 // If guest, redirect to cart page which will trigger the login modal
 if (!$current_user) {
@@ -94,16 +94,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!in_array($file_type, $allowed_types)) {
                 $error_message = "Invalid screenshot format. Only JPG, PNG and WEBP images are allowed.";
             } else {
-                $upload_dir = 'uploads/screenshots/';
+                $upload_dir = dirname(__DIR__) . '/uploads/screenshots/';
                 if (!is_dir($upload_dir)) {
                     mkdir($upload_dir, 0755, true);
                 }
 
                 $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
                 $file_name = 'screenshot_' . uniqid() . '.' . $ext;
-                $screenshot_path = $upload_dir . $file_name;
+                $screenshot_path = 'uploads/screenshots/' . $file_name;
 
-                if (move_uploaded_file($file['tmp_name'], $screenshot_path)) {
+                if (move_uploaded_file($file['tmp_name'], $upload_dir . $file_name)) {
                     try {
                         $pdo->beginTransaction();
 
@@ -251,8 +251,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($pdo->inTransaction()) {
                             $pdo->rollBack();
                         }
-                        if (file_exists($screenshot_path)) {
-                            unlink($screenshot_path);
+                        $screenshot_file = dirname(__DIR__) . '/' . $screenshot_path;
+                        if (file_exists($screenshot_file)) {
+                            unlink($screenshot_file);
                         }
                         $error_message = "Failed to process database records: " . $tx_ex->getMessage();
                     }
@@ -265,7 +266,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $page_title = "Checkout";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <!-- Checkout Section -->
@@ -695,5 +696,5 @@ function autoFillAddress(select) {
 
 
 <?php
-include 'assets/php/footer.php';
+include dirname(__DIR__) . '/assets/php/footer.php';
 ?>

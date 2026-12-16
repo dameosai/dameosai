@@ -135,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     // Action 3: Generate sitemap.xml
     elseif (isset($_POST['generate_sitemap'])) {
-        $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
+        $site_url = rtrim($_ENV['SITE_URL'] ?? 'https://dameosai.com/', '/') . '/';
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         
@@ -150,6 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Dynamically discover all public pages (similar to selector logic)
         $scan_dirs = [
+            dirname(__DIR__) . '/pages',
             dirname(__DIR__),
             dirname(__DIR__) . '/policies'
         ];
@@ -168,7 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($files) {
                     foreach ($files as $file) {
                         $filename = basename($file);
-                        if (in_array($filename, $exclude_files) || strpos($filename, 'admin_') === 0) {
+                        if (in_array($filename, array_merge($exclude_files, ['blog-detail.php', 'project-detail.php', 'learning-details.php'])) || strpos($filename, 'admin_') === 0) {
                             continue;
                         }
                         $page_name = basename($file, '.php');
@@ -185,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db_pages_stmt = $pdo->query("SELECT DISTINCT page_name FROM page_meta");
             $db_pages = $db_pages_stmt->fetchAll(PDO::FETCH_COLUMN);
             foreach ($db_pages as $db_page) {
-                if (!empty($db_page) && strpos($db_page, 'blog/') !== 0 && !in_array($db_page, ['login', 'signup', 'forgot-password', 'activate']) && !in_array($db_page, $sitemap_pages)) {
+                if (!empty($db_page) && strpos($db_page, 'blog/') !== 0 && !in_array($db_page, ['login', 'signup', 'forgot-password', 'activate', 'blog-detail', 'project-detail', 'learning-details']) && !in_array($db_page, $sitemap_pages)) {
                     $sitemap_pages[] = $db_page;
                 }
             }
@@ -217,12 +218,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         // Add active marketplace services (projects) if project-detail is do follow index
         try {
-            $stmt = $pdo->query("SELECT id, created_at FROM services");
+            $stmt = $pdo->query("SELECT id, title, created_at FROM services");
             $services = $stmt->fetchAll();
             foreach ($services as $srv) {
                 $project_detail_robots = $meta_directives['project-detail'] ?? 'index, follow';
                 if (strtolower(trim($project_detail_robots)) === 'index, follow') {
-                    $loc = $site_url . 'project-detail?id=' . $srv['id'];
+                    $loc = $site_url . 'projects/' . rawurlencode(slugify($srv['title']));
                     $lastmod = !empty($srv['created_at']) ? date('Y-m-d', strtotime($srv['created_at'])) : date('Y-m-d');
                     $xml .= '  <url>' . "\n";
                     $xml .= '    <loc>' . h($loc) . '</loc>' . "\n";
@@ -452,11 +453,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $robots_content .= "Disallow: /auth/\n";
         $robots_content .= "Disallow: /db/\n";
         $robots_content .= "Disallow: /uploads/\n";
-        $robots_content .= "Disallow: /cart.php\n";
-        $robots_content .= "Disallow: /checkout.php\n";
-        $robots_content .= "Disallow: /profile.php\n";
-        $robots_content .= "Disallow: /setting.php\n";
-        $robots_content .= "Disallow: /track-order.php\n";
+        $robots_content .= "Disallow: /cart\n";
+        $robots_content .= "Disallow: /checkout\n";
+        $robots_content .= "Disallow: /profile\n";
+        $robots_content .= "Disallow: /review\n";
+        $robots_content .= "Disallow: /setting\n";
+        $robots_content .= "Disallow: /track-order\n";
+        $robots_content .= "Disallow: /subscribe\n";
+        $robots_content .= "Disallow: /download\n";
+        $robots_content .= "Disallow: /learning-details\n";
+        $robots_content .= "Disallow: /system/\n";
+        $robots_content .= "Disallow: /pages/\n";
         $robots_content .= "Disallow: /verify.php\n\n";
         $robots_content .= "Sitemap: " . $sitemap_url;
         
@@ -573,7 +580,7 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
 
 // Robots.txt default setup and loading
 $site_url_for_robots = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
-$default_robots_txt = "User-agent: *\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /db/\nDisallow: /uploads/\nDisallow: /cart.php\nDisallow: /checkout.php\nDisallow: /profile.php\nDisallow: /setting.php\nDisallow: /track-order.php\nDisallow: /verify.php\n\nSitemap: " . rtrim($site_url_for_robots, '/') . '/sitemap.xml';
+$default_robots_txt = "User-agent: *\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /db/\nDisallow: /uploads/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /profile\nDisallow: /review\nDisallow: /setting\nDisallow: /track-order\nDisallow: /subscribe\nDisallow: /download\nDisallow: /learning-details\nDisallow: /system/\nDisallow: /pages/\nDisallow: /verify.php\n\nSitemap: " . rtrim($site_url_for_robots, '/') . '/sitemap.xml';
 $robots_txt_val = $settings['robots_txt'] ?? $default_robots_txt;
 
 // Consent target countries setup and loading
@@ -665,6 +672,7 @@ if (!function_exists('get_readable_page_label')) {
 // Dynamically scan directories for available PHP pages
 $main_pages = [];
 $scan_directories = [
+    dirname(__DIR__) . '/pages',
     dirname(__DIR__),
     dirname(__DIR__) . '/policies'
 ];

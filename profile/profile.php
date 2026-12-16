@@ -2,11 +2,11 @@
 /**
  * Dameosai - User Profile Panel
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 require_login(); // Route guard: enforce user login
 
 $page_title = "My Profile";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 $error_message = '';
 $success_message = '';
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error_message = "Invalid file type. Only JPG, JPEG, and PNG images are accepted.";
             } else {
                 // Ensure directory exists
-                $upload_dir = __DIR__ . '/uploads/avatars/';
+                $upload_dir = dirname(__DIR__) . '/uploads/avatars/';
                 if (!is_dir($upload_dir)) {
                     mkdir($upload_dir, 0755, true);
                 }
@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     // Delete old profile picture if exists on disk
                     if ($current_user['profile_image'] && strpos($current_user['profile_image'], 'default') === false) {
-                        $old_file = __DIR__ . '/' . $current_user['profile_image'];
+                        $old_file = dirname(__DIR__) . '/' . $current_user['profile_image'];
                         if (file_exists($old_file)) {
                             unlink($old_file);
                         }
@@ -240,7 +240,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 
 <!-- Forms toggler dependency hook -->
-<script src="assets/js/auth.js"></script>
+<script src="<?php echo h($base_url); ?>assets/js/auth.js"></script>
 
 <script>
 // Cache original values
@@ -302,4 +302,4 @@ function disableProfileEditing() {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

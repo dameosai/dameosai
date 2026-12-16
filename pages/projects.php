@@ -2,7 +2,7 @@
 /**
  * Dameosai - Projects Marketplace Catalog & API Endpoints
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 // =======================================================
 // AJAX / API REQUEST HANDLERS
@@ -190,7 +190,7 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
 // RENDER HTML PAGE
 // =======================================================
 $page_title = "Source Code Marketplace";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 // Fetch all catalog services for instant server-side initial render
 $server_catalog = [];
@@ -448,4 +448,4 @@ if (isset($pdo)) {
 
 
 </div>
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

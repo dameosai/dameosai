@@ -3,7 +3,7 @@
  * Dameosai - Account Activation Page
  */
 require_once dirname(__DIR__) . '/db/config.php';
-require_once __DIR__ . '/notice.php';
+require_once dirname(__DIR__) . '/assets/helper/notice.php';
 
 $token = trim($_GET['token'] ?? '');
 

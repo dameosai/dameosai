@@ -2,7 +2,7 @@
 /**
  * Dameosai - Engineering Internship Application Portal
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 $error_message = '';
 $success_message = '';
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
                 $error_message = "Invalid file type. Only PDF and Word (.doc, .docx) formats are accepted.";
             } else {
                 // Ensure upload folder exists
-                $upload_dir = __DIR__ . '/uploads/resumes/';
+                $upload_dir = dirname(__DIR__) . '/uploads/resumes/';
                 if (!is_dir($upload_dir)) {
                     mkdir($upload_dir, 0755, true);
                 }
@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
 }
 
 $page_title = "Engineering Internship Portal";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 <?php if (is_recaptcha_enabled('internship')): ?>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
@@ -138,8 +138,8 @@ try {
                         
                         <!-- Program Image Banner -->
                         <div class="relative h-56 bg-[#f5f5f7] overflow-hidden border-b border-[#e0e0e0]">
-                            <?php if (!empty($internship['image']) && file_exists($internship['image'])): ?>
-                                <img src="<?php echo h($internship['image']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($internship['title']); ?>">
+                            <?php if (!empty($internship['image']) && file_exists(dirname(__DIR__) . '/' . ltrim($internship['image'], '/'))): ?>
+                                <img src="<?php echo h($base_url . ltrim($internship['image'], '/')); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($internship['title']); ?>">
                             <?php else: ?>
                                 <!-- Premium fallback -->
                                 <div class="w-full h-full bg-[#f5f5f7] flex items-center justify-center p-6 relative">
@@ -317,4 +317,4 @@ document.getElementById("apply-modal").addEventListener("click", function(e) {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

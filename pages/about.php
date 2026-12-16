@@ -3,7 +3,7 @@
  * Dameosai - About Us & Careers Portal
  */
 $page_title = "About Us & Careers";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 // Fetch and group team members dynamically
 $founders = [];
@@ -266,4 +266,4 @@ try {
 
 
 </main>
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

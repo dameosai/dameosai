@@ -2,7 +2,7 @@
 /**
  * Dameosai - Account Preferences & Settings Panel
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 require_login(); // Route guard: enforce user login
 
 $page_title = "Account Settings";
@@ -25,7 +25,7 @@ if (isset($_COOKIE[$jwt_cookie_name])) {
     }
 }
 
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 $success_message = '';
 $error_message = '';
@@ -569,4 +569,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

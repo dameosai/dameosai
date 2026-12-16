@@ -3,7 +3,7 @@
  * Dameosai - Frequently Asked Questions (FAQ)
  */
 $page_title = "FAQs - Help Center";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <section data-aos="fade-up" class="py-16 lg:py-20 bg-white font-text min-h-[75vh]">
@@ -214,4 +214,4 @@ if ('IntersectionObserver' in window) {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

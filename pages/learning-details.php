@@ -2,7 +2,7 @@
 /**
  * Dameosai - Secure Personal Details Submission Form
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 $error_message = '';
 $success_message = '';
@@ -69,7 +69,7 @@ if ($is_valid_token && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($file_size > 5 * 1024 * 1024) { // 5MB limit
                     $error_message = "Profile image size must be below 5MB.";
                 } else {
-                    $upload_dir = __DIR__ . '/uploads/avatars/';
+                    $upload_dir = dirname(__DIR__) . '/uploads/avatars/';
                     if (!is_dir($upload_dir)) {
                         mkdir($upload_dir, 0755, true);
                     }
@@ -107,7 +107,7 @@ if ($is_valid_token && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $page_title = "Onboarding Personal Details Form";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <!-- Form UI -->
@@ -293,4 +293,4 @@ include 'assets/php/header.php';
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

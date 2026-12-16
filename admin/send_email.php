@@ -36,7 +36,7 @@ if (isset($_POST['include_review_link']) && $_POST['include_review_link'] === '1
     if (substr($site_url, -1) !== '/') {
         $site_url .= '/';
     }
-    $review_link = $site_url . "review.php?email=" . urlencode($to) . "&token=" . $token;
+    $review_link = $site_url . "review?email=" . urlencode($to) . "&token=" . $token;
     
     $message_body .= '
     <div style="margin-top: 30px; padding-top: 15px; border-top: 1px solid #eeeeee; font-family: sans-serif;">

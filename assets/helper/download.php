@@ -9,7 +9,9 @@ if (function_exists('apache_setenv')) {
     @apache_setenv('no-gzip', '1');
 }
 
-require_once __DIR__ . '/db/config.php';
+require_once dirname(__DIR__, 2) . '/db/config.php';
+$base_url = app_base_url();
+$project_root = dirname(__DIR__, 2);
 
 // Helper function: Pure-PHP ZIP package generator (zero dependencies fallback)
 function dameosai_generate_zip_package(array $files): string {
@@ -124,10 +126,10 @@ if (!empty($file_path) && (filter_var($file_path, FILTER_VALIDATE_URL) || preg_m
 $found_file = null;
 if (!empty($file_path)) {
     $candidates = [
-        __DIR__ . '/' . ltrim($file_path, '/'),
-        __DIR__ . '/uploads/projects/' . basename($file_path),
-        __DIR__ . '/uploads/service/' . basename($file_path),
-        __DIR__ . '/uploads/' . basename($file_path),
+        $project_root . '/' . ltrim($file_path, '/'),
+        $project_root . '/uploads/projects/' . basename($file_path),
+        $project_root . '/uploads/service/' . basename($file_path),
+        $project_root . '/uploads/' . basename($file_path),
     ];
     foreach ($candidates as $candidate) {
         if (file_exists($candidate) && is_file($candidate)) {
@@ -296,7 +298,7 @@ if ($is_free) {
 
     // If product image exists, embed it as preview
     if (!empty($service['image'])) {
-        $img_candidate = __DIR__ . '/' . ltrim($service['image'], '/\\');
+        $img_candidate = $project_root . '/' . ltrim($service['image'], '/\\');
         if (file_exists($img_candidate) && is_file($img_candidate)) {
             $img_ext = pathinfo($img_candidate, PATHINFO_EXTENSION);
             $package_files['preview.' . ($img_ext ?: 'jpg')] = file_get_contents($img_candidate);

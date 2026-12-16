@@ -2,11 +2,11 @@
 /**
  * Dameosai - Order Tracking Portal
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 require_login(); // Force route guard
 
 $page_title = "Track Orders";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 $ord_no = trim($_GET['ord'] ?? '');
 $order = null;
@@ -328,5 +328,5 @@ try {
 
 
 <?php
-include 'assets/php/footer.php';
+include dirname(__DIR__) . '/assets/php/footer.php';
 ?>

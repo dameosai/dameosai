@@ -2,7 +2,7 @@
 /**
  * Dameosai - Support Tickets Portal
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 // Run auto-close ticket cleanup: auto-close replied tickets older than 24 hours
 try {
@@ -12,7 +12,7 @@ try {
 }
 
 $page_title = "Customer Support Portal";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <?php
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $upload_success = true;
                     if ($file_count > 0) {
-                        $upload_dir = __DIR__ . '/uploads/support/';
+                        $upload_dir = dirname(__DIR__) . '/uploads/support/';
                         if (!is_dir($upload_dir)) {
                             mkdir($upload_dir, 0755, true);
                         }
@@ -621,4 +621,4 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

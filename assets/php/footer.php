@@ -4,11 +4,7 @@
  * Dameosai - Global Footer Partial
  */
 if (!isset($base_url)) {
-    $request_uri = $_SERVER['SCRIPT_NAME'];
-    $base_url = "./";
-    if (strpos($request_uri, '/auth/') !== false || strpos($request_uri, '/admin/') !== false || strpos($request_uri, '/policies/') !== false) {
-        $base_url = "../";
-    }
+    $base_url = function_exists('app_base_url') ? app_base_url() : '/';
 }
 ?>
 <!-- Footer Section -->

@@ -3,7 +3,7 @@
  * Dameosai - Group Companies Directory
  */
 $page_title = "Group Companies";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 // Fetch all companies grouped by type
 try {
@@ -249,4 +249,4 @@ try {
 
 
 
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

@@ -25,15 +25,30 @@ RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
 RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.php [NC]
 RewriteRule ^ %{REQUEST_SCHEME}://%{HTTP_HOST}%1 [R=301,L,QSA]
 
-# Route projects/some-project-slug to project-detail.php?slug=some-project-slug
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^projects/([^/]+)/?$ project-detail.php?slug=$1 [NC,L,QSA]
+# Route moved public pages while keeping their clean, existing URLs.
+RewriteRule ^(about|blog|blog-detail|companies|contact|faq|internship|learning|learning-details|project-detail|projects|services|support)/?$ pages/$1.php [NC,L,QSA]
+
+# Support the reorganized physical page paths and legacy profile routes.
+RewriteRule ^pages/index/?$ index.php [NC,L,QSA]
+RewriteRule ^pages/([A-Za-z0-9_-]+)/?$ pages/$1.php [NC,L,QSA]
+RewriteRule ^profile/?$ profile/profile.php [NC,L,QSA]
+RewriteRule ^profile/(profile|cart|checkout|review|setting|track-order)/?$ profile/$1.php [NC,L,QSA]
+RewriteRule ^(cart|checkout|review|setting|track-order)/?$ profile/$1.php [NC,L,QSA]
+
+# Route project and blog slugs to the moved detail templates.
+RewriteRule ^projects/([^/]+)/?$ pages/project-detail.php?slug=$1 [NC,L,QSA]
 
 # Route blog/some-post-slug to blog-detail.php?slug=some-post-slug
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^blog/([^/]+)/?$ blog-detail.php?slug=$1 [NC,L,QSA]
+RewriteRule ^blog/([^/]+)/?$ pages/blog-detail.php?slug=$1 [NC,L,QSA]
+
+# Route moved request handlers and system pages.
+RewriteRule ^(download|geoip|subscribe)/?$ assets/helper/$1.php [NC,L,QSA]
+RewriteRule ^assets/helper/(download|geoip|subscribe)/?$ assets/helper/$1.php [NC,L,QSA]
+RewriteRule ^maintenance/?$ system/maintenance.php [NC,L,QSA]
+RewriteRule ^system/(coming-soon|maintenance)/?$ system/$1.php [NC,L,QSA]
+RewriteRule ^system/errors/([0-9]{3})/?$ system/errors/$1.php [NC,L,QSA]
 
 # Internally route /page to /page.php (internal rewrite)
 RewriteCond %{REQUEST_FILENAME} !-d

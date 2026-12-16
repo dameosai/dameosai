@@ -3,7 +3,7 @@
  * Dameosai - Blog Portal & Insights
  */
 $page_title = "Insights & Technical Blog";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 
 // Pagination parameters
 $limit = 6;
@@ -288,4 +288,4 @@ try {
 
 
 </main>
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

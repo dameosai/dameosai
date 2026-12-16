@@ -88,6 +88,27 @@ function is_https_connection(): bool {
         || (isset($_SERVER['HTTP_CF_VISITOR']) && strpos($_SERVER['HTTP_CF_VISITOR'], '"https"') !== false);
 }
 
+// Return the app's mount path so links work in root installs and local subfolders.
+function app_base_url(): string {
+    $project_root = realpath(dirname(__DIR__));
+    $document_root = !empty($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+    if ($project_root && $document_root) {
+        $project_path = str_replace('\\', '/', $project_root);
+        $document_path = rtrim(str_replace('\\', '/', $document_root), '/');
+        $path_is_inside_document_root = stripos($project_path, $document_path) === 0
+            && (strlen($project_path) === strlen($document_path)
+                || substr($project_path, strlen($document_path), 1) === '/');
+        if ($path_is_inside_document_root) {
+            $relative_path = trim(substr($project_path, strlen($document_path)), '/');
+            if ($relative_path === '' || $relative_path === false) {
+                return '/';
+            }
+            return '/' . $relative_path . '/';
+        }
+    }
+    return '/';
+}
+
 function get_client_ip(): string {
     $candidates = [];
     if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
@@ -365,7 +386,7 @@ function is_logged_in(): bool {
 function require_login() {
     global $current_user;
     if (!$current_user) {
-        $base = (strpos($_SERVER['SCRIPT_NAME'], '/auth/') !== false || strpos($_SERVER['SCRIPT_NAME'], '/admin/') !== false || strpos($_SERVER['SCRIPT_NAME'], '/policies/') !== false) ? '../' : './';
+        $base = app_base_url();
         header("Location: " . $base . "auth/login");
         exit;
     }
@@ -375,7 +396,7 @@ function require_login() {
 function require_admin() {
     global $current_user, $jwt_cookie_name, $is_secure_conn;
     if (!$current_user || strtolower(trim($current_user['role'] ?? '')) !== 'admin') {
-        $base = (strpos($_SERVER['SCRIPT_NAME'], '/auth/') !== false || strpos($_SERVER['SCRIPT_NAME'], '/admin/') !== false || strpos($_SERVER['SCRIPT_NAME'], '/policies/') !== false) ? '../' : './';
+        $base = app_base_url();
         header("Location: " . $base . "index");
         exit;
     }
@@ -412,7 +433,7 @@ function require_admin() {
         $_SESSION['toast_message'] = "Logged out due to 30 minutes of inactivity.";
         $_SESSION['toast_type'] = "info";
         
-        $base = (strpos($_SERVER['SCRIPT_NAME'], '/auth/') !== false || strpos($_SERVER['SCRIPT_NAME'], '/admin/') !== false || strpos($_SERVER['SCRIPT_NAME'], '/policies/') !== false) ? '../' : './';
+        $base = app_base_url();
         header("Location: " . $base . "auth/login");
         exit;
     }
@@ -1112,8 +1133,7 @@ if ($db_maintenance === '1') {
     $is_asset = (strpos($request_uri, '/assets/') !== false);
 
     if (!$is_admin_user && !$is_maintenance_page && !$is_admin_area && !$is_auth_area && !$is_asset) {
-        $site_url = $_ENV['SITE_URL'] ?? '/';
-        header("Location: " . $site_url . "maintenance");
+        header('Location: ' . app_base_url() . 'maintenance');
         exit;
     }
 }

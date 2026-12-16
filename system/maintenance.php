@@ -3,7 +3,8 @@
  * Dameosai - Under Scheduled Maintenance Page
  * Self-contained file to prevent database query loops or header redirect conflicts.
  */
-require_once __DIR__ . '/db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
+$base_url = app_base_url();
 
 // If maintenance mode is turned off, redirect to index
 try {
@@ -15,8 +16,7 @@ try {
 }
 
 if ($db_maintenance !== '1') {
-    $site_url = $_ENV['SITE_URL'] ?? '/';
-    header("Location: " . $site_url);
+    header('Location: ' . $base_url);
     exit;
 }
 
@@ -48,7 +48,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scheduled Maintenance - <?php echo h($site_name); ?></title>
-    <link rel="icon" type="image/png" href="<?php echo ($_ENV['SITE_URL'] ?? '/'); ?><?php echo h($favicon_path); ?>" />
+    <link rel="icon" type="image/png" href="<?php echo h($base_url . ltrim($favicon_path, '/')); ?>" />
     
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -164,7 +164,7 @@ try {
             &copy; <?php echo date('Y'); ?> <?php echo h($site_name); ?>. All rights reserved.
         </div>
         <div class="flex items-center gap-4">
-            <a href="<?php echo ($_ENV['SITE_URL'] ?? '/'); ?>auth/login" class="hover:text-slate-300 transition-colors flex items-center gap-1">
+            <a href="<?php echo h($base_url); ?>auth/login" class="hover:text-slate-300 transition-colors flex items-center gap-1">
                 <span class="iconify" data-icon="solar:lock-keyhole-bold"></span> Administrator Portal
             </a>
         </div>

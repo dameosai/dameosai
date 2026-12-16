@@ -2,12 +2,8 @@
 /**
  * Dameosai - Project Details View Page
  */
-$request_uri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-$base_url = "./";
-if (strpos($request_uri, 'project-detail.php') === false) {
-    $base_url = "../";
-}
-require_once __DIR__ . '/db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
+$base_url = app_base_url();
 
 $slug = $_GET['slug'] ?? '';
 if (empty($slug)) {
@@ -134,7 +130,7 @@ if ($current_user) {
 $features = !empty($project['features']) ? explode(',', $project['features']) : [];
 
 $page_title = h($project['title']) . " - Dameosai";
-include __DIR__ . '/assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <!-- Title Banner (Parchment Tile) -->
@@ -467,4 +463,4 @@ include __DIR__ . '/assets/php/header.php';
 
 
 
-<?php include __DIR__ . '/assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>

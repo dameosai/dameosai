@@ -2,7 +2,7 @@
 /**
  * Dameosai - Custom IT & Software Development Services
  */
-require_once 'db/config.php';
+require_once dirname(__DIR__) . '/db/config.php';
 
 $error_message = '';
 $success_message = '';
@@ -45,7 +45,7 @@ try {
 }
 
 $page_title = "Custom Software Services";
-include 'assets/php/header.php';
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 <main id="main-content" class="site-page-content">
 <?php if (is_recaptcha_enabled('services')): ?>
@@ -197,4 +197,4 @@ document.getElementById("quote-modal").addEventListener("click", function(e) {
 
 
 </main>
-<?php include 'assets/php/footer.php'; ?>
+<?php include dirname(__DIR__) . '/assets/php/footer.php'; ?>
