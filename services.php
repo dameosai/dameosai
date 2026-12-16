@@ -159,21 +159,6 @@ include 'assets/php/header.php';
     </div>
 </section>
 
-<!-- Call To Action (Dark - Tile 3) -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 mt-10 font-text">
-    <div class="bg-[#252527] text-white rounded-lg p-10 sm:p-14 text-center space-y-6 relative overflow-hidden border border-zinc-800 shadow-apple-product">
-        <div class="relative z-10 max-w-2xl mx-auto space-y-4">
-            <h2 class="font-display font-semibold text-3xl sm:text-4xl tracking-apple-tight leading-tight text-white">Need a Bespoke Architecture?</h2>
-            <p class="text-[#cccccc] font-normal text-sm sm:text-base leading-relaxed tracking-apple-tight">
-                Connect with our lead architects Talha and Akash to discuss your system integrations, scale limits, and custom database structures. We will review your specs and send a proposal in 24 hours.
-            </p>
-            <div class="pt-4">
-                <button onclick="openQuoteModal('Custom SaaS Architecture')" class="bg-white hover:bg-[#fafafc] text-zinc-900 font-semibold px-8 py-3 rounded-full text-xs active-scale">Consult Our Architects</button>
-            </div>
-        </div>
-    </div>
-</section>
-
 <!-- Quote Request Modal -->
 <div id="quote-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
     <div class="bg-white border border-[#e0e0e0] p-6 sm:p-8 rounded-lg max-w-lg w-full relative shadow-2xl flex flex-col max-h-[90vh] font-text">
