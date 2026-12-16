@@ -41,10 +41,20 @@ try {
 }
 ?>
 
-<div class="space-y-6">
-    <div class="flex justify-between items-center">
-        <h1 class="font-heading font-extrabold text-2xl text-slate-900">Customer Inquiries Inbox</h1>
-    </div>
+<main class="space-y-6 sm:space-y-8">
+    <section class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-end" aria-labelledby="inquiries-heading">
+        <div class="space-y-3">
+            <span class="inline-flex items-center rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0066ff]">Contact inbox</span>
+            <div>
+                <h1 id="inquiries-heading" class="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight text-[#0a0a0a]">Customer inquiries</h1>
+                <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">Messages submitted through the public contact page. Reply to visitors by email or remove a message when it has been handled.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4 rounded-2xl border border-[#0066ff]/15 bg-white p-4 shadow-sm">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0066ff]/10 text-[#0066ff]"><span class="iconify text-2xl" data-icon="solar:letter-unread-bold" aria-hidden="true"></span></span>
+            <div><p class="text-xs font-medium text-slate-500">Total messages</p><p class="mt-0.5 text-2xl font-bold leading-none text-[#0a0a0a]"><?php echo count($messages); ?></p></div>
+        </div>
+    </section>
 
     <!-- Alert triggers -->
     <?php if (!empty($error_message)): ?>
@@ -54,56 +64,46 @@ try {
         <div class="alert alert-success text-xs mb-4"><?php echo h($success_message); ?></div>
     <?php endif; ?>
 
-    <!-- Messages list -->
-    <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
-                <thead>
-                    <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
-                        <th class="p-5">Sender</th>
-                        <th class="p-5">Subject</th>
-                        <th class="p-5">Message Body</th>
-                        <th class="p-5">Submitted Date</th>
-                        <th class="p-5 text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (count($messages) > 0): ?>
-                        <?php foreach ($messages as $msg): ?>
-                            <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
-                                <td class="p-5">
-                                    <div class="font-bold text-slate-900"><?php echo h($msg['name']); ?></div>
-                                    <a href="mailto:<?php echo h($msg['email']); ?>" class="text-slate-450 hover:underline"><?php echo h($msg['email']); ?></a>
-                                </td>
-                                <td class="p-5 font-bold text-slate-705"><?php echo h($msg['subject']); ?></td>
-                                <td class="p-5 text-slate-500 font-light leading-relaxed max-w-sm">
-                                    <p class="break-all"><?php echo nl2br(h($msg['message'])); ?></p>
-                                </td>
-                                <td class="p-5 text-slate-450 font-mono"><?php echo date('Y-m-d H:i', strtotime($msg['created_at'])); ?></td>
-                                <td class="p-5 text-right">
-                                     <div class="flex items-center justify-end gap-2.5">
-                                         <!-- Reply via Email Outbox link -->
-                                         <button type="button" onclick="openMailModal('<?php echo h(addslashes($msg['email'])); ?>', '<?php echo h(addslashes('Dameosai Support - Re: ' . $msg['subject'])); ?>', 'support@dameosai.com')" class="text-slate-400 hover:text-indigo-600 transition-colors p-1 cursor-pointer" title="Reply via Email">
-                                             <span class="iconify text-lg" data-icon="solar:letter-bold"></span>
-                                         </button>
-                                         <!-- Delete button (Custom Modal Trigger) -->
-                                         <button type="button" onclick="openDeleteModal('<?php echo $msg['id']; ?>', '<?php echo h(addslashes($msg['name'])); ?>')" class="text-red-550 hover:text-red-700 p-1 cursor-pointer" title="Delete Inquiry">
-                                             <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
-                                         </button>
-                                     </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="5" class="text-center py-10 text-slate-400">Your inquiries inbox is empty.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+    <!-- Contact submissions -->
+    <section class="space-y-4" aria-label="Contact messages">
+        <?php if (count($messages) > 0): ?>
+            <?php foreach ($messages as $msg): ?>
+                <article class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
+                    <div class="flex flex-col gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
+                        <div class="flex min-w-0 items-start gap-3">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0066ff]/10 font-bold text-[#0066ff]" aria-hidden="true"><?php echo h(strtoupper(substr(trim($msg['name']), 0, 1))); ?></span>
+                            <div class="min-w-0">
+                                <h2 class="truncate font-bold text-[#0a0a0a]"><?php echo h($msg['name']); ?></h2>
+                                <a href="mailto:<?php echo h($msg['email']); ?>" class="break-all text-sm text-slate-500 transition-colors hover:text-[#0066ff]"><?php echo h($msg['email']); ?></a>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+                            <span class="rounded-full border border-[#0066ff]/15 bg-[#0066ff]/5 px-3 py-1 text-[11px] font-semibold text-[#0066ff]"><?php echo h($msg['subject']); ?></span>
+                            <time class="text-xs text-slate-400" datetime="<?php echo h(date('c', strtotime($msg['created_at']))); ?>"><?php echo h(date('M j, Y · g:i a', strtotime($msg['created_at']))); ?></time>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between">
+                        <p class="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600"><?php echo h($msg['message']); ?></p>
+                        <div class="flex shrink-0 items-center gap-2 border-t border-slate-100 pt-4 lg:border-0 lg:pt-0">
+                            <button type="button" onclick="openMailModal('<?php echo h(addslashes($msg['email'])); ?>', '<?php echo h(addslashes('Dameosai Support - Re: ' . $msg['subject'])); ?>', 'support@dameosai.com')" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#0066ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0052cc]" aria-label="Reply to <?php echo h($msg['name']); ?> by email">
+                                <span class="iconify text-base" data-icon="solar:letter-bold" aria-hidden="true"></span>Reply
+                            </button>
+                            <button type="button" onclick="openDeleteModal('<?php echo (int)$msg['id']; ?>', '<?php echo h(addslashes($msg['name'])); ?>')" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-red-100 text-red-500 transition-colors hover:bg-red-50 hover:text-red-700" aria-label="Delete inquiry from <?php echo h($msg['name']); ?>">
+                                <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#0066ff]/10 text-[#0066ff]"><span class="iconify text-2xl" data-icon="solar:letter-unread-bold" aria-hidden="true"></span></span>
+                <h2 class="font-heading text-lg font-bold text-[#0a0a0a]">Your inbox is clear</h2>
+                <p class="mt-1 text-sm text-slate-500">New messages from the contact page will appear here.</p>
+            </div>
+        <?php endif; ?>
+    </section>
+</main>
 
 <!-- Custom Delete Inquiry Confirmation Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
