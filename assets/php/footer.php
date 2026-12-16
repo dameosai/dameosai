@@ -221,32 +221,6 @@ if (!isset($base_url)) {
 <script src="<?php echo $base_url; ?>assets/js/script.js?v=<?php echo file_exists(dirname(__DIR__) . '/js/script.js') ? filemtime(dirname(__DIR__) . '/js/script.js') : time(); ?>"></script>
 
 <script>
-(function() {
-    function initializePageMotion() {
-        var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        document.querySelectorAll('main > section, main article, #main-content > section').forEach(function(element) {
-            if (!element.hasAttribute('data-aos')) element.setAttribute('data-aos', 'fade-up');
-        });
-        if (window.AOS && !prefersReducedMotion) {
-            window.AOS.init({ duration: 450, once: true, offset: 24, easing: 'ease-out-cubic', disable: prefersReducedMotion });
-        } else if (prefersReducedMotion) {
-            document.querySelectorAll('[data-aos]').forEach(function(element) { element.removeAttribute('data-aos'); });
-        }
-        window.setTimeout(function() {
-            if (!window.AOS) document.querySelectorAll('[data-aos]').forEach(function(element) { element.removeAttribute('data-aos'); });
-        }, 1200);
-        var skeleton = document.querySelector('.site-loading-skeleton');
-        if (skeleton) {
-            requestAnimationFrame(function() {
-                skeleton.classList.add('site-loading-skeleton-hidden');
-                window.setTimeout(function() { skeleton.remove(); }, 180);
-            });
-        }
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializePageMotion, { once: true });
-    else initializePageMotion();
-})();
-
     document.getElementById("year").textContent = new Date().getFullYear();
 </script>
 

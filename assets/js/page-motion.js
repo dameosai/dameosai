@@ -1,47 +1,81 @@
 (function () {
     'use strict';
 
-    document.documentElement.classList.add('site-loading-skeleton-active');
+    var initialized = false;
+    var fallbackTimer;
 
-    function showContentSkeletons() {
-        document.querySelectorAll('[data-card-skeleton], [data-detail-skeleton]').forEach(function (skeleton) {
-            skeleton.hidden = false;
-        });
+    function finishLoading() {
+        var loader = document.querySelector('.site-loading-skeleton');
+        if (loader) {
+            loader.classList.add('site-loading-skeleton-hidden');
+            window.setTimeout(function () { loader.remove(); }, 220);
+        }
     }
 
-    if (document.readyState === 'loading') showContentSkeletons();
+    function revealAosTargets() {
+        document.documentElement.classList.add('aos-unavailable');
+        document.querySelectorAll('[data-aos]').forEach(function (element) {
+            element.classList.add('aos-fallback-visible');
+        });
+    }
 
     function initializeMotion() {
-        var loader = document.querySelector('.site-loading-skeleton');
-        document.documentElement.classList.remove('site-loading-skeleton-active');
-        if (loader) loader.classList.add('site-loading-skeleton-hidden');
+        if (initialized) return;
+        if (!window.AOS) return;
+        initialized = true;
+        window.clearTimeout(fallbackTimer);
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        if (window.AOS) {
+        try {
             window.AOS.init({
-                duration: 520,
+                duration: 560,
                 easing: 'ease-out-cubic',
                 once: true,
-                offset: 32,
+                offset: 40,
                 delay: 0,
-                disable: function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+                disable: reducedMotion
             });
             window.AOS.refreshHard();
-        } else document.documentElement.classList.add('aos-unavailable');
-
-        document.querySelectorAll('[data-card-skeleton]').forEach(function (skeleton) {
-            var grid = skeleton.parentElement;
-            var hasRenderedCards = grid && grid.querySelector('[data-id], article');
-            if (hasRenderedCards) skeleton.remove();
-            else skeleton.hidden = false;
-        });
-
-        document.querySelectorAll('[data-detail-skeleton]').forEach(function (skeleton) {
-            var content = skeleton.parentElement;
-            var hasContent = content && content.querySelector('article, form, #main-slide-img');
-            skeleton.hidden = Boolean(hasContent);
-        });
+        } catch (error) {
+            initialized = false;
+            revealAosTargets();
+        }
+        document.documentElement.classList.add('aos-ready');
+        finishLoading();
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeMotion, { once: true });
-    else initializeMotion();
+    function onDomReady() {
+        document.querySelectorAll('main > section, main article, #main-content > section').forEach(function (element) {
+            if (!element.hasAttribute('data-aos')) element.setAttribute('data-aos', 'fade-up');
+        });
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            revealAosTargets();
+            finishLoading();
+            return;
+        }
+
+        initializeMotion();
+        fallbackTimer = window.setTimeout(function () {
+            if (!initialized) {
+                revealAosTargets();
+                finishLoading();
+            }
+        }, 1800);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onDomReady, { once: true });
+    else onDomReady();
+
+    window.addEventListener('load', initializeMotion, { once: true });
+    window.addEventListener('pageshow', function () {
+        if (window.AOS) {
+            initializeMotion();
+            window.AOS.refreshHard();
+        }
+    });
+
+    window.addEventListener('resize', function () {
+        if (window.AOS && initialized) window.AOS.refresh();
+    }, { passive: true });
 })();

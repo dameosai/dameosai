@@ -53,11 +53,11 @@ unset($product);
 
 <!-- Hero Banner Section (Sky-Blue SaaS Reference + AOS) -->
 <main id="main-content">
-<section class="relative sky-hero-bg pt-24 pb-16 sm:pb-20 lg:pt-28 lg:pb-24">
+<section data-aos="fade-up" class="relative sky-hero-bg pt-24 pb-16 sm:pb-20 lg:pt-28 lg:pb-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <!-- Left Column -->
-            <div class="lg:col-span-6 text-left space-y-6">
+            <div data-aos="fade-right" class="lg:col-span-6 text-left space-y-6">
                 <span class="home-eyebrow">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
                     <?php echo h($global_settings['hero_badge'] ?? 'IT Solutions & Software Development'); ?>
@@ -80,7 +80,7 @@ unset($product);
             </div>
 
             <!-- Right Column (Floating SaaS Cards) -->
-            <div class="lg:col-span-6">
+            <div data-aos="fade-left" data-aos-delay="100" class="lg:col-span-6">
                 <div class="home-visual">
                     <div class="home-ui-card relative z-10 w-[min(100%,30rem)] p-5 sm:p-7 space-y-5 -rotate-2">
                         <div class="flex items-center justify-between">

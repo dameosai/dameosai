@@ -791,6 +791,8 @@
 .site-skeleton-line-medium { width: 68%; }
 .site-skeleton-line-long { width: 92%; }
 .aos-unavailable [data-aos] { opacity: 1 !important; transform: none !important; }
+.aos-ready [data-aos].aos-fallback-visible { opacity: 1 !important; transform: none !important; }
+.aos-unavailable [data-aos] { opacity: 1 !important; transform: none !important; }
 @keyframes site-skeleton-shimmer { to { background-position-x: -220%; } }
 @media (max-width: 640px) {
     .site-global-header-home { inset-block-start: .5rem; padding-inline: .75rem; }
@@ -807,6 +809,7 @@ pre { max-width: 100%; overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) {
     .site-loading-skeleton span { animation: none; }
     .site-skeleton-block { animation: none; }
+    .home-visual, .home-visual > .home-ui-card { animation: none !important; }
 }
 
 .home-code-art {
@@ -915,7 +918,12 @@ pre { max-width: 100%; overflow-x: auto; }
     display: grid;
     place-items: center;
     isolation: isolate;
+    animation: home-visual-float 6s ease-in-out infinite;
 }
+.home-visual > .home-ui-card:first-child { animation: home-card-float 6s ease-in-out infinite; transform-origin: center; }
+.home-visual > .home-ui-card:last-child { animation: home-card-float 6s ease-in-out infinite reverse; }
+@keyframes home-visual-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes home-card-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 
 .home-visual::before {
     content: "";
