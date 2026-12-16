@@ -276,6 +276,21 @@ include dirname(__DIR__) . '/assets/php/header.php';
             </div>
             
             <script>
+                // Reveal server-rendered article content even if animation scripts fail.
+                (function () {
+                    function revealArticle() {
+                        document.querySelectorAll('[data-detail-skeleton]').forEach(function (skeleton) {
+                            skeleton.hidden = true;
+                            skeleton.setAttribute('aria-hidden', 'true');
+                        });
+                    }
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', revealArticle, { once: true });
+                    } else {
+                        revealArticle();
+                    }
+                    window.setTimeout(revealArticle, 1500);
+                })();
             function copyPostLink() {
                 const url = window.location.href;
                 navigator.clipboard.writeText(url).then(function() {
