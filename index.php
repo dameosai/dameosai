@@ -253,7 +253,7 @@ if (empty($testimonials_list)) {
                                 <span class="iconify text-sm" data-icon="ph:heart-bold"></span>
                             </button>
                             <?php if ($is_discounted): ?>
-                                <div class="absolute bottom-2 left-2 right-2 bg-indigo-600/90 backdrop-blur-xs text-white py-1.5 px-2.5 text-[9px] font-bold rounded-lg flex items-center justify-between tracking-wide shadow-sm z-10">
+                                <div class="absolute bottom-2 left-2 right-2 bg-[#0066ff] backdrop-blur-xs text-white py-1.5 px-2.5 text-[9px] font-bold rounded-lg flex items-center justify-between tracking-wide shadow-sm z-10">
                                     <span class="flex items-center gap-0.5"><span class="iconify text-[10px] text-yellow-300 animate-bounce" data-icon="solar:fire-bold"></span>Promo Offer</span>
                                     <span class="font-mono countdown-timer text-yellow-250 font-bold" data-endtime="<?php echo date('Y-m-d\TH:i:s', strtotime($product['discount_end_time'])); ?>">Loading...</span>
                                 </div>
@@ -261,7 +261,7 @@ if (empty($testimonials_list)) {
                         </div>
                         <div class="flex flex-col flex-grow pt-4">
                             <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1"><?php echo h($product['category']); ?></span>
-                            <h4 class="font-display font-semibold text-[17px] text-[#0a0a0a] dark:text-white leading-snug hover:text-[#0066ff] dark:hover:text-[#2997ff] cursor-pointer flex-grow" onclick="window.location.href='projects/<?php echo slugify($product['title']); ?>'"><?php echo h($product['title']); ?></h4>
+                            <h4 class="font-display font-semibold text-[17px] text-[#0a0a0a] dark:text-white leading-snug hover:text-[#0066ff] dark:hover:text-[#0066ff] cursor-pointer flex-grow" onclick="window.location.href='projects/<?php echo slugify($product['title']); ?>'"><?php echo h($product['title']); ?></h4>
                             <div class="flex justify-between items-center mt-5 pt-3 border-t border-slate-200/80 dark:border-[#333333]/30 shrink-0">
                                 <?php if ($is_free): ?>
                                     <span class="text-[15px] font-bold text-emerald-600 dark:text-emerald-400">Free Download</span>
@@ -274,12 +274,12 @@ if (empty($testimonials_list)) {
                                         <span class="text-[16px] font-bold text-emerald-600 dark:text-emerald-400">Rs. <?php echo number_format($product['discounted_price']); ?></span>
                                         <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($product['original_price']); ?></span>
                                     </div>
-                                    <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] dark:bg-[#2997ff]/10 dark:hover:bg-[#2997ff] text-[#0066ff] dark:text-[#2997ff] hover:text-white dark:hover:text-[#0a0a0a] transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
+                                    <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] dark:bg-[#2997ff]/10 dark:hover:bg-[#2997ff] text-[#0066ff] dark:text-[#0066ff] hover:text-white dark:hover:text-[#0a0a0a] transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
                                         <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                     </button>
                                 <?php else: ?>
                                     <span class="text-[17px] font-normal text-[#0a0a0a] dark:text-white">Rs. <?php echo number_format($product['price']); ?></span>
-                                    <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] dark:bg-[#2997ff]/10 dark:hover:bg-[#2997ff] text-[#0066ff] dark:text-[#2997ff] hover:text-white dark:hover:text-[#0a0a0a] transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
+                                    <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] dark:bg-[#2997ff]/10 dark:hover:bg-[#2997ff] text-[#0066ff] dark:text-[#0066ff] hover:text-white dark:hover:text-[#0a0a0a] transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $product['id']; ?>'); event.stopPropagation();">
                                         <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                     </button>
                                 <?php endif; ?>
@@ -336,15 +336,15 @@ if (empty($testimonials_list)) {
             
             <!-- Right Side: Bio text -->
             <div class="space-y-6">
-                <span class="text-xs font-semibold uppercase tracking-widest text-[#2997ff]">About Dameosai</span>
-                <h2 class="font-display font-semibold text-3xl sm:text-4xl tracking-apple-tight text-white leading-[1.10]">
+                <span class="text-xs font-semibold uppercase tracking-widest text-[#0066ff]">About Dameosai</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[#0a0a0a] leading-[1.10]">
                     Formulated with Intent, Tested by Production.
                 </h2>
-                <p class="text-[#cccccc] leading-[1.47] font-normal text-[17px] tracking-apple-tight">
+                <p class="text-slate-600 leading-relaxed font-normal text-[17px]">
                     Founded by software architects <strong>Talha Abdullah Bangyal</strong>, <strong>Muhammad Uzair Ajmal</strong> and <strong>Akash Rasheed</strong>, Dameosai represents a standard of engineering that rejects sloppy code frameworks. Every SaaS template, API script, and custom deployment is crafted with premium design elements, strict security layers, and test suites.
                 </p>
                 <div class="pt-4">
-                    <a href="about" class="bg-[#0066ff] hover:bg-[#0071e3] text-white px-6 py-2.5 rounded-full font-semibold transition-colors text-xs active-scale">
+                    <a href="about" class="bg-[#0066ff] hover:bg-[#0052cc] text-white px-6 py-2.5 rounded-full font-semibold transition-colors text-xs active-scale shadow-sm">
                         Learn Our Story &rarr;
                     </a>
                 </div>
@@ -385,7 +385,7 @@ if (empty($testimonials_list)) {
                                 <span class="iconify text-sm" data-icon="ph:heart-bold"></span>
                             </button>
                             <?php if ($is_discounted): ?>
-                                <div class="absolute bottom-2 left-2 right-2 bg-indigo-600/90 backdrop-blur-xs text-white py-1.5 px-2.5 text-[9px] font-bold rounded-lg flex items-center justify-between tracking-wide shadow-sm z-10">
+                                <div class="absolute bottom-2 left-2 right-2 bg-[#0066ff] backdrop-blur-xs text-white py-1.5 px-2.5 text-[9px] font-bold rounded-lg flex items-center justify-between tracking-wide shadow-sm z-10">
                                     <span class="flex items-center gap-0.5"><span class="iconify text-[10px] text-yellow-300 animate-bounce" data-icon="solar:fire-bold"></span>Promo Offer</span>
                                     <span class="font-mono countdown-timer text-yellow-250 font-bold" data-endtime="<?php echo date('Y-m-d\TH:i:s', strtotime($product['discount_end_time'])); ?>">Loading...</span>
                                 </div>
@@ -430,18 +430,18 @@ if (empty($testimonials_list)) {
 <section data-aos="fade-up" class="py-24 bg-white text-[#0a0a0a] border-b border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center font-text">
         <div class="max-w-2xl mx-auto mb-16">
-            <span class="text-xs font-semibold uppercase tracking-widest text-[#2997ff]">Dameosai Standards</span>
-            <h2 class="font-display font-semibold text-3xl md:text-[40px] text-white tracking-apple-tight mt-2 leading-[1.10]">Why Tech Startups Trust Us</h2>
+            <span class="text-xs font-semibold uppercase tracking-widest text-[#0066ff]">Dameosai Standards</span>
+            <h2 class="font-display font-bold text-3xl md:text-[40px] text-[#0a0a0a] tracking-tight mt-2 leading-[1.10]">Why Tech Startups Trust Us</h2>
         </div>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <?php foreach ($features_list as $feat): ?>
-                <div class="p-6 border border-zinc-800 bg-[#272729] rounded-lg">
-                    <div class="w-10 h-10 bg-[#0066ff]/20 text-[#2997ff] rounded-full flex items-center justify-center text-lg mx-auto mb-4">
+                <div class="mm-bento-card p-6 text-center">
+                    <div class="w-11 h-11 bg-[#0066ff]/10 text-[#0066ff] rounded-2xl flex items-center justify-center text-xl mx-auto mb-4">
                         <span class="iconify" data-icon="<?php echo h($feat['icon']); ?>"></span>
                     </div>
-                    <h3 class="font-display font-semibold text-[17px] text-white mb-2"><?php echo h($feat['title']); ?></h3>
-                    <p class="text-[#cccccc] text-[14px] leading-[1.47] font-normal tracking-apple-tight">
+                    <h3 class="font-display font-semibold text-[17px] text-[#0a0a0a] mb-2"><?php echo h($feat['title']); ?></h3>
+                    <p class="text-slate-600 text-[14px] leading-relaxed font-normal">
                         <?php echo h($feat['description']); ?>
                     </p>
                 </div>
@@ -472,7 +472,7 @@ if (empty($testimonials_list)) {
                         <p class="text-[14px] text-slate-650 dark:text-slate-300 leading-[1.47] font-normal mb-4">
                             "<?php echo h($test['comment']); ?>"
                         </p>
-                        <div class="text-[#0066ff] dark:text-[#2997ff] text-xs flex gap-0.5">
+                        <div class="text-[#0066ff] dark:text-[#0066ff] text-xs flex gap-0.5">
                             <?php for ($i = 1; $i <= 5; $i++): ?>
                                 <?php if ($i <= intval($test['rating'])): ?>
                                     <span class="iconify" data-icon="solar:star-bold"></span>
@@ -498,7 +498,7 @@ if (empty($testimonials_list)) {
                         <p class="text-[14px] text-slate-650 dark:text-slate-300 leading-[1.47] font-normal mb-4">
                             "<?php echo h($test['comment']); ?>"
                         </p>
-                        <div class="text-[#0066ff] dark:text-[#2997ff] text-xs flex gap-0.5">
+                        <div class="text-[#0066ff] dark:text-[#0066ff] text-xs flex gap-0.5">
                             <?php for ($i = 1; $i <= 5; $i++): ?>
                                 <?php if ($i <= intval($test['rating'])): ?>
                                     <span class="iconify" data-icon="solar:star-bold"></span>
@@ -517,14 +517,14 @@ if (empty($testimonials_list)) {
 <!-- Call To Action Section (Dark - Tile 3) -->
 <section data-aos="fade-up" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 font-text">
     <div class="bg-[#252527] text-white rounded-lg p-12 md:p-20 text-center space-y-6 relative overflow-hidden border border-zinc-800 shadow-apple-product">
-        <span class="text-xs font-semibold uppercase tracking-widest text-[#2997ff]">Start Your Project</span>
+        <span class="text-xs font-semibold uppercase tracking-widest text-[#0066ff]">Start Your Project</span>
         <h2 class="font-display font-semibold text-3xl md:text-5xl tracking-apple-tight text-white leading-[1.10]">Ready to Deploy Clean Code?</h2>
         <p class="max-w-xl mx-auto text-[#cccccc] text-[17px] font-normal leading-[1.47] tracking-apple-tight">
             Get instant access to developer marketplace scripts or connect with our architectural consulting division to scale your codebase today.
         </p>
         <div class="flex flex-wrap justify-center gap-3 pt-4">
             <a href="projects" class="bg-white hover:bg-[#fafafc] text-zinc-900 font-semibold px-6 py-2.5 rounded-full text-xs active-scale">Browse Marketplace</a>
-            <a href="contact" class="bg-[#0066ff] hover:bg-[#0071e3] text-white font-semibold px-6 py-2.5 rounded-full text-xs active-scale">Contact Us</a>
+            <a href="contact" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-6 py-2.5 rounded-full text-xs active-scale">Contact Us</a>
         </div>
     </div>
 </section>
@@ -538,7 +538,7 @@ if (empty($testimonials_list)) {
         </p>
         <form id="newsletter-form" action="subscribe" method="POST" class="flex gap-2 pt-2">
             <input type="email" name="email" class="flex-grow px-4 py-2.5 rounded-full bg-white border border-slate-200/80 text-sm outline-none text-[#0a0a0a] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter your email" required>
-            <button type="submit" class="bg-[#0066ff] hover:bg-[#0071e3] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition-all active-scale">Subscribe</button>
+            <button type="submit" class="bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition-all active-scale">Subscribe</button>
         </form>
     </div>
 </section>
