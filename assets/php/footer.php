@@ -144,7 +144,7 @@ if (!isset($base_url)) {
             <p>Owned by <a href="https://entracloud.net/" class="hover:text-[#0066cc] transition-colors">entracloud</a></p>
         </div>
         <div class="mt-10 pt-6 overflow-hidden text-center">
-            <div class="mm-wordmark text-slate-900/90 dark:text-white/90 tracking-tighter">Dameosai</div>
+            <div class="mm-wordmark bg-gradient-to-b from-slate-900/20 via-slate-900/10 to-transparent dark:from-white/15 dark:via-white/5 dark:to-transparent bg-clip-text text-transparent tracking-tighter">Dameosai</div>
         </div>
     </div>
 </footer>
@@ -415,9 +415,18 @@ if (!isset($base_url)) {
 </script>
 <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 <script>
-  if (typeof AOS !== 'undefined') {
-    AOS.init({ duration: 700, once: true, offset: 60, easing: 'ease-out-cubic' });
-  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof AOS !== 'undefined') {
+      AOS.init({ duration: 700, once: true, offset: 40, easing: 'ease-out-cubic' });
+    }
+  });
+  window.addEventListener('load', function () {
+    if (typeof AOS !== 'undefined') {
+      setTimeout(function () {
+        AOS.refreshHard();
+      }, 350);
+    }
+  });
 </script>
 </body>
 
