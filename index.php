@@ -222,7 +222,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Featured Projects Section (Parchment) -->
-<section class="py-12 bg-[#f5f5f7] border-b border-[#e0e0e0]">
+<section data-aos="fade-up" class="py-12 bg-[#f5f5f7] border-b border-[#e0e0e0]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Marketplace Selections</span>
@@ -295,7 +295,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Technologies Showcase Section -->
-<section class="py-12 bg-white border-b border-[#e0e0e0] overflow-hidden">
+<section data-aos="fade-up" class="py-12 bg-white border-b border-[#e0e0e0] overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <p class="text-center text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] mb-8 font-display">Our Core Technology Stack</p>
         <div class="marquee-container">
@@ -322,7 +322,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- About Preview Section (Dark - Tile 1) -->
-<section class="py-12 bg-[#272729] text-white">
+<section data-aos="fade-up" class="py-12 bg-[#272729] text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <!-- Left Side: Visual Story representation -->
@@ -354,7 +354,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Best Sellers Section (Light) -->
-<section class="py-12 bg-white border-b border-[#e0e0e0]">
+<section data-aos="fade-up" class="py-12 bg-white border-b border-[#e0e0e0]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Popular choices</span>
@@ -427,7 +427,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Why Choose Us Section (Dark - Tile 2) -->
-<section class="py-24 bg-[#2a2a2c] text-white border-b border-zinc-800">
+<section data-aos="fade-up" class="py-24 bg-[#2a2a2c] text-white border-b border-zinc-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center font-text">
         <div class="max-w-2xl mx-auto mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#2997ff]">Dameosai Standards</span>
@@ -451,7 +451,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Testimonials Section (Parchment) -->
-<section class="py-24 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-b border-[#e0e0e0] dark:border-[#333333] overflow-hidden">
+<section data-aos="fade-up" class="py-24 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-b border-[#e0e0e0] dark:border-[#333333] overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div class="max-w-2xl mx-auto mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Client reviews</span>
@@ -515,7 +515,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Call To Action Section (Dark - Tile 3) -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 font-text">
+<section data-aos="fade-up" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 font-text">
     <div class="bg-[#252527] text-white rounded-lg p-12 md:p-20 text-center space-y-6 relative overflow-hidden border border-zinc-800 shadow-apple-product">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#2997ff]">Start Your Project</span>
         <h2 class="font-display font-semibold text-3xl md:text-5xl tracking-apple-tight text-white leading-[1.10]">Ready to Deploy Clean Code?</h2>
@@ -530,7 +530,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Newsletter Signup (Parchment Tile) -->
-<section class="py-16 bg-[#f5f5f7] text-center border-t border-[#e0e0e0]">
+<section data-aos="fade-up" class="py-16 bg-[#f5f5f7] text-center border-t border-[#e0e0e0]">
     <div class="max-w-md mx-auto px-4 space-y-4 font-text">
         <h4 class="font-display font-semibold text-lg text-[#1d1d1f]">Subscribe to Code Drops</h4>
         <p class="text-[#7a7a7a] text-[14px] font-normal leading-[1.47]">
