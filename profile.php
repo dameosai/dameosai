@@ -140,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             
             <!-- Sidebar Navigation Links for Profile/Settings -->
-            <div class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
+            <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
                 <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-600/10">
                     <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
                 </a>
@@ -156,12 +156,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
                 
                 <!-- Left Panel: Avatar update -->
-                <div class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl text-center space-y-4">
+                <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl text-center space-y-4">
                     <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-500/20 shadow-inner">
-                        <?php if ($current_user['profile_image']): ?>
+                        <?php if (!empty($current_user['profile_image'])): ?>
                             <img src="<?php echo h($current_user['profile_image']); ?>" class="w-full h-full object-cover" alt="Avatar">
                         <?php else: ?>
-                            <img src="assets/images/default_avatar.png" class="w-full h-full object-cover" alt="Avatar">
+                            <div class="w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl">
+                                <span class="iconify" data-icon="solar:user-circle-bold"></span>
+                            </div>
                         <?php endif; ?>
                     </div>
                     <div>

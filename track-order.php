@@ -65,7 +65,7 @@ try {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             
             <!-- Profile/Settings Navigation Sidebar (Identical to profile.php) -->
-            <div class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
+            <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
                 <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                     <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
                 </a>
@@ -86,7 +86,7 @@ try {
 
                 <?php if ($order): ?>
                     <!-- CASE 1: DISPLAY SPECIFIC ORDER STATUS TRACKER -->
-                    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 shadow-sm">
                         
                         <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-100">
                             <div>
@@ -251,7 +251,7 @@ try {
                     </div>
                 <?php else: ?>
                     <!-- CASE 2: LIST OF ALL ORDERS & TRACK FINDER FORM -->
-                    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 shadow-sm">
                         <div class="border-b border-slate-100 pb-3">
                             <h3 class="font-heading font-extrabold text-lg text-slate-900">Track Order</h3>
                             <p class="text-xs text-slate-450 mt-1 font-light">Enter your unique order number below to check its validation status.</p>
@@ -265,7 +265,7 @@ try {
                     </div>
 
                     <!-- User's Recent Orders List -->
-                    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 shadow-sm">
                         <div class="border-b border-slate-100 pb-3">
                             <h3 class="font-heading font-bold text-base text-slate-900">Order History</h3>
                             <p class="text-xs text-slate-450 font-light mt-0.5">List of all orders placed through your developer account.</p>

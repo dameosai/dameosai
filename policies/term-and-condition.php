@@ -17,7 +17,7 @@ include '../assets/php/header.php';
 <!-- Content Block -->
 <section data-aos="fade-up" class="py-16 bg-white">
     <div class="max-w-4xl mx-auto px-4">
-        <div class="bg-white border border-slate-200/50 p-8 sm:p-12 rounded-3xl space-y-8 leading-relaxed font-light text-slate-600">
+        <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-8 sm:p-12 rounded-3xl space-y-8 leading-relaxed font-light text-slate-600">
             
             <div class="space-y-3">
                 <h3 class="font-heading font-bold text-xl text-slate-900">1. Introduction</h3>

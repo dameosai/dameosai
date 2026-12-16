@@ -269,7 +269,7 @@ include 'assets/php/header.php';
             </div>
         <?php else: ?>              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <?php foreach ($programs as $program): ?>
-                    <div class="bg-white border border-[#e0e0e0] rounded-[18px] overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between group shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] rounded-[18px] overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between group shadow-sm">
                         
                         <!-- Program Image Banner -->
                         <div class="relative h-56 bg-[#f5f5f7] overflow-hidden border-b border-[#e0e0e0]">
@@ -383,7 +383,7 @@ include 'assets/php/header.php';
 
 <!-- Application submission Popup modal dialog (2-Step verification) -->
 <div id="apply-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 font-text">
-    <div class="bg-white border border-[#e0e0e0] p-8 rounded-[18px] max-w-lg w-full relative shadow-apple-product flex flex-col max-h-[90vh]">
+    <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] p-8 rounded-[18px] max-w-lg w-full relative shadow-apple-product flex flex-col max-h-[90vh]">
         
         <!-- Close button icon -->
         <button onclick="closeApplyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#7a7a7a] cursor-pointer z-10">

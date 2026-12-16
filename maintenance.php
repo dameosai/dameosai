@@ -33,11 +33,11 @@ try {
 }
 
 // Fetch favicon from settings
-$favicon_path = 'assets/logo/favicon.png';
+$favicon_path = '';
 try {
     $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
     $fav_stmt->execute();
-    $favicon_path = $fav_stmt->fetchColumn() ?: 'assets/logo/favicon.png';
+    $favicon_path = $fav_stmt->fetchColumn() ?: '';
 } catch (PDOException $e) {
     // Fail silently
 }
@@ -95,11 +95,15 @@ try {
             animation: float 4s ease-in-out infinite;
         }
     </style>
+    <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <style>html,body{font-family:'Sreda','Roboto Slab','Inter',sans-serif;}</style>
 </head>
 <body class="text-white font-sans min-h-screen flex flex-col items-center justify-between p-6">
     <!-- Top Bar -->
     <header class="w-full max-w-7xl mx-auto flex items-center justify-between py-4">
-        <div class="flex items-center gap-1.5 font-display text-[14px] font-semibold tracking-tight">
+        <div data-aos="fade-up" class="flex items-center gap-1.5 font-display text-[14px] font-semibold tracking-tight">
             <span class="bg-gradient-to-r from-[#0066cc] to-[#2997ff] text-transparent bg-clip-text">DAMEOSAI</span>
             <span class="text-[9px] font-bold px-1.5 py-0.2 bg-zinc-800 text-zinc-300 rounded-md border border-zinc-700">DEV</span>
         </div>
@@ -162,5 +166,8 @@ try {
             </a>
         </div>
     </footer>
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+</script>
 </body>
 </html>

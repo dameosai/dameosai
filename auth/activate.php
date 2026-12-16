@@ -76,11 +76,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_activation'])
 }
 
 // Fetch favicon from settings
-$favicon_path = 'assets/logo/favicon.png';
+$favicon_path = '';
 try {
     $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
     $fav_stmt->execute();
-    $favicon_path = $fav_stmt->fetchColumn() ?: 'assets/logo/favicon.png';
+    $favicon_path = $fav_stmt->fetchColumn() ?: '';
 } catch (PDOException $e) {
     // Fail silently
 }
@@ -113,11 +113,15 @@ try {
     </script>
     <link rel="stylesheet" href="../assets/css/style.css" />
     <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <style>html,body{font-family:'Sreda','Roboto Slab','Inter',sans-serif;}</style>
 </head>
 <body class="bg-gray-950 text-gray-100 font-sans min-h-screen flex items-center justify-center p-4">
 
     <!-- Activation Container Card -->
-    <div class="max-w-xl w-full mx-auto bg-gray-900 rounded-xl overflow-hidden shadow-2xl border border-gray-800 animate-fade-in">
+    <div data-aos="fade-up" class="max-w-xl w-full mx-auto bg-gray-900 rounded-xl overflow-hidden shadow-2xl border border-gray-800 animate-fade-in">
         
         <!-- Header status alert -->
         <?php if (!empty($error_message)): ?>
@@ -213,5 +217,8 @@ try {
         </form>
     </div>
 
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+</script>
 </body>
 </html>

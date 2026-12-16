@@ -360,7 +360,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
             </div>
 
             <!-- Right: Support forms tab block -->
-            <div class="bg-white border border-[#e0e0e0] p-8 sm:p-10 rounded-[18px] shadow-sm space-y-6 text-left">
+            <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] p-8 sm:p-10 rounded-[18px] shadow-sm space-y-6 text-left">
                 
                 <!-- Tab Headers -->
                 <div class="flex border-b border-[#e0e0e0]">
@@ -396,7 +396,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                             </div>
                             
                             <!-- Monospace Tracker Box -->
-                            <div class="bg-[#fafafc] border border-[#e0e0e0] rounded-xl p-4 flex items-center justify-between gap-4 max-w-xs mx-auto">
+                            <div data-aos="fade-up" class="bg-[#fafafc] border border-[#e0e0e0] rounded-xl p-4 flex items-center justify-between gap-4 max-w-xs mx-auto">
                                 <span id="support-ticket-id" class="font-mono font-bold text-lg text-[#0066cc] select-all"><?php echo h($success_ticket_id); ?></span>
                                 <button onclick="copyTicketId()" type="button" class="text-slate-400 hover:text-slate-650 transition-colors p-1 cursor-pointer" title="Copy Ticket ID">
                                     <span id="copy-icon" class="iconify text-lg" data-icon="solar:copy-bold"></span>
@@ -464,9 +464,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                                 <p class="text-[9px] text-slate-400">JPG, JPEG, PNG (Max 2MB per image, up to 5 images total)</p>
                             </div>
 
-                            <div class="py-1 flex justify-center">
-                                <div class="g-recaptcha" data-sitekey="<?php echo $_ENV['RECAPTCHA_SITE_KEY'] ?? '6LerPzAtAAAAAD_-iLk1Ntbvwf3xnXMES8sJseFr'; ?>"></div>
-                            </div>
+                            <?php if (is_recaptcha_enabled('support') && !empty(get_recaptcha_site_key())): ?><div class="py-1 flex justify-center"><div class="g-recaptcha" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div></div><?php endif; ?>
 
                             <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold w-full py-3.5 rounded-full transition-all active-scale mt-1 text-sm cursor-pointer shadow-sm">File Support Ticket</button>
                         </form>
@@ -580,7 +578,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                                                 <?php endif; ?>
                                             <?php endforeach; ?>
                                         <?php else: ?>
-                                            <div class="bg-slate-50 border border-slate-150 text-[#7a7a7a] rounded-xl p-3 leading-relaxed italic text-xs">
+                                            <div data-aos="fade-up" class="bg-slate-50 border border-slate-150 text-[#7a7a7a] rounded-xl p-3 leading-relaxed italic text-xs">
                                                 Our support team has not responds to this ticket yet. You can append details using the form below.
                                             </div>
                                         <?php endif; ?>

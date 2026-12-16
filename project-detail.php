@@ -173,7 +173,7 @@ include __DIR__ . '/assets/php/header.php';
 <!-- Main Details Layout Section -->
 <section data-aos="fade-up" class="py-16 bg-white font-text min-h-[60vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div data-aos="fade-up" class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             
             <!-- Left Column: Image Slider -->
             <div class="lg:col-span-7 space-y-4">

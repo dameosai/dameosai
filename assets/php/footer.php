@@ -17,10 +17,12 @@ if (!isset($base_url)) {
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8">
             <!-- Branding -->
             <div class="space-y-4">
-                <h3 class="text-[#1d1d1f] font-display font-semibold text-lg tracking-wider">DAMEOSAI</h3>
-                <p class="text-[14px] leading-relaxed text-[#7a7a7a]">
-                    <?php echo h($global_settings['site_footer_description'] ?? 'A premium software house and digital services marketplace. We design and deliver custom web platforms, mobile apps, and SaaS templates engineered for speed and scale.'); ?>
+                <h3 class="text-[#0a0a0a] font-display font-semibold text-lg tracking-wider"><?php echo h($site_name ?? 'DAMEOSAI'); ?></h3>
+                <?php if (!empty($global_settings['site_footer_description'])): ?>
+                <p class="text-[14px] leading-relaxed text-slate-500">
+                    <?php echo h($global_settings['site_footer_description']); ?>
                 </p>
+                <?php endif; ?>
                 <?php
                 $socials = [];
                 if (isset($pdo)) {
@@ -29,16 +31,6 @@ if (!isset($base_url)) {
                     } catch (PDOException $e) {
                         // Fail silently
                     }
-                }
-                if (empty($socials)) {
-                    $socials = [
-                        ['name' => 'Github', 'icon' => 'akar-icons:github-fill', 'url' => 'https://github.com'],
-                        ['name' => 'LinkedIn', 'icon' => 'akar-icons:linkedin-box-fill', 'url' => 'https://linkedin.com'],
-                        ['name' => 'Twitter', 'icon' => 'ri:twitter-x-fill', 'url' => 'https://twitter.com'],
-                        ['name' => 'Facebook', 'icon' => 'akar-icons:facebook-fill', 'url' => 'https://facebook.com'],
-                        ['name' => 'Instagram', 'icon' => 'akar-icons:instagram-fill', 'url' => 'https://instagram.com'],
-                        ['name' => 'YouTube', 'icon' => 'akar-icons:youtube-fill', 'url' => 'https://youtube.com']
-                    ];
                 }
                 ?>
                 <div class="flex flex-wrap gap-4 text-zinc-400">

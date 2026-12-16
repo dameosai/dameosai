@@ -290,7 +290,7 @@ if ($current_user) {
                     </div>
                     
                     <!-- Summary Side Box -->
-                    <div class="bg-slate-50 border border-slate-200/50 rounded-2xl p-6 space-y-6">
+                    <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 rounded-2xl p-6 space-y-6">
                         <h3 class="font-heading font-bold text-lg text-slate-900">Order Summary</h3>
                         
                         <div class="space-y-3.5 text-sm">
@@ -463,7 +463,7 @@ if ($current_user) {
                             </div>
                         </div>
                         
-                        <div class="bg-slate-50 border border-slate-200/50 rounded-2xl p-6 space-y-6">
+                        <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 rounded-2xl p-6 space-y-6">
                             <h3 class="font-heading font-bold text-lg text-slate-900">Order Summary</h3>
                             <div class="space-y-3.5 text-sm">
                                 <div class="flex justify-between text-slate-550">
@@ -510,7 +510,7 @@ if ($current_user) {
 
 <!-- Empty Cart Confirmation Modal -->
 <div id="empty-cart-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999] items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <!-- Close icon button -->
         <button type="button" onclick="closeEmptyCartModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="material-symbols:close"></span>

@@ -57,10 +57,12 @@ try {
     $settings = [];
 }
 
-$contact_email = $settings['contact_email'] ?? 'info@dameosai.com';
-$contact_phone = $settings['contact_phone'] ?? '+92 370 0643983';
-$contact_address = $settings['contact_address'] ?? 'Small Industrial Estate DHA, Lahore, Pakistan';
+$contact_email = $settings['contact_email'] ?? '';
+$contact_phone = $settings['contact_phone'] ?? '';
+$contact_address = $settings['contact_address'] ?? '';
 $map_embed_link = $settings['map_embed_link'] ?? '';
+$contact_socials = [];
+try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_order ASC, id ASC")->fetchAll(); } catch (PDOException $e) {}
 ?>
 
 <!-- Contact Split Section (Reference Layout + Dameosai Logo Colors) -->
@@ -131,46 +133,7 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
                         </div>
                     </div>
 
-                    <div>
-                        <h3 class="font-display font-semibold text-xl text-white mb-3">Follow</h3>
-                        <div class="flex items-center gap-3">
-                            <a href="https://x.com/dameosai" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="X">
-                                <span class="iconify text-base" data-icon="ri:twitter-x-fill"></span>
-                            </a>
-                            <a href="https://instagram.com/dameosai" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="Instagram">
-                                <span class="iconify text-base" data-icon="ri:instagram-line"></span>
-                            </a>
-                            <a href="https://linkedin.com/company/dameosai" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="LinkedIn">
-                                <span class="iconify text-base" data-icon="ri:linkedin-fill"></span>
-                            </a>
-                            <a href="https://facebook.com/dameosai" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="Facebook">
-                                <span class="iconify text-base" data-icon="ri:facebook-fill"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-<!-- Full-Width Map Section -->
-<section data-aos="fade-up" class="w-full h-[380px] bg-slate-100 border-t border-slate-200/70 relative overflow-hidden" data-aos="fade-up">
-    <?php if (!empty($map_embed_link)): ?>
-        <iframe src="<?php echo h($map_embed_link); ?>" class="w-full h-full border-0 grayscale-[20%]" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    <?php else: ?>
-        <div class="w-full h-full flex items-center justify-center text-center px-4 relative">
-            <div class="absolute inset-0 bg-cover bg-center opacity-25" style="background-image: url('assets/images/map_placeholder.png');"></div>
-            <div class="relative z-10 flex flex-col items-center gap-2">
-                <span class="w-12 h-12 rounded-full bg-[#0066ff]/15 text-[#0066ff] flex items-center justify-center">
-                    <span class="w-4 h-4 rounded-full bg-[#0066ff] ring-4 ring-[#0066ff]/30"></span>
-                </span>
-                <p class="font-display font-semibold text-sm text-[#0a0a0a]"><?php echo h($contact_address); ?></p>
-            </div>
-        </div>
-    <?php endif; ?>
-</section>
+                    <?php if (!empty($contact_socials)): ?><div><h3 class="font-display font-semibold text-xl text-white mb-3">Follow</h3><div class="flex flex-wrap items-center gap-3"><?php foreach ($contact_socials as $soc): ?><a href="<?php echo h($soc['url']); ?>" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="<?php echo h($soc['name']); ?>"><span class="iconify text-base" data-icon="<?php echo h($soc['icon']); ?>"></span></a><?php endforeach; ?></div></div><?php endif; ?></div></div></div></div></section><?php if (!empty($map_embed_link)): ?><section data-aos="fade-up" class="w-full h-[380px] bg-slate-100 border-t border-slate-200/70 relative overflow-hidden"><iframe src="<?php echo h($map_embed_link); ?>" class="w-full h-full border-0 grayscale-[20%]" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></section><?php endif; ?>
 
 
 

@@ -251,7 +251,7 @@ if (isset($pdo)) {
         <div class="flex flex-col lg:flex-row gap-8">
             
             <!-- Side Panel Filter Options -->
-            <aside class="w-full lg:w-64 bg-[#fafafc] border border-[#e0e0e0] p-6 rounded-[18px] h-fit space-y-6 hidden md:block shrink-0" id="catalog-sidebar">
+            <aside data-aos="fade-up" class="w-full lg:w-64 bg-[#fafafc] border border-[#e0e0e0] p-6 rounded-[18px] h-fit space-y-6 hidden md:block shrink-0" id="catalog-sidebar">
                 <!-- Close Button (for Mobile screen floaters) -->
                 <div class="flex justify-between items-center md:hidden mb-4">
                     <h3 class="font-display font-semibold text-base text-[#1d1d1f]">Filters</h3>
@@ -342,7 +342,7 @@ if (isset($pdo)) {
                             }
                         }
                     ?>
-                        <div class="bg-white border border-[#e0e0e0] rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 transition-all duration-300 shadow-sm" data-id="<?php echo $item['id']; ?>">
+                        <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 transition-all duration-300 shadow-sm" data-id="<?php echo $item['id']; ?>">
                             <div class="relative aspect-square bg-[#f5f5f7] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'">
                                 <img src="<?php echo $base_url . h($item['image']); ?>" alt="<?php echo h($item['title']); ?>" class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-500 shadow-apple-product rounded-[12px]">
                                 <div class="absolute top-2 left-2 flex flex-col gap-1">

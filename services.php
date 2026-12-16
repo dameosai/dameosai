@@ -80,7 +80,7 @@ include 'assets/php/header.php';
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             
             <?php foreach ($custom_services_list as $service): ?>
-                <div class="bg-white border border-[#e0e0e0] p-8 rounded-lg space-y-6 flex flex-col justify-between transition-all duration-300 group shadow-sm hover:shadow-md">
+                <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] p-8 rounded-lg space-y-6 flex flex-col justify-between transition-all duration-300 group shadow-sm hover:shadow-md">
                     <div class="space-y-4">
                         <span class="w-12 h-12 rounded-full bg-[#fafafc] border border-[#f0f0f0] text-[#0066cc] flex items-center justify-center text-xl shrink-0 group-hover:bg-[#0066cc] group-hover:text-white transition-colors">
                             <span class="iconify" data-icon="<?php echo h($service['icon']); ?>"></span>
@@ -113,7 +113,7 @@ include 'assets/php/header.php';
 
 <!-- Quote Request Modal -->
 <div id="quote-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-[#e0e0e0] p-6 sm:p-8 rounded-lg max-w-lg w-full relative shadow-2xl flex flex-col max-h-[90vh] font-text">
+    <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] p-6 sm:p-8 rounded-lg max-w-lg w-full relative shadow-2xl flex flex-col max-h-[90vh] font-text">
         <button onclick="closeQuoteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer z-10">
             <span class="iconify text-xl" data-icon="material-symbols:close"></span>
         </button>

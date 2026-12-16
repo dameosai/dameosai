@@ -301,7 +301,7 @@ include 'assets/php/header.php';
                 <?php endif; ?>
 
                 <!-- Block 1: Account / User Details -->
-                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm">
                     <h3 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="iconify text-indigo-600 text-lg" data-icon="solar:user-bold"></span> 1. Buyer Account Details
                     </h3>
@@ -318,7 +318,7 @@ include 'assets/php/header.php';
                 </div>
 
                 <!-- Block 2: Company Bank Details / Payment Method -->
-                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm">
                     <h3 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="iconify text-indigo-600 text-lg" data-icon="solar:card-transfer-bold"></span> 2. Choose Payment Method
                     </h3>
@@ -355,7 +355,7 @@ include 'assets/php/header.php';
                 </div>
 
                 <!-- Block 3: Addresses Details -->
-                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-6 shadow-sm">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-6 shadow-sm">
                     <div class="flex justify-between items-center border-b border-slate-100 pb-3">
                         <h3 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2">
                             <span class="iconify text-indigo-600 text-lg" data-icon="solar:map-point-bold"></span> 3. Delivery / Billing Address
@@ -445,7 +445,7 @@ include 'assets/php/header.php';
                 </div>
 
                 <!-- Block 4: Payment Verification / Details -->
-                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm" id="checkout-block-4">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm" id="checkout-block-4">
                     <!-- Title for Bank Transfer -->
                     <div id="block-4-bank-title" class="flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="iconify text-indigo-600 text-lg" data-icon="solar:camera-bold"></span> 
@@ -510,7 +510,7 @@ include 'assets/php/header.php';
             <div class="space-y-6">
                 
                 <!-- Summary Card -->
-                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-6 shadow-sm">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-6 shadow-sm">
                     <h3 class="font-heading font-bold text-lg text-slate-900">Checkout Summary</h3>
                     
                     <!-- Items list -->

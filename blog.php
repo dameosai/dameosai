@@ -165,10 +165,10 @@ try {
                 <?php if (count($posts) > 0): ?>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
                         <?php foreach ($posts as $post): ?>
-                            <article class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group">
+                            <article data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group">
                                 <?php if (!empty($post['image'])): ?>
                                     <div class="aspect-video w-full overflow-hidden bg-slate-50 relative">
-                                        <img src="<?php echo h($base_url . $post['image']); ?>" alt="<?php echo h($post['title']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" onerror="this.src='https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80'">
+                                        <img src="<?php echo h($base_url . $post['image']); ?>" alt="<?php echo h($post['title']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" onerror="this.style.display='none'">
                                         <?php if (!empty($post['category_name'])): ?>
                                             <a href="?category=<?php echo h($post['category_slug']); ?>" class="absolute bottom-3 left-3 bg-[#0066cc] text-white text-[9px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-sm hover:bg-[#0071e3] transition-colors">
                                                 <?php echo h($post['category_name']); ?>
@@ -232,10 +232,10 @@ try {
             </div>
             
             <!-- Right Side: Sidebar -->
-            <aside class="lg:col-span-4 space-y-10">
+            <aside data-aos="fade-up" class="lg:col-span-4 space-y-10">
                 
                 <!-- Categories Widget -->
-                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
                     <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Categories</h3>
                     <ul class="space-y-2.5">
                         <?php foreach ($categories as $cat): ?>
@@ -250,7 +250,7 @@ try {
                 </div>
                 
                 <!-- Recent Publications -->
-                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
                     <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Recent Posts</h3>
                     <ul class="space-y-3.5">
                         <?php foreach ($recent_posts as $recent): ?>
@@ -265,7 +265,7 @@ try {
                 </div>
                 
                 <!-- Tags Cloud -->
-                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
                     <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Popular Tags</h3>
                     <div class="flex flex-wrap gap-2">
                         <?php foreach ($tags as $tg): ?>

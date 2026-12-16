@@ -80,7 +80,7 @@ try {
                             
                             <!-- Highlights Grid -->
                             <?php if (!empty($parent['highlights'])): ?>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#e0e0e0]">
+                                <div data-aos="fade-up" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#e0e0e0]">
                                     <?php 
                                     $highlights_arr = explode(',', $parent['highlights']);
                                     foreach ($highlights_arr as $hl): 
@@ -123,9 +123,9 @@ try {
                     <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-mono">Structure Tier 2</span>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div data-aos="fade-up" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <?php foreach ($sister_companies as $sister): ?>
-                        <div class="bg-white rounded-[24px] border border-[#e0e0e0] p-6 sm:p-8 flex flex-col justify-between shadow-sm hover:shadow-apple-product hover:-translate-y-0.5 transition-all duration-300">
+                        <div data-aos="fade-up" class="bg-white rounded-[24px] border border-[#e0e0e0] p-6 sm:p-8 flex flex-col justify-between shadow-sm hover:shadow-apple-product hover:-translate-y-0.5 transition-all duration-300">
                             <div class="space-y-5">
                                 <!-- Top branding row -->
                                 <div class="flex justify-between items-start gap-4">
@@ -196,9 +196,9 @@ try {
                     <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-mono">Structure Tier 3</span>
                 </div>
                 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div data-aos="fade-up" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     <?php foreach ($child_companies as $child): ?>
-                        <div class="bg-[#fafafc] rounded-[20px] border border-[#e0e0e0] p-6 flex flex-col justify-between shadow-sm hover:shadow-apple-product transition-all duration-300">
+                        <div data-aos="fade-up" class="bg-[#fafafc] rounded-[20px] border border-[#e0e0e0] p-6 flex flex-col justify-between shadow-sm hover:shadow-apple-product transition-all duration-300">
                             <div class="space-y-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-12 h-12 bg-white border border-[#e0e0e0] rounded-lg flex items-center justify-center p-1.5 overflow-hidden shrink-0 shadow-sm">

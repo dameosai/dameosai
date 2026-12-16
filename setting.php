@@ -250,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             
             <!-- Sidebar Navigation Links for Profile/Settings -->
-            <div class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
+            <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
                 <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                     <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
                 </a>
@@ -274,7 +274,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Notifications Toggles -->
                 <?php if ($tab === 'notifications'): ?>
-                <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 animate-fade-in">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 animate-fade-in">
                     <h3 class="font-heading font-bold text-lg text-slate-900">Notification Preferences</h3>
                     <form method="POST" action="" class="space-y-4">
                         <input type="hidden" name="update_prefs" value="1">
@@ -305,7 +305,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Form 2: Password Changer -->
                 <?php if ($tab === 'password'): ?>
-                <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 animate-fade-in">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 animate-fade-in">
                     <h3 class="font-heading font-bold text-lg text-slate-900">Change Password</h3>
                     <form method="POST" action="" class="space-y-4">
                         <input type="hidden" name="change_password" value="1">
@@ -342,7 +342,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Active Devices Tab Panel -->
                 <?php if ($tab === 'devices'): ?>
-                <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
                     <div>
                         <h3 class="font-heading font-bold text-lg text-slate-900">Active Sessions</h3>
                         <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Here is a list of browsers and devices that have logged in to your account. You can log out / revoke individual active sessions.</p>
@@ -393,7 +393,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Two-Step Verification Tab Panel -->
                 <?php if ($tab === 'twofactor'): ?>
-                <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
                     <div>
                         <h3 class="font-heading font-bold text-lg text-slate-900">Two-Step Verification (MFA)</h3>
                         <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Protect your account from unauthorized entry by adding an additional layer of verification on login.</p>

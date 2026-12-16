@@ -88,7 +88,7 @@ include 'assets/php/header.php';
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
                 
                 <!-- Left: Post Content -->
-                <article class="lg:col-span-8 space-y-8">
+                <article data-aos="fade-up" class="lg:col-span-8 space-y-8">
                     
                     <!-- Back navigation link -->
                     <a href="blog" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0066cc] transition-colors uppercase tracking-wider">
@@ -182,10 +182,10 @@ include 'assets/php/header.php';
                 </article>
                 
                 <!-- Right: Sidebar -->
-                <aside class="lg:col-span-4 space-y-10">
+                <aside data-aos="fade-up" class="lg:col-span-4 space-y-10">
                     
                     <!-- Categories Widget -->
-                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
                         <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Categories</h3>
                         <ul class="space-y-2.5">
                             <?php foreach ($categories as $cat): ?>
@@ -201,7 +201,7 @@ include 'assets/php/header.php';
                     
                     <!-- Recent Publications -->
                     <?php if (count($recent_posts) > 0): ?>
-                        <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                        <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
                             <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Recent Posts</h3>
                             <ul class="space-y-3.5">
                                 <?php foreach ($recent_posts as $recent): ?>
@@ -218,7 +218,7 @@ include 'assets/php/header.php';
 
                     <!-- Follow Us dynamic widget (links added from admin settings page) -->
                     <?php if (!empty($social_links)): ?>
-                        <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4 animate-fade-in">
+                        <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4 animate-fade-in">
                             <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Follow Dameosai</h3>
                             <div class="flex flex-wrap gap-3">
                                 <?php foreach ($social_links as $s): ?>

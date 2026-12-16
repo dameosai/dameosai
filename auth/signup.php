@@ -122,11 +122,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Fetch favicon from settings
-$favicon_path = 'assets/logo/favicon.png';
+$favicon_path = '';
 try {
     $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
     $fav_stmt->execute();
-    $favicon_path = $fav_stmt->fetchColumn() ?: 'assets/logo/favicon.png';
+    $favicon_path = $fav_stmt->fetchColumn() ?: '';
 } catch (PDOException $e) {
     // Fail silently
 }
@@ -170,10 +170,14 @@ try {
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <?php endif; ?>
     <title>Create Account - Dameosai</title>
+    <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <style>html,body{font-family:'Sreda','Roboto Slab','Inter',sans-serif;}</style>
 </head>
 <body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
     
-    <div class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div data-aos="fade-up" class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <!-- Signup Card -->
         <div class="w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
             
@@ -344,5 +348,8 @@ try {
         }
     </script>
     <script src="../assets/js/auth.js"></script>
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+</script>
 </body>
 </html>

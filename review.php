@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $authorized) {
 <!-- Form Section -->
 <section data-aos="fade-up" class="py-20 bg-white font-text">
     <div class="max-w-2xl mx-auto px-4">
-        <div class="bg-white border border-[#e0e0e0] rounded-[24px] p-8 sm:p-12 shadow-sm relative overflow-hidden">
+        <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] rounded-[24px] p-8 sm:p-12 shadow-sm relative overflow-hidden">
             <!-- Decorative blur glow -->
             <div class="absolute -top-16 -left-16 w-32 h-32 bg-blue-600/5 rounded-full blur-2xl pointer-events-none"></div>
 

@@ -45,7 +45,7 @@ $seo_title = "";
 $seo_keywords = "laravel, react, flutter, mobile apps";
 $seo_description = "Modern software engineering and premium digital products store.";
 $seo_robots = "index, follow";
-$favicon_path = "assets/logo/favicon.png";
+$favicon_path = "";
 $site_name = "Dameosai";
 
 try {
@@ -54,7 +54,7 @@ try {
     $settings_hash = $settings_stmt->fetchAll(PDO::FETCH_KEY_PAIR);
     
     $site_name = $settings_hash['site_name'] ?? 'Dameosai';
-    $favicon_path = $settings_hash['favicon_path'] ?? 'assets/logo/favicon.png';
+    $favicon_path = $settings_hash['favicon_path'] ?? '';
     $logo_path = $settings_hash['logo_path'] ?? '';
 
     // 2. Fetch page meta
@@ -274,10 +274,10 @@ try {
                 <div class="account-dropdown-wrapper relative inline-block">
                     <?php if ($current_user): ?>
                         <button class="account-avatar-btn flex items-center justify-center rounded-full hover:ring-1 hover:ring-[#0066cc] transition-all focus:outline-none" id="account-dropdown-btn">
-                            <?php if ($current_user['profile_image']): ?>
-                                <img src="<?php echo $base_url . $current_user['profile_image']; ?>" class="w-6 h-6 rounded-full object-cover" alt="Profile">
+                            <?php if (!empty($current_user['profile_image'])): ?>
+                                <img src="<?php echo $base_url . h($current_user['profile_image']); ?>" class="w-6 h-6 rounded-full object-cover" alt="Profile">
                             <?php else: ?>
-                                <img src="<?php echo $base_url; ?>assets/images/default_avatar.png" class="w-6 h-6 rounded-full object-cover" alt="Profile">
+                                <span class="iconify text-xl text-[#0066ff]" data-icon="solar:user-circle-bold"></span>
                             <?php endif; ?>
                         </button>
                         <!-- Logged-in Menu -->
