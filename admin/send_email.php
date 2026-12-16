@@ -83,7 +83,10 @@ try {
         
         echo json_encode(['success' => true, 'message' => 'Email dispatched successfully!']);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Failed to dispatch email.']);
+        $message = strpos($debug_log, 'Email delivery is not configured') !== false
+            ? 'Email delivery is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in the server environment.'
+            : 'Failed to dispatch email. Check the server email logs and SMTP configuration.';
+        echo json_encode(['success' => false, 'message' => $message]);
     }
 } catch (Exception $e) {
     // Save failed email status

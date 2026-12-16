@@ -171,13 +171,25 @@ document.getElementById('global-mail-form').addEventListener('submit', function(
     submitBtn.innerHTML = '<span class="iconify text-lg animate-spin" data-icon="solar:spinner-bold"></span> Dispatching...';
     
     const formData = new FormData(this);
-    const path = window.baseUrl + 'admin/send_email';
+    const path = window.baseUrl + 'admin/send_email.php';
     
     fetch(path, {
         method: 'POST',
-        body: formData
+        body: formData,
+        headers: { 'Accept': 'application/json' },
+        credentials: 'same-origin'
     })
-    .then(res => res.json())
+    .then(async res => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+            throw new Error(`Email service returned an unexpected response (HTTP ${res.status}). Refresh the admin page and try again.`);
+        }
+        const data = await res.json();
+        if (!res.ok && !data.message) {
+            throw new Error(`Email service request failed (HTTP ${res.status}).`);
+        }
+        return data;
+    })
     .then(data => {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnHtml;
@@ -193,10 +205,10 @@ document.getElementById('global-mail-form').addEventListener('submit', function(
             window.adminAlert(data.message || 'Unable to dispatch email.', 'error', 'Email Dispatch Failed');
         }
     })
-    .catch(() => {
+    .catch(error => {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnHtml;
-        window.adminAlert('An error occurred while sending the email.', 'error', 'Network Error');
+        window.adminAlert(error.message || 'Unable to reach the email service. Check your connection and try again.', 'error', 'Email Service Error');
     });
 });
 </script>

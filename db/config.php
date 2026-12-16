@@ -395,7 +395,14 @@ function require_login() {
 // Helper: Enforce admin requirement
 function require_admin() {
     global $current_user, $jwt_cookie_name, $is_secure_conn;
+    $expects_json = strpos(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') !== false;
     if (!$current_user || strtolower(trim($current_user['role'] ?? '')) !== 'admin') {
+        if ($expects_json) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'message' => 'Your admin session is no longer active. Refresh the page and sign in again.']);
+            exit;
+        }
         $base = app_base_url();
         header("Location: " . $base . "index");
         exit;
@@ -432,6 +439,13 @@ function require_admin() {
         session_start();
         $_SESSION['toast_message'] = "Logged out due to 30 minutes of inactivity.";
         $_SESSION['toast_type'] = "info";
+
+        if ($expects_json) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'message' => 'Your admin session expired. Refresh the page and sign in again.']);
+            exit;
+        }
         
         $base = app_base_url();
         header("Location: " . $base . "auth/login");
