@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $authorized) {
 ?>
 
 <!-- Title Banner (Parchment Tile) -->
-<section class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0] font-text">
+<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0] font-text">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Share Your Experience</span>
         <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $authorized) {
 </section>
 
 <!-- Form Section -->
-<section class="py-20 bg-white font-text">
+<section data-aos="fade-up" class="py-20 bg-white font-text">
     <div class="max-w-2xl mx-auto px-4">
         <div class="bg-white border border-[#e0e0e0] rounded-[24px] p-8 sm:p-12 shadow-sm relative overflow-hidden">
             <!-- Decorative blur glow -->
@@ -232,6 +232,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initial display sync
     updateStars(parseInt(ratingInput.value || 5));
 });
+</script>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>

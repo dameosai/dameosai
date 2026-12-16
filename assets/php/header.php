@@ -175,8 +175,8 @@ try {
       gtag('config', '<?php echo h($google_analytics_id); ?>');
     </script>
     <?php endif; ?>
-    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
-    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
 </head>
 <body class="bg-white text-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
 
@@ -222,6 +222,9 @@ try {
           loader.style.opacity = '0';
           setTimeout(() => {
             loader.style.display = 'none';
+            if (typeof AOS !== 'undefined') {
+              AOS.refreshHard();
+            }
           }, 300);
         }
       });

@@ -138,7 +138,7 @@ include __DIR__ . '/assets/php/header.php';
 ?>
 
 <!-- Title Banner (Parchment Tile) -->
-<section class="py-16 bg-[#f5f5f7] border-b border-[#e0e0e0] font-text">
+<section data-aos="fade-up" class="py-16 bg-[#f5f5f7] border-b border-[#e0e0e0] font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="space-y-2">
             <a href="<?php echo $base_url; ?>projects" class="text-xs font-semibold text-[#0066cc] hover:underline flex items-center gap-1">
@@ -171,7 +171,7 @@ include __DIR__ . '/assets/php/header.php';
 </section>
 
 <!-- Main Details Layout Section -->
-<section class="py-16 bg-white font-text min-h-[60vh]">
+<section data-aos="fade-up" class="py-16 bg-white font-text min-h-[60vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             
@@ -462,6 +462,12 @@ include __DIR__ . '/assets/php/header.php';
             showToast("Connection error. Try again.", "error");
         }
     }
+</script>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include __DIR__ . '/assets/php/footer.php'; ?>

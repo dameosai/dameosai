@@ -118,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 
 <!-- Title Banner -->
-<section class="py-16 bg-slate-100 text-center border-b border-slate-200/50">
+<section data-aos="fade-up" class="py-16 bg-slate-100 text-center border-b border-slate-200/50">
     <div class="max-w-4xl mx-auto px-4">
         <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Control Panel</span>
         <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">My Account Profile</h1>
@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 
 <!-- Main Profile Management Section -->
-<section class="py-16 bg-white">
+<section data-aos="fade-up" class="py-16 bg-white">
     <div class="max-w-5xl mx-auto px-4">
         
         <!-- Alerts Feedback -->
@@ -295,6 +295,12 @@ function disableProfileEditing() {
     if (avatarForm) avatarForm.classList.add('hidden');
     if (actionButtons) actionButtons.classList.add('hidden');
 }
+</script>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>

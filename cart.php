@@ -211,7 +211,7 @@ if ($current_user) {
 ?>
 
 <!-- Title Banner -->
-<section class="py-16 bg-slate-100 border-b border-slate-200/50 text-center">
+<section data-aos="fade-up" class="py-16 bg-slate-100 border-b border-slate-200/50 text-center">
     <div class="max-w-4xl mx-auto px-4">
         <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Review Selections</span>
         <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">Shopping Cart</h1>
@@ -219,7 +219,7 @@ if ($current_user) {
 </section>
 
 <!-- Cart Layout Section -->
-<section class="py-16 bg-white">
+<section data-aos="fade-up" class="py-16 bg-white">
     <div class="max-w-6xl mx-auto px-4">
         
         <?php if ($current_user): ?>
@@ -569,6 +569,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+</script>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>

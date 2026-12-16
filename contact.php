@@ -64,7 +64,7 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
 ?>
 
 <!-- Contact Split Section (Reference Layout + Dameosai Logo Colors) -->
-<section class="py-16 lg:py-20 bg-white font-text">
+<section data-aos="fade-up" class="py-16 lg:py-20 bg-white font-text">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
 
@@ -156,7 +156,7 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
 </section>
 
 <!-- Full-Width Map Section -->
-<section class="w-full h-[380px] bg-slate-100 border-t border-slate-200/70 relative overflow-hidden" data-aos="fade-up">
+<section data-aos="fade-up" class="w-full h-[380px] bg-slate-100 border-t border-slate-200/70 relative overflow-hidden" data-aos="fade-up">
     <?php if (!empty($map_embed_link)): ?>
         <iframe src="<?php echo h($map_embed_link); ?>" class="w-full h-full border-0 grayscale-[20%]" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <?php else: ?>
@@ -173,13 +173,10 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
 </section>
 
 
+
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 40, easing: 'ease-out-cubic' }); }
-  });
-  window.addEventListener('load', function () {
-    if (typeof AOS !== 'undefined') { setTimeout(function () { AOS.refreshHard(); }, 350); }
-  });
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>

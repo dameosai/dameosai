@@ -6,7 +6,7 @@ $page_title = "FAQs - Help Center";
 include 'assets/php/header.php';
 ?>
 
-<section class="py-16 lg:py-20 bg-white font-text min-h-[75vh]">
+<section data-aos="fade-up" class="py-16 lg:py-20 bg-white font-text min-h-[75vh]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
@@ -192,13 +192,10 @@ document.querySelectorAll('.faq-trigger').forEach(btn => {
 </script>
 
 
+
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 40, easing: 'ease-out-cubic' }); }
-  });
-  window.addEventListener('load', function () {
-    if (typeof AOS !== 'undefined') { setTimeout(function () { AOS.refreshHard(); }, 350); }
-  });
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>

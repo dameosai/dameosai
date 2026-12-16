@@ -323,7 +323,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
 ?>
 
 <!-- Title Banner -->
-<section class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
+<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Help & Diagnostics</span>
         <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
@@ -333,7 +333,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
 </section>
 
 <!-- Content split Section -->
-<section class="py-20 bg-white font-text">
+<section data-aos="fade-up" class="py-20 bg-white font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
             
@@ -620,13 +620,10 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
 </section>
 
 
+
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 40, easing: 'ease-out-cubic' }); }
-  });
-  window.addEventListener('load', function () {
-    if (typeof AOS !== 'undefined') { setTimeout(function () { AOS.refreshHard(); }, 350); }
-  });
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>

@@ -111,7 +111,7 @@ include 'assets/php/header.php';
 ?>
 
 <!-- Form UI -->
-<section class="py-16 bg-white font-text font-light text-slate-800">
+<section data-aos="fade-up" class="py-16 bg-white font-text font-light text-slate-800">
     <div class="max-w-2xl mx-auto px-4 sm:px-6">
         
         <?php if (!empty($error_message) && !$is_valid_token): ?>
@@ -289,5 +289,11 @@ include 'assets/php/header.php';
         
     </div>
 </section>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
+</script>
 
 <?php include 'assets/php/footer.php'; ?>

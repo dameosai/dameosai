@@ -269,7 +269,7 @@ include 'assets/php/header.php';
 ?>
 
 <!-- Checkout Section -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-text mt-8">
+<section data-aos="fade-up" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-text mt-8">
     
     <?php if (!empty($success_message)): ?>
         <div class="max-w-3xl mx-auto text-center py-16 bg-white border border-slate-200/50 rounded-3xl p-8 space-y-6 shadow-2xl animate-fade-in">
@@ -689,6 +689,12 @@ function autoFillAddress(select) {
         console.error("Address auto fill parse error", e);
     }
 }
+</script>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php

@@ -261,54 +261,10 @@ try {
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const trigger = document.getElementById('about-video-trigger');
-    const modal = document.getElementById('video-modal');
-    const closeBtn = document.getElementById('close-video-modal');
-    const iframe = document.getElementById('video-iframe');
-    
-    // Developer coding/tech intro video
-    const videoUrl = "https://www.youtube.com/embed/ScMzIvxBSi4?autoplay=1";
-    
-    if (trigger && modal && closeBtn && iframe) {
-        trigger.addEventListener('click', () => {
-            iframe.src = videoUrl;
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        });
-        
-        const closeModal = () => {
-            iframe.src = "";
-            modal.classList.add('hidden');
-            document.body.style.overflow = '';
-        };
-        
-        closeBtn.addEventListener('click', closeModal);
-        
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                closeModal();
-            }
-        });
-        
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                closeModal();
-            }
-        });
-    }
-});
-</script>
-
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 40, easing: 'ease-out-cubic' }); }
-  });
-  window.addEventListener('load', function () {
-    if (typeof AOS !== 'undefined') { setTimeout(function () { AOS.refreshHard(); }, 350); }
-  });
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>

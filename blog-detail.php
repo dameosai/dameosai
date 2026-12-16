@@ -81,7 +81,7 @@ include 'assets/php/header.php';
 ?>
 
 <!-- Main Content Area -->
-<section class="py-16 bg-white font-text min-h-screen">
+<section data-aos="fade-up" class="py-16 bg-white font-text min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <?php if ($post): ?>
@@ -267,6 +267,12 @@ include 'assets/php/header.php';
         
     </div>
 </section>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
+</script>
 
 <?php
 include 'assets/php/footer.php';

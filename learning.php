@@ -237,7 +237,7 @@ include 'assets/php/header.php';
 <?php endif; ?>
 
 <!-- Title Banner -->
-<section class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
+<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Academy of Code</span>
         <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">Dameosai Learning Programs</h1>
@@ -248,7 +248,7 @@ include 'assets/php/header.php';
 </section>
 
 <!-- Main Programs Catalog Grid -->
-<section class="py-16 bg-white font-text">
+<section data-aos="fade-up" class="py-16 bg-white font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Alerts Feedback -->
@@ -779,6 +779,12 @@ document.addEventListener("DOMContentLoaded", function() {
     updateTimers();
     setInterval(updateTimers, 1000);
 });
+</script>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>

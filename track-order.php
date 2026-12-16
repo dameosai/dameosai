@@ -51,7 +51,7 @@ try {
 ?>
 
 <!-- Title Banner -->
-<section class="py-16 bg-slate-100 text-center border-b border-slate-200/50 mt-8">
+<section data-aos="fade-up" class="py-16 bg-slate-100 text-center border-b border-slate-200/50 mt-8">
     <div class="max-w-4xl mx-auto px-4">
         <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Outbox Logistics</span>
         <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">Track My Orders</h1>
@@ -59,7 +59,7 @@ try {
 </section>
 
 <!-- Main Portal section -->
-<section class="py-16 bg-white">
+<section data-aos="fade-up" class="py-16 bg-white">
     <div class="max-w-5xl mx-auto px-4">
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
@@ -323,6 +323,12 @@ try {
         </div>
     </div>
 </section>
+
+
+<script>
+  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
+  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
+</script>
 
 <?php
 include 'assets/php/footer.php';
