@@ -5,7 +5,8 @@
 require_once dirname(__DIR__) . '/db/config.php';
 
 $error_message = '';
-$success_message = '';
+$success_message = $_SESSION['flash_internship_success'] ?? '';
+unset($_SESSION['flash_internship_success']);
 
 // Handle Career/Internship application upload
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
@@ -71,10 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
                         $stmt = $pdo->prepare("INSERT INTO internships (name, email, phone, position, resume_path, cover_letter, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')");
                         $stmt->execute([$name, $email, $phone, $position, $db_resume_path, $cover_letter]);
                         
-                        $success_message = "Your internship application has been submitted successfully! Our HR team will contact you.";
                         log_activity('system', 'Received Internship Application', "Applicant: $name ($email)\nPosition: $position");
-                        // Clear inputs
-                        $_POST = [];
+                        $_SESSION['flash_internship_success'] = "Your internship application has been submitted successfully! Our HR team will contact you.";
+                        header('Location: ' . app_base_url() . 'internship', true, 303);
+                        exit;
                     } catch (PDOException $e) {
                         // Cleanup uploaded file on DB fail
                         if (file_exists($dest_path)) {

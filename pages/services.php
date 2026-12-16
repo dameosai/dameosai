@@ -5,7 +5,8 @@
 require_once dirname(__DIR__) . '/db/config.php';
 
 $error_message = '';
-$success_message = '';
+$success_message = $_SESSION['flash_services_success'] ?? '';
+unset($_SESSION['flash_services_success']);
 
 // Handle Quote Form Submit
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_quote'])) {
@@ -28,8 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_quote'])) {
             try {
                 $stmt = $pdo->prepare("INSERT INTO quote_requests (name, email, service, details) VALUES (?, ?, ?, ?)");
                 $stmt->execute([$name, $email, $service, $details]);
-                $success_message = "Thank you! Your quote request has been submitted successfully. We will get back to you within 24 hours.";
                 log_activity('system', 'Received Service Quote Request', "From: $name ($email)\nService: $service");
+                $_SESSION['flash_services_success'] = "Thank you! Your quote request has been submitted successfully. We will get back to you within 24 hours.";
+                header('Location: ' . app_base_url() . 'services', true, 303);
+                exit;
             } catch (PDOException $e) {
                 $error_message = "An error occurred while saving your request. Please try again.";
             }

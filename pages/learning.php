@@ -5,7 +5,8 @@
 require_once dirname(__DIR__) . '/db/config.php';
 
 $error_message = '';
-$success_message = '';
+$success_message = $_SESSION['flash_learning_success'] ?? '';
+unset($_SESSION['flash_learning_success']);
 
 // Handle AJAX send verification code (Step 1)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'send_code') {
@@ -207,11 +208,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_learning_verify
                         $session_data['verification_code']
                     ]);
                     
-                    $success_message = "Your enrollment application has been submitted successfully! We will review your payment and application details soon.";
                     log_activity('system', 'Received Verified Learning Program Application', "Applicant: {$session_data['name']} ({$session_data['email']})\nProgram ID: {$session_data['program_id']}");
                     
                     // Clear Session
                     unset($_SESSION['learning_app']);
+                    $_SESSION['flash_learning_success'] = "Your enrollment application has been submitted successfully! We will review your payment and application details soon.";
+                    header('Location: ' . app_base_url() . 'learning', true, 303);
+                    exit;
                 } catch (PDOException $e) {
                     $error_message = "A database error occurred during submission. Please try again later.";
                 }

@@ -5,7 +5,8 @@
 require_once dirname(__DIR__) . '/db/config.php';
 
 $error_message = '';
-$success_message = '';
+$success_message = $_SESSION['flash_learning_details_success'] ?? '';
+unset($_SESSION['flash_learning_details_success']);
 $app_id = (int)($_GET['app'] ?? 0);
 $token = trim($_GET['token'] ?? '');
 
@@ -91,13 +92,10 @@ if ($is_valid_token && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt = $pdo->prepare("UPDATE learning_applications SET first_name = ?, last_name = ?, dob = ?, residential_address = ?, permanent_address = ?, cnic = ?, guardian_name = ?, gender = ?, blood_group = ?, profile_image = ?, details_submitted = 1 WHERE id = ?");
                     $stmt->execute([$first_name, $last_name, $dob, $residential_address, $permanent_address, $cnic, $guardian_name, $gender, $blood_group, $profile_image_path, $app_id]);
                     
-                    $success_message = "Your onboarding details have been submitted successfully. Our coordinators are preparing your LMS login coordinates.";
                     log_activity('system', 'Student Submitted Learning Details', "Application ID: $app_id\nName: $first_name $last_name\nCNIC: $cnic");
-                    
-                    // Reload application status locally
-                    $stmt = $pdo->prepare("SELECT a.*, p.title AS program_title FROM learning_applications a JOIN learning_programs p ON a.program_id = p.id WHERE a.id = ?");
-                    $stmt->execute([$app_id]);
-                    $app = $stmt->fetch();
+                    $_SESSION['flash_learning_details_success'] = "Your onboarding details have been submitted successfully. Our coordinators are preparing your LMS login coordinates.";
+                    header('Location: ' . app_base_url() . 'learning-details?app=' . $app_id . '&token=' . rawurlencode($token), true, 303);
+                    exit;
                 } catch (PDOException $e) {
                     $error_message = "Failed to store details in the database: " . $e->getMessage();
                 }
