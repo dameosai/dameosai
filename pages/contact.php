@@ -67,6 +67,16 @@ try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_o
 ?>
 
 <!-- Contact Split Section (Reference Layout + Dameosai Logo Colors) -->
+<section data-aos="fade-up" class="relative sky-hero-bg px-4 pb-12 pt-16 text-center sm:pb-14 sm:pt-20 font-text">
+    <div class="mx-auto max-w-4xl space-y-4">
+        <span class="home-eyebrow">Discover Dameosai</span>
+        <h2 class="home-hero-title font-display font-extrabold text-4xl text-[#0a0a0a] tracking-apple-tight sm:text-5xl">
+            Our Software Engineering Story
+        </h2>
+        <span class="mx-auto block h-1 w-16 rounded-full bg-[#0066ff]" aria-hidden="true"></span>
+    </div>
+</section>
+
 <section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
