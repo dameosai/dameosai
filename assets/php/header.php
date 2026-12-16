@@ -95,14 +95,24 @@ try {
     <meta name="robots" content="<?php echo h($seo_robots); ?>" />
     <link rel="icon" type="image/png" href="<?php echo $base_url . h($favicon_path); ?>" />
     
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Sreda Font (CDNFonts) & Google Fonts Fallback -->
+    <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
         darkMode: ['class', '[data-theme="dark"]'],
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Sreda', 'Roboto Slab', 'Inter', 'sans-serif'],
+              display: ['Sreda', 'Roboto Slab', 'Inter', 'sans-serif'],
+              text: ['Sreda', 'Roboto Slab', 'Inter', 'sans-serif'],
+            }
+          }
+        }
       }
     </script>
     <script>
