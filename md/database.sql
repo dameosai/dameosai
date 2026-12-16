@@ -4,6 +4,19 @@
 -- INSERT/UPDATE row data, account records, order records, and dump host details are intentionally excluded.
 -- Import into the target database selected by your MySQL client; this file does not create users or databases.
 -- Review the project .env locally for connection settings; never add credentials to this file.
+--
+-- Setup:
+-- 1. Back up the target database before applying this schema.
+-- 2. Create/select the database in MySQL or MariaDB, then import this file.
+-- 3. Configure DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS, and JWT_SECRET in the local environment.
+-- 4. Configure SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, and SMTP_PASS if email is needed.
+-- 5. Create/manage administrator accounts through the application's signup/admin workflow; this file has no seed accounts.
+--
+-- Coverage review (2026-12-17): 41 tables from the supplied deployment schema, all referenced by the current PHP SQL scan.
+-- The dump contains no views, triggers, stored procedures, functions, or scheduled events.
+-- Main table areas: authentication/sessions, catalog/orders, blog/content, learning/internships,
+-- support/contact, site settings/navigation, and activity/license logs.
+-- This is a reference import, not a migration: importing it into an existing live database may conflict with existing objects.
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

@@ -770,11 +770,17 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
     require_once __DIR__ . '/PHPMailer/src/PHPMailer.php';
     require_once __DIR__ . '/PHPMailer/src/SMTP.php';
 
-    $smtp_host = $_ENV['SMTP_HOST'] ?? 'smtp.gmail.com';
+    $smtp_host = $_ENV['SMTP_HOST'] ?? '';
     $smtp_port = (int)($_ENV['SMTP_PORT'] ?? 587);
     $smtp_secure = $_ENV['SMTP_SECURE'] ?? 'tls';
-    $smtp_user = $_ENV['SMTP_USER'] ?? 'support@dameosai.com';
-    $smtp_pass = $_ENV['SMTP_PASS'] ?? 'aqdz yjhk rxit adrq';
+    $smtp_user = $_ENV['SMTP_USER'] ?? '';
+    $smtp_pass = $_ENV['SMTP_PASS'] ?? '';
+
+    if ($smtp_host === '' || $smtp_user === '' || $smtp_pass === '') {
+        $debug_out .= "Email delivery is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in the local environment.\n";
+        error_log('Email delivery skipped because SMTP configuration is incomplete.');
+        return false;
+    }
 
     // Determine dynamic From email based on mapped environment variables
     $final_from_email = $from_email;
@@ -808,7 +814,7 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
         $mail->CharSet    = 'UTF-8';
 
         // Debug output configuration
-        $mail->SMTPDebug  = 2; // Server + Client communication
+        $mail->SMTPDebug  = 0;
         $mail->Debugoutput = function($str, $level) use (&$debug_out) {
             $debug_out .= trim($str) . "\n";
         };
@@ -835,11 +841,11 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
         $mail->send();
         return true;
     } catch (\PHPMailer\PHPMailer\Exception $e) {
-        $debug_out .= "PHPMailer Error: " . $e->getMessage() . "\n";
-        throw new Exception("Email delivery failed: " . $e->getMessage());
+        error_log('Email delivery failed: ' . $e->getMessage());
+        throw new Exception("Email delivery failed.");
     } catch (Exception $e) {
-        $debug_out .= "General Error: " . $e->getMessage() . "\n";
-        throw $e;
+        error_log('Email delivery failed: ' . $e->getMessage());
+        throw new Exception("Email delivery failed.");
     }
 }
 
