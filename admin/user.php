@@ -92,37 +92,37 @@ try {
 }
 ?>
 
-<main class="flex-grow ml-0 transition-all duration-300 min-h-screen text-slate-800 dark:text-slate-200">
+<main class="flex-grow ml-0 transition-all duration-300 min-h-screen text-slate-800">
     <div class="max-w-7xl mx-auto space-y-6">
         
         <!-- Header -->
         <div class="flex justify-between items-center">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Users Manager</h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Manage user account details, credentials, and privilege permissions.</p>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Users Manager</h1>
+                <p class="text-xs text-slate-500 mt-1">Manage user account details, credentials, and privilege permissions.</p>
             </div>
         </div>
 
         <?php if (!empty($error_message)): ?>
-            <div class="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 p-4 rounded-xl text-sm flex items-start gap-3">
+            <div class="bg-red-50 border border-red-100 text-red-600 p-4 rounded-xl text-sm flex items-start gap-3">
                 <span class="iconify text-xl shrink-0 mt-0.5" data-icon="solar:danger-bold"></span>
                 <span><?php echo h($error_message); ?></span>
             </div>
         <?php endif; ?>
 
         <?php if (!empty($success_message)): ?>
-            <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-455 p-4 rounded-xl text-sm flex items-start gap-3">
+            <div class="bg-emerald-50 border border-emerald-100 text-emerald-600 p-4 rounded-xl text-sm flex items-start gap-3">
                 <span class="iconify text-xl shrink-0 mt-0.5" data-icon="solar:check-circle-bold"></span>
                 <span><?php echo h($success_message); ?></span>
             </div>
         <?php endif; ?>
 
         <!-- Users Table list -->
-        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-450 text-xs">
+                        <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-450 text-xs">
                             <th class="p-5">User ID</th>
                             <th class="p-5">Full Name</th>
                             <th class="p-5">Email Address</th>
@@ -135,24 +135,24 @@ try {
                     <tbody>
                         <?php if (count($users) > 0): ?>
                             <?php foreach ($users as $usr): ?>
-                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                     <td class="p-5 font-mono text-slate-400">#<?php echo h($usr['id']); ?></td>
-                                    <td class="p-5 font-bold text-slate-900 dark:text-white"><?php echo h($usr['name']); ?></td>
-                                    <td class="p-5 text-slate-550 dark:text-slate-350"><?php echo h($usr['email']); ?></td>
+                                    <td class="p-5 font-bold text-slate-900"><?php echo h($usr['name']); ?></td>
+                                    <td class="p-5 text-slate-550"><?php echo h($usr['email']); ?></td>
                                     <td class="p-5">
-                                        <div class="font-medium text-slate-800 dark:text-slate-200"><?php echo h($usr['first_name'] . ' ' . $usr['last_name']); ?></div>
+                                        <div class="font-medium text-slate-800"><?php echo h($usr['first_name'] . ' ' . $usr['last_name']); ?></div>
                                         <div class="text-[10px] text-slate-400 mt-0.5"><?php echo h($usr['company_name'] ?: 'No Company'); ?></div>
                                     </td>
                                     <td class="p-5">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border <?php echo $usr['role'] === 'admin' ? 'bg-red-50 text-red-500 border-red-200 dark:bg-red-950/20 dark:border-red-900' : 'bg-indigo-50 text-indigo-500 border-indigo-200 dark:bg-indigo-950/20 dark:border-indigo-900'; ?>">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border <?php echo $usr['role'] === 'admin' ? 'bg-red-50 text-red-500 border-red-200' : 'bg-indigo-50 text-indigo-500 border-indigo-200'; ?>">
                                             <?php echo h($usr['role']); ?>
                                         </span>
                                     </td>
-                                    <td class="p-5 text-slate-455 dark:text-slate-400 font-mono"><?php echo date('Y-m-d H:i', strtotime($usr['created_at'])); ?></td>
+                                    <td class="p-5 text-slate-455 font-mono"><?php echo date('Y-m-d H:i', strtotime($usr['created_at'])); ?></td>
                                     <td class="p-5 text-right">
                                         <div class="flex items-center justify-end gap-3.5">
                                             <!-- Edit User Button -->
-                                            <button onclick="openEditModal(<?php echo htmlspecialchars(json_encode($usr)); ?>)" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-350 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+                                            <button onclick="openEditModal(<?php echo htmlspecialchars(json_encode($usr)); ?>)" class="text-indigo-600 hover:text-indigo-900 font-semibold text-xs flex items-center gap-1 cursor-pointer">
                                                 <span class="iconify text-lg" data-icon="solar:pen-bold"></span>
                                             </button>
 
@@ -162,7 +162,7 @@ try {
                                                     <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
                                                 </button>
                                             <?php else: ?>
-                                                <span class="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-bold px-2 py-0.5 rounded-md border border-slate-200/40 dark:border-slate-800/40 select-none" title="You cannot delete your own logged-in admin account.">Active Self</span>
+                                                <span class="text-[10px] bg-slate-100 text-slate-400 font-bold px-2 py-0.5 rounded-md border border-slate-200/40 select-none" title="You cannot delete your own logged-in admin account.">Active Self</span>
                                             <?php endif; ?>
                                         </div>
                                     </td>
@@ -182,21 +182,21 @@ try {
 
 <!-- Custom Delete User Confirmation Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <!-- Close icon button -->
-        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50 animate-pulse">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 animate-pulse">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete User Profile?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete user <strong id="delete-user-name" class="font-semibold text-slate-900 dark:text-white"></strong>? All their profile credentials, applications, and access logs will be deleted. This cannot be undone.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete User Profile?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete user <strong id="delete-user-name" class="font-semibold text-slate-900"></strong>? All their profile credentials, applications, and access logs will be deleted. This cannot be undone.
                 </p>
             </div>
         </div>
@@ -205,20 +205,20 @@ try {
             <input type="hidden" name="delete_user_id" id="delete-user-id-input" value="">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             
-            <button type="button" onclick="closeDeleteModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-650 dark:text-slate-400 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-2.5 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50 dark:border-red-900/55">Yes, Delete</button>
+            <button type="button" onclick="closeDeleteModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-650 text-xs font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-2.5 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50">Yes, Delete</button>
         </form>
     </div>
 </div>
 
 <!-- Edit User Modal -->
 <div id="edit-user-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
         
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-            <h3 class="font-bold text-slate-900 dark:text-white">Edit User Profile</h3>
-            <button onclick="closeEditModal()" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-                <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+            <h3 class="font-bold text-slate-900">Edit User Profile</h3>
+            <button onclick="closeEditModal()" type="button" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         
@@ -229,38 +229,38 @@ try {
             <div class="space-y-1.5">
                 <label for="form-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Full Name</label>
                 <input type="text" name="name" id="form-name" required placeholder="e.g. Zainab Fatima"
-                    class="w-full bg-[#fafafc] dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                    class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
             </div>
 
             <div class="space-y-1.5">
                 <label for="form-email" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Email Address</label>
                 <input type="email" name="email" id="form-email" required placeholder="e.g. zainab@example.com"
-                    class="w-full bg-[#fafafc] dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                    class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-1.5">
                     <label for="form-first-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">First Name</label>
                     <input type="text" name="first_name" id="form-first-name" placeholder="First Name"
-                        class="w-full bg-[#fafafc] dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                        class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
                 </div>
                 <div class="space-y-1.5">
                     <label for="form-last-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Last Name</label>
                     <input type="text" name="last_name" id="form-last-name" placeholder="Last Name"
-                        class="w-full bg-[#fafafc] dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                        class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
                 </div>
             </div>
 
             <div class="space-y-1.5">
                 <label for="form-company-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Company Name</label>
                 <input type="text" name="company_name" id="form-company-name" placeholder="e.g. ApexAuto Studios"
-                    class="w-full bg-[#fafafc] dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                    class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
             </div>
 
             <div class="space-y-1.5">
                 <label for="form-role" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Privilege Permission Role</label>
                 <select name="role" id="form-role"
-                    class="w-full bg-[#fafafc] dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                    class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
                     <option value="user">User (Standard Profile)</option>
                     <option value="admin">Administrator (Full Control)</option>
                 </select>
@@ -269,12 +269,12 @@ try {
             <div class="space-y-1.5">
                 <label for="form-password" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Reset Password</label>
                 <input type="password" name="password" id="form-password" placeholder="Leave blank to keep current password"
-                    class="w-full bg-[#fafafc] dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                    class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
                 <p class="text-[10px] text-slate-400 mt-1">If specified, the user's password will be immediately hashed and updated.</p>
             </div>
             
             <div class="pt-4 flex items-center justify-end gap-3 shrink-0">
-                <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 text-slate-650 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all">Cancel</button>
+                <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-650 hover:bg-slate-50 transition-all">Cancel</button>
                 <button type="submit" name="save_user" class="bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all">Save Changes</button>
             </div>
         </form>

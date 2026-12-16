@@ -303,7 +303,7 @@ try {
 
 <div class="space-y-6">
     <div class="flex justify-between items-center">
-        <h1 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">Learning Portal Admin</h1>
+        <h1 class="font-heading font-extrabold text-2xl text-slate-900">Learning Portal Admin</h1>
         <?php if ($tab === 'programs'): ?>
             <button type="button" onclick="openAddProgramModal()" class="btn-primary flex items-center gap-2 text-xs font-semibold py-2.5 rounded-xl cursor-pointer">
                 <span class="iconify" data-icon="solar:plus-bold"></span> Add Program
@@ -320,19 +320,19 @@ try {
     <?php endif; ?>
 
     <!-- Navigation Tabs headers -->
-    <div class="flex border-b border-slate-200 dark:border-slate-800">
-        <a href="learning?tab=applications" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'applications' ? 'border-indigo-600 text-indigo-650 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Student Applications</a>
-        <a href="learning?tab=details" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'details' ? 'border-indigo-600 text-indigo-650 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Credentials & LMS Accounts</a>
-        <a href="learning?tab=programs" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'programs' ? 'border-indigo-600 text-indigo-650 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Manage Programs</a>
+    <div class="flex border-b border-slate-200">
+        <a href="learning?tab=applications" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'applications' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Student Applications</a>
+        <a href="learning?tab=details" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'details' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Credentials & LMS Accounts</a>
+        <a href="learning?tab=programs" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'programs' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Manage Programs</a>
     </div>
 
     <!-- TAB 1: STUDENT APPLICATIONS -->
     <?php if ($tab === 'applications'): ?>
-        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-455">
+                        <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-455">
                             <th class="p-5">Student Details</th>
                             <th class="p-5">Applied Track</th>
                             <th class="p-5">Statement / Notes</th>
@@ -345,18 +345,18 @@ try {
                     <tbody>
                         <?php if (count($applications) > 0): ?>
                             <?php foreach ($applications as $app): ?>
-                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                     <td class="p-5">
-                                        <div class="font-bold text-slate-900 dark:text-white"><?php echo h($app['name']); ?></div>
+                                        <div class="font-bold text-slate-900"><?php echo h($app['name']); ?></div>
                                         <div class="text-slate-400 mt-0.5"><?php echo h($app['email']); ?></div>
                                     </td>
-                                    <td class="p-5 font-semibold text-slate-750 dark:text-slate-300"><?php echo h($app['program_title']); ?></td>
+                                    <td class="p-5 font-semibold text-slate-750"><?php echo h($app['program_title']); ?></td>
                                     <td class="p-5">
                                         <button type="button" onclick="openDetailsModal('<?php echo h(addslashes($app['name'])); ?>', '<?php echo h(addslashes($app['cover_letter'])); ?>')" class="text-indigo-600 hover:underline font-semibold cursor-pointer">View Statement</button>
                                     </td>
                                     <td class="p-5">
                                         <?php if (!empty($app['payment_screenshot'])): ?>
-                                            <a href="<?php echo '../' . h($app['payment_screenshot']); ?>" target="_blank" class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 hover:underline font-bold flex items-center gap-1">
+                                            <a href="<?php echo '../' . h($app['payment_screenshot']); ?>" target="_blank" class="text-emerald-600 hover:text-emerald-700 hover:underline font-bold flex items-center gap-1">
                                                 <span class="iconify text-base" data-icon="solar:bill-list-bold"></span>
                                                 <span>View Receipt</span>
                                             </a>
@@ -368,10 +368,10 @@ try {
                                         <?php
                                         $status_classes = '';
                                         switch ($app['status']) {
-                                            case 'pending': $status_classes = 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900'; break;
-                                            case 'reviewed': $status_classes = 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950/20 dark:border-blue-900'; break;
-                                            case 'accepted': $status_classes = 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900'; break;
-                                            case 'rejected': $status_classes = 'bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/20 dark:border-rose-900'; break;
+                                            case 'pending': $status_classes = 'bg-amber-50 text-amber-600 border-amber-200'; break;
+                                            case 'reviewed': $status_classes = 'bg-blue-50 text-blue-600 border-blue-200'; break;
+                                            case 'accepted': $status_classes = 'bg-emerald-50 text-emerald-600 border-emerald-200'; break;
+                                            case 'rejected': $status_classes = 'bg-rose-50 text-rose-600 border-rose-200'; break;
                                         }
                                         ?>
                                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border <?php echo $status_classes; ?>">
@@ -385,7 +385,7 @@ try {
                                             <form method="POST" action="" class="inline-block">
                                                 <input type="hidden" name="update_application_status_id" value="<?php echo $app['id']; ?>">
                                                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                                                <select name="status" onchange="this.form.submit()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold rounded-lg px-2 py-1 cursor-pointer text-slate-700 dark:text-slate-300">
+                                                <select name="status" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-[10px] font-semibold rounded-lg px-2 py-1 cursor-pointer text-slate-700">
                                                     <option value="pending" <?php echo $app['status'] === 'pending' ? 'selected' : ''; ?>>Pending</option>
                                                     <option value="reviewed" <?php echo $app['status'] === 'reviewed' ? 'selected' : ''; ?>>Reviewed</option>
                                                     <option value="accepted" <?php echo $app['status'] === 'accepted' ? 'selected' : ''; ?>>Accepted</option>
@@ -394,13 +394,13 @@ try {
                                             </form>
 
                                             <!-- Reply via Email Outbox link -->
-                                            <button type="button" onclick="openMailModal('<?php echo h(addslashes($app['email'])); ?>', '<?php echo h(addslashes('Dameosai Academy - Application for ' . $app['program_title'])); ?>', 'learn@dameosai.com')" class="text-slate-400 hover:text-indigo-600 dark:hover:text-violet-400 transition-colors p-1 cursor-pointer" title="Reply via Email">
+                                            <button type="button" onclick="openMailModal('<?php echo h(addslashes($app['email'])); ?>', '<?php echo h(addslashes('Dameosai Academy - Application for ' . $app['program_title'])); ?>', 'learn@dameosai.com')" class="text-slate-400 hover:text-indigo-600 transition-colors p-1 cursor-pointer" title="Reply via Email">
                                                 <span class="iconify text-base" data-icon="solar:letter-bold"></span>
                                             </button>
 
                                             <!-- Delete Application Action (Custom Modal Trigger) -->
                                             <button type="button" onclick="openDeleteModal('<?php echo $app['id']; ?>', '<?php echo h(addslashes($app['name'])); ?>', 'application')" class="text-slate-400 hover:text-red-500 transition-colors p-1 cursor-pointer" title="Delete Application">
-                                                <span class="iconify text-lg" data-icon="tabler:trash"></span>
+                                                <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
                                             </button>
                                         </div>
                                     </td>
@@ -418,11 +418,11 @@ try {
 
     <!-- TAB 2: SUBMITTED STUDENT DETAILS & LMS -->
     <?php elseif ($tab === 'details'): ?>
-        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm animate-fade-in">
+        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm animate-fade-in">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-455">
+                        <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-455">
                             <th class="p-5">Student Name / Guardian</th>
                             <th class="p-5">CNIC & DOB</th>
                             <th class="p-5">Residential & Permanent Addresses</th>
@@ -435,47 +435,47 @@ try {
                     <tbody>
                         <?php if (count($submitted_details) > 0): ?>
                             <?php foreach ($submitted_details as $det): ?>
-                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                     <td class="p-5">
                                         <div class="flex items-center gap-3">
                                             <?php if (!empty($det['profile_image'])): ?>
-                                                <img src="../<?php echo h($det['profile_image']); ?>" alt="Profile" class="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-800">
+                                                <img src="../<?php echo h($det['profile_image']); ?>" alt="Profile" class="w-10 h-10 rounded-full object-cover border border-slate-200">
                                             <?php else: ?>
-                                                <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-450 dark:text-slate-400 font-bold uppercase text-[10px]">
+                                                <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-450 font-bold uppercase text-[10px]">
                                                     <?php echo substr(h($det['first_name']), 0, 1) . substr(h($det['last_name']), 0, 1); ?>
                                                 </div>
                                             <?php endif; ?>
                                             <div>
-                                                <div class="font-bold text-slate-900 dark:text-white text-sm"><?php echo h($det['first_name'] . ' ' . $det['last_name']); ?></div>
+                                                <div class="font-bold text-slate-900 text-sm"><?php echo h($det['first_name'] . ' ' . $det['last_name']); ?></div>
                                                 <div class="text-[10px] text-slate-450 mt-0.5">S/O, D/O: <?php echo h($det['guardian_name']); ?></div>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="p-5">
-                                        <div class="font-semibold text-slate-850 dark:text-slate-300 font-mono"><?php echo h($det['cnic']); ?></div>
+                                        <div class="font-semibold text-slate-850 font-mono"><?php echo h($det['cnic']); ?></div>
                                         <div class="text-[10px] text-slate-400 mt-0.5 flex flex-wrap gap-x-2">
                                             <span>DOB: <?php echo h($det['dob']); ?></span>
-                                            <span class="text-slate-300 dark:text-slate-700">|</span>
+                                            <span class="text-slate-300">|</span>
                                             <span>Gender: <?php echo h($det['gender'] ?? 'N/A'); ?></span>
-                                            <span class="text-slate-300 dark:text-slate-700">|</span>
+                                            <span class="text-slate-300">|</span>
                                             <span>Blood: <?php echo h($det['blood_group'] ?? 'N/A'); ?></span>
                                         </div>
                                     </td>
                                     <td class="p-5">
-                                        <div class="text-slate-700 dark:text-slate-350 max-w-xs leading-normal">
+                                        <div class="text-slate-700 max-w-xs leading-normal">
                                             <div><strong>Res:</strong> <?php echo h($det['residential_address']); ?></div>
                                             <div class="mt-1"><strong>Perm:</strong> <?php echo h($det['permanent_address']); ?></div>
                                         </div>
                                     </td>
-                                    <td class="p-5 font-semibold text-slate-750 dark:text-slate-355"><?php echo h($det['program_title']); ?></td>
+                                    <td class="p-5 font-semibold text-slate-750"><?php echo h($det['program_title']); ?></td>
                                     <td class="p-5">
                                         <?php if (!empty($det['lms_email'])): ?>
-                                            <div class="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 p-2.5 rounded-xl text-[11px] font-mono leading-relaxed space-y-0.5 text-slate-800 dark:text-slate-200">
+                                            <div class="bg-indigo-50/50 border border-indigo-100 p-2.5 rounded-xl text-[11px] font-mono leading-relaxed space-y-0.5 text-slate-800">
                                                 <div><strong>Email:</strong> <?php echo h($det['lms_email']); ?></div>
                                                 <div><strong>Pass:</strong> <?php echo h($det['lms_password']); ?></div>
                                             </div>
                                         <?php else: ?>
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-600 border border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/50">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-600 border border-amber-200">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span> Pending Approval
                                             </span>
                                         <?php endif; ?>
@@ -501,11 +501,11 @@ try {
     <!-- TAB 3: MANAGE PROGRAMS -->
     <?php else: ?>
 
-        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-455">
+                        <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-455">
                             <th class="p-5">Banner</th>
                             <th class="p-5">Title</th>
                             <th class="p-5">Duration</th>
@@ -518,31 +518,31 @@ try {
                     <tbody>
                         <?php if (count($programs) > 0): ?>
                             <?php foreach ($programs as $prog): ?>
-                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                     <td class="p-5">
                                         <?php if ($prog['image']): ?>
-                                            <img src="<?php echo '../' . h($prog['image']); ?>" class="w-14 h-9 object-cover rounded-lg border border-slate-200/50 dark:border-slate-800/30 shadow-sm" alt="Banner">
+                                            <img src="<?php echo '../' . h($prog['image']); ?>" class="w-14 h-9 object-cover rounded-lg border border-slate-200/50 shadow-sm" alt="Banner">
                                         <?php else: ?>
-                                            <span class="w-14 h-9 flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-400">
+                                            <span class="w-14 h-9 flex items-center justify-center bg-slate-100 rounded-lg text-slate-400">
                                                 <span class="iconify text-base" data-icon="solar:notebook-bold"></span>
                                             </span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="p-5 font-bold text-slate-900 dark:text-white text-sm"><?php echo h($prog['title']); ?></td>
-                                    <td class="p-5 font-semibold text-slate-700 dark:text-slate-350"><?php echo h($prog['duration']); ?></td>
+                                    <td class="p-5 font-bold text-slate-900 text-sm"><?php echo h($prog['title']); ?></td>
+                                    <td class="p-5 font-semibold text-slate-700"><?php echo h($prog['duration']); ?></td>
                                     <td class="p-5">
-                                        <div class="font-bold text-slate-900 dark:text-white text-xs">PKR <?php echo number_format($prog['discounted_price'], 2); ?></div>
+                                        <div class="font-bold text-slate-900 text-xs">PKR <?php echo number_format($prog['discounted_price'], 2); ?></div>
                                         <div class="text-[10px] text-slate-400 line-through mt-0.5">PKR <?php echo number_format($prog['original_price'], 2); ?></div>
                                     </td>
                                     <td class="p-5">
-                                        <div class="font-semibold text-slate-700 dark:text-slate-350 text-xs"><?php echo h($prog['total_seats']); ?> Seats</div>
+                                        <div class="font-semibold text-slate-700 text-xs"><?php echo h($prog['total_seats']); ?> Seats</div>
                                         <div class="text-[10px] text-slate-400 mt-0.5">Apply by: <?php echo $prog['last_date'] ? date('Y-m-d', strtotime($prog['last_date'])) : 'N/A'; ?></div>
                                     </td>
                                     <td class="p-5 text-slate-400 font-mono"><?php echo date('Y-m-d', strtotime($prog['created_at'])); ?></td>
                                     <td class="p-5 text-right">
                                         <div class="flex items-center justify-end gap-3.5">
                                             <!-- Edit icon button -->
-                                            <button type="button" onclick='openEditProgramModal(<?php echo htmlspecialchars(json_encode($prog), ENT_QUOTES, "UTF-8"); ?>)' class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 p-1 cursor-pointer" title="Edit Program">
+                                            <button type="button" onclick='openEditProgramModal(<?php echo htmlspecialchars(json_encode($prog), ENT_QUOTES, "UTF-8"); ?>)' class="text-indigo-600 hover:text-indigo-800 p-1 cursor-pointer" title="Edit Program">
                                                 <span class="iconify text-lg" data-icon="solar:pen-bold"></span>
                                             </button>
                                             <!-- Delete icon button -->
@@ -567,15 +567,15 @@ try {
 
 <!-- Program Edit/Add Popup modal dialog -->
 <div id="program-form-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto animate-fade-in">
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto animate-fade-in">
         
         <!-- Close button icon -->
-        <button type="button" onclick="closeProgramModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+        <button type="button" onclick="closeProgramModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
-        <div class="border-b border-slate-100 dark:border-slate-800/40 pb-4">
-            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white" id="program-modal-title">
+        <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-heading font-extrabold text-lg text-slate-900" id="program-modal-title">
                 Register New Academy Track
             </h3>
         </div>
@@ -589,25 +589,25 @@ try {
             <!-- Program Title -->
             <div class="space-y-1">
                 <label for="prog-title" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Program / Course Title</label>
-                <input type="text" id="prog-title" name="title" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter course title" required>
+                <input type="text" id="prog-title" name="title" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter course title" required>
             </div>
 
             <!-- Program Description -->
             <div class="space-y-1">
                 <label for="prog-desc" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Detailed Description</label>
-                <textarea id="prog-desc" name="description" rows="5" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter program description" required></textarea>
+                <textarea id="prog-desc" name="description" rows="5" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter program description" required></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Duration -->
                 <div class="space-y-1">
                     <label for="prog-duration" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Duration (e.g. 10 Weeks)</label>
-                    <input type="text" id="prog-duration" name="duration" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 10 Weeks" required>
+                    <input type="text" id="prog-duration" name="duration" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 10 Weeks" required>
                 </div>
                 <!-- Last Date to Apply -->
                 <div class="space-y-1">
                     <label for="prog-last-date" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Date to Apply</label>
-                    <input type="date" id="prog-last-date" name="last_date" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]">
+                    <input type="date" id="prog-last-date" name="last_date" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]">
                 </div>
             </div>
 
@@ -615,37 +615,37 @@ try {
                 <!-- Original Price -->
                 <div class="space-y-1">
                     <label for="prog-orig-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Actual Price (PKR)</label>
-                    <input type="number" step="0.01" id="prog-orig-price" name="original_price" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 15000" required>
+                    <input type="number" step="0.01" id="prog-orig-price" name="original_price" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 15000" required>
                 </div>
                 <!-- Discounted Price -->
                 <div class="space-y-1">
                     <label for="prog-disc-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discounted Price (PKR)</label>
-                    <input type="number" step="0.01" id="prog-disc-price" name="discounted_price" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 12000" required>
+                    <input type="number" step="0.01" id="prog-disc-price" name="discounted_price" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 12000" required>
                 </div>
                 <!-- Total Seats -->
                 <div class="space-y-1">
                     <label for="prog-seats" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Total Seats Limit</label>
-                    <input type="number" id="prog-seats" name="total_seats" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 50" required>
+                    <input type="number" id="prog-seats" name="total_seats" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 50" required>
                 </div>
             </div>
 
             <!-- Discount End Time -->
             <div class="space-y-1">
                 <label for="prog-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Timer End Time (Discount Limit)</label>
-                <input type="datetime-local" id="prog-discount-end" name="discount_end_time" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]">
+                <input type="datetime-local" id="prog-discount-end" name="discount_end_time" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]">
                 <p class="text-[10px] text-slate-400 mt-1 font-light">Set this to trigger a real-time countdown timer banner on the learning page details/apply view.</p>
             </div>
 
             <!-- Program Image Upload -->
             <div class="space-y-2">
                 <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Program Banner Image (JPG, PNG, WEBP)</label>
-                <input type="file" id="prog-image" name="program_image" class="w-full px-4 py-2.5 border border-dashed border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] rounded-xl text-xs focus:outline-none file:mr-4 file:py-1 file:px-2 file:border-0 file:text-xs file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc] dark:file:bg-[#2997ff]/10 dark:file:text-[#2997ff] hover:file:opacity-80 transition-all">
+                <input type="file" id="prog-image" name="program_image" class="w-full px-4 py-2.5 border border-dashed border-[#e0e0e0] bg-[#fafafc] rounded-xl text-xs focus:outline-none file:mr-4 file:py-1 file:px-2 file:border-0 file:text-xs file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc] hover:file:opacity-80 transition-all">
             </div>
 
             <!-- Current image preview container -->
             <div id="modal-program-image-preview-container" class="hidden space-y-2">
                 <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-455">Current Banner Preview</label>
-                <div class="flex items-center gap-4 p-3 bg-slate-50 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800/55 rounded-xl max-w-sm">
+                <div class="flex items-center gap-4 p-3 bg-slate-50 border border-slate-200/50 rounded-xl max-w-sm">
                     <img src="" id="modal-program-image-preview" class="w-16 h-10 object-cover rounded-lg" alt="Current image">
                     <div class="text-[10px] text-slate-400 truncate flex-1 font-mono" id="modal-program-image-preview-text"></div>
                 </div>
@@ -661,18 +661,18 @@ try {
 
 <!-- Custom Cover Letter View Modal -->
 <div id="details-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-lg w-full relative shadow-2xl space-y-4">
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-lg w-full relative shadow-2xl space-y-4">
         <!-- Close icon button -->
-        <button type="button" onclick="closeDetailsModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+        <button type="button" onclick="closeDetailsModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
-        <div class="border-b border-slate-150 dark:border-slate-800/40 pb-3">
-            <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-650 dark:text-violet-400">Statement of Purpose</span>
-            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white" id="details-modal-title">Applicant Statement</h3>
+        <div class="border-b border-slate-150 pb-3">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-650">Statement of Purpose</span>
+            <h3 class="font-heading font-extrabold text-lg text-slate-900" id="details-modal-title">Applicant Statement</h3>
         </div>
         
-        <div class="text-xs sm:text-sm text-slate-650 dark:text-slate-350 font-light leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap" id="details-modal-content">
+        <div class="text-xs sm:text-sm text-slate-650 font-light leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap" id="details-modal-content">
             <!-- Dynamic Content -->
         </div>
         
@@ -684,21 +684,21 @@ try {
 
 <!-- Custom Unified Delete Confirmation Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <!-- Close icon button -->
-        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
             <!-- Alert Warning icon -->
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50 animate-pulse">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 animate-pulse">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white" id="delete-modal-title">Delete Record?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed" id="delete-modal-desc">
+                <h3 class="font-heading font-extrabold text-xl text-slate-900" id="delete-modal-title">Delete Record?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed" id="delete-modal-desc">
                     Are you sure you want to permanently delete this? This cannot be undone.
                 </p>
             </div>
@@ -709,7 +709,7 @@ try {
             <input type="hidden" name="" id="delete-confirm-id-input" value="">
             
             <button type="button" onclick="closeDeleteModal()" class="btn-secondary py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50 dark:border-red-900/55">Yes, Delete</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50">Yes, Delete</button>
         </form>
     </div>
 </div>
@@ -818,11 +818,11 @@ function openDeleteModal(id, title, type) {
     if (modal && titleEl && descEl && inputEl) {
         if (type === 'application') {
             titleEl.textContent = 'Delete Student Application?';
-            descEl.innerHTML = `Are you sure you want to permanently delete the student application from <strong class="font-semibold text-slate-900 dark:text-white">${title}</strong>? This action cannot be undone.`;
+            descEl.innerHTML = `Are you sure you want to permanently delete the student application from <strong class="font-semibold text-slate-900">${title}</strong>? This action cannot be undone.`;
             inputEl.name = 'delete_application_id';
         } else {
             titleEl.textContent = 'Delete Academy Program?';
-            descEl.innerHTML = `Are you sure you want to permanently delete program <strong class="font-semibold text-slate-900 dark:text-white">${title}</strong>? All student applications for this program track will be deleted. This cannot be undone.`;
+            descEl.innerHTML = `Are you sure you want to permanently delete program <strong class="font-semibold text-slate-900">${title}</strong>? All student applications for this program track will be deleted. This cannot be undone.`;
             inputEl.name = 'delete_program_id';
         }
         inputEl.value = id;

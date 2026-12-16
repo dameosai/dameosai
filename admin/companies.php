@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $highlights = trim($_POST['highlights'] ?? '');
         $tech_stack = trim($_POST['tech_stack'] ?? '');
         $sort_order = (int)($_POST['sort_order'] ?? 0);
-        $existing_logo = trim($_POST['existing_logo'] ?? 'assets/logo/favicon.png');
+        $existing_logo = trim($_POST['existing_logo'] ?? '');
 
         if (empty($name) || empty($description)) {
             $error_message = "Name and Description are required.";
@@ -241,16 +241,16 @@ if ($tab === 'team') {
 }
 ?>
 
-<main class="flex-grow ml-0 transition-all duration-300 min-h-screen text-slate-800 dark:text-slate-200">
+<main class="flex-grow ml-0 transition-all duration-300 min-h-screen text-slate-800">
     <div class="max-w-7xl mx-auto space-y-6">
         
         <!-- Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">
                     <?php echo $tab === 'team' ? 'Founders & Board Manager' : 'Group Companies Manager'; ?>
                 </h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p class="text-xs text-slate-500 mt-1">
                     <?php echo $tab === 'team' ? 'Manage founders, co-founders, and board directors displayed on the about page.' : 'Manage Parent, Sister, and Child companies displayed on the public Companies directory page.'; ?>
                 </p>
             </div>
@@ -266,32 +266,32 @@ if ($tab === 'team') {
         </div>
 
         <!-- Navigation Tabs headers -->
-        <div class="flex border-b border-slate-200 dark:border-slate-800">
-            <a href="companies?tab=companies" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'companies' ? 'border-indigo-600 text-indigo-650 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Group Companies</a>
-            <a href="companies?tab=team" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'team' ? 'border-indigo-600 text-indigo-650 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Founders & Board</a>
+        <div class="flex border-b border-slate-200">
+            <a href="companies?tab=companies" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'companies' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Group Companies</a>
+            <a href="companies?tab=team" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'team' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Founders & Board</a>
         </div>
 
         <?php if (!empty($error_message)): ?>
-            <div class="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 p-4 rounded-xl text-sm flex items-start gap-3">
+            <div class="bg-red-50 border border-red-100 text-red-600 p-4 rounded-xl text-sm flex items-start gap-3">
                 <span class="iconify text-xl shrink-0 mt-0.5" data-icon="solar:danger-bold"></span>
                 <span><?php echo h($error_message); ?></span>
             </div>
         <?php endif; ?>
 
         <?php if (!empty($success_message)): ?>
-            <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-450 p-4 rounded-xl text-sm flex items-start gap-3">
+            <div class="bg-emerald-50 border border-emerald-100 text-emerald-600 p-4 rounded-xl text-sm flex items-start gap-3">
                 <span class="iconify text-xl shrink-0 mt-0.5" data-icon="solar:check-circle-bold"></span>
                 <span><?php echo h($success_message); ?></span>
             </div>
         <?php endif; ?>
 
         <!-- Table Card -->
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/60 dark:border-slate-800/80 rounded-2xl shadow-sm overflow-hidden">
+        <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <?php if ($tab === 'team'): ?>
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100">
                                 <th class="py-4 px-6 font-semibold">Avatar</th>
                                 <th class="py-4 px-6 font-semibold">Name</th>
                                 <th class="py-4 px-6 font-semibold">Role</th>
@@ -300,47 +300,51 @@ if ($tab === 'team') {
                                 <th class="py-4 px-6 font-semibold text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody class="divide-y divide-slate-100">
                             <?php if (count($team_members) > 0): ?>
                                 <?php foreach ($team_members as $member): ?>
-                                    <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-900/20 transition-colors">
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
                                         <td class="py-4 px-6">
-                                            <div class="w-12 h-12 bg-slate-50 dark:bg-slate-850 rounded-xl flex items-center justify-center border border-slate-100 dark:border-slate-800 overflow-hidden">
-                                                <img src="<?php echo h($base_url . ($member['image'] ?: 'assets/logo/favicon.png')); ?>" alt="avatar" class="w-full h-full object-cover">
+                                            <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100 overflow-hidden">
+                                                <?php if (!empty($member['image'])): ?>
+                                                    <img src="<?php echo h($base_url . $member['image']); ?>" alt="avatar" class="w-full h-full object-cover">
+                                                <?php else: ?>
+                                                    <span class="iconify text-2xl text-[#0066ff]" data-icon="solar:user-circle-bold"></span>
+                                                <?php endif; ?>
                                             </div>
                                         </td>
                                         <td class="py-4 px-6">
-                                            <div class="font-semibold text-slate-900 dark:text-white"><?php echo h($member['name']); ?></div>
+                                            <div class="font-semibold text-slate-900"><?php echo h($member['name']); ?></div>
                                         </td>
                                         <td class="py-4 px-6">
                                             <?php if ($member['role'] === 'founder'): ?>
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/20 dark:text-indigo-400 border border-indigo-250 dark:border-indigo-900/50">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-250">
                                                     Founder
                                                 </span>
                                             <?php elseif ($member['role'] === 'co-founder'): ?>
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-250 dark:border-emerald-900/50">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-250">
                                                     Co-Founder
                                                 </span>
                                             <?php else: ?>
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400 border border-amber-250 dark:border-amber-900/50">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-250">
                                                     Director
                                                 </span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="py-4 px-6 text-slate-600 dark:text-slate-400">
-                                            <div class="font-medium text-xs text-slate-700 dark:text-slate-300"><?php echo h($member['speciality']); ?></div>
+                                        <td class="py-4 px-6 text-slate-600">
+                                            <div class="font-medium text-xs text-slate-700"><?php echo h($member['speciality']); ?></div>
                                             <div class="text-[11px] truncate max-w-xs mt-0.5"><?php echo h($member['description']); ?></div>
                                         </td>
                                         <td class="py-4 px-6 text-center font-medium"><?php echo h($member['sort_order']); ?></td>
                                         <td class="py-4 px-6 text-right">
                                             <div class="flex items-center justify-end gap-3">
                                                 <!-- Edit button -->
-                                                <button onclick="openEditMemberModal(<?php echo htmlspecialchars(json_encode($member)); ?>)" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold text-xs flex items-center gap-1">
+                                                <button onclick="openEditMemberModal(<?php echo htmlspecialchars(json_encode($member)); ?>)" class="text-indigo-600 hover:text-indigo-900 font-semibold text-xs flex items-center gap-1">
                                                     <span class="iconify text-lg" data-icon="solar:pen-bold"></span>
                                                 </button>
                                                 
                                                 <!-- Delete Trigger Button -->
-                                                <button type="button" onclick="openConfirmDeleteMemberModal(<?php echo $member['id']; ?>, '<?php echo h(addslashes($member['name'])); ?>')" class="text-rose-600 hover:text-rose-900 dark:text-rose-455 dark:hover:text-rose-350 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+                                                <button type="button" onclick="openConfirmDeleteMemberModal(<?php echo $member['id']; ?>, '<?php echo h(addslashes($member['name'])); ?>')" class="text-rose-600 hover:text-rose-900 font-semibold text-xs flex items-center gap-1 cursor-pointer">
                                                     <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
                                                 </button>
                                             </div>
@@ -362,7 +366,7 @@ if ($tab === 'team') {
                 <?php else: ?>
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100">
                                 <th class="py-4 px-6 font-semibold">Logo</th>
                                 <th class="py-4 px-6 font-semibold">Company Name</th>
                                 <th class="py-4 px-6 font-semibold">Type</th>
@@ -371,52 +375,52 @@ if ($tab === 'team') {
                                 <th class="py-4 px-6 font-semibold text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody class="divide-y divide-slate-100">
                             <?php if (count($companies) > 0): ?>
                                 <?php foreach ($companies as $comp): ?>
-                                    <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-900/20 transition-colors">
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
                                         <td class="py-4 px-6">
-                                            <div class="w-12 h-12 bg-slate-50 dark:bg-slate-850 rounded-xl flex items-center justify-center p-1.5 border border-slate-100 dark:border-slate-800 overflow-hidden">
+                                            <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center p-1.5 border border-slate-100 overflow-hidden">
                                                 <img src="<?php echo h($base_url . $comp['logo']); ?>" alt="logo" class="max-w-full max-h-full object-contain">
                                             </div>
                                         </td>
                                         <td class="py-4 px-6">
-                                            <div class="font-semibold text-slate-900 dark:text-white"><?php echo h($comp['name']); ?></div>
+                                            <div class="font-semibold text-slate-900"><?php echo h($comp['name']); ?></div>
                                             <?php if (!empty($comp['website_link'])): ?>
-                                                <a href="<?php echo h($comp['website_link']); ?>" target="_blank" class="text-[11px] text-[#0066cc] dark:text-[#2997ff] hover:underline font-mono inline-flex items-center gap-0.5 mt-0.5">
+                                                <a href="<?php echo h($comp['website_link']); ?>" target="_blank" class="text-[11px] text-[#0066cc] hover:underline font-mono inline-flex items-center gap-0.5 mt-0.5">
                                                     Visit Web <span class="iconify" data-icon="solar:arrow-to-top-right-linear"></span>
                                                 </a>
                                             <?php endif; ?>
                                         </td>
                                         <td class="py-4 px-6">
                                             <?php if ($comp['type'] === 'parent'): ?>
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/20 dark:text-indigo-400 border border-indigo-250 dark:border-indigo-900/50">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-250">
                                                     Parent Holding
                                                 </span>
                                             <?php elseif ($comp['type'] === 'sister'): ?>
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-250 dark:border-emerald-900/50">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-250">
                                                     Sister Company
                                                 </span>
                                             <?php else: ?>
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400 border border-amber-250 dark:border-amber-900/50">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-250">
                                                     Child Subsidiary
                                                 </span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="py-4 px-6 text-slate-600 dark:text-slate-400">
-                                            <div class="font-medium text-xs text-slate-700 dark:text-slate-300"><?php echo h($comp['role']); ?></div>
+                                        <td class="py-4 px-6 text-slate-600">
+                                            <div class="font-medium text-xs text-slate-700"><?php echo h($comp['role']); ?></div>
                                             <div class="text-[11px] truncate max-w-xs mt-0.5"><?php echo h($comp['description']); ?></div>
                                         </td>
                                         <td class="py-4 px-6 text-center font-medium"><?php echo h($comp['sort_order']); ?></td>
                                         <td class="py-4 px-6 text-right">
                                             <div class="flex items-center justify-end gap-3">
                                                 <!-- Edit button -->
-                                                <button onclick="openEditModal(<?php echo htmlspecialchars(json_encode($comp)); ?>)" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold text-xs flex items-center gap-1">
+                                                <button onclick="openEditModal(<?php echo htmlspecialchars(json_encode($comp)); ?>)" class="text-indigo-600 hover:text-indigo-900 font-semibold text-xs flex items-center gap-1">
                                                     <span class="iconify text-lg" data-icon="solar:pen-bold"></span>
                                                 </button>
                                                 
                                                 <!-- Delete Trigger Button -->
-                                                <button type="button" onclick="openConfirmDeleteCompanyModal(<?php echo $comp['id']; ?>, '<?php echo h(addslashes($comp['name'])); ?>')" class="text-rose-600 hover:text-rose-900 dark:text-rose-455 dark:hover:text-rose-350 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+                                                <button type="button" onclick="openConfirmDeleteCompanyModal(<?php echo $comp['id']; ?>, '<?php echo h(addslashes($comp['name'])); ?>')" class="text-rose-600 hover:text-rose-900 font-semibold text-xs flex items-center gap-1 cursor-pointer">
                                                     <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
                                                 </button>
                                             </div>
@@ -443,12 +447,12 @@ if ($tab === 'team') {
 
 <!-- Add/Edit Modal -->
 <div id="company-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         <!-- Modal Header -->
-        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 id="modal-title" class="font-bold text-lg text-slate-900 dark:text-white">Add Company Details</h3>
-            <button onclick="closeModal()" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors">
-                <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 id="modal-title" class="font-bold text-lg text-slate-900">Add Company Details</h3>
+            <button onclick="closeModal()" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center transition-colors">
+                <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         
@@ -462,14 +466,14 @@ if ($tab === 'team') {
             <!-- Company Name -->
             <div class="space-y-1">
                 <label for="form-name" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Company Name</label>
-                <input type="text" name="name" id="form-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="e.g. WP Arena">
+                <input type="text" name="name" id="form-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="e.g. WP Arena">
             </div>
 
             <!-- Grid: Type & Sort Order -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="space-y-1">
                     <label for="form-type" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Company Type</label>
-                    <select name="type" id="form-type" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors">
+                    <select name="type" id="form-type" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors">
                         <option value="parent">Parent Holding</option>
                         <option value="sister">Sister Company</option>
                         <option value="child">Child Subsidiary</option>
@@ -477,57 +481,57 @@ if ($tab === 'team') {
                 </div>
                 <div class="space-y-1">
                     <label for="form-sort-order" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Sort Order</label>
-                    <input type="number" name="sort_order" id="form-sort-order" value="0" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors">
+                    <input type="number" name="sort_order" id="form-sort-order" value="0" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors">
                 </div>
             </div>
 
             <!-- Role/Service -->
             <div class="space-y-1">
                 <label for="form-role" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Corporate Role / Services Description</label>
-                <input type="text" name="role" id="form-role" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="e.g. Managed WordPress Cloud Hosting & Infrastructure">
+                <input type="text" name="role" id="form-role" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="e.g. Managed WordPress Cloud Hosting & Infrastructure">
             </div>
 
             <!-- Website Link -->
             <div class="space-y-1">
                 <label for="form-link" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Website URL</label>
-                <input type="url" name="website_link" id="form-link" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="e.g. https://wp-arena.com">
+                <input type="url" name="website_link" id="form-link" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="e.g. https://wp-arena.com">
             </div>
 
             <!-- Highlights -->
             <div class="space-y-1">
                 <label for="form-highlights" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Key Highlights (Comma-separated)</label>
-                <input type="text" name="highlights" id="form-highlights" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="e.g. 99.9% Uptime SLA, One-Click Deployments">
+                <input type="text" name="highlights" id="form-highlights" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="e.g. 99.9% Uptime SLA, One-Click Deployments">
             </div>
 
             <!-- Tech Stack -->
             <div class="space-y-1">
                 <label for="form-tech" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Technology Stack (Comma-separated)</label>
-                <input type="text" name="tech_stack" id="form-tech" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="e.g. Nginx, Docker, Redis, Varnish">
+                <input type="text" name="tech_stack" id="form-tech" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="e.g. Nginx, Docker, Redis, Varnish">
             </div>
 
             <!-- Description -->
             <div class="space-y-1">
                 <label for="form-desc" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Full Description</label>
-                <textarea name="description" id="form-desc" rows="4" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="Describe the company's background and cooperation context..."></textarea>
+                <textarea name="description" id="form-desc" rows="4" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="Describe the company's background and cooperation context..."></textarea>
             </div>
 
             <!-- Logo Upload -->
             <div class="space-y-1.5">
                 <label class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Logo Image</label>
                 <div class="flex items-center gap-4">
-                    <div id="modal-logo-preview" class="w-16 h-16 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center justify-center p-1.5 overflow-hidden">
+                    <div id="modal-logo-preview" class="w-16 h-16 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-center p-1.5 overflow-hidden">
                         <span class="iconify text-2xl text-slate-300" data-icon="solar:gallery-bold"></span>
                     </div>
                     <div class="flex-grow">
-                        <input type="file" name="logo_file" id="form-logo-file" accept="image/*" class="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 dark:file:bg-indigo-950/20 dark:file:text-indigo-400 file:cursor-pointer hover:file:bg-indigo-100 dark:hover:file:bg-indigo-900/30">
+                        <input type="file" name="logo_file" id="form-logo-file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 file:cursor-pointer hover:file:bg-indigo-100">
                         <p class="text-[10px] text-slate-400 mt-1 leading-normal">Allowed formats: JPG, PNG, WEBP, SVG. Max file size: 2MB.</p>
                     </div>
                 </div>
             </div>
 
             <!-- Modal Actions -->
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
-                <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-transparent text-slate-700 dark:text-slate-300 font-semibold text-xs transition-colors active-scale">Cancel</button>
+            <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-transparent text-slate-700 font-semibold text-xs transition-colors active-scale">Cancel</button>
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold text-xs shadow-sm transition-colors active-scale">Save Details</button>
             </div>
         </form>
@@ -536,12 +540,12 @@ if ($tab === 'team') {
 
 <!-- Team Member Modal -->
 <div id="team-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 animate-fade-in font-text">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         <!-- Modal Header -->
-        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 id="member-modal-title" class="font-bold text-lg text-slate-900 dark:text-white">Add Team Member</h3>
-            <button onclick="closeMemberModal()" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors">
-                <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 id="member-modal-title" class="font-bold text-lg text-slate-900">Add Team Member</h3>
+            <button onclick="closeMemberModal()" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center transition-colors">
+                <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         
@@ -555,14 +559,14 @@ if ($tab === 'team') {
             <!-- Member Name -->
             <div class="space-y-1">
                 <label for="form-member-name" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Full Name</label>
-                <input type="text" name="name" id="form-member-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="e.g. Talha Abdullah Bangyal">
+                <input type="text" name="name" id="form-member-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="e.g. Talha Abdullah Bangyal">
             </div>
 
             <!-- Grid: Role & Sort Order -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="space-y-1">
                     <label for="form-member-role" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Corporate Role Group</label>
-                    <select name="role" id="form-member-role" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors">
+                    <select name="role" id="form-member-role" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors">
                         <option value="founder">Founder</option>
                         <option value="co-founder">Co-Founder</option>
                         <option value="director">Director</option>
@@ -570,39 +574,39 @@ if ($tab === 'team') {
                 </div>
                 <div class="space-y-1">
                     <label for="form-member-sort-order" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Sort Order</label>
-                    <input type="number" name="sort_order" id="form-member-sort-order" value="0" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors">
+                    <input type="number" name="sort_order" id="form-member-sort-order" value="0" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors">
                 </div>
             </div>
 
             <!-- Speciality -->
             <div class="space-y-1">
                 <label for="form-member-speciality" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Speciality / Designation Heading</label>
-                <input type="text" name="speciality" id="form-member-speciality" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="e.g. Founder & Systems Architect">
+                <input type="text" name="speciality" id="form-member-speciality" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="e.g. Founder & Systems Architect">
             </div>
 
             <!-- Profile Description / Bio -->
             <div class="space-y-1">
                 <label for="form-member-desc" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Professional Bio</label>
-                <textarea name="description" id="form-member-desc" rows="4" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm outline-none text-slate-800 dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" placeholder="Write a short summary of speciality..."></textarea>
+                <textarea name="description" id="form-member-desc" rows="4" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none text-slate-800 focus:border-[#0066cc] transition-colors" placeholder="Write a short summary of speciality..."></textarea>
             </div>
 
             <!-- Profile Image Upload -->
             <div class="space-y-1.5">
                 <label class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">Profile Image</label>
                 <div class="flex items-center gap-4">
-                    <div id="modal-avatar-preview" class="w-16 h-16 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center justify-center p-1.5 overflow-hidden">
+                    <div id="modal-avatar-preview" class="w-16 h-16 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-center p-1.5 overflow-hidden">
                         <span class="iconify text-2xl text-slate-300" data-icon="solar:user-bold"></span>
                     </div>
                     <div class="flex-grow">
-                        <input type="file" name="image_file" id="form-member-image-file" accept="image/*" class="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 dark:file:bg-indigo-950/20 dark:file:text-indigo-400 file:cursor-pointer hover:file:bg-indigo-100 dark:hover:file:bg-indigo-900/30">
+                        <input type="file" name="image_file" id="form-member-image-file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 file:cursor-pointer hover:file:bg-indigo-100">
                         <p class="text-[10px] text-slate-400 mt-1 leading-normal">Allowed formats: JPG, PNG, WEBP. Max size: 2MB.</p>
                     </div>
                 </div>
             </div>
 
             <!-- Modal Actions -->
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
-                <button type="button" onclick="closeMemberModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-transparent text-slate-700 dark:text-slate-300 font-semibold text-xs transition-colors active-scale">Cancel</button>
+            <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                <button type="button" onclick="closeMemberModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-transparent text-slate-700 font-semibold text-xs transition-colors active-scale">Cancel</button>
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold text-xs shadow-sm transition-colors active-scale">Save Member</button>
             </div>
         </form>
@@ -611,20 +615,20 @@ if ($tab === 'team') {
 
 <!-- Custom Delete Member Confirmation Modal -->
 <div id="delete-member-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
-        <button type="button" onclick="closeConfirmDeleteMemberModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+        <button type="button" onclick="closeConfirmDeleteMemberModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Team Member?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete team member <strong id="delete-member-name-display" class="font-semibold text-slate-800 dark:text-slate-200"></strong>? This action cannot be undone.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Team Member?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete team member <strong id="delete-member-name-display" class="font-semibold text-slate-800"></strong>? This action cannot be undone.
                 </p>
             </div>
         </div>
@@ -634,27 +638,27 @@ if ($tab === 'team') {
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             
             <button type="button" onclick="closeConfirmDeleteMemberModal()" class="btn-secondary py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50 dark:border-red-900/50">Yes, Delete</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50">Yes, Delete</button>
         </form>
     </div>
 </div>
 
 <!-- Custom Delete Company Confirmation Modal -->
 <div id="delete-company-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
-        <button type="button" onclick="closeConfirmDeleteCompanyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+        <button type="button" onclick="closeConfirmDeleteCompanyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Group Company?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete company <strong id="delete-company-name-display" class="font-semibold text-slate-800 dark:text-slate-200"></strong>? All logo assets will be deleted too. This action cannot be undone.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Group Company?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete company <strong id="delete-company-name-display" class="font-semibold text-slate-800"></strong>? All logo assets will be deleted too. This action cannot be undone.
                 </p>
             </div>
         </div>
@@ -664,7 +668,7 @@ if ($tab === 'team') {
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             
             <button type="button" onclick="closeConfirmDeleteCompanyModal()" class="btn-secondary py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50 dark:border-red-900/50">Yes, Delete</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50">Yes, Delete</button>
         </form>
     </div>
 </div>
@@ -756,7 +760,7 @@ if ($tab === 'team') {
     function openAddModal() {
         modalTitle.textContent = "Add Company Details";
         formCompanyId.value = "0";
-        formExistingLogo.value = "assets/logo/favicon.png";
+        formExistingLogo.value = "";
         formName.value = "";
         formType.value = "sister";
         formSortOrder.value = "0";

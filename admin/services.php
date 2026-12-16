@@ -526,19 +526,19 @@ include '../assets/php/admin_sidebar.php';
 
 <div class="space-y-6">
     <!-- Top Header Banner -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">Projects, Categories & Stacks</h1>
+            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Projects, Categories & Stacks</h1>
             <p class="text-xs text-slate-400 mt-1">Manage marketplace products, category rules (Free/Pricing/Keys), and technology stacks</p>
         </div>
         <div class="text-xs text-slate-400 flex items-center gap-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 font-semibold text-slate-600">
                 <span class="iconify text-indigo-500" data-icon="solar:box-bold"></span> <?php echo count($services); ?> Products
             </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 font-semibold text-slate-600">
                 <span class="iconify text-amber-500" data-icon="solar:folder-with-files-bold"></span> <?php echo count($db_categories); ?> Categories
             </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 font-semibold text-slate-600">
                 <span class="iconify text-cyan-500" data-icon="solar:code-square-bold"></span> <?php echo count($db_stacks); ?> Stacks
             </span>
         </div>
@@ -558,8 +558,8 @@ include '../assets/php/admin_sidebar.php';
         <!-- ============================================== -->
         <!-- SUB-SIDEBAR NAVIGATION PANEL -->
         <!-- ============================================== -->
-        <aside class="w-full lg:w-64 shrink-0 bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-4 shadow-sm space-y-5">
-            <div class="px-2 pb-3 border-b border-slate-100 dark:border-slate-800/60">
+        <aside class="w-full lg:w-64 shrink-0 bg-white rounded-2xl border border-slate-200/60 p-4 shadow-sm space-y-5">
+            <div class="px-2 pb-3 border-b border-slate-100">
                 <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sub Navigation</h2>
             </div>
 
@@ -567,57 +567,57 @@ include '../assets/php/admin_sidebar.php';
             <div class="space-y-1">
                 <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
                     <span class="flex items-center gap-1.5"><span class="iconify text-sm text-indigo-500" data-icon="solar:box-bold"></span> Projects</span>
-                    <span class="text-[10px] bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($services); ?></span>
+                    <span class="text-[10px] bg-indigo-50 text-indigo-600 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($services); ?></span>
                 </div>
-                <a href="services?section=projects&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'view') ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-violet-400 font-bold border border-indigo-200/50 dark:border-indigo-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=projects&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'view') ? 'bg-indigo-50 text-indigo-600 font-bold border border-indigo-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:eye-bold"></span> View Products</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
-                <a href="services?section=projects&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'add') ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-violet-400 font-bold border border-indigo-200/50 dark:border-indigo-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=projects&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'add') ? 'bg-indigo-50 text-indigo-600 font-bold border border-indigo-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:add-circle-bold"></span> Add Product</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
-                <a href="services?section=projects&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'edit') ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-violet-400 font-bold border border-indigo-200/50 dark:border-indigo-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=projects&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'edit') ? 'bg-indigo-50 text-indigo-600 font-bold border border-indigo-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:pen-new-square-bold"></span> Edit Products</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
             </div>
 
             <!-- SECTION 2: MANAGE CATEGORIES -->
-            <div class="space-y-1 pt-3 border-t border-slate-100 dark:border-slate-800/40">
+            <div class="space-y-1 pt-3 border-t border-slate-100">
                 <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
                     <span class="flex items-center gap-1.5"><span class="iconify text-sm text-amber-500" data-icon="solar:folder-with-files-bold"></span> Categories</span>
-                    <span class="text-[10px] bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($db_categories); ?></span>
+                    <span class="text-[10px] bg-amber-50 text-amber-600 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($db_categories); ?></span>
                 </div>
-                <a href="services?section=categories&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'view') ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-bold border border-amber-200/50 dark:border-amber-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=categories&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'view') ? 'bg-amber-50 text-amber-700 font-bold border border-amber-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:eye-bold"></span> View Categories</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
-                <a href="services?section=categories&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'add') ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-bold border border-amber-200/50 dark:border-amber-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=categories&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'add') ? 'bg-amber-50 text-amber-700 font-bold border border-amber-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:add-circle-bold"></span> Add Category</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
-                <a href="services?section=categories&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'edit') ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-bold border border-amber-200/50 dark:border-amber-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=categories&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'edit') ? 'bg-amber-50 text-amber-700 font-bold border border-amber-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:pen-new-square-bold"></span> Edit Categories</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
             </div>
 
             <!-- SECTION 3: MANAGE TECH STACKS -->
-            <div class="space-y-1 pt-3 border-t border-slate-100 dark:border-slate-800/40">
+            <div class="space-y-1 pt-3 border-t border-slate-100">
                 <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
                     <span class="flex items-center gap-1.5"><span class="iconify text-sm text-cyan-500" data-icon="solar:code-square-bold"></span> Tech Stacks</span>
-                    <span class="text-[10px] bg-cyan-50 text-cyan-600 dark:bg-cyan-950/40 dark:text-cyan-400 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($db_stacks); ?></span>
+                    <span class="text-[10px] bg-cyan-50 text-cyan-600 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($db_stacks); ?></span>
                 </div>
-                <a href="services?section=stacks&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'view') ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-200/50 dark:border-cyan-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=stacks&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'view') ? 'bg-cyan-50 text-cyan-700 font-bold border border-cyan-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:eye-bold"></span> View Stacks</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
-                <a href="services?section=stacks&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'add') ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-200/50 dark:border-cyan-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=stacks&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'add') ? 'bg-cyan-50 text-cyan-700 font-bold border border-cyan-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:add-circle-bold"></span> Add Tech Stack</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
-                <a href="services?section=stacks&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'edit') ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-200/50 dark:border-cyan-800/50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900/40'; ?>">
+                <a href="services?section=stacks&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'edit') ? 'bg-cyan-50 text-cyan-700 font-bold border border-cyan-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
                     <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:pen-new-square-bold"></span> Edit Tech Stacks</span>
                     <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
                 </a>
@@ -635,9 +635,9 @@ include '../assets/php/admin_sidebar.php';
                 <!-- ============================================== -->
                 <?php if ($view === 'add'): ?>
                     <!-- ADD CATEGORY -->
-                    <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-6 sm:p-8 shadow-sm">
-                        <div class="border-b border-slate-100 dark:border-slate-800/40 pb-4 mb-6">
-                            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white">Add New Category</h3>
+                    <div class="bg-white rounded-2xl border border-slate-200/60 p-6 sm:p-8 shadow-sm">
+                        <div class="border-b border-slate-100 pb-4 mb-6">
+                            <h3 class="font-heading font-extrabold text-lg text-slate-900">Add New Category</h3>
                             <p class="text-xs text-slate-400 mt-1">Create a new project category and define its download, pricing, and license key permissions</p>
                         </div>
 
@@ -651,17 +651,17 @@ include '../assets/php/admin_sidebar.php';
                                 <label for="add-cat-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">
                                     Category Name <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" id="add-cat-name" name="category_name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-indigo-600 transition-colors" placeholder="e.g. Full Stack, AI Tools, Scripts" required>
+                                <input type="text" id="add-cat-name" name="category_name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-indigo-600 transition-colors" placeholder="e.g. Full Stack, AI Tools, Scripts" required>
                             </div>
 
                             <!-- Checkboxes for Options -->
-                            <div class="p-5 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200/50 dark:border-slate-800/40 space-y-4">
+                            <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200/50 space-y-4">
                                 <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 block border-b pb-1.5">Category Capabilities & Rules</span>
                                 
                                 <label class="flex items-start gap-3 cursor-pointer select-none">
                                     <input type="checkbox" name="allow_free" value="1" checked class="w-4 h-4 mt-0.5 rounded text-emerald-600 accent-emerald-600 cursor-pointer">
                                     <div>
-                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block">1) Allow Free Download</span>
+                                        <span class="text-xs font-bold text-slate-800 block">1) Allow Free Download</span>
                                         <span class="text-[11px] text-slate-400">Projects in this category can be offered as a free digital download.</span>
                                     </div>
                                 </label>
@@ -669,15 +669,15 @@ include '../assets/php/admin_sidebar.php';
                                 <label class="flex items-start gap-3 cursor-pointer select-none">
                                     <input type="checkbox" name="allow_pricing" value="1" checked class="w-4 h-4 mt-0.5 rounded text-indigo-600 accent-indigo-600 cursor-pointer">
                                     <div>
-                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block">2) Allow Pricing (Paid)</span>
+                                        <span class="text-xs font-bold text-slate-800 block">2) Allow Pricing (Paid)</span>
                                         <span class="text-[11px] text-slate-400">Projects in this category can be purchased with commercial pricing.</span>
                                     </div>
                                 </label>
 
-                                <label class="flex items-start gap-3 cursor-pointer select-none border-t border-slate-200/60 dark:border-slate-800/60 pt-3">
+                                <label class="flex items-start gap-3 cursor-pointer select-none border-t border-slate-200/60 pt-3">
                                     <input type="checkbox" name="has_keys" value="1" class="w-4 h-4 mt-0.5 rounded text-purple-600 accent-purple-600 cursor-pointer">
                                     <div>
-                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block">3) Contains License Keys</span>
+                                        <span class="text-xs font-bold text-slate-800 block">3) Contains License Keys</span>
                                         <span class="text-[11px] text-slate-400">When enabled, project view allows adding, managing, and provisioning product keys.</span>
                                     </div>
                                 </label>
@@ -694,7 +694,7 @@ include '../assets/php/admin_sidebar.php';
                     <div class="space-y-4">
                         <div class="flex justify-between items-center">
                             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Select a category card to edit</span>
-                            <span class="text-xs font-bold text-amber-600 dark:text-amber-400"><?php echo count($db_categories); ?> Categories Total</span>
+                            <span class="text-xs font-bold text-amber-600"><?php echo count($db_categories); ?> Categories Total</span>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -703,23 +703,23 @@ include '../assets/php/admin_sidebar.php';
                                 $cat_proj_stmt->execute([$cat['name'], $cat['slug']]);
                                 $cat_proj_count = $cat_proj_stmt->fetchColumn();
                             ?>
-                                <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-5 shadow-sm flex flex-col justify-between space-y-4">
+                                <div class="bg-white rounded-2xl border border-slate-200/60 p-5 shadow-sm flex flex-col justify-between space-y-4">
                                     <div>
                                         <div class="flex items-start justify-between gap-2">
-                                            <h4 class="font-bold text-slate-900 dark:text-white text-base"><?php echo h($cat['name']); ?></h4>
-                                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500"><?php echo h($cat['slug']); ?></span>
+                                            <h4 class="font-bold text-slate-900 text-base"><?php echo h($cat['name']); ?></h4>
+                                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-500"><?php echo h($cat['slug']); ?></span>
                                         </div>
                                         <p class="text-xs text-slate-400 mt-1"><?php echo $cat_proj_count; ?> linked project(s)</p>
 
-                                        <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/40">
+                                        <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-100">
                                             <?php if ($cat['allow_free']): ?>
-                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-200/50">Free</span>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/50">Free</span>
                                             <?php endif; ?>
                                             <?php if ($cat['allow_pricing']): ?>
-                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/20 dark:text-indigo-400 border border-indigo-200/50">Pricing</span>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-200/50">Pricing</span>
                                             <?php endif; ?>
                                             <?php if ($cat['has_keys']): ?>
-                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-600 dark:bg-purple-950/20 dark:text-purple-400 border border-purple-200/50">Contains Keys</span>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-600 border border-purple-200/50">Contains Keys</span>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -734,9 +734,9 @@ include '../assets/php/admin_sidebar.php';
 
                 <?php else: ?>
                     <!-- VIEW CATEGORIES (Table) -->
-                    <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden shadow-sm">
-                        <div class="p-5 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
-                            <h3 class="font-heading font-extrabold text-base text-slate-900 dark:text-white">Categories Management</h3>
+                    <div class="bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-heading font-extrabold text-base text-slate-900">Categories Management</h3>
                             <a href="services?section=categories&view=add" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
                                 <span class="iconify" data-icon="solar:add-circle-bold"></span> Add Category
                             </a>
@@ -744,7 +744,7 @@ include '../assets/php/admin_sidebar.php';
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                                    <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                                         <th class="p-4">Category Name</th>
                                         <th class="p-4">Slug</th>
                                         <th class="p-4">Allowed Formats</th>
@@ -760,35 +760,35 @@ include '../assets/php/admin_sidebar.php';
                                             $cat_proj_stmt->execute([$cat['name'], $cat['slug']]);
                                             $cat_proj_count = $cat_proj_stmt->fetchColumn();
                                         ?>
-                                            <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
-                                                <td class="p-4 font-bold text-slate-900 dark:text-white"><?php echo h($cat['name']); ?></td>
+                                            <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
+                                                <td class="p-4 font-bold text-slate-900"><?php echo h($cat['name']); ?></td>
                                                 <td class="p-4 font-mono text-slate-400 text-[11px]"><?php echo h($cat['slug']); ?></td>
                                                 <td class="p-4">
                                                     <div class="flex items-center gap-1.5">
                                                         <?php if ($cat['allow_free']): ?>
-                                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-200/50">Free</span>
+                                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/50">Free</span>
                                                         <?php endif; ?>
                                                         <?php if ($cat['allow_pricing']): ?>
-                                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/20 dark:text-indigo-400 border border-indigo-200/50">Pricing</span>
+                                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-200/50">Pricing</span>
                                                         <?php endif; ?>
                                                     </div>
                                                 </td>
                                                 <td class="p-4">
                                                     <?php if ($cat['has_keys']): ?>
-                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-600 dark:bg-purple-950/20 dark:text-purple-400 border border-purple-200/50">
+                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-600 border border-purple-200/50">
                                                             <span class="iconify" data-icon="solar:key-bold"></span> Contains Keys
                                                         </span>
                                                     <?php else: ?>
                                                         <span class="text-slate-400 text-[11px]">None</span>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td class="p-4 font-semibold text-slate-700 dark:text-slate-300"><?php echo $cat_proj_count; ?></td>
+                                                <td class="p-4 font-semibold text-slate-700"><?php echo $cat_proj_count; ?></td>
                                                 <td class="p-4 text-right space-x-1">
-                                                    <button type="button" onclick='openCategoryModal(<?php echo htmlspecialchars(json_encode($cat), ENT_QUOTES, "UTF-8"); ?>)' class="text-indigo-600 hover:text-indigo-800 p-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/20 cursor-pointer" title="Edit Category">
+                                                    <button type="button" onclick='openCategoryModal(<?php echo htmlspecialchars(json_encode($cat), ENT_QUOTES, "UTF-8"); ?>)' class="text-indigo-600 hover:text-indigo-800 p-1.5 rounded-lg hover:bg-indigo-50 cursor-pointer" title="Edit Category">
                                                         <span class="iconify text-base" data-icon="solar:pen-bold"></span>
                                                     </button>
-                                                    <button type="button" onclick="openDeleteCategoryModal('<?php echo $cat['id']; ?>', '<?php echo h(addslashes($cat['name'])); ?>')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/20 cursor-pointer" title="Delete Category">
-                                                        <span class="iconify text-base" data-icon="tabler:trash"></span>
+                                                    <button type="button" onclick="openDeleteCategoryModal('<?php echo $cat['id']; ?>', '<?php echo h(addslashes($cat['name'])); ?>')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 cursor-pointer" title="Delete Category">
+                                                        <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -810,9 +810,9 @@ include '../assets/php/admin_sidebar.php';
                 <!-- ============================================== -->
                 <?php if ($view === 'add'): ?>
                     <!-- ADD TECH STACK -->
-                    <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-6 sm:p-8 shadow-sm">
-                        <div class="border-b border-slate-100 dark:border-slate-800/40 pb-4 mb-6">
-                            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white">Add New Tech Stack</h3>
+                    <div class="bg-white rounded-2xl border border-slate-200/60 p-6 sm:p-8 shadow-sm">
+                        <div class="border-b border-slate-100 pb-4 mb-6">
+                            <h3 class="font-heading font-extrabold text-lg text-slate-900">Add New Tech Stack</h3>
                             <p class="text-xs text-slate-400 mt-1">Create a new reusable technology stack badge for marketplace projects</p>
                         </div>
 
@@ -825,7 +825,7 @@ include '../assets/php/admin_sidebar.php';
                                 <label for="add-stack-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">
                                     Tech Stack Name <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" id="add-stack-name" name="stack_name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-cyan-600 transition-colors" placeholder="e.g. PHP / Laravel, React, Tailwind CSS" required>
+                                <input type="text" id="add-stack-name" name="stack_name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-cyan-600 transition-colors" placeholder="e.g. PHP / Laravel, React, Tailwind CSS" required>
                             </div>
 
                             <button type="submit" class="btn-primary py-3 rounded-xl w-full shadow-lg font-bold text-sm cursor-pointer flex items-center justify-center gap-2">
@@ -839,15 +839,15 @@ include '../assets/php/admin_sidebar.php';
                     <div class="space-y-4">
                         <div class="flex justify-between items-center">
                             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Select a stack to edit</span>
-                            <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400"><?php echo count($db_stacks); ?> Tech Stacks Total</span>
+                            <span class="text-xs font-bold text-cyan-600"><?php echo count($db_stacks); ?> Tech Stacks Total</span>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <?php foreach ($db_stacks as $stk): ?>
-                                <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-4 shadow-sm flex flex-col justify-between space-y-3">
+                                <div class="bg-white rounded-2xl border border-slate-200/60 p-4 shadow-sm flex flex-col justify-between space-y-3">
                                     <div>
                                         <span class="iconify text-2xl text-cyan-500 mb-2" data-icon="solar:code-square-bold"></span>
-                                        <h4 class="font-bold text-slate-900 dark:text-white text-sm"><?php echo h($stk['name']); ?></h4>
+                                        <h4 class="font-bold text-slate-900 text-sm"><?php echo h($stk['name']); ?></h4>
                                         <span class="text-[10px] font-mono text-slate-400"><?php echo h($stk['slug']); ?></span>
                                     </div>
 
@@ -861,9 +861,9 @@ include '../assets/php/admin_sidebar.php';
 
                 <?php else: ?>
                     <!-- VIEW TECH STACKS (Table) -->
-                    <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden shadow-sm">
-                        <div class="p-5 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
-                            <h3 class="font-heading font-extrabold text-base text-slate-900 dark:text-white">Tech Stacks Management</h3>
+                    <div class="bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-heading font-extrabold text-base text-slate-900">Tech Stacks Management</h3>
                             <a href="services?section=stacks&view=add" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
                                 <span class="iconify" data-icon="solar:add-circle-bold"></span> Add Tech Stack
                             </a>
@@ -871,7 +871,7 @@ include '../assets/php/admin_sidebar.php';
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                                    <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                                         <th class="p-4">Stack Name</th>
                                         <th class="p-4">Slug Identifier</th>
                                         <th class="p-4">Created Date</th>
@@ -881,19 +881,19 @@ include '../assets/php/admin_sidebar.php';
                                 <tbody>
                                     <?php if (count($db_stacks) > 0): ?>
                                         <?php foreach ($db_stacks as $stk): ?>
-                                            <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
-                                                <td class="p-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                            <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
+                                                <td class="p-4 font-bold text-slate-900 flex items-center gap-2">
                                                     <span class="iconify text-cyan-500 text-base" data-icon="solar:code-square-bold"></span>
                                                     <span><?php echo h($stk['name']); ?></span>
                                                 </td>
                                                 <td class="p-4 font-mono text-slate-400 text-[11px]"><?php echo h($stk['slug']); ?></td>
                                                 <td class="p-4 text-slate-400"><?php echo date('d M Y', strtotime($stk['created_at'])); ?></td>
                                                 <td class="p-4 text-right space-x-1">
-                                                    <button type="button" onclick='openStackModal(<?php echo htmlspecialchars(json_encode($stk), ENT_QUOTES, "UTF-8"); ?>)' class="text-cyan-600 hover:text-cyan-800 p-1.5 rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-950/20 cursor-pointer" title="Edit Stack">
+                                                    <button type="button" onclick='openStackModal(<?php echo htmlspecialchars(json_encode($stk), ENT_QUOTES, "UTF-8"); ?>)' class="text-cyan-600 hover:text-cyan-800 p-1.5 rounded-lg hover:bg-cyan-50 cursor-pointer" title="Edit Stack">
                                                         <span class="iconify text-base" data-icon="solar:pen-bold"></span>
                                                     </button>
-                                                    <button type="button" onclick="openDeleteStackModal('<?php echo $stk['id']; ?>', '<?php echo h(addslashes($stk['name'])); ?>')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/20 cursor-pointer" title="Delete Stack">
-                                                        <span class="iconify text-base" data-icon="tabler:trash"></span>
+                                                    <button type="button" onclick="openDeleteStackModal('<?php echo $stk['id']; ?>', '<?php echo h(addslashes($stk['name'])); ?>')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 cursor-pointer" title="Delete Stack">
+                                                        <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -915,9 +915,9 @@ include '../assets/php/admin_sidebar.php';
                 <!-- ============================================== -->
                 <?php if ($view === 'add'): ?>
                     <!-- TAB: ADD PRODUCT -->
-                    <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 shadow-sm">
-                        <div class="border-b border-slate-100 dark:border-slate-800/40 pb-4 mb-6">
-                            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white">Add New Marketplace Project</h3>
+                    <div class="bg-white rounded-2xl border border-slate-200/50 p-6 sm:p-8 shadow-sm">
+                        <div class="border-b border-slate-100 pb-4 mb-6">
+                            <h3 class="font-heading font-extrabold text-lg text-slate-900">Add New Marketplace Project</h3>
                             <p class="text-xs text-slate-400 mt-1">Publish a new digital project. Pricing options adapt to the selected category rules.</p>
                         </div>
 
@@ -933,7 +933,7 @@ include '../assets/php/admin_sidebar.php';
                                     <label for="add-srv-title" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                         Service / Project Title <span class="text-rose-500">*</span>
                                     </label>
-                                    <input type="text" id="add-srv-title" name="title" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. Enterprise SaaS Management Suite" required>
+                                    <input type="text" id="add-srv-title" name="title" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. Enterprise SaaS Management Suite" required>
                                 </div>
 
                                 <!-- Category Selection from DB -->
@@ -941,10 +941,10 @@ include '../assets/php/admin_sidebar.php';
                                     <label for="add-srv-category" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                         Category <span class="text-rose-500">*</span>
                                     </label>
-                                    <select id="add-srv-category" name="category" onchange="onCategoryChange('add')" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors cursor-pointer" required>
-                                        <option value="" disabled selected class="dark:bg-[#151D30]">Select Category *</option>
+                                    <select id="add-srv-category" name="category" onchange="onCategoryChange('add')" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors cursor-pointer" required>
+                                        <option value="" disabled selected >Select Category *</option>
                                         <?php foreach ($db_categories as $cat): ?>
-                                            <option value="<?php echo h($cat['name']); ?>" data-allow-free="<?php echo (int)$cat['allow_free']; ?>" data-allow-pricing="<?php echo (int)$cat['allow_pricing']; ?>" data-has-keys="<?php echo (int)$cat['has_keys']; ?>" class="dark:bg-[#151D30]">
+                                            <option value="<?php echo h($cat['name']); ?>" data-allow-free="<?php echo (int)$cat['allow_free']; ?>" data-allow-pricing="<?php echo (int)$cat['allow_pricing']; ?>" data-has-keys="<?php echo (int)$cat['has_keys']; ?>" >
                                                 <?php echo h($cat['name']); ?> <?php echo $cat['has_keys'] ? '(Keys Enabled)' : ''; ?>
                                             </option>
                                         <?php endforeach; ?>
@@ -957,12 +957,12 @@ include '../assets/php/admin_sidebar.php';
                                 <label class="block text-[11px] font-bold uppercase tracking-widest text-[#7a7a7a]">
                                     Product Pricing Option <span class="text-rose-500">*</span>
                                 </label>
-                                <div class="flex flex-wrap items-center gap-6 p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800">
-                                    <label id="add-pricing-label-free" class="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-slate-700 dark:text-slate-200">
+                                <div class="flex flex-wrap items-center gap-6 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                                    <label id="add-pricing-label-free" class="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-slate-700">
                                         <input type="radio" id="add-pricing-type-free" name="pricing_type" value="free" class="w-4 h-4 text-emerald-600 accent-emerald-600 cursor-pointer" onchange="togglePricingSection(this.value, 'add')">
                                         <span class="flex items-center gap-1.5"><span class="iconify text-emerald-600 text-base" data-icon="solar:download-square-bold"></span> 1) Free Download</span>
                                     </label>
-                                    <label id="add-pricing-label-pricing" class="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-slate-700 dark:text-slate-200">
+                                    <label id="add-pricing-label-pricing" class="flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-slate-700">
                                         <input type="radio" id="add-pricing-type-pricing" name="pricing_type" value="pricing" checked class="w-4 h-4 text-indigo-600 accent-indigo-600 cursor-pointer" onchange="togglePricingSection(this.value, 'add')">
                                         <span class="flex items-center gap-1.5"><span class="iconify text-indigo-600 text-base" data-icon="solar:tag-price-bold"></span> 2) Pricing</span>
                                     </label>
@@ -970,22 +970,22 @@ include '../assets/php/admin_sidebar.php';
                             </div>
 
                             <!-- Pricing Tier Configurations Container -->
-                            <div id="add-pricing-fields-container" class="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-2xl border border-slate-200/50 dark:border-slate-800/40 space-y-4">
-                                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400 block border-b pb-1.5">Pricing & Promotional Discounts</span>
+                            <div id="add-pricing-fields-container" class="bg-slate-50 p-5 rounded-2xl border border-slate-200/50 space-y-4">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 block border-b pb-1.5">Pricing & Promotional Discounts</span>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     <div class="space-y-1">
                                         <label for="add-srv-original-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                             Original Price (PKR) <span class="text-rose-500">*</span>
                                         </label>
-                                        <input type="number" step="0.01" id="add-srv-original-price" name="original_price" class="w-full px-4 py-2 bg-white dark:bg-[#1d1d1f] rounded-full border border-[#e0e0e0] dark:border-[#333333] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff]" placeholder="15000">
+                                        <input type="number" step="0.01" id="add-srv-original-price" name="original_price" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="15000">
                                     </div>
                                     <div class="space-y-1">
                                         <label for="add-srv-discounted-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Price (PKR)</label>
-                                        <input type="number" step="0.01" id="add-srv-discounted-price" name="discounted_price" class="w-full px-4 py-2 bg-white dark:bg-[#1d1d1f] rounded-full border border-[#e0e0e0] dark:border-[#333333] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff]" placeholder="12000 (Optional)">
+                                        <input type="number" step="0.01" id="add-srv-discounted-price" name="discounted_price" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="12000 (Optional)">
                                     </div>
                                     <div class="space-y-1">
                                         <label for="add-srv-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Limit Timer</label>
-                                        <input type="datetime-local" id="add-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white dark:bg-[#1d1d1f] rounded-full border border-[#e0e0e0] dark:border-[#333333] text-xs outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff]">
+                                        <input type="datetime-local" id="add-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
                                     </div>
                                 </div>
                             </div>
@@ -995,9 +995,9 @@ include '../assets/php/admin_sidebar.php';
                                 <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">
                                     Tech Stacks <span class="text-rose-500">*</span> (Select Multiple)
                                 </label>
-                                <div class="flex flex-wrap gap-2 p-3.5 bg-[#fafafc] dark:bg-[#2a2a2c] rounded-2xl border border-[#e0e0e0] dark:border-[#333333] max-h-40 overflow-y-auto">
+                                <div class="flex flex-wrap gap-2 p-3.5 bg-[#fafafc] rounded-2xl border border-[#e0e0e0] max-h-40 overflow-y-auto">
                                     <?php foreach ($db_stacks as $stk): ?>
-                                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-500 transition-colors">
+                                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 cursor-pointer hover:border-indigo-500 transition-colors">
                                             <input type="checkbox" name="tech_stacks[]" value="<?php echo h($stk['name']); ?>" class="w-3.5 h-3.5 text-indigo-600 rounded accent-indigo-600">
                                             <span><?php echo h($stk['name']); ?></span>
                                         </label>
@@ -1009,13 +1009,13 @@ include '../assets/php/admin_sidebar.php';
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="space-y-1">
                                     <label for="add-srv-demo" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Live Demo Link (optional)</label>
-                                    <input type="url" id="add-srv-demo" name="demo_link" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] placeholder:text-[#7a7a7a]" placeholder="https://demo.com">
+                                    <input type="url" id="add-srv-demo" name="demo_link" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="https://demo.com">
                                 </div>
                                 <div class="space-y-1">
                                     <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                         Digital Delivery File (.ZIP) <span class="text-rose-500">*</span>
                                     </label>
-                                    <input type="file" name="download_file" id="add-srv-file" required class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc] dark:file:bg-[#2997ff]/10 dark:file:text-[#2997ff]">
+                                    <input type="file" name="download_file" id="add-srv-file" required class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] bg-[#fafafc] rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc]">
                                 </div>
                             </div>
 
@@ -1024,7 +1024,7 @@ include '../assets/php/admin_sidebar.php';
                                 <label for="add-srv-short" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                     Short Description <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" id="add-srv-short" name="short_description" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] placeholder:text-[#7a7a7a]" placeholder="Brief one-line summary" required>
+                                <input type="text" id="add-srv-short" name="short_description" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Brief one-line summary" required>
                             </div>
 
                             <!-- Full description -->
@@ -1032,7 +1032,7 @@ include '../assets/php/admin_sidebar.php';
                                 <label for="add-srv-full" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                     Full Description <span class="text-rose-500">*</span>
                                 </label>
-                                <textarea id="add-srv-full" name="full_description" rows="3" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] placeholder:text-[#7a7a7a]" placeholder="Enter complete project details..." required></textarea>
+                                <textarea id="add-srv-full" name="full_description" rows="3" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter complete project details..." required></textarea>
                             </div>
 
                             <!-- Core Features (OPTIONAL) -->
@@ -1040,24 +1040,24 @@ include '../assets/php/admin_sidebar.php';
                                 <label for="add-srv-feats" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                     Core Features (comma-separated list) <span class="text-xs text-slate-400 font-normal lowercase">(optional)</span>
                                 </label>
-                                <input type="text" id="add-srv-feats" name="features" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] placeholder:text-[#7a7a7a]">
+                                <input type="text" id="add-srv-feats" name="features" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]">
                             </div>
 
                             <!-- Media Management -->
-                            <div class="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-2xl border border-slate-200/50 dark:border-slate-800/40 space-y-4">
-                                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400 block border-b pb-1.5">Project Screenshots & Media</span>
+                            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/50 space-y-4">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 block border-b pb-1.5">Project Screenshots & Media</span>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div class="space-y-1">
                                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                             Featured Card Banner (Primary Image) <span class="text-rose-500">*</span>
                                         </label>
-                                        <input type="file" name="service_image" id="add-srv-image" required class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] dark:border-[#333333] bg-white dark:bg-[#1d1d1f] rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc]">
+                                        <input type="file" name="service_image" id="add-srv-image" required class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] bg-white rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc]">
                                     </div>
                                     <div class="space-y-2 col-span-2">
                                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Portfolio Showcase (Up to 5 screenshots)</label>
                                         <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
                                             <?php for ($i = 1; $i <= 5; $i++): ?>
-                                                <div class="bg-white dark:bg-[#151D30] p-3 border border-slate-200/40 rounded-xl space-y-2 text-center">
+                                                <div class="bg-white p-3 border border-slate-200/40 rounded-xl space-y-2 text-center">
                                                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block border-b pb-1 font-mono">Slot <?php echo $i; ?></span>
                                                     <input type="file" name="portfolio_img_<?php echo $i; ?>" class="w-full text-[8px] text-slate-400 file:py-0.5 file:px-1.5 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-600 file:text-[8px] file:font-semibold">
                                                 </div>
@@ -1090,7 +1090,7 @@ include '../assets/php/admin_sidebar.php';
                     <div class="space-y-4">
                         <div class="flex justify-between items-center">
                             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Select a product card to edit details</span>
-                            <span class="text-xs font-bold text-indigo-600 dark:text-violet-400"><?php echo count($services); ?> Products Total</span>
+                            <span class="text-xs font-bold text-indigo-600"><?php echo count($services); ?> Products Total</span>
                         </div>
 
                         <?php if (count($services) > 0): ?>
@@ -1098,9 +1098,9 @@ include '../assets/php/admin_sidebar.php';
                                 <?php foreach ($services as $srv): 
                                     $is_free = ($srv['pricing_type'] ?? '') === 'free' || ((float)$srv['original_price'] <= 0 && (float)$srv['price'] <= 0);
                                 ?>
-                                    <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
+                                    <div class="bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
                                         <!-- Banner Image -->
-                                        <div class="relative aspect-video w-full bg-slate-100 dark:bg-slate-900 overflow-hidden shrink-0 border-b border-slate-100 dark:border-slate-800/60">
+                                        <div class="relative aspect-video w-full bg-slate-100 overflow-hidden shrink-0 border-b border-slate-100">
                                             <img src="<?php echo '../' . h($srv['image']); ?>" alt="<?php echo h($srv['title']); ?>" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300">
                                             <div class="absolute top-2.5 left-2.5">
                                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur-xs text-white border border-white/20">
@@ -1123,7 +1123,7 @@ include '../assets/php/admin_sidebar.php';
                                         <!-- Card Body -->
                                         <div class="p-5 flex flex-col flex-grow space-y-3">
                                             <div>
-                                                <h4 class="font-bold text-slate-900 dark:text-white text-base line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-violet-400 transition-colors">
+                                                <h4 class="font-bold text-slate-900 text-base line-clamp-1 group-hover:text-indigo-600 transition-colors">
                                                     <?php echo h($srv['title']); ?>
                                                 </h4>
                                                 <p class="text-xs text-slate-400 line-clamp-2 mt-1 leading-relaxed">
@@ -1131,14 +1131,14 @@ include '../assets/php/admin_sidebar.php';
                                                 </p>
                                             </div>
 
-                                            <div class="pt-2 border-t border-slate-100 dark:border-slate-800/50 flex items-center justify-between text-xs">
+                                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                                                 <span class="text-slate-400 font-medium">Status:</span>
                                                 <?php if ($is_free): ?>
-                                                    <span class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                                    <span class="font-bold text-emerald-600 flex items-center gap-1">
                                                         <span class="iconify" data-icon="solar:check-circle-bold"></span> Free Download
                                                     </span>
                                                 <?php else: ?>
-                                                    <span class="font-bold text-indigo-600 dark:text-violet-400">Rs. <?php echo number_format($srv['original_price']); ?></span>
+                                                    <span class="font-bold text-indigo-600">Rs. <?php echo number_format($srv['original_price']); ?></span>
                                                 <?php endif; ?>
                                             </div>
 
@@ -1152,17 +1152,17 @@ include '../assets/php/admin_sidebar.php';
                                 <?php endforeach; ?>
                             </div>
                         <?php else: ?>
-                            <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 p-12 text-center text-slate-400">
-                                No products created yet. <a href="services?section=projects&view=add" class="text-indigo-600 dark:text-violet-400 font-bold hover:underline ml-1">Add your first product &rarr;</a>
+                            <div class="bg-white rounded-2xl border border-slate-200/50 p-12 text-center text-slate-400">
+                                No products created yet. <a href="services?section=projects&view=add" class="text-indigo-600 font-bold hover:underline ml-1">Add your first product &rarr;</a>
                             </div>
                         <?php endif; ?>
                     </div>
 
                 <?php else: ?>
                     <!-- TAB: VIEW PRODUCTS (Table with Keys handling based on Category has_keys) -->
-                    <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
-                        <div class="p-5 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
-                            <h3 class="font-heading font-extrabold text-base text-slate-900 dark:text-white">Products Catalog</h3>
+                    <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-heading font-extrabold text-base text-slate-900">Products Catalog</h3>
                             <a href="services?section=projects&view=add" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
                                 <span class="iconify" data-icon="solar:add-circle-bold"></span> Add Product
                             </a>
@@ -1170,7 +1170,7 @@ include '../assets/php/admin_sidebar.php';
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                                    <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                                         <th class="p-5">Preview</th>
                                         <th class="p-5">Title</th>
                                         <th class="p-5">Category</th>
@@ -1193,25 +1193,25 @@ include '../assets/php/admin_sidebar.php';
                                             $k_count_stmt->execute([$srv['id']]);
                                             $avail_keys = $k_count_stmt->fetchColumn();
                                         ?>
-                                            <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                            <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                                 <td class="p-5">
-                                                    <img src="<?php echo '../' . h($srv['image']); ?>" class="w-12 h-8 object-cover rounded-lg border border-slate-200 dark:border-slate-800 shrink-0" alt="thumb">
+                                                    <img src="<?php echo '../' . h($srv['image']); ?>" class="w-12 h-8 object-cover rounded-lg border border-slate-200 shrink-0" alt="thumb">
                                                 </td>
                                                 <td class="p-5">
-                                                    <div class="font-bold text-slate-900 dark:text-white text-sm"><?php echo h($srv['title']); ?></div>
+                                                    <div class="font-bold text-slate-900 text-sm"><?php echo h($srv['title']); ?></div>
                                                     <div class="text-slate-400 mt-0.5 truncate max-w-[220px]"><?php echo h($srv['short_description']); ?></div>
                                                 </td>
-                                                <td class="p-5 text-slate-500 dark:text-slate-400 font-semibold"><?php echo h($srv['category']); ?></td>
+                                                <td class="p-5 text-slate-500 font-semibold"><?php echo h($srv['category']); ?></td>
                                                 <td class="p-5">
                                                     <?php if ($is_free): ?>
-                                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900">
+                                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
                                                             <span class="iconify text-xs" data-icon="solar:download-square-bold"></span> Free Download
                                                         </span>
                                                     <?php else: ?>
-                                                        <div class="font-bold text-slate-700 dark:text-slate-300">
+                                                        <div class="font-bold text-slate-700">
                                                             Rs. <?php echo number_format($srv['original_price']); ?>
                                                             <?php if ($srv['discounted_price'] > 0 && !empty($srv['discount_end_time']) && strtotime($srv['discount_end_time']) > time()): ?>
-                                                                <span class="block text-indigo-600 dark:text-violet-400 text-[11px]">Promo: Rs. <?php echo number_format($srv['discounted_price']); ?></span>
+                                                                <span class="block text-indigo-600 text-[11px]">Promo: Rs. <?php echo number_format($srv['discounted_price']); ?></span>
                                                             <?php endif; ?>
                                                         </div>
                                                     <?php endif; ?>
@@ -1219,19 +1219,19 @@ include '../assets/php/admin_sidebar.php';
                                                 <td class="p-5">
                                                     <?php if ($cat_has_keys == 1): ?>
                                                         <!-- Category contains keys -> show keys manager trigger -->
-                                                        <button type="button" onclick="openKeysModal(<?php echo $srv['id']; ?>, '<?php echo h(addslashes($srv['title'])); ?>')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-transform hover:scale-105 <?php echo $avail_keys > 0 ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900' : 'bg-red-50 text-red-500 border border-red-200 dark:bg-red-950/20 dark:border-red-900'; ?>" title="Manage Keys">
+                                                        <button type="button" onclick="openKeysModal(<?php echo $srv['id']; ?>, '<?php echo h(addslashes($srv['title'])); ?>')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-transform hover:scale-105 <?php echo $avail_keys > 0 ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-red-50 text-red-500 border border-red-200'; ?>" title="Manage Keys">
                                                             <span class="iconify" data-icon="solar:key-bold"></span> <?php echo $avail_keys; ?> Keys (Manage)
                                                         </button>
                                                     <?php else: ?>
                                                         <!-- Category does not contain keys -> no keys option -->
-                                                        <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500 border border-slate-200 dark:border-slate-800">
+                                                        <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-400 border border-slate-200">
                                                             No Keys
                                                         </span>
                                                     <?php endif; ?>
                                                 </td>
                                                 <td class="p-5 text-right">
-                                                    <button type="button" onclick="openDeleteModal('<?php echo $srv['id']; ?>', '<?php echo h(addslashes($srv['title'])); ?>')" class="text-red-500 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-bold" title="Delete product">
-                                                        <span class="iconify text-base" data-icon="tabler:trash"></span>
+                                                    <button type="button" onclick="openDeleteModal('<?php echo $srv['id']; ?>', '<?php echo h(addslashes($srv['title'])); ?>')" class="text-red-500 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-bold" title="Delete product">
+                                                        <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
                                                         <span>Delete</span>
                                                     </button>
                                                 </td>
@@ -1258,14 +1258,14 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: EDIT PRODUCT DETAILS -->
 <!-- ============================================== -->
 <div id="service-form-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto scrollbar-thin">
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto scrollbar-thin">
         
-        <button type="button" onclick="closeServiceModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+        <button type="button" onclick="closeServiceModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
-        <div class="border-b border-slate-100 dark:border-slate-800/40 pb-4">
-            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white" id="service-modal-title">
+        <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-heading font-extrabold text-lg text-slate-900" id="service-modal-title">
                 Edit Product Details
             </h3>
         </div>
@@ -1283,7 +1283,7 @@ include '../assets/php/admin_sidebar.php';
                     <label for="modal-srv-title" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                         Service / Project Title <span class="text-rose-500">*</span>
                     </label>
-                    <input type="text" id="modal-srv-title" name="title" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter service title" required>
+                    <input type="text" id="modal-srv-title" name="title" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter service title" required>
                 </div>
 
                 <!-- Category (Selection from DB) -->
@@ -1291,10 +1291,10 @@ include '../assets/php/admin_sidebar.php';
                     <label for="modal-srv-category" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                         Category <span class="text-rose-500">*</span>
                     </label>
-                    <select id="modal-srv-category" name="category" onchange="onCategoryChange('modal')" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors cursor-pointer" required>
-                        <option value="" disabled selected class="dark:bg-[#151D30]">Select Category *</option>
+                    <select id="modal-srv-category" name="category" onchange="onCategoryChange('modal')" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors cursor-pointer" required>
+                        <option value="" disabled selected >Select Category *</option>
                         <?php foreach ($db_categories as $cat): ?>
-                            <option value="<?php echo h($cat['name']); ?>" data-allow-free="<?php echo (int)$cat['allow_free']; ?>" data-allow-pricing="<?php echo (int)$cat['allow_pricing']; ?>" data-has-keys="<?php echo (int)$cat['has_keys']; ?>" class="dark:bg-[#151D30]">
+                            <option value="<?php echo h($cat['name']); ?>" data-allow-free="<?php echo (int)$cat['allow_free']; ?>" data-allow-pricing="<?php echo (int)$cat['allow_pricing']; ?>" data-has-keys="<?php echo (int)$cat['has_keys']; ?>" >
                                 <?php echo h($cat['name']); ?> <?php echo $cat['has_keys'] ? '(Keys Enabled)' : ''; ?>
                             </option>
                         <?php endforeach; ?>
@@ -1305,12 +1305,12 @@ include '../assets/php/admin_sidebar.php';
             <!-- Radio Buttons: Free Download vs Pricing -->
             <div class="space-y-2">
                 <label class="block text-[10px] font-bold uppercase tracking-widest text-[#7a7a7a]">Pricing Option <span class="text-rose-500">*</span></label>
-                <div class="flex flex-wrap items-center gap-6 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <label id="modal-pricing-label-free" class="flex items-center gap-2 cursor-pointer font-semibold text-xs text-slate-700 dark:text-slate-200">
+                <div class="flex flex-wrap items-center gap-6 p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                    <label id="modal-pricing-label-free" class="flex items-center gap-2 cursor-pointer font-semibold text-xs text-slate-700">
                         <input type="radio" name="pricing_type" value="free" id="modal-pricing-type-free" class="w-4 h-4 text-emerald-600 accent-emerald-600 cursor-pointer" onchange="togglePricingSection(this.value, 'modal')">
                         <span class="flex items-center gap-1"><span class="iconify text-emerald-600 text-sm" data-icon="solar:download-square-bold"></span> 1) Free Download</span>
                     </label>
-                    <label id="modal-pricing-label-pricing" class="flex items-center gap-2 cursor-pointer font-semibold text-xs text-slate-700 dark:text-slate-200">
+                    <label id="modal-pricing-label-pricing" class="flex items-center gap-2 cursor-pointer font-semibold text-xs text-slate-700">
                         <input type="radio" name="pricing_type" value="pricing" id="modal-pricing-type-pricing" checked class="w-4 h-4 text-indigo-600 accent-indigo-600 cursor-pointer" onchange="togglePricingSection(this.value, 'modal')">
                         <span class="flex items-center gap-1"><span class="iconify text-indigo-600 text-sm" data-icon="solar:tag-price-bold"></span> 2) Pricing</span>
                     </label>
@@ -1318,22 +1318,22 @@ include '../assets/php/admin_sidebar.php';
             </div>
 
             <!-- Pricing Tier Configurations -->
-            <div id="modal-pricing-fields-container" class="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-2xl border border-slate-200/50 dark:border-slate-800/40 space-y-4">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400 block border-b pb-1.5">Pricing & Promotional Discounts</span>
+            <div id="modal-pricing-fields-container" class="bg-slate-50 p-5 rounded-2xl border border-slate-200/50 space-y-4">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 block border-b pb-1.5">Pricing & Promotional Discounts</span>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="space-y-1">
                         <label for="modal-srv-original-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                             Original Price (PKR) <span class="text-rose-500">*</span>
                         </label>
-                        <input type="number" step="0.01" id="modal-srv-original-price" name="original_price" class="w-full px-4 py-2 bg-white dark:bg-[#1d1d1f] rounded-full border border-[#e0e0e0] dark:border-[#333333] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff]" placeholder="15000">
+                        <input type="number" step="0.01" id="modal-srv-original-price" name="original_price" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="15000">
                     </div>
                     <div class="space-y-1">
                         <label for="modal-srv-discounted-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Price (PKR)</label>
-                        <input type="number" step="0.01" id="modal-srv-discounted-price" name="discounted_price" class="w-full px-4 py-2 bg-white dark:bg-[#1d1d1f] rounded-full border border-[#e0e0e0] dark:border-[#333333] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff]" placeholder="12000 (Optional)">
+                        <input type="number" step="0.01" id="modal-srv-discounted-price" name="discounted_price" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="12000 (Optional)">
                     </div>
                     <div class="space-y-1">
                         <label for="modal-srv-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Limit Timer</label>
-                        <input type="datetime-local" id="modal-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white dark:bg-[#1d1d1f] rounded-full border border-[#e0e0e0] dark:border-[#333333] text-xs outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff]">
+                        <input type="datetime-local" id="modal-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
                     </div>
                 </div>
             </div>
@@ -1343,9 +1343,9 @@ include '../assets/php/admin_sidebar.php';
                 <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">
                     Tech Stacks <span class="text-rose-500">*</span> (Select Multiple)
                 </label>
-                <div id="modal-tech-stacks-container" class="flex flex-wrap gap-2 p-3.5 bg-[#fafafc] dark:bg-[#2a2a2c] rounded-2xl border border-[#e0e0e0] dark:border-[#333333] max-h-36 overflow-y-auto">
+                <div id="modal-tech-stacks-container" class="flex flex-wrap gap-2 p-3.5 bg-[#fafafc] rounded-2xl border border-[#e0e0e0] max-h-36 overflow-y-auto">
                     <?php foreach ($db_stacks as $stk): ?>
-                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-500 transition-colors">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 cursor-pointer hover:border-indigo-500 transition-colors">
                             <input type="checkbox" name="tech_stacks[]" value="<?php echo h($stk['name']); ?>" class="modal-tech-stack-cb w-3.5 h-3.5 text-indigo-600 rounded accent-indigo-600">
                             <span><?php echo h($stk['name']); ?></span>
                         </label>
@@ -1357,11 +1357,11 @@ include '../assets/php/admin_sidebar.php';
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="space-y-1">
                     <label for="modal-srv-demo" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Live Demo Link (optional)</label>
-                    <input type="url" id="modal-srv-demo" name="demo_link" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] placeholder:text-[#7a7a7a]" placeholder="https://demo.com">
+                    <input type="url" id="modal-srv-demo" name="demo_link" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="https://demo.com">
                 </div>
                 <div class="space-y-1">
                     <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Digital Delivery File (.ZIP)</label>
-                    <input type="file" name="download_file" id="modal-srv-file" class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc] dark:file:bg-[#2997ff]/10 dark:file:text-[#2997ff]">
+                    <input type="file" name="download_file" id="modal-srv-file" class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] bg-[#fafafc] rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc]">
                     <div id="modal-service-file-preview-label" class="text-[9px] text-slate-400 italic mt-0.5 truncate hidden"></div>
                 </div>
             </div>
@@ -1371,7 +1371,7 @@ include '../assets/php/admin_sidebar.php';
                 <label for="modal-srv-short" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                     Short Description <span class="text-rose-500">*</span>
                 </label>
-                <input type="text" id="modal-srv-short" name="short_description" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] placeholder:text-[#7a7a7a]" placeholder="Enter short description" required>
+                <input type="text" id="modal-srv-short" name="short_description" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter short description" required>
             </div>
 
             <!-- Full description -->
@@ -1379,7 +1379,7 @@ include '../assets/php/admin_sidebar.php';
                 <label for="modal-srv-full" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                     Full Description <span class="text-rose-500">*</span>
                 </label>
-                <textarea id="modal-srv-full" name="full_description" rows="3" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] placeholder:text-[#7a7a7a]" placeholder="Enter full details here..." required></textarea>
+                <textarea id="modal-srv-full" name="full_description" rows="3" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter full details here..." required></textarea>
             </div>
 
             <!-- Features list (OPTIONAL) -->
@@ -1387,19 +1387,19 @@ include '../assets/php/admin_sidebar.php';
                 <label for="modal-srv-feats" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                     Core Features (comma-separated list) <span class="text-xs text-slate-400 font-normal lowercase">(optional)</span>
                 </label>
-                <input type="text" id="modal-srv-feats" name="features" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] placeholder:text-[#7a7a7a]">
+                <input type="text" id="modal-srv-feats" name="features" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]">
             </div>
 
             <!-- Media Management -->
-            <div class="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-2xl border border-slate-200/50 dark:border-slate-800/40 space-y-4">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400 block border-b pb-1.5">Project Screenshots & Media</span>
+            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/50 space-y-4">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 block border-b pb-1.5">Project Screenshots & Media</span>
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Featured Card Banner (Primary Image)</label>
-                        <input type="file" name="service_image" id="modal-srv-image" class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] dark:border-[#333333] bg-white dark:bg-[#1d1d1f] rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc]">
+                        <input type="file" name="service_image" id="modal-srv-image" class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] bg-white rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc]">
                         
-                        <div id="modal-service-image-preview-container" class="hidden flex items-center gap-3 p-2 bg-white dark:bg-[#1d1d1f] border border-slate-200/30 rounded-lg max-w-sm mt-2">
+                        <div id="modal-service-image-preview-container" class="hidden flex items-center gap-3 p-2 bg-white border border-slate-200/30 rounded-lg max-w-sm mt-2">
                             <img src="" id="modal-service-image-preview" class="w-12 h-8 object-cover rounded" alt="Current image">
                             <span class="text-[9px] text-slate-400 truncate flex-1 font-mono" id="modal-service-image-preview-text"></span>
                         </div>
@@ -1409,10 +1409,10 @@ include '../assets/php/admin_sidebar.php';
                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Portfolio Showcase (Up to 5 screenshots)</label>
                         <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
                             <?php for ($i = 1; $i <= 5; $i++): ?>
-                                <div class="bg-white dark:bg-[#151D30] p-3 border border-slate-200/40 rounded-xl space-y-2 text-center">
+                                <div class="bg-white p-3 border border-slate-200/40 rounded-xl space-y-2 text-center">
                                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block border-b pb-1 font-mono">Slot <?php echo $i; ?></span>
                                     
-                                    <div id="portfolio-preview-box-<?php echo $i; ?>" class="hidden relative h-12 w-full bg-slate-50 dark:bg-slate-900 border border-slate-100 rounded-lg overflow-hidden flex items-center justify-center p-0.5">
+                                    <div id="portfolio-preview-box-<?php echo $i; ?>" class="hidden relative h-12 w-full bg-slate-50 border border-slate-100 rounded-lg overflow-hidden flex items-center justify-center p-0.5">
                                         <img id="portfolio-preview-img-<?php echo $i; ?>" src="" class="max-h-full max-w-full object-contain">
                                         <label class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[8px] py-0.5 font-bold cursor-pointer select-none">
                                             <input type="checkbox" name="remove_portfolio_img_<?php echo $i; ?>" value="1" id="portfolio-remove-<?php echo $i; ?>" class="scale-75 cursor-pointer align-middle mr-0.5">Remove
@@ -1449,13 +1449,13 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: ADD / EDIT CATEGORY -->
 <!-- ============================================== -->
 <div id="category-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 animate-fade-in text-left">
-        <button type="button" onclick="closeCategoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 animate-fade-in text-left">
+        <button type="button" onclick="closeCategoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
 
-        <div class="border-b border-slate-100 dark:border-slate-800/40 pb-3">
-            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white" id="cat-modal-title">Edit Category</h3>
+        <div class="border-b border-slate-100 pb-3">
+            <h3 class="font-heading font-extrabold text-lg text-slate-900" id="cat-modal-title">Edit Category</h3>
         </div>
 
         <form method="POST" action="services?section=categories&view=<?php echo $view; ?>" class="space-y-5">
@@ -1467,19 +1467,19 @@ include '../assets/php/admin_sidebar.php';
                 <label for="cat-modal-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">
                     Category Name <span class="text-rose-500">*</span>
                 </label>
-                <input type="text" id="cat-modal-name" name="category_name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-indigo-600" required>
+                <input type="text" id="cat-modal-name" name="category_name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-indigo-600" required>
             </div>
 
-            <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200/50 dark:border-slate-800/40 space-y-3">
-                <label class="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/50 space-y-3">
+                <label class="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
                     <input type="checkbox" id="cat-modal-allow-free" name="allow_free" value="1" class="w-4 h-4 rounded text-emerald-600 accent-emerald-600">
                     <span>Allow Free Download</span>
                 </label>
-                <label class="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <label class="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
                     <input type="checkbox" id="cat-modal-allow-pricing" name="allow_pricing" value="1" class="w-4 h-4 rounded text-indigo-600 accent-indigo-600">
                     <span>Allow Pricing (Paid)</span>
                 </label>
-                <label class="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200 pt-2 border-t border-slate-200/40 dark:border-slate-800/40">
+                <label class="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-700 pt-2 border-t border-slate-200/40">
                     <input type="checkbox" id="cat-modal-has-keys" name="has_keys" value="1" class="w-4 h-4 rounded text-purple-600 accent-purple-600">
                     <span>Contains License Keys</span>
                 </label>
@@ -1494,20 +1494,20 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE CATEGORY CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-category-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
-        <button type="button" onclick="closeDeleteCategoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <button type="button" onclick="closeDeleteCategoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Category?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to delete <strong id="delete-cat-name" class="font-semibold text-slate-800 dark:text-slate-200"></strong>?
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Category?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to delete <strong id="delete-cat-name" class="font-semibold text-slate-800"></strong>?
                 </p>
             </div>
         </div>
@@ -1526,13 +1526,13 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: ADD / EDIT TECH STACK -->
 <!-- ============================================== -->
 <div id="stack-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 animate-fade-in text-left">
-        <button type="button" onclick="closeStackModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 animate-fade-in text-left">
+        <button type="button" onclick="closeStackModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
 
-        <div class="border-b border-slate-100 dark:border-slate-800/40 pb-3">
-            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white" id="stack-modal-title">Edit Tech Stack</h3>
+        <div class="border-b border-slate-100 pb-3">
+            <h3 class="font-heading font-extrabold text-lg text-slate-900" id="stack-modal-title">Edit Tech Stack</h3>
         </div>
 
         <form method="POST" action="services?section=stacks&view=<?php echo $view; ?>" class="space-y-5">
@@ -1544,7 +1544,7 @@ include '../assets/php/admin_sidebar.php';
                 <label for="stack-modal-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">
                     Tech Stack Name <span class="text-rose-500">*</span>
                 </label>
-                <input type="text" id="stack-modal-name" name="stack_name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-cyan-600" required>
+                <input type="text" id="stack-modal-name" name="stack_name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-cyan-600" required>
             </div>
 
             <button type="submit" class="btn-primary py-3 rounded-xl w-full shadow-lg font-bold text-xs cursor-pointer">Save Tech Stack</button>
@@ -1556,20 +1556,20 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE STACK CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-stack-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
-        <button type="button" onclick="closeDeleteStackModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <button type="button" onclick="closeDeleteStackModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Tech Stack?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to delete <strong id="delete-stk-name" class="font-semibold text-slate-800 dark:text-slate-200"></strong>?
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Tech Stack?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to delete <strong id="delete-stk-name" class="font-semibold text-slate-800"></strong>?
                 </p>
             </div>
         </div>
@@ -1588,20 +1588,20 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE PRODUCT CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
-        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Project?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete <strong id="delete-service-name" class="font-semibold text-slate-800 dark:text-slate-200"></strong>? This action cannot be undone.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Project?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete <strong id="delete-service-name" class="font-semibold text-slate-800"></strong>? This action cannot be undone.
                 </p>
             </div>
         </div>
@@ -1620,25 +1620,25 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: PRODUCT KEYS MANAGEMENT -->
 <!-- ============================================== -->
 <div id="keys-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-3xl w-full relative shadow-2xl flex flex-col max-h-[90vh] space-y-4 animate-fade-in text-left">
-        <button type="button" onclick="closeKeysModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer z-10">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-3xl w-full relative shadow-2xl flex flex-col max-h-[90vh] space-y-4 animate-fade-in text-left">
+        <button type="button" onclick="closeKeysModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer z-10">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
 
-        <div class="border-b border-slate-150 dark:border-slate-800/40 pb-3 shrink-0">
+        <div class="border-b border-slate-150 pb-3 shrink-0">
             <span class="text-[10px] font-bold uppercase tracking-widest text-[#7a7a7a]">License Inventory</span>
-            <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white" id="keys-modal-title">Manage Product Keys</h3>
+            <h3 class="font-heading font-extrabold text-xl text-slate-900" id="keys-modal-title">Manage Product Keys</h3>
         </div>
 
         <div class="flex-grow overflow-y-auto pr-2 space-y-6 scrollbar-thin">
             <!-- Tabs: Manual Add vs Auto Generate -->
-            <div class="flex border-b border-slate-200 dark:border-slate-800">
+            <div class="flex border-b border-slate-200">
                 <button type="button" onclick="switchKeyTab('manual')" id="tab-btn-manual" class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-indigo-600 text-indigo-600 transition-colors cursor-pointer">Manual Add Custom Keys</button>
-                <button type="button" onclick="switchKeyTab('generator')" id="tab-btn-generator" class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer">Auto Generate Keys</button>
+                <button type="button" onclick="switchKeyTab('generator')" id="tab-btn-generator" class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition-colors cursor-pointer">Auto Generate Keys</button>
             </div>
 
             <!-- Panel 1: Manual Keys Form -->
-            <form method="POST" action="services?section=projects&view=view" id="keys-panel-manual" class="bg-slate-50 dark:bg-slate-900/30 p-4 border border-slate-200/40 rounded-2xl space-y-4">
+            <form method="POST" action="services?section=projects&view=view" id="keys-panel-manual" class="bg-slate-50 p-4 border border-slate-200/40 rounded-2xl space-y-4">
                 <input type="hidden" name="save_keys" value="1">
                 <input type="hidden" name="service_id" id="keys-modal-service-id" value="0">
                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
@@ -1646,13 +1646,13 @@ include '../assets/php/admin_sidebar.php';
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label for="keys-text" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Product Keys (one per line)</label>
-                        <textarea id="keys-text" name="keys_text" rows="4" class="w-full px-4 py-2.5 bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] rounded-2xl text-xs outline-none focus:border-[#0066cc]" placeholder="dai-key-12345678&#10;dai-key-87654321" required></textarea>
+                        <textarea id="keys-text" name="keys_text" rows="4" class="w-full px-4 py-2.5 bg-white border border-[#e0e0e0] rounded-2xl text-xs outline-none focus:border-[#0066cc]" placeholder="dai-key-12345678&#10;dai-key-87654321" required></textarea>
                     </div>
 
                     <div class="space-y-4">
                         <div class="space-y-1">
                             <label for="keys-download-url" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Custom Download URL Override (optional)</label>
-                            <input type="url" id="keys-download-url" name="download_url" class="w-full px-4 py-2 bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] rounded-full text-xs outline-none focus:border-[#0066cc]" placeholder="https://drive.google.com/xyz">
+                            <input type="url" id="keys-download-url" name="download_url" class="w-full px-4 py-2 bg-white border border-[#e0e0e0] rounded-full text-xs outline-none focus:border-[#0066cc]" placeholder="https://drive.google.com/xyz">
                         </div>
                         <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-full w-full shadow-md cursor-pointer transition-colors flex items-center justify-center gap-1.5">
                             <span class="iconify" data-icon="solar:add-circle-bold"></span> Add Keys
@@ -1662,27 +1662,27 @@ include '../assets/php/admin_sidebar.php';
             </form>
 
             <!-- Panel 2: Auto Generator Form -->
-            <div id="keys-panel-generator" class="bg-slate-50 dark:bg-slate-900/30 p-4 border border-slate-200/40 rounded-2xl space-y-4 hidden">
+            <div id="keys-panel-generator" class="bg-slate-50 p-4 border border-slate-200/40 rounded-2xl space-y-4 hidden">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="space-y-1">
                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Prefix (3 Char)</label>
-                        <input type="text" id="gen-box-1" maxlength="3" value="DAI" class="w-full px-3 py-2 bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] rounded-xl text-xs outline-none text-center font-bold uppercase font-mono text-slate-800 dark:text-white">
+                        <input type="text" id="gen-box-1" maxlength="3" value="DAI" class="w-full px-3 py-2 bg-white border border-[#e0e0e0] rounded-xl text-xs outline-none text-center font-bold uppercase font-mono text-slate-800">
                     </div>
                     <div class="space-y-1">
                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Prod Code (4 Char)</label>
-                        <input type="text" id="gen-box-2" maxlength="4" value="SAAS" class="w-full px-3 py-2 bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] rounded-xl text-xs outline-none text-center font-bold uppercase font-mono text-slate-800 dark:text-white">
+                        <input type="text" id="gen-box-2" maxlength="4" value="SAAS" class="w-full px-3 py-2 bg-white border border-[#e0e0e0] rounded-xl text-xs outline-none text-center font-bold uppercase font-mono text-slate-800">
                     </div>
                     <div class="space-y-1">
                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Suffix (Auto)</label>
-                        <input type="text" id="gen-box-3" readonly placeholder="A1B2C3D4" class="w-full px-3 py-2 bg-slate-100 dark:bg-[#20293d]/50 border border-slate-200/40 dark:border-slate-800 rounded-xl text-xs outline-none text-center text-slate-500 font-mono select-none">
+                        <input type="text" id="gen-box-3" readonly placeholder="A1B2C3D4" class="w-full px-3 py-2 bg-slate-100 border border-slate-200/40 rounded-xl text-xs outline-none text-center text-slate-500 font-mono select-none">
                     </div>
                     <div class="space-y-1">
                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Count</label>
-                        <input type="number" id="gen-box-count" min="1" max="100" value="10" class="w-full px-3 py-2 bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] rounded-xl text-xs outline-none text-center font-bold font-mono">
+                        <input type="number" id="gen-box-count" min="1" max="100" value="10" class="w-full px-3 py-2 bg-white border border-[#e0e0e0] rounded-xl text-xs outline-none text-center font-bold font-mono">
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
-                    <input type="url" id="keys-gen-download-url" placeholder="Optional custom download link override" class="flex-1 px-4 py-2 bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] rounded-full text-xs outline-none">
+                    <input type="url" id="keys-gen-download-url" placeholder="Optional custom download link override" class="flex-1 px-4 py-2 bg-white border border-[#e0e0e0] rounded-full text-xs outline-none">
                     <button type="button" onclick="generateAndPostKeys()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2 px-5 rounded-full shadow cursor-pointer">Generate &amp; Save</button>
                 </div>
             </div>
@@ -1690,13 +1690,13 @@ include '../assets/php/admin_sidebar.php';
             <!-- Existing Keys Table -->
             <div class="space-y-3">
                 <div class="flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Active Inventory</span>
+                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Active Inventory</span>
                     <button type="button" onclick="openDeleteAllKeysModal()" id="delete-all-keys-btn" class="text-red-500 hover:text-red-700 text-xs font-semibold cursor-pointer hidden">Delete All</button>
                 </div>
-                <div class="border border-slate-200/60 dark:border-slate-800/60 rounded-xl overflow-hidden">
+                <div class="border border-slate-200/60 rounded-xl overflow-hidden">
                     <table class="w-full text-left text-xs">
                         <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-900/30 border-b border-slate-200/60 dark:border-slate-800/60 font-semibold text-slate-500">
+                            <tr class="bg-slate-50 border-b border-slate-200/60 font-semibold text-slate-500">
                                 <th class="p-3">License Key</th>
                                 <th class="p-3">Download URL</th>
                                 <th class="p-3">Status</th>
@@ -1718,20 +1718,20 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE SPECIFIC KEY CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-key-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
-        <button type="button" onclick="closeDeleteKeyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <button type="button" onclick="closeDeleteKeyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete License Key?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete <strong id="delete-key-value" class="font-mono font-semibold text-slate-800 dark:text-slate-200 text-xs break-all block mt-1 p-1.5 bg-slate-50 dark:bg-slate-900 rounded-lg"></strong>?
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete License Key?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete <strong id="delete-key-value" class="font-mono font-semibold text-slate-800 text-xs break-all block mt-1 p-1.5 bg-slate-50 rounded-lg"></strong>?
                 </p>
             </div>
         </div>
@@ -1750,20 +1750,20 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE ALL KEYS CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-all-keys-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
-        <button type="button" onclick="closeDeleteAllKeysModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <button type="button" onclick="closeDeleteAllKeysModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete All Keys?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to delete ALL license keys for <strong id="delete-all-keys-service-name" class="font-semibold text-slate-800 dark:text-slate-200"></strong>?
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete All Keys?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to delete ALL license keys for <strong id="delete-all-keys-service-name" class="font-semibold text-slate-800"></strong>?
                 </p>
             </div>
         </div>
@@ -2051,12 +2051,12 @@ function switchKeyTab(tab) {
     
     if (tab === 'manual') {
         tabBtnManual.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-indigo-600 text-indigo-600 transition-colors cursor-pointer";
-        tabBtnGenerator.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer";
+        tabBtnGenerator.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition-colors cursor-pointer";
         panelManual.classList.remove('hidden');
         panelGenerator.classList.add('hidden');
     } else {
         tabBtnGenerator.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-indigo-600 text-indigo-600 transition-colors cursor-pointer";
-        tabBtnManual.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer";
+        tabBtnManual.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition-colors cursor-pointer";
         panelManual.classList.add('hidden');
         panelGenerator.classList.remove('hidden');
         
@@ -2084,11 +2084,11 @@ function generateAndPostKeys() {
     const downloadUrl = document.getElementById('keys-gen-download-url').value.trim();
     
     if (prefix.length !== 3) {
-        alert("Prefix (Box 1) must be exactly 3 characters long!");
+        adminAlert("Prefix (Box 1) must be exactly 3 characters long!", "warning", "Key Format Validation");
         return;
     }
     if (prodCode.length !== 4) {
-        alert("Product Code (Box 2) must be exactly 4 characters long!");
+        adminAlert("Product Code (Box 2) must be exactly 4 characters long!", "warning", "Key Format Validation");
         return;
     }
     
@@ -2126,32 +2126,32 @@ function fetchKeysList(serviceId) {
             
             data.forEach(k => {
                 const tr = document.createElement('tr');
-                tr.className = 'border-b border-slate-100 dark:border-slate-800/20 hover:bg-slate-50/40 text-[11px]';
+                tr.className = 'border-b border-slate-100 hover:bg-slate-50/40 text-[11px]';
                 
                 const statusBadge = k.status === 'assigned' 
-                    ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-blue-50 text-blue-600 dark:bg-blue-950/20 dark:text-blue-400 border border-blue-200/50">Assigned</span>' 
-                    : '<span class="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-200/50">Available</span>';
+                    ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-blue-50 text-blue-600 border border-blue-200/50">Assigned</span>' 
+                    : '<span class="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/50">Available</span>';
                     
                 const escapedKey = k.product_key.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
                 
                 let details = '';
                 if (k.status === 'assigned') {
-                    details += `<strong class="text-slate-800 dark:text-slate-200">Order: ${h(k.order_no)}</strong><br><span class="text-slate-400 font-light">User: ${h(k.user_name)}</span>`;
+                    details += `<strong class="text-slate-800">Order: ${h(k.order_no)}</strong><br><span class="text-slate-400 font-light">User: ${h(k.user_name)}</span>`;
                     if (k.domain) {
-                        details += `<br><span class="text-indigo-600 dark:text-indigo-400 font-semibold flex items-center gap-1 mt-0.5"><span class="iconify text-[10px]" data-icon="solar:globus-bold"></span>${h(k.domain)}</span>`;
+                        details += `<br><span class="text-indigo-600 font-semibold flex items-center gap-1 mt-0.5"><span class="iconify text-[10px]" data-icon="solar:globus-bold"></span>${h(k.domain)}</span>`;
                     }
                 } else {
                     details = '<span class="text-slate-400 italic">Not Assigned</span>';
                 }
                 
                 tr.innerHTML = `
-                    <td class="p-3 font-mono font-bold text-slate-700 dark:text-slate-200 select-all">${h(k.product_key)}</td>
+                    <td class="p-3 font-mono font-bold text-slate-700 select-all">${h(k.product_key)}</td>
                     <td class="p-3 truncate max-w-[140px] text-slate-400" title="${h(k.download_url || '')}">${h(k.download_url || 'Default ZIP')}</td>
                     <td class="p-3">${statusBadge}</td>
                     <td class="p-3 text-[10px]">${details}</td>
                     <td class="p-3 text-right">
                         <button type="button" onclick="openDeleteKeyModal(${k.id}, \`${escapedKey}\`)" class="text-red-500 hover:text-red-700 p-1 cursor-pointer">
-                            <span class="iconify text-base" data-icon="tabler:trash"></span>
+                            <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
                         </button>
                     </td>
                 `;

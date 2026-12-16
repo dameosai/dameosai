@@ -561,12 +561,12 @@ try {
     $settings = [];
 }
 
-$site_name = $settings['site_name'] ?? 'Dameosai';
-$contact_email = $settings['contact_email'] ?? 'info@dameosai.com';
-$contact_phone = $settings['contact_phone'] ?? '+92 300 1234567';
-$contact_address = $settings['contact_address'] ?? 'Software House Block A, Islamabad, Pakistan';
+$site_name = $settings['site_name'] ?? '';
+$contact_email = $settings['contact_email'] ?? '';
+$contact_phone = $settings['contact_phone'] ?? '';
+$contact_address = $settings['contact_address'] ?? '';
 $maintenance_mode = $settings['maintenance_mode'] ?? '0';
-$favicon_path = $settings['favicon_path'] ?? 'assets/logo/favicon.png';
+$favicon_path = $settings['favicon_path'] ?? '';
 $logo_path = $settings['logo_path'] ?? '';
 $map_embed_link = $settings['map_embed_link'] ?? '';
 
@@ -579,12 +579,12 @@ $robots_txt_val = $settings['robots_txt'] ?? $default_robots_txt;
 $consent_countries_val = $settings['consent_countries'] ?? 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,GB,CH,NO,IS,LI';
 
 // Hero banner and footer descriptions configurations
-$hero_badge = $settings['hero_badge'] ?? 'IT Solutions & Software Development';
-$hero_title = $settings['hero_title'] ?? 'Experience the Science of Clean Code.';
-$hero_description = $settings['hero_description'] ?? 'We craft high-performance SaaS applications, custom mobile platforms, and secure automation scripts engineered to scale.';
-$hero_btn_text = $settings['hero_btn_text'] ?? 'Browse Code Shop';
-$hero_btn_url = $settings['hero_btn_url'] ?? 'projects';
-$site_footer_description = $settings['site_footer_description'] ?? 'A premium software house and digital services marketplace. We design and deliver custom web platforms, mobile apps, and SaaS templates engineered for speed and scale.';
+$hero_badge = $settings['hero_badge'] ?? '';
+$hero_title = $settings['hero_title'] ?? '';
+$hero_description = $settings['hero_description'] ?? '';
+$hero_btn_text = $settings['hero_btn_text'] ?? '';
+$hero_btn_url = $settings['hero_btn_url'] ?? '';
+$site_footer_description = $settings['site_footer_description'] ?? '';
 
 // Fetch custom navigation menus
 $menus_list = [];
@@ -606,8 +606,8 @@ try {
 
 // reCAPTCHA configuration values from database
 $recaptcha_enabled = $settings['recaptcha_enabled'] ?? '1';
-$recaptcha_site_key = $settings['recaptcha_site_key'] ?? '6LfvezwtAAAAAL-S3_W6ybqq7OrJ4yEODbXs7F3d';
-$recaptcha_secret_key = $settings['recaptcha_secret_key'] ?? '6LfvezwtAAAAAGrYMju25XTWBVt-W-gDBe3XAr4_';
+$recaptcha_site_key = $settings['recaptcha_site_key'] ?? '';
+$recaptcha_secret_key = $settings['recaptcha_secret_key'] ?? '';
 $recaptcha_login = $settings['recaptcha_login'] ?? '1';
 $recaptcha_signup = $settings['recaptcha_signup'] ?? '1';
 $recaptcha_forgot = $settings['recaptcha_forgot'] ?? '1';
@@ -712,10 +712,10 @@ include '../assets/php/admin_sidebar.php';
 ?>
 
 <div class="space-y-6 max-w-4xl">
-    <div class="flex justify-between items-center pb-4 border-b border-slate-150 dark:border-slate-800">
+    <div class="flex justify-between items-center pb-4 border-b border-slate-150">
         <div>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">Portal & Settings Manager</h1>
-            <p class="text-xs text-slate-550 dark:text-slate-400 mt-1">Manage global system configurations, assets, social connections, and customize page metadata SEO tags.</p>
+            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Portal & Settings Manager</h1>
+            <p class="text-xs text-slate-550 mt-1">Manage global system configurations, assets, social connections, and customize page metadata SEO tags.</p>
         </div>
     </div>
 
@@ -728,19 +728,19 @@ include '../assets/php/admin_sidebar.php';
     <?php endif; ?>
 
     <!-- Tabs selector navigation (Separate buttons like Internship page) -->
-    <div class="flex border-b border-slate-200 dark:border-slate-850 gap-2 pb-px mb-6 overflow-x-auto">
-        <a href="setting?tab=global" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'global' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-455 dark:text-slate-550 hover:text-slate-800 dark:hover:text-slate-350' ?>">Global Configuration</a>
-        <a href="setting?tab=social" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'social' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-455 dark:text-slate-550 hover:text-slate-800 dark:hover:text-slate-350' ?>">Social Logins</a>
-        <a href="setting?tab=captcha" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'captcha' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-455 dark:text-slate-550 hover:text-slate-800 dark:hover:text-slate-350' ?>">reCAPTCHA Security</a>
-        <a href="setting?tab=menus" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'menus' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-455 dark:text-slate-550 hover:text-slate-800 dark:hover:text-slate-350' ?>">Navigation Menus</a>
-        <a href="setting?tab=features" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'features' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-455 dark:text-slate-550 hover:text-slate-800 dark:hover:text-slate-350' ?>">Feature Highlights</a>
-        <a href="setting?tab=seo" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'seo' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-455 dark:text-slate-550 hover:text-slate-800 dark:hover:text-slate-350' ?>">Page SEO Metadata</a>
-        <a href="setting?tab=robots" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'robots' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-455 dark:text-slate-550 hover:text-slate-800 dark:hover:text-slate-350' ?>">Crawlers & Consent</a>
+    <div class="flex border-b border-slate-200 gap-2 pb-px mb-6 overflow-x-auto">
+        <a href="setting?tab=global" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'global' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Global Configuration</a>
+        <a href="setting?tab=social" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'social' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Social Logins</a>
+        <a href="setting?tab=captcha" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'captcha' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">reCAPTCHA Security</a>
+        <a href="setting?tab=menus" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'menus' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Navigation Menus</a>
+        <a href="setting?tab=features" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'features' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Feature Highlights</a>
+        <a href="setting?tab=seo" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'seo' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Page SEO Metadata</a>
+        <a href="setting?tab=robots" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'robots' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Crawlers & Consent</a>
     </div>
 
     <!-- TAB 1: GLOBAL CONFIGURATION -->
     <?php if ($tab === 'global'): ?>
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm">
             <form method="POST" action="" enctype="multipart/form-data" class="space-y-6 text-xs">
                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="save_global_config" value="1">
@@ -749,21 +749,21 @@ include '../assets/php/admin_sidebar.php';
                     <!-- Website Name -->
                     <div class="space-y-1.5 col-span-1">
                         <label for="site_name" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Website Name *</label>
-                        <input type="text" id="site_name" name="site_name" required value="<?php echo h($site_name); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                        <input type="text" id="site_name" name="site_name" required value="<?php echo h($site_name); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
                     </div>
 
                     <!-- Header Logo upload -->
                     <div class="space-y-1.5 col-span-1">
                         <label for="site_logo" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Header Logo (PNG, JPG, WEBP, SVG)</label>
                         <div class="flex items-center gap-4">
-                            <div class="h-10 min-w-[40px] px-2 rounded-lg overflow-hidden border border-slate-200/50 dark:border-slate-800/50 shrink-0 bg-slate-50 flex items-center justify-center">
+                            <div class="h-10 min-w-[40px] px-2 rounded-lg overflow-hidden border border-slate-200/50 shrink-0 bg-slate-50 flex items-center justify-center">
                                 <?php if (!empty($logo_path)): ?>
                                     <img src="../<?php echo h($logo_path); ?>" class="max-h-8 w-auto object-contain">
                                 <?php else: ?>
                                     <span class="text-[10px] text-slate-400">None</span>
                                 <?php endif; ?>
                             </div>
-                            <input type="file" id="site_logo" name="site_logo" accept="image/*" class="w-full text-slate-450 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-50 dark:file:bg-blue-950/20 file:text-[#0066ff] dark:file:text-blue-400 cursor-pointer">
+                            <input type="file" id="site_logo" name="site_logo" accept="image/*" class="w-full text-slate-450 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-50 file:text-[#0066ff] cursor-pointer">
                         </div>
                     </div>
 
@@ -771,76 +771,80 @@ include '../assets/php/admin_sidebar.php';
                     <div class="space-y-1.5 col-span-1">
                         <label for="favicon" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Favicon Logo (PNG, ICO, JPG, WEBP)</label>
                         <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200/50 dark:border-slate-800/50 shrink-0 bg-slate-50 flex items-center justify-center p-1">
-                                <img src="../<?php echo h($favicon_path); ?>" class="max-h-full max-w-full object-contain">
+                            <div class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200/50 shrink-0 bg-slate-50 flex items-center justify-center p-1">
+                                <?php if (!empty($favicon_path)): ?>
+                                    <img src="../<?php echo h($favicon_path); ?>" class="max-h-full max-w-full object-contain">
+                                <?php else: ?>
+                                    <span class="iconify text-xl text-[#0066ff]" data-icon="solar:gallery-bold"></span>
+                                <?php endif; ?>
                             </div>
-                            <input type="file" id="favicon" name="favicon" accept="image/*" class="w-full text-slate-450 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-50 dark:file:bg-violet-950/20 file:text-indigo-650 dark:file:text-violet-400 cursor-pointer">
+                            <input type="file" id="favicon" name="favicon" accept="image/*" class="w-full text-slate-450 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-50 file:text-indigo-650 cursor-pointer">
                         </div>
                     </div>
                 </div>
 
-                <hr class="border-slate-100 dark:border-slate-850/50">
+                <hr class="border-slate-100">
 
                 <h4 class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Contact Details</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div class="space-y-1.5">
                         <label for="contact_email" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Contact Email Address *</label>
-                        <input type="email" id="contact_email" name="contact_email" required value="<?php echo h($contact_email); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                        <input type="email" id="contact_email" name="contact_email" required value="<?php echo h($contact_email); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
                     </div>
                     <div class="space-y-1.5">
                         <label for="contact_phone" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Contact Phone Number</label>
-                        <input type="text" id="contact_phone" name="contact_phone" value="<?php echo h($contact_phone); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                        <input type="text" id="contact_phone" name="contact_phone" value="<?php echo h($contact_phone); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
                     </div>
                     <div class="space-y-1.5 sm:col-span-2">
                         <label for="contact_address" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Office Address</label>
-                        <textarea id="contact_address" name="contact_address" rows="2" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none rounded-xl focus:border-indigo-500"><?php echo h($contact_address); ?></textarea>
+                        <textarea id="contact_address" name="contact_address" rows="2" class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-slate-800 outline-none rounded-xl focus:border-indigo-500"><?php echo h($contact_address); ?></textarea>
                     </div>
                     <div class="space-y-1.5 sm:col-span-2">
                         <label for="map_embed_link" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Google Maps Embed Link (Iframe Src URL)</label>
-                        <input type="url" id="map_embed_link" name="map_embed_link" value="<?php echo h($map_embed_link); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500" placeholder="e.g. https://www.google.com/maps/embed?pb=...">
+                        <input type="url" id="map_embed_link" name="map_embed_link" value="<?php echo h($map_embed_link); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500" placeholder="e.g. https://www.google.com/maps/embed?pb=...">
                         <p class="text-[10px] text-slate-450 mt-1 font-light">Copy only the <code>src</code> attribute URL from the Google Maps "Embed a map" share HTML code.</p>
                     </div>
                 </div>
 
-                <hr class="border-slate-100 dark:border-slate-850/50">
+                <hr class="border-slate-100">
 
-                <hr class="border-slate-100 dark:border-slate-850/50">
+                <hr class="border-slate-100">
 
                 <h4 class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Homepage Hero Banner Configuration</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div class="space-y-1.5">
                         <label for="hero_badge" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Hero Small Top Badge Text</label>
-                        <input type="text" id="hero_badge" name="hero_badge" value="<?php echo h($hero_badge); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                        <input type="text" id="hero_badge" name="hero_badge" value="<?php echo h($hero_badge); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
                     </div>
                     <div class="space-y-1.5">
                         <label for="hero_title" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Hero Title Heading</label>
-                        <input type="text" id="hero_title" name="hero_title" value="<?php echo h($hero_title); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                        <input type="text" id="hero_title" name="hero_title" value="<?php echo h($hero_title); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
                     </div>
                     <div class="space-y-1.5 sm:col-span-2">
                         <label for="hero_description" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Hero Subtitle / Description Text</label>
-                        <textarea id="hero_description" name="hero_description" rows="2" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none rounded-xl focus:border-indigo-500"><?php echo h($hero_description); ?></textarea>
+                        <textarea id="hero_description" name="hero_description" rows="2" class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-slate-800 outline-none rounded-xl focus:border-indigo-500"><?php echo h($hero_description); ?></textarea>
                     </div>
                     <div class="space-y-1.5">
                         <label for="hero_btn_text" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Hero Action Button Text</label>
-                        <input type="text" id="hero_btn_text" name="hero_btn_text" value="<?php echo h($hero_btn_text); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                        <input type="text" id="hero_btn_text" name="hero_btn_text" value="<?php echo h($hero_btn_text); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
                     </div>
                     <div class="space-y-1.5">
                         <label for="hero_btn_url" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Hero Action Button Link (URL)</label>
-                        <input type="text" id="hero_btn_url" name="hero_btn_url" value="<?php echo h($hero_btn_url); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                        <input type="text" id="hero_btn_url" name="hero_btn_url" value="<?php echo h($hero_btn_url); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
-                <hr class="border-slate-100 dark:border-slate-850/50">
+                <hr class="border-slate-100">
 
                 <h4 class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Branding Copy (Global Footer)</h4>
                 <div class="space-y-1.5">
                     <label for="site_footer_description" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Footer Paragraph Brand Text</label>
-                    <textarea id="site_footer_description" name="site_footer_description" rows="2" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none rounded-xl focus:border-indigo-500"><?php echo h($site_footer_description); ?></textarea>
+                    <textarea id="site_footer_description" name="site_footer_description" rows="2" class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-slate-800 outline-none rounded-xl focus:border-indigo-500"><?php echo h($site_footer_description); ?></textarea>
                 </div>
 
-                <hr class="border-slate-100 dark:border-slate-850/50">
+                <hr class="border-slate-100">
 
-                <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4">
+                <div class="flex items-center justify-between border-t border-slate-100 pt-4">
                     <div>
                         <h4 class="font-bold text-slate-500 uppercase tracking-widest text-[9px]">Maintenance Mode</h4>
                         <p class="text-[10px] text-slate-400 mt-0.5 font-light">Lock website access for non-administrator users during portal updates.</p>
@@ -853,10 +857,10 @@ include '../assets/php/admin_sidebar.php';
         </div>
 
         <!-- Dynamic Social Links Section -->
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-4 mt-6">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-4 mt-6">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
                 <div>
-                    <h4 class="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">Dynamic Social Media Links</h4>
+                    <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Dynamic Social Media Links</h4>
                     <p class="text-[10px] text-slate-450 mt-0.5">Add custom platforms and redirection links directly to the global website footer.</p>
                 </div>
                 <button type="button" onclick="openAddSocialModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-3 rounded-xl text-[10px] shadow-sm transition-all cursor-pointer inline-flex items-center gap-1">
@@ -864,10 +868,10 @@ include '../assets/php/admin_sidebar.php';
                 </button>
             </div>
 
-            <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mt-3 bg-slate-50/50 dark:bg-slate-900/10">
+            <div class="border border-slate-200 rounded-xl overflow-hidden mt-3 bg-slate-50/50">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-bold uppercase tracking-wider text-slate-500">
+                        <tr class="bg-slate-100 border-b border-slate-200 font-bold uppercase tracking-wider text-slate-500">
                             <th class="p-3 text-[10px]">Platform Name</th>
                             <th class="p-3 text-[10px]">Iconify Icon</th>
                             <th class="p-3 text-[10px]">URL Link</th>
@@ -884,17 +888,17 @@ include '../assets/php/admin_sidebar.php';
                         if (count($dynamic_socials) > 0):
                             foreach ($dynamic_socials as $ds):
                         ?>
-                            <tr class="border-b border-slate-200/50 dark:border-slate-800/50 hover:bg-slate-100/50 dark:hover:bg-slate-800/40 last:border-none">
-                                <td class="p-3 font-semibold text-slate-800 dark:text-white"><?php echo h($ds['name']); ?></td>
+                            <tr class="border-b border-slate-200/50 hover:bg-slate-100/50 last:border-none">
+                                <td class="p-3 font-semibold text-slate-800"><?php echo h($ds['name']); ?></td>
                                 <td class="p-3 font-mono text-[10px] text-slate-500 flex items-center gap-2">
-                                    <span class="iconify text-lg text-slate-700 dark:text-slate-350" data-icon="<?php echo h($ds['icon']); ?>"></span>
+                                    <span class="iconify text-lg text-slate-700" data-icon="<?php echo h($ds['icon']); ?>"></span>
                                     <code><?php echo h($ds['icon']); ?></code>
                                 </td>
-                                <td class="p-3 text-slate-650 dark:text-slate-400 max-w-[200px] truncate"><a href="<?php echo h($ds['url']); ?>" target="_blank" class="hover:underline text-indigo-650 dark:text-violet-400"><?php echo h($ds['url']); ?></a></td>
-                                <td class="p-3 text-center font-semibold text-slate-700 dark:text-slate-300"><?php echo (int)$ds['sort_order']; ?></td>
+                                <td class="p-3 text-slate-650 max-w-[200px] truncate"><a href="<?php echo h($ds['url']); ?>" target="_blank" class="hover:underline text-indigo-650"><?php echo h($ds['url']); ?></a></td>
+                                <td class="p-3 text-center font-semibold text-slate-700"><?php echo (int)$ds['sort_order']; ?></td>
                                 <td class="p-3 text-right">
                                     <div class="flex items-center justify-end gap-2.5">
-                                        <button type="button" onclick="openEditSocialModal(<?php echo h(json_encode($ds)); ?>)" class="text-indigo-650 hover:text-indigo-900 dark:text-violet-400 dark:hover:text-violet-300 p-0.5 cursor-pointer">
+                                        <button type="button" onclick="openEditSocialModal(<?php echo h(json_encode($ds)); ?>)" class="text-indigo-650 hover:text-indigo-900 p-0.5 cursor-pointer">
                                             <span class="iconify text-base" data-icon="solar:pen-bold"></span>
                                         </button>
                                         <button type="button" onclick="openDeleteSocialModal(<?php echo $ds['id']; ?>, '<?php echo h(addslashes($ds['name'])); ?>')" class="text-rose-600 hover:text-rose-900 p-0.5 cursor-pointer">
@@ -919,10 +923,10 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB: SOCIAL MEDIA AUTHENTICATION -->
     <?php if ($tab === 'social'): ?>
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
-            <div class="pb-4 border-b border-slate-100 dark:border-slate-800/50 flex flex-wrap justify-between items-center gap-2">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+            <div class="pb-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
                 <div>
-                    <h4 class="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">Social Media Single Sign-On (OAuth 2.0)</h4>
+                    <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Social Media Single Sign-On (OAuth 2.0)</h4>
                     <p class="text-[10px] text-slate-450 mt-0.5">Configure OAuth 2.0 API credentials to allow users to sign in and register seamlessly with social accounts.</p>
                 </div>
             </div>
@@ -973,19 +977,19 @@ include '../assets/php/admin_sidebar.php';
                     $default_redirect = rtrim($site_root, '/') . '/auth/social-callback?provider=' . $prov_key;
                     $redirect_val = !empty($current_p['redirect_url']) ? $current_p['redirect_url'] : $default_redirect;
                 ?>
-                    <div class="border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-5 bg-slate-50/50 dark:bg-slate-900/30 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+                    <div class="border border-slate-200/80 rounded-2xl p-5 bg-slate-50/50 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/60">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center shadow-xs border border-slate-200/50 dark:border-slate-700/50 shrink-0">
+                                <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-xs border border-slate-200/50 shrink-0">
                                     <span class="iconify text-2xl" data-icon="<?php echo $p_meta['icon']; ?>"></span>
                                 </div>
                                 <div>
-                                    <h5 class="font-bold text-slate-800 dark:text-white text-sm"><?php echo h($p_meta['label']); ?></h5>
+                                    <h5 class="font-bold text-slate-800 text-sm"><?php echo h($p_meta['label']); ?></h5>
                                     <p class="text-[10px] text-slate-450"><?php echo h($p_meta['desc']); ?></p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-3">
-                                <a href="<?php echo $p_meta['doc']; ?>" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-indigo-600 dark:text-violet-400 hover:underline flex items-center gap-1">
+                                <a href="<?php echo $p_meta['doc']; ?>" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-indigo-600 hover:underline flex items-center gap-1">
                                     <span class="iconify text-xs" data-icon="solar:link-bold"></span> <?php echo h($p_meta['badge']); ?>
                                 </a>
                             </div>
@@ -995,11 +999,11 @@ include '../assets/php/admin_sidebar.php';
                         <div class="flex flex-wrap items-center gap-6 py-1">
                             <label class="flex items-center gap-2 cursor-pointer select-none">
                                 <input type="checkbox" name="providers[<?php echo $prov_key; ?>][enabled_login]" value="1" <?php echo !empty($current_p['enabled_login']) ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
-                                <span class="font-semibold text-slate-700 dark:text-slate-300 text-xs">Enable on Sign In / Login Page</span>
+                                <span class="font-semibold text-slate-700 text-xs">Enable on Sign In / Login Page</span>
                             </label>
                             <label class="flex items-center gap-2 cursor-pointer select-none">
                                 <input type="checkbox" name="providers[<?php echo $prov_key; ?>][enabled_signup]" value="1" <?php echo !empty($current_p['enabled_signup']) ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
-                                <span class="font-semibold text-slate-700 dark:text-slate-300 text-xs">Enable on Registration / Sign Up Page</span>
+                                <span class="font-semibold text-slate-700 text-xs">Enable on Registration / Sign Up Page</span>
                             </label>
                         </div>
 
@@ -1007,17 +1011,17 @@ include '../assets/php/admin_sidebar.php';
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                             <div class="space-y-1">
                                 <label class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Client ID / App ID</label>
-                                <input type="text" name="providers[<?php echo $prov_key; ?>][client_id]" value="<?php echo h($current_p['client_id']); ?>" placeholder="e.g. 1234567890-xxx.apps.googleusercontent.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] text-slate-800 dark:text-white font-mono text-xs outline-none focus:border-indigo-500">
+                                <input type="text" name="providers[<?php echo $prov_key; ?>][client_id]" value="<?php echo h($current_p['client_id']); ?>" placeholder="e.g. 1234567890-xxx.apps.googleusercontent.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 font-mono text-xs outline-none focus:border-indigo-500">
                             </div>
                             <div class="space-y-1">
                                 <label class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Client Secret / App Secret</label>
-                                <input type="password" name="providers[<?php echo $prov_key; ?>][client_secret]" value="<?php echo h($current_p['client_secret']); ?>" placeholder="••••••••••••••••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] text-slate-800 dark:text-white font-mono text-xs outline-none focus:border-indigo-500">
+                                <input type="password" name="providers[<?php echo $prov_key; ?>][client_secret]" value="<?php echo h($current_p['client_secret']); ?>" placeholder="••••••••••••••••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 font-mono text-xs outline-none focus:border-indigo-500">
                             </div>
                             <div class="col-span-1 md:col-span-2 space-y-1">
                                 <label class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Authorized Redirect / Callback URI</label>
                                 <div class="flex items-center gap-2">
-                                    <input type="text" id="cb_<?php echo $prov_key; ?>" name="providers[<?php echo $prov_key; ?>][redirect_url]" value="<?php echo h($redirect_val); ?>" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] text-slate-800 dark:text-white font-mono text-xs outline-none focus:border-indigo-500">
-                                    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('cb_<?php echo $prov_key; ?>').value); alert('Callback URL copied to clipboard!');" class="px-3 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl text-xs shrink-0 transition-colors cursor-pointer">
+                                    <input type="text" id="cb_<?php echo $prov_key; ?>" name="providers[<?php echo $prov_key; ?>][redirect_url]" value="<?php echo h($redirect_val); ?>" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 font-mono text-xs outline-none focus:border-indigo-500">
+                                    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('cb_<?php echo $prov_key; ?>').value); showToast('Callback URL copied to clipboard!', 'success');" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl text-xs shrink-0 transition-colors cursor-pointer">
                                         Copy URI
                                     </button>
                                 </div>
@@ -1036,14 +1040,14 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB: RECAPTCHA SECURITY CONFIGURATION -->
     <?php if ($tab === 'captcha'): ?>
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
-            <div class="pb-4 border-b border-slate-100 dark:border-slate-800/50 flex flex-wrap justify-between items-center gap-2">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+            <div class="pb-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
                 <div>
-                    <h4 class="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">Google reCAPTCHA v2 / Bot Protection</h4>
+                    <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Google reCAPTCHA v2 / Bot Protection</h4>
                     <p class="text-[10px] text-slate-450 mt-0.5">Manage spam prevention and bot mitigation across your authentication and inquiry forms entirely from the database.</p>
                 </div>
                 <div>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold <?php echo $recaptcha_enabled === '1' ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'; ?>">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold <?php echo $recaptcha_enabled === '1' ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-500'; ?>">
                         <span class="w-2 h-2 rounded-full <?php echo $recaptcha_enabled === '1' ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'; ?>"></span>
                         <?php echo $recaptcha_enabled === '1' ? 'Protection Active' : 'Protection Disabled'; ?>
                     </span>
@@ -1055,14 +1059,14 @@ include '../assets/php/admin_sidebar.php';
                 <input type="hidden" name="save_captcha_config" value="1">
 
                 <!-- Master Toggle -->
-                <div class="p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 flex items-center justify-between">
+                <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 flex items-center justify-between">
                     <div>
-                        <h5 class="font-bold text-slate-900 dark:text-white text-sm">Master reCAPTCHA Verification</h5>
-                        <p class="text-[10px] text-slate-500 dark:text-slate-400">Toggle overall reCAPTCHA verification on or off across the entire site.</p>
+                        <h5 class="font-bold text-slate-900 text-sm">Master reCAPTCHA Verification</h5>
+                        <p class="text-[10px] text-slate-500">Toggle overall reCAPTCHA verification on or off across the entire site.</p>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
                         <input type="checkbox" name="recaptcha_enabled" value="1" <?php echo $recaptcha_enabled === '1' ? 'checked' : ''; ?> class="sr-only peer">
-                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
                     </label>
                 </div>
 
@@ -1070,13 +1074,13 @@ include '../assets/php/admin_sidebar.php';
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div class="space-y-1.5">
                         <label for="recaptcha_site_key" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">reCAPTCHA Site Key (Public Key) *</label>
-                        <input type="text" id="recaptcha_site_key" name="recaptcha_site_key" value="<?php echo h($recaptcha_site_key); ?>" required placeholder="e.g. 6Lf..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white font-mono text-xs outline-none focus:border-indigo-500">
+                        <input type="text" id="recaptcha_site_key" name="recaptcha_site_key" value="<?php echo h($recaptcha_site_key); ?>" required placeholder="e.g. 6Lf..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 font-mono text-xs outline-none focus:border-indigo-500">
                         <p class="text-[10px] text-slate-450">Rendered client-side in the HTML widget.</p>
                     </div>
 
                     <div class="space-y-1.5">
                         <label for="recaptcha_secret_key" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">reCAPTCHA Secret Key (Private Key) *</label>
-                        <input type="text" id="recaptcha_secret_key" name="recaptcha_secret_key" value="<?php echo h($recaptcha_secret_key); ?>" required placeholder="e.g. 6Lf..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white font-mono text-xs outline-none focus:border-indigo-500">
+                        <input type="text" id="recaptcha_secret_key" name="recaptcha_secret_key" value="<?php echo h($recaptcha_secret_key); ?>" required placeholder="e.g. 6Lf..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 font-mono text-xs outline-none focus:border-indigo-500">
                         <p class="text-[10px] text-slate-450">Kept secure in the database for server-side verification.</p>
                     </div>
                 </div>
@@ -1087,58 +1091,58 @@ include '../assets/php/admin_sidebar.php';
                     <p class="text-[10px] text-slate-450 -mt-1">Enable or disable captcha verification for specific workflows individually:</p>
                     
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] cursor-pointer hover:border-indigo-300 transition-colors">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-300 transition-colors">
                             <input type="checkbox" name="recaptcha_login" value="1" <?php echo $recaptcha_login === '1' ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
                             <div>
-                                <span class="font-bold text-slate-800 dark:text-white text-xs block">Sign In (Login)</span>
+                                <span class="font-bold text-slate-800 text-xs block">Sign In (Login)</span>
                                 <span class="text-[10px] text-slate-450 block">Protects against credential stuffing</span>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] cursor-pointer hover:border-indigo-300 transition-colors">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-300 transition-colors">
                             <input type="checkbox" name="recaptcha_signup" value="1" <?php echo $recaptcha_signup === '1' ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
                             <div>
-                                <span class="font-bold text-slate-800 dark:text-white text-xs block">Sign Up (Registration)</span>
+                                <span class="font-bold text-slate-800 text-xs block">Sign Up (Registration)</span>
                                 <span class="text-[10px] text-slate-450 block">Prevents fake account registrations</span>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] cursor-pointer hover:border-indigo-300 transition-colors">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-300 transition-colors">
                             <input type="checkbox" name="recaptcha_forgot" value="1" <?php echo $recaptcha_forgot === '1' ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
                             <div>
-                                <span class="font-bold text-slate-800 dark:text-white text-xs block">Forgot Password</span>
+                                <span class="font-bold text-slate-800 text-xs block">Forgot Password</span>
                                 <span class="text-[10px] text-slate-450 block">Stops password reset email spam</span>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] cursor-pointer hover:border-indigo-300 transition-colors">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-300 transition-colors">
                             <input type="checkbox" name="recaptcha_contact" value="1" <?php echo $recaptcha_contact === '1' ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
                             <div>
-                                <span class="font-bold text-slate-800 dark:text-white text-xs block">Contact Us Form</span>
+                                <span class="font-bold text-slate-800 text-xs block">Contact Us Form</span>
                                 <span class="text-[10px] text-slate-450 block">Blocks inbox contact spam</span>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] cursor-pointer hover:border-indigo-300 transition-colors">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-300 transition-colors">
                             <input type="checkbox" name="recaptcha_internship" value="1" <?php echo $recaptcha_internship === '1' ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
                             <div>
-                                <span class="font-bold text-slate-800 dark:text-white text-xs block">Internship Application</span>
+                                <span class="font-bold text-slate-800 text-xs block">Internship Application</span>
                                 <span class="text-[10px] text-slate-450 block">Protects career applications</span>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] cursor-pointer hover:border-indigo-300 transition-colors">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-300 transition-colors">
                             <input type="checkbox" name="recaptcha_learning" value="1" <?php echo $recaptcha_learning === '1' ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
                             <div>
-                                <span class="font-bold text-slate-800 dark:text-white text-xs block">Academy Course Modal</span>
+                                <span class="font-bold text-slate-800 text-xs block">Academy Course Modal</span>
                                 <span class="text-[10px] text-slate-450 block">Protects learning admissions</span>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1a233a] cursor-pointer hover:border-indigo-300 transition-colors">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-300 transition-colors">
                             <input type="checkbox" name="recaptcha_services" value="1" <?php echo $recaptcha_services === '1' ? 'checked' : ''; ?> class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer">
                             <div>
-                                <span class="font-bold text-slate-800 dark:text-white text-xs block">Service Quotes Form</span>
+                                <span class="font-bold text-slate-800 text-xs block">Service Quotes Form</span>
                                 <span class="text-[10px] text-slate-450 block">Prevents automated quote spam</span>
                             </div>
                         </label>
@@ -1154,13 +1158,13 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 2: PAGE-SPECIFIC SEO METADATA -->
     <?php if ($tab === 'seo'): ?>
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
             
             <!-- Page Selector & Sitemap Action bar -->
-            <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/50">
+            <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-100">
                 <div class="space-y-1.5 max-w-sm text-xs w-full sm:w-auto">
                     <label for="seo-page-select" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Select Page to Modify</label>
-                    <select id="seo-page-select" onchange="redirectPageSeo(this.value)" class="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs outline-none rounded-xl focus:border-indigo-500 text-slate-800 dark:text-white font-semibold">
+                    <select id="seo-page-select" onchange="redirectPageSeo(this.value)" class="w-full px-3 py-2.5 border border-slate-200 bg-[#fafafc] text-xs outline-none rounded-xl focus:border-indigo-500 text-slate-800 font-semibold">
                         <?php foreach ($main_pages as $name => $lbl): ?>
                             <option value="<?php echo h($name); ?>" <?php echo $selected_page === $name ? 'selected' : ''; ?>><?php echo h($lbl); ?></option>
                         <?php endforeach; ?>
@@ -1185,14 +1189,14 @@ include '../assets/php/admin_sidebar.php';
                     <!-- Page Meta Name Input (Custom) -->
                     <div class="space-y-1.5">
                         <label for="seo-meta-page-name" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Page Identifier / Name (e.g. terms, career) *</label>
-                        <input type="text" id="seo-meta-page-name" name="meta_page_name" required value="" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500" placeholder="Enter page name identifier (e.g. privacy-policy)">
+                        <input type="text" id="seo-meta-page-name" name="meta_page_name" required value="" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500" placeholder="Enter page name identifier (e.g. privacy-policy)">
                         <p class="text-[10px] text-slate-400 mt-1 font-light">Enter the exact name of the file or URL route (without the .php extension).</p>
                     </div>
                 <?php else: ?>
                     <input type="hidden" name="meta_page_name" value="<?php echo h($selected_page); ?>">
                     <div class="space-y-1.5">
                         <label class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Page Identifier</label>
-                        <div class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 font-semibold select-none">
+                        <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 font-semibold select-none">
                             <?php echo h($selected_page); ?>
                         </div>
                     </div>
@@ -1201,20 +1205,20 @@ include '../assets/php/admin_sidebar.php';
                 <!-- Page Meta Title -->
                 <div class="space-y-1.5">
                     <label for="seo-title" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Page Title Tag *</label>
-                    <input type="text" id="seo-title" name="title" required value="<?php echo h($seo_data['title'] ?? ''); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none focus:border-indigo-500" placeholder="e.g. Services - Dameosai">
+                    <input type="text" id="seo-title" name="title" required value="<?php echo h($seo_data['title'] ?? ''); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500" placeholder="e.g. Services - Dameosai">
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <!-- Page Keywords -->
                     <div class="space-y-1.5">
                         <label for="seo-keywords" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Keywords (Comma separated tags)</label>
-                        <textarea id="seo-keywords" name="keywords" rows="3" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none rounded-xl focus:border-indigo-500" placeholder="e.g. web, laravel, source code"><?php echo h($seo_data['keywords'] ?? ''); ?></textarea>
+                        <textarea id="seo-keywords" name="keywords" rows="3" class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-slate-800 outline-none rounded-xl focus:border-indigo-500" placeholder="e.g. web, laravel, source code"><?php echo h($seo_data['keywords'] ?? ''); ?></textarea>
                     </div>
 
                     <!-- Page Robots Directive -->
                     <div class="space-y-1.5">
                         <label for="seo-robots" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Robots Indexing Directive</label>
-                        <select id="seo-robots" name="robots" class="w-full px-3 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs outline-none rounded-xl focus:border-indigo-500 text-slate-800 dark:text-white font-semibold">
+                        <select id="seo-robots" name="robots" class="w-full px-3 py-3 border border-slate-200 bg-[#fafafc] text-xs outline-none rounded-xl focus:border-indigo-500 text-slate-800 font-semibold">
                             <option value="index, follow" <?php echo ($seo_data['robots'] ?? 'index, follow') === 'index, follow' ? 'selected' : ''; ?>>Index & Follow (index, follow)</option>
                             <option value="noindex, follow" <?php echo ($seo_data['robots'] ?? '') === 'noindex, follow' ? 'selected' : ''; ?>>No Index & Follow (noindex, follow)</option>
                             <option value="noindex, nofollow" <?php echo ($seo_data['robots'] ?? '') === 'noindex, nofollow' ? 'selected' : ''; ?>>No Index & No Follow (noindex, nofollow)</option>
@@ -1226,7 +1230,7 @@ include '../assets/php/admin_sidebar.php';
                 <!-- Page Description -->
                 <div class="space-y-1.5">
                     <label for="seo-desc" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Meta Description (Recommended 150-160 chars)</label>
-                    <textarea id="seo-desc" name="description" rows="3" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none rounded-xl focus:border-indigo-500" placeholder="Enter page search snippet description"><?php echo h($seo_data['description'] ?? ''); ?></textarea>
+                    <textarea id="seo-desc" name="description" rows="3" class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-slate-800 outline-none rounded-xl focus:border-indigo-500" placeholder="Enter page search snippet description"><?php echo h($seo_data['description'] ?? ''); ?></textarea>
                 </div>
 
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl w-full shadow-md transition-all cursor-pointer">Update Page SEO Metadata</button>
@@ -1236,10 +1240,10 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 3: CUSTOM NAVIGATION MENUS -->
     <?php if ($tab === 'menus'): ?>
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-4">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-4">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
                 <div>
-                    <h4 class="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">Header & Footer Menus Manager</h4>
+                    <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Header & Footer Menus Manager</h4>
                     <p class="text-[10px] text-slate-450 mt-0.5">Define dynamically loaded page menus and external redirection targets.</p>
                 </div>
                 <button type="button" onclick="openAddMenuModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-3 rounded-xl text-[10px] shadow-sm transition-all cursor-pointer inline-flex items-center gap-1">
@@ -1247,10 +1251,10 @@ include '../assets/php/admin_sidebar.php';
                 </button>
             </div>
 
-            <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mt-3 bg-slate-50/50 dark:bg-slate-900/10">
+            <div class="border border-slate-200 rounded-xl overflow-hidden mt-3 bg-slate-50/50">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-bold uppercase tracking-wider text-slate-500">
+                        <tr class="bg-slate-100 border-b border-slate-200 font-bold uppercase tracking-wider text-slate-500">
                             <th class="p-3 text-[10px]">Label</th>
                             <th class="p-3 text-[10px]">Target URL / Path</th>
                             <th class="p-3 text-[10px]">Position Placement</th>
@@ -1261,22 +1265,22 @@ include '../assets/php/admin_sidebar.php';
                     <tbody>
                         <?php if (count($menus_list) > 0): ?>
                             <?php foreach ($menus_list as $ml): ?>
-                                <tr class="border-b border-slate-150/40 dark:border-slate-800/40 hover:bg-slate-50/50 dark:hover:bg-slate-900/10 text-slate-750 dark:text-slate-350">
+                                <tr class="border-b border-slate-150/40 hover:bg-slate-50/50 text-slate-750">
                                     <td class="p-3 font-semibold"><?php echo h($ml['label']); ?></td>
                                     <td class="p-3 text-slate-450"><?php echo h($ml['url']); ?></td>
                                     <td class="p-3">
                                         <?php if ($ml['position'] === 'header'): ?>
-                                            <span class="bg-blue-50 dark:bg-blue-950/20 text-blue-650 dark:text-blue-400 border border-blue-100 dark:border-blue-900/30 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase">Header Navbar</span>
+                                            <span class="bg-blue-50 text-blue-650 border border-blue-100 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase">Header Navbar</span>
                                         <?php elseif ($ml['position'] === 'footer_services'): ?>
-                                            <span class="bg-emerald-50 dark:bg-emerald-950/20 text-emerald-650 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase">Footer Services</span>
+                                            <span class="bg-emerald-50 text-emerald-650 border border-emerald-100 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase">Footer Services</span>
                                         <?php else: ?>
-                                            <span class="bg-indigo-50 dark:bg-indigo-950/20 text-indigo-650 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/30 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase">Footer Company</span>
+                                            <span class="bg-indigo-50 text-indigo-650 border border-indigo-100 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase">Footer Company</span>
                                         <?php endif; ?>
                                     </td>
                                     <td class="p-3 text-center"><?php echo $ml['sort_order']; ?></td>
                                     <td class="p-3 text-right">
                                         <div class="flex items-center justify-end gap-2.5">
-                                            <button type="button" onclick="openEditMenuModal(<?php echo h(json_encode($ml)); ?>)" class="text-indigo-650 hover:text-indigo-900 dark:text-violet-400 dark:hover:text-violet-300 p-0.5 cursor-pointer">
+                                            <button type="button" onclick="openEditMenuModal(<?php echo h(json_encode($ml)); ?>)" class="text-indigo-650 hover:text-indigo-900 p-0.5 cursor-pointer">
                                                 <span class="iconify text-base" data-icon="solar:pen-bold"></span>
                                             </button>
                                             <button type="button" onclick="openDeleteMenuModal(<?php echo $ml['id']; ?>, '<?php echo h(addslashes($ml['label'])); ?>')" class="text-rose-600 hover:text-rose-900 p-0.5 cursor-pointer">
@@ -1299,10 +1303,10 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 4: FEATURE HIGHLIGHTS -->
     <?php if ($tab === 'features'): ?>
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-4">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-4">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
                 <div>
-                    <h4 class="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">Feature Highlights Manager</h4>
+                    <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Feature Highlights Manager</h4>
                     <p class="text-[10px] text-slate-450 mt-0.5">Customize highlight cards presented in the "Why Choose Us" section on the Home page.</p>
                 </div>
                 <button type="button" onclick="openAddFeatureModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-3 rounded-xl text-[10px] shadow-sm transition-all cursor-pointer inline-flex items-center gap-1">
@@ -1310,10 +1314,10 @@ include '../assets/php/admin_sidebar.php';
                 </button>
             </div>
 
-            <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mt-3 bg-slate-50/50 dark:bg-slate-900/10">
+            <div class="border border-slate-200 rounded-xl overflow-hidden mt-3 bg-slate-50/50">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-bold uppercase tracking-wider text-slate-500">
+                        <tr class="bg-slate-100 border-b border-slate-200 font-bold uppercase tracking-wider text-slate-500">
                             <th class="p-3 text-[10px]">Icon</th>
                             <th class="p-3 text-[10px]">Highlight Title</th>
                             <th class="p-3 text-[10px]">Card Description</th>
@@ -1324,9 +1328,9 @@ include '../assets/php/admin_sidebar.php';
                     <tbody>
                         <?php if (count($features_list) > 0): ?>
                             <?php foreach ($features_list as $fl): ?>
-                                <tr class="border-b border-slate-150/40 dark:border-slate-800/40 hover:bg-slate-50/50 dark:hover:bg-slate-900/10 text-slate-750 dark:text-slate-350">
+                                <tr class="border-b border-slate-150/40 hover:bg-slate-50/50 text-slate-750">
                                     <td class="p-3">
-                                        <span class="inline-flex w-7 h-7 bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 rounded-full items-center justify-center border border-indigo-100/45 dark:border-indigo-900/30">
+                                        <span class="inline-flex w-7 h-7 bg-indigo-50 text-indigo-600 rounded-full items-center justify-center border border-indigo-100/45">
                                             <span class="iconify text-sm animate-pulse" data-icon="<?php echo h($fl['icon']); ?>"></span>
                                         </span>
                                     </td>
@@ -1335,7 +1339,7 @@ include '../assets/php/admin_sidebar.php';
                                     <td class="p-3 text-center"><?php echo $fl['sort_order']; ?></td>
                                     <td class="p-3 text-right">
                                         <div class="flex items-center justify-end gap-2.5">
-                                            <button type="button" onclick="openEditFeatureModal(<?php echo h(json_encode($fl)); ?>)" class="text-indigo-650 hover:text-indigo-900 dark:text-violet-400 dark:hover:text-violet-300 p-0.5 cursor-pointer">
+                                            <button type="button" onclick="openEditFeatureModal(<?php echo h(json_encode($fl)); ?>)" class="text-indigo-650 hover:text-indigo-900 p-0.5 cursor-pointer">
                                                 <span class="iconify text-base" data-icon="solar:pen-bold"></span>
                                             </button>
                                             <button type="button" onclick="openDeleteFeatureModal(<?php echo $fl['id']; ?>, '<?php echo h(addslashes($fl['title'])); ?>')" class="text-rose-600 hover:text-rose-900 p-0.5 cursor-pointer">
@@ -1358,10 +1362,10 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 5: ROBOTS.TXT CONFIGURATION -->
     <?php if ($tab === 'robots'): ?>
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
-            <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/50">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-100">
                 <div>
-                    <h4 class="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">Robots.txt Editor</h4>
+                    <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Robots.txt Editor</h4>
                     <p class="text-[10px] text-slate-450 mt-0.5">Control how search engines crawl and index your website. Ensure sensitive pathways are kept hidden.</p>
                 </div>
                 
@@ -1379,7 +1383,7 @@ include '../assets/php/admin_sidebar.php';
                 
                 <div class="space-y-1.5">
                     <label for="robots_txt" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">robots.txt File Content *</label>
-                    <textarea id="robots_txt" name="robots_txt" rows="12" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none rounded-xl focus:border-indigo-500 font-mono text-xs leading-relaxed" placeholder="User-agent: *..."><?php echo h($robots_txt_val); ?></textarea>
+                    <textarea id="robots_txt" name="robots_txt" rows="12" class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-slate-800 outline-none rounded-xl focus:border-indigo-500 font-mono text-xs leading-relaxed" placeholder="User-agent: *..."><?php echo h($robots_txt_val); ?></textarea>
                     <p class="text-[10px] text-slate-400 mt-1 font-light">Directly edit the robots exclusion directives. Note: Sitemap directive is dynamically matched to your site domain.</p>
                 </div>
 
@@ -1388,9 +1392,9 @@ include '../assets/php/admin_sidebar.php';
         </div>
 
         <!-- Cookie Consent Configuration Card -->
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6 mt-6">
-            <div class="pb-4 border-b border-slate-100 dark:border-slate-800/50">
-                <h4 class="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">GDPR Cookie Consent Settings</h4>
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6 mt-6">
+            <div class="pb-4 border-b border-slate-100">
+                <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">GDPR Cookie Consent Settings</h4>
                 <p class="text-[10px] text-slate-450 mt-0.5">Select and configure the ISO country codes where the cookie consent banner must be displayed to users.</p>
             </div>
 
@@ -1400,7 +1404,7 @@ include '../assets/php/admin_sidebar.php';
                 
                 <div class="space-y-1.5">
                     <label for="consent_countries" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Target Country Codes (Comma Separated ISO alpha-2) *</label>
-                    <textarea id="consent_countries" name="consent_countries" rows="3" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#202022]/40 text-slate-800 dark:text-white outline-none rounded-xl focus:border-indigo-500 font-mono text-xs leading-relaxed" placeholder="e.g. FR, DE, GB"><?php echo h($consent_countries_val); ?></textarea>
+                    <textarea id="consent_countries" name="consent_countries" rows="3" class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-slate-800 outline-none rounded-xl focus:border-indigo-500 font-mono text-xs leading-relaxed" placeholder="e.g. FR, DE, GB"><?php echo h($consent_countries_val); ?></textarea>
                     <p class="text-[10px] text-slate-450 mt-1 font-light">Enter the ISO 3166-1 country codes where you want the bottom cookie consent banner to load. Default includes all EEA countries, United Kingdom, and Switzerland.</p>
                 </div>
 
@@ -1412,11 +1416,11 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Add Social Modal -->
 <div id="add-social-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white text-sm">Add Social Icon Link</h3>
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Add Social Icon Link</h3>
             <button onclick="closeAddSocialModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-lg" data-icon="material-symbols:close"></span>
+                <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         <form action="" method="POST" class="p-6 space-y-4 text-xs">
@@ -1425,27 +1429,27 @@ include '../assets/php/admin_sidebar.php';
             
             <div class="space-y-1.5">
                 <label for="add-social-name" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Platform Name *</label>
-                <input type="text" name="social_name" id="add-social-name" required placeholder="e.g. Github" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="social_name" id="add-social-name" required placeholder="e.g. Github" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="add-social-icon" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Iconify Icon Name *</label>
-                <input type="text" name="social_icon" id="add-social-icon" required placeholder="e.g. akar-icons:github-fill" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
-                <p class="text-[9px] text-slate-400 mt-0.5">Explore icons on <a href="https://icon-sets.iconify.design/" target="_blank" class="text-indigo-650 dark:text-violet-400 underline">iconify.design</a></p>
+                <input type="text" name="social_icon" id="add-social-icon" required placeholder="e.g. akar-icons:github-fill" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
+                <p class="text-[9px] text-slate-400 mt-0.5">Explore icons on <a href="https://icon-sets.iconify.design/" target="_blank" class="text-indigo-650 underline">iconify.design</a></p>
             </div>
             
             <div class="space-y-1.5">
                 <label for="add-social-url" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">URL Redirect Link *</label>
-                <input type="url" name="social_url" id="add-social-url" required placeholder="https://github.com/..." class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="url" name="social_url" id="add-social-url" required placeholder="https://github.com/..." class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="add-social-sort" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Sort Order</label>
-                <input type="number" name="social_sort_order" id="add-social-sort" value="0" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="number" name="social_sort_order" id="add-social-sort" value="0" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="flex gap-3 pt-2">
-                <button type="button" onclick="closeAddSocialModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+                <button type="button" onclick="closeAddSocialModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Add Link</button>
             </div>
         </form>
@@ -1454,11 +1458,11 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Edit Social Modal -->
 <div id="edit-social-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white text-sm">Edit Social Icon Link</h3>
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Edit Social Icon Link</h3>
             <button onclick="closeEditSocialModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-lg" data-icon="material-symbols:close"></span>
+                <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         <form action="" method="POST" class="p-6 space-y-4 text-xs">
@@ -1468,26 +1472,26 @@ include '../assets/php/admin_sidebar.php';
             
             <div class="space-y-1.5">
                 <label for="edit-social-name" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Platform Name *</label>
-                <input type="text" name="social_name" id="edit-social-name" required class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="social_name" id="edit-social-name" required class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="edit-social-icon" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Iconify Icon Name *</label>
-                <input type="text" name="social_icon" id="edit-social-icon" required class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="social_icon" id="edit-social-icon" required class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="edit-social-url" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">URL Redirect Link *</label>
-                <input type="url" name="social_url" id="edit-social-url" required class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="url" name="social_url" id="edit-social-url" required class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="edit-social-sort" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Sort Order</label>
-                <input type="number" name="social_sort_order" id="edit-social-sort" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="number" name="social_sort_order" id="edit-social-sort" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="flex gap-3 pt-2">
-                <button type="button" onclick="closeEditSocialModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+                <button type="button" onclick="closeEditSocialModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Save Changes</button>
             </div>
         </form>
@@ -1496,20 +1500,20 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Delete Social Modal -->
 <div id="delete-social-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
-        <button type="button" onclick="closeDeleteSocialModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+        <button type="button" onclick="closeDeleteSocialModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Social Link?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete the social media link for <strong id="delete-social-name" class="font-semibold text-slate-900 dark:text-white"></strong>? It will instantly disappear from the footer.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Social Link?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete the social media link for <strong id="delete-social-name" class="font-semibold text-slate-900"></strong>? It will instantly disappear from the footer.
                 </p>
             </div>
         </div>
@@ -1519,7 +1523,7 @@ include '../assets/php/admin_sidebar.php';
             <input type="hidden" name="delete_social_link" value="1">
             <input type="hidden" name="delete_social_id" id="delete-social-id-input">
             
-            <button type="button" onclick="closeDeleteSocialModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+            <button type="button" onclick="closeDeleteSocialModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-655 text-xs font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
             <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-2.5 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
         </form>
     </div>
@@ -1703,11 +1707,11 @@ document.addEventListener('click', function(e) {
 
 <!-- Add Menu Modal -->
 <div id="add-menu-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white text-sm">Add Navigation Menu Item</h3>
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Add Navigation Menu Item</h3>
             <button onclick="closeAddMenuModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-lg" data-icon="material-symbols:close"></span>
+                <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         <form action="" method="POST" class="p-6 space-y-4 text-xs">
@@ -1716,17 +1720,17 @@ document.addEventListener('click', function(e) {
             
             <div class="space-y-1.5">
                 <label for="add-menu-label" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Label Text *</label>
-                <input type="text" name="menu_label" id="add-menu-label" required placeholder="e.g. Services" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="menu_label" id="add-menu-label" required placeholder="e.g. Services" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="add-menu-url" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Target URL / Path *</label>
-                <input type="text" name="menu_url" id="add-menu-url" required placeholder="e.g. services, or external https://..." class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="menu_url" id="add-menu-url" required placeholder="e.g. services, or external https://..." class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
 
             <div class="space-y-1.5">
                 <label for="add-menu-position" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Position Placement *</label>
-                <select name="menu_position" id="add-menu-position" required class="w-full px-3 py-2 bg-[#fafafc] dark:bg-[#2a2a2c] border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white font-semibold">
+                <select name="menu_position" id="add-menu-position" required class="w-full px-3 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800 font-semibold">
                     <option value="header">Header Navbar</option>
                     <option value="footer_services">Footer Services List</option>
                     <option value="footer_company">Footer Company List</option>
@@ -1735,11 +1739,11 @@ document.addEventListener('click', function(e) {
             
             <div class="space-y-1.5">
                 <label for="add-menu-sort" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Sort Order</label>
-                <input type="number" name="menu_sort_order" id="add-menu-sort" value="0" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="number" name="menu_sort_order" id="add-menu-sort" value="0" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="flex gap-3 pt-2">
-                <button type="button" onclick="closeAddMenuModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+                <button type="button" onclick="closeAddMenuModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Add Item</button>
             </div>
         </form>
@@ -1748,11 +1752,11 @@ document.addEventListener('click', function(e) {
 
 <!-- Edit Menu Modal -->
 <div id="edit-menu-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white text-sm">Edit Navigation Menu Item</h3>
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Edit Navigation Menu Item</h3>
             <button onclick="closeEditMenuModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-lg" data-icon="material-symbols:close"></span>
+                <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         <form action="" method="POST" class="p-6 space-y-4 text-xs">
@@ -1762,17 +1766,17 @@ document.addEventListener('click', function(e) {
             
             <div class="space-y-1.5">
                 <label for="edit-menu-label" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Label Text *</label>
-                <input type="text" name="menu_label" id="edit-menu-label" required class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="menu_label" id="edit-menu-label" required class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="edit-menu-url" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Target URL / Path *</label>
-                <input type="text" name="menu_url" id="edit-menu-url" required class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="menu_url" id="edit-menu-url" required class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
 
             <div class="space-y-1.5">
                 <label for="edit-menu-position" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Position Placement *</label>
-                <select name="menu_position" id="edit-menu-position" required class="w-full px-3 py-2 bg-[#fafafc] dark:bg-[#2a2a2c] border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white font-semibold">
+                <select name="menu_position" id="edit-menu-position" required class="w-full px-3 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800 font-semibold">
                     <option value="header">Header Navbar</option>
                     <option value="footer_services">Footer Services List</option>
                     <option value="footer_company">Footer Company List</option>
@@ -1781,11 +1785,11 @@ document.addEventListener('click', function(e) {
             
             <div class="space-y-1.5">
                 <label for="edit-menu-sort" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Sort Order</label>
-                <input type="number" name="menu_sort_order" id="edit-menu-sort" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="number" name="menu_sort_order" id="edit-menu-sort" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="flex gap-3 pt-2">
-                <button type="button" onclick="closeEditMenuModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+                <button type="button" onclick="closeEditMenuModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Save Changes</button>
             </div>
         </form>
@@ -1794,19 +1798,19 @@ document.addEventListener('click', function(e) {
 
 <!-- Delete Menu Modal -->
 <div id="delete-menu-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
-        <button type="button" onclick="closeDeleteMenuModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+        <button type="button" onclick="closeDeleteMenuModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Menu Item?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete the navigation item <strong id="delete-menu-label" class="font-semibold text-slate-900 dark:text-white"></strong>? This will instantly sync with public header/footer menus.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Menu Item?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete the navigation item <strong id="delete-menu-label" class="font-semibold text-slate-900"></strong>? This will instantly sync with public header/footer menus.
                 </p>
             </div>
         </div>
@@ -1816,7 +1820,7 @@ document.addEventListener('click', function(e) {
             <input type="hidden" name="delete_menu_link" value="1">
             <input type="hidden" name="delete_menu_id" id="delete-menu-id-input">
             
-            <button type="button" onclick="closeDeleteMenuModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+            <button type="button" onclick="closeDeleteMenuModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-655 text-xs font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
             <button type="submit" class="bg-red-600 hover:bg-red-755 text-white font-bold py-2.5 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
         </form>
     </div>
@@ -1824,11 +1828,11 @@ document.addEventListener('click', function(e) {
 
 <!-- Add Feature Modal -->
 <div id="add-feature-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white text-sm">Add Feature Highlight</h3>
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Add Feature Highlight</h3>
             <button onclick="closeAddFeatureModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-lg" data-icon="material-symbols:close"></span>
+                <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         <form action="" method="POST" class="p-6 space-y-4 text-xs">
@@ -1837,26 +1841,26 @@ document.addEventListener('click', function(e) {
             
             <div class="space-y-1.5">
                 <label for="add-feature-title" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Highlight Title *</label>
-                <input type="text" name="feature_title" id="add-feature-title" required placeholder="e.g. Cybersecurity First" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="feature_title" id="add-feature-title" required placeholder="e.g. Cybersecurity First" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="add-feature-desc" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Card Description *</label>
-                <textarea name="feature_description" id="add-feature-desc" required rows="3" placeholder="e.g. Protected inputs, parameterized queries, JWT..." class="w-full px-4 py-3 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white"></textarea>
+                <textarea name="feature_description" id="add-feature-desc" required rows="3" placeholder="e.g. Protected inputs, parameterized queries, JWT..." class="w-full px-4 py-3 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800"></textarea>
             </div>
 
             <div class="space-y-1.5">
                 <label for="add-feature-icon" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Iconify Icon Name *</label>
-                <input type="text" name="feature_icon" id="add-feature-icon" required placeholder="e.g. solar:bolt-bold" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="feature_icon" id="add-feature-icon" required placeholder="e.g. solar:bolt-bold" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="add-feature-sort" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Sort Order</label>
-                <input type="number" name="feature_sort_order" id="add-feature-sort" value="0" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="number" name="feature_sort_order" id="add-feature-sort" value="0" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="flex gap-3 pt-2">
-                <button type="button" onclick="closeAddFeatureModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+                <button type="button" onclick="closeAddFeatureModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Add Highlight</button>
             </div>
         </form>
@@ -1865,11 +1869,11 @@ document.addEventListener('click', function(e) {
 
 <!-- Edit Feature Modal -->
 <div id="edit-feature-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white text-sm">Edit Feature Highlight</h3>
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Edit Feature Highlight</h3>
             <button onclick="closeEditFeatureModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-lg" data-icon="material-symbols:close"></span>
+                <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         <form action="" method="POST" class="p-6 space-y-4 text-xs">
@@ -1879,26 +1883,26 @@ document.addEventListener('click', function(e) {
             
             <div class="space-y-1.5">
                 <label for="edit-feature-title" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Highlight Title *</label>
-                <input type="text" name="feature_title" id="edit-feature-title" required class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="feature_title" id="edit-feature-title" required class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="edit-feature-desc" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Card Description *</label>
-                <textarea name="feature_description" id="edit-feature-desc" required rows="3" class="w-full px-4 py-3 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white"></textarea>
+                <textarea name="feature_description" id="edit-feature-desc" required rows="3" class="w-full px-4 py-3 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800"></textarea>
             </div>
 
             <div class="space-y-1.5">
                 <label for="edit-feature-icon" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Iconify Icon Name *</label>
-                <input type="text" name="feature_icon" id="edit-feature-icon" required class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="text" name="feature_icon" id="edit-feature-icon" required class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="space-y-1.5">
                 <label for="edit-feature-sort" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Sort Order</label>
-                <input type="number" name="feature_sort_order" id="edit-feature-sort" class="w-full px-4 py-2 bg-[#fafafc] dark:bg-[#202022]/40 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-indigo-500 text-slate-800 dark:text-white">
+                <input type="number" name="feature_sort_order" id="edit-feature-sort" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
             </div>
             
             <div class="flex gap-3 pt-2">
-                <button type="button" onclick="closeEditFeatureModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+                <button type="button" onclick="closeEditFeatureModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Save Changes</button>
             </div>
         </form>
@@ -1907,19 +1911,19 @@ document.addEventListener('click', function(e) {
 
 <!-- Delete Feature Modal -->
 <div id="delete-feature-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
-        <button type="button" onclick="closeDeleteFeatureModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+        <button type="button" onclick="closeDeleteFeatureModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Feature Highlight?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete the highlight <strong id="delete-feature-title" class="font-semibold text-slate-900 dark:text-white"></strong>? This will instantly disappear from the public index page.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Feature Highlight?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete the highlight <strong id="delete-feature-title" class="font-semibold text-slate-900"></strong>? This will instantly disappear from the public index page.
                 </p>
             </div>
         </div>
@@ -1929,7 +1933,7 @@ document.addEventListener('click', function(e) {
             <input type="hidden" name="delete_feature" value="1">
             <input type="hidden" name="delete_feature_id" id="delete-feature-id-input">
             
-            <button type="button" onclick="closeDeleteFeatureModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-900/40 flex-1 transition-all">Cancel</button>
+            <button type="button" onclick="closeDeleteFeatureModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-655 text-xs font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
             <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-2.5 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
         </form>
     </div>

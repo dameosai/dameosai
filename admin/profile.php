@@ -116,14 +116,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-slate-800 dark:text-slate-200">
+<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-slate-800">
     <div class="max-w-4xl mx-auto space-y-6">
         
         <!-- Header -->
         <div class="flex justify-between items-center">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Admin Profile</h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Review and modify your administrator profile details or profile image directly.</p>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Admin Profile</h1>
+                <p class="text-xs text-slate-500 mt-1">Review and modify your administrator profile details or profile image directly.</p>
             </div>
             <!-- Edit Profile Button -->
             <button type="button" id="edit-profile-trigger" onclick="enableProfileEditing()" class="flex items-center gap-2 bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale">
@@ -132,14 +132,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <?php if (!empty($error_message)): ?>
-            <div class="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 p-4 rounded-xl text-sm flex items-start gap-3">
+            <div class="bg-red-50 border border-red-100 text-red-600 p-4 rounded-xl text-sm flex items-start gap-3">
                 <span class="iconify text-xl shrink-0 mt-0.5" data-icon="solar:danger-bold"></span>
                 <span><?php echo h($error_message); ?></span>
             </div>
         <?php endif; ?>
 
         <?php if (!empty($success_message)): ?>
-            <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-455 p-4 rounded-xl text-sm flex items-start gap-3">
+            <div class="bg-emerald-50 border border-emerald-100 text-emerald-600 p-4 rounded-xl text-sm flex items-start gap-3">
                 <span class="iconify text-xl shrink-0 mt-0.5" data-icon="solar:check-circle-bold"></span>
                 <span><?php echo h($success_message); ?></span>
             </div>
@@ -147,24 +147,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <!-- Left panel: Avatar card and upload form -->
-            <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-8 rounded-2xl text-center space-y-5 shadow-sm relative group">
+            <div class="bg-white border border-slate-200/50 p-8 rounded-2xl text-center space-y-5 shadow-sm relative group">
                 <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-500/20 shadow-inner">
-                    <?php if ($current_user['profile_image']): ?>
+                    <?php if (!empty($current_user['profile_image'])): ?>
                         <img src="<?php echo '../' . h($current_user['profile_image']); ?>" class="w-full h-full object-cover" alt="Avatar">
                     <?php else: ?>
-                        <img src="../assets/images/default_avatar.png" class="w-full h-full object-cover" alt="Avatar">
+                        <div class="w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl">
+                            <span class="iconify" data-icon="solar:user-circle-bold"></span>
+                        </div>
                     <?php endif; ?>
                 </div>
                 
                 <div class="space-y-1">
-                    <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white"><?php echo h($current_user['name']); ?></h3>
+                    <h3 class="font-heading font-bold text-lg text-slate-900"><?php echo h($current_user['name']); ?></h3>
                     <div class="flex items-center justify-center gap-1.5 mt-1">
-                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider font-mono bg-red-50 text-red-500 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50"><?php echo h($current_user['role']); ?> Privilege</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider font-mono bg-red-50 text-red-500 border border-red-200"><?php echo h($current_user['role']); ?> Privilege</span>
                     </div>
                 </div>
 
                 <!-- Profile picture form (hidden initially) -->
-                <form id="avatar-upload-form" method="POST" action="" enctype="multipart/form-data" class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800/60 hidden">
+                <form id="avatar-upload-form" method="POST" action="" enctype="multipart/form-data" class="space-y-2 pt-2 border-t border-slate-100 hidden">
                     <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <input type="hidden" name="upload_avatar" value="1">
                     
@@ -177,8 +179,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <!-- Right panel: Editable Text Details form directly on the page -->
-            <div class="md:col-span-2 bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-8 rounded-2xl shadow-sm space-y-6">
-                <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white pb-3 border-b border-slate-100 dark:border-slate-800/55">Profile Credentials</h3>
+            <div class="md:col-span-2 bg-white border border-slate-200/50 p-8 rounded-2xl shadow-sm space-y-6">
+                <h3 class="font-heading font-bold text-lg text-slate-900 pb-3 border-b border-slate-100">Profile Credentials</h3>
                 
                 <form action="" method="POST" class="space-y-5">
                     <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
@@ -188,37 +190,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="space-y-1.5">
                             <label for="form-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Username</label>
                             <input type="text" name="name" id="form-name" required value="<?php echo h($current_user['name']); ?>" readonly
-                                class="w-full bg-[#fafafc]/60 dark:bg-[#1a2336]/40 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white font-mono cursor-not-allowed">
+                                class="w-full bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors font-mono cursor-not-allowed">
                         </div>
                         
                         <div class="space-y-1.5">
                             <label for="form-email" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Email Address</label>
                             <input type="email" name="email" id="form-email" required value="<?php echo h($current_user['email']); ?>" readonly
-                                class="w-full bg-[#fafafc]/60 dark:bg-[#1a2336]/40 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white cursor-not-allowed">
+                                class="w-full bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
                         </div>
 
                         <div class="space-y-1.5">
                             <label for="form-first-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">First Name</label>
                             <input type="text" name="first_name" id="form-first-name" value="<?php echo h($current_user['first_name']); ?>" placeholder="First name" readonly
-                                class="w-full bg-[#fafafc]/60 dark:bg-[#1a2336]/40 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white cursor-not-allowed">
+                                class="w-full bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
                         </div>
 
                         <div class="space-y-1.5">
                             <label for="form-last-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Last Name</label>
                             <input type="text" name="last_name" id="form-last-name" value="<?php echo h($current_user['last_name']); ?>" placeholder="Last name" readonly
-                                class="w-full bg-[#fafafc]/60 dark:bg-[#1a2336]/40 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white cursor-not-allowed">
+                                class="w-full bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
                         </div>
 
                         <div class="sm:col-span-2 space-y-1.5">
                             <label for="form-company-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Company Name</label>
                             <input type="text" name="company_name" id="form-company-name" value="<?php echo h($current_user['company_name']); ?>" placeholder="e.g. Dameosai Devs" readonly
-                                class="w-full bg-[#fafafc]/60 dark:bg-[#1a2336]/40 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white cursor-not-allowed">
+                                class="w-full bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
                         </div>
                     </div>
 
                     <!-- Actions Panel (Save & Cancel, hidden initially) -->
-                    <div id="form-actions-group" class="pt-4 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-end gap-3 hidden">
-                        <button type="button" onclick="disableProfileEditing()" class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 text-slate-650 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all cursor-pointer">Cancel</button>
+                    <div id="form-actions-group" class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3 hidden">
+                        <button type="button" onclick="disableProfileEditing()" class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-650 hover:bg-slate-50 transition-all cursor-pointer">Cancel</button>
                         <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white px-6 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">Save Changes</button>
                     </div>
                 </form>
@@ -254,8 +256,8 @@ function enableProfileEditing() {
     profileInputs.forEach(input => {
         if (input) {
             input.removeAttribute('readonly');
-            input.classList.remove('cursor-not-allowed', 'bg-[#fafafc]/60', 'dark:bg-[#1a2336]/40');
-            input.classList.add('cursor-text', 'bg-white', 'dark:bg-[#1a2336]');
+            input.classList.remove('cursor-not-allowed', 'bg-[#fafafc]/60');
+            input.classList.add('cursor-text', 'bg-white');
         }
     });
     
@@ -272,8 +274,8 @@ function disableProfileEditing() {
             const field = input.name;
             input.value = originalProfileValues[field] || '';
             input.setAttribute('readonly', 'readonly');
-            input.classList.remove('cursor-text', 'bg-white', 'dark:bg-[#1a2336]');
-            input.classList.add('cursor-not-allowed', 'bg-[#fafafc]/60', 'dark:bg-[#1a2336]/40');
+            input.classList.remove('cursor-text', 'bg-white');
+            input.classList.add('cursor-not-allowed', 'bg-[#fafafc]/60');
         }
     });
     

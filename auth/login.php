@@ -9,8 +9,17 @@ if (isset($_GET['logout'])) {
     if ($current_user) {
         log_activity('auth', 'User Logout', "User ID: {$current_user['id']}\nName: {$current_user['name']}\nEmail: {$current_user['email']}");
     }
-    // Clear JWT Cookie
-    setcookie($jwt_cookie_name, '', time() - 3600, '/', '', $is_secure_conn, true);
+    // Revoke server-side session token & clear JWT Cookie
+    $logout_jwt = $_COOKIE[$jwt_cookie_name] ?? $_COOKIE['dameosai_jwt_token'] ?? null;
+    if ($logout_jwt) {
+        $decoded_logout = verify_jwt($logout_jwt);
+        if ($decoded_logout && !empty($decoded_logout['session_token'])) {
+            try {
+                $pdo->prepare("DELETE FROM user_sessions WHERE session_token = ?")->execute([$decoded_logout['session_token']]);
+            } catch (PDOException $e) {}
+        }
+    }
+    clear_jwt_cookie();
     
     // Destroy Session
     $_SESSION = [];

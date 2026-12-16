@@ -126,8 +126,8 @@ $emails_list_str = implode(', ', $emails_array);
 <div class="space-y-6">
     <div class="flex justify-between items-center">
         <div>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">Promotions & Campaigns</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Manage newsletter subscribers, promo codes, and campaign metrics.</p>
+            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Promotions & Campaigns</h1>
+            <p class="text-xs text-slate-500 mt-1">Manage newsletter subscribers, promo codes, and campaign metrics.</p>
         </div>
         
         <div>
@@ -152,18 +152,18 @@ $emails_list_str = implode(', ', $emails_array);
     <?php endif; ?>
 
     <!-- Navigation Tabs -->
-    <div class="flex border-b border-slate-200 dark:border-slate-800">
-        <a href="promotion?tab=subscribers" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'subscribers' ? 'border-indigo-600 text-indigo-650 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Newsletter Subscribers (<?php echo count($subscribers); ?>)</a>
-        <a href="promotion?tab=coupons" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'coupons' ? 'border-indigo-600 text-indigo-650 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Promo Codes & Coupons</a>
+    <div class="flex border-b border-slate-200">
+        <a href="promotion?tab=subscribers" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'subscribers' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Newsletter Subscribers (<?php echo count($subscribers); ?>)</a>
+        <a href="promotion?tab=coupons" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'coupons' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Promo Codes & Coupons</a>
     </div>
 
     <!-- TAB 1: SUBSCRIBERS LIST -->
     <?php if ($tab === 'subscribers'): ?>
-        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                        <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                             <th class="p-5 w-16">ID</th>
                             <th class="p-5">Subscriber Email</th>
                             <th class="p-5">Subscription Date</th>
@@ -173,21 +173,21 @@ $emails_list_str = implode(', ', $emails_array);
                     <tbody>
                         <?php if (count($subscribers) > 0): ?>
                             <?php $sn = count($subscribers); foreach ($subscribers as $sub): ?>
-                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                     <td class="p-5 font-mono text-slate-455"><?php echo $sn--; ?></td>
-                                    <td class="p-5 font-bold text-slate-900 dark:text-white">
-                                        <a href="mailto:<?php echo h($sub['email']); ?>" class="hover:underline hover:text-indigo-600 dark:hover:text-violet-400"><?php echo h($sub['email']); ?></a>
+                                    <td class="p-5 font-bold text-slate-900">
+                                        <a href="mailto:<?php echo h($sub['email']); ?>" class="hover:underline hover:text-indigo-600"><?php echo h($sub['email']); ?></a>
                                     </td>
-                                    <td class="p-5 text-slate-455 dark:text-slate-400 font-mono"><?php echo date('Y-m-d H:i:s', strtotime($sub['created_at'])); ?></td>
+                                    <td class="p-5 text-slate-455 font-mono"><?php echo date('Y-m-d H:i:s', strtotime($sub['created_at'])); ?></td>
                                     <td class="p-5 text-right">
                                          <div class="flex items-center justify-end gap-2.5">
                                              <!-- Send Direct Email marketing campaign -->
-                                             <button type="button" onclick="openMailModal('<?php echo h(addslashes($sub['email'])); ?>', 'Special Offer from Dameosai!', 'promotion@dameosai.com')" class="text-slate-400 hover:text-indigo-600 dark:hover:text-violet-400 transition-colors p-1 cursor-pointer" title="Send Email">
+                                             <button type="button" onclick="openMailModal('<?php echo h(addslashes($sub['email'])); ?>', 'Special Offer from Dameosai!', 'promotion@dameosai.com')" class="text-slate-400 hover:text-indigo-600 transition-colors p-1 cursor-pointer" title="Send Email">
                                                  <span class="iconify text-lg" data-icon="solar:letter-bold"></span>
                                              </button>
                                              <!-- Delete button -->
                                              <button type="button" onclick="openDeleteModal('<?php echo $sub['id']; ?>', '<?php echo h($sub['email']); ?>')" class="text-red-550 hover:text-red-700 p-1 cursor-pointer" title="Remove Subscriber">
-                                                 <span class="iconify text-lg" data-icon="tabler:trash"></span>
+                                                 <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
                                              </button>
                                          </div>
                                     </td>
@@ -211,11 +211,11 @@ $emails_list_str = implode(', ', $emails_array);
 
     <!-- TAB 2: PROMO CODES -->
     <?php if ($tab === 'coupons'): ?>
-        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                        <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                             <th class="p-5">Promo Code</th>
                             <th class="p-5">Discount</th>
                             <th class="p-5">Description</th>
@@ -227,43 +227,43 @@ $emails_list_str = implode(', ', $emails_array);
                     <tbody>
                         <?php if (count($coupons) > 0): ?>
                             <?php foreach ($coupons as $coupon): ?>
-                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
-                                    <td class="p-5 font-mono font-bold text-indigo-600 dark:text-violet-400 text-sm">
+                                <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
+                                    <td class="p-5 font-mono font-bold text-indigo-600 text-sm">
                                         <?php echo h($coupon['code']); ?>
                                     </td>
-                                    <td class="p-5 font-bold text-slate-900 dark:text-white"><?php echo $coupon['discount_percent']; ?>% OFF</td>
-                                    <td class="p-5 text-slate-500 dark:text-slate-400 font-light"><?php echo h($coupon['description'] ?: 'No description provided.'); ?></td>
+                                    <td class="p-5 font-bold text-slate-900"><?php echo $coupon['discount_percent']; ?>% OFF</td>
+                                    <td class="p-5 text-slate-500 font-light"><?php echo h($coupon['description'] ?: 'No description provided.'); ?></td>
                                     <td class="p-5 text-center">
                                         <form method="POST" action="" class="inline-block">
                                             <input type="hidden" name="toggle_coupon_id" value="<?php echo $coupon['id']; ?>">
                                             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                             <button type="submit" class="cursor-pointer transition-all">
                                                 <?php if ($coupon['status'] == 1): ?>
-                                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-250 dark:border-emerald-900/50">
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-250">
                                                         Active
                                                     </span>
                                                 <?php else: ?>
-                                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-600 dark:bg-slate-800/40 dark:text-slate-455 border border-slate-200 dark:border-slate-800">
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-600 border border-slate-200">
                                                         Inactive
                                                     </span>
                                                 <?php endif; ?>
                                             </button>
                                         </form>
                                     </td>
-                                    <td class="p-5 text-slate-455 dark:text-slate-400 font-mono"><?php echo date('Y-m-d H:i', strtotime($coupon['created_at'])); ?></td>
+                                    <td class="p-5 text-slate-455 font-mono"><?php echo date('Y-m-d H:i', strtotime($coupon['created_at'])); ?></td>
                                     <td class="p-5 text-right">
                                          <div class="flex items-center justify-end gap-3">
                                              <!-- Copy Auto-Apply promo link -->
-                                             <button type="button" onclick="copyPromoLink('<?php echo h(addslashes($coupon['code'])); ?>')" class="text-slate-400 hover:text-indigo-600 dark:hover:text-violet-400 transition-colors p-1 cursor-pointer" title="Copy Auto-Apply Link">
+                                             <button type="button" onclick="copyPromoLink('<?php echo h(addslashes($coupon['code'])); ?>')" class="text-slate-400 hover:text-indigo-600 transition-colors p-1 cursor-pointer" title="Copy Auto-Apply Link">
                                                  <span class="iconify text-lg" data-icon="solar:link-bold"></span>
                                              </button>
                                              <!-- Edit coupon -->
-                                             <button type="button" onclick="openCouponModal(<?php echo $coupon['id']; ?>, '<?php echo h(addslashes($coupon['code'])); ?>', <?php echo $coupon['discount_percent']; ?>, '<?php echo h(addslashes($coupon['description'])); ?>', <?php echo $coupon['status']; ?>)" class="text-slate-400 hover:text-indigo-600 dark:hover:text-violet-400 transition-colors p-1 cursor-pointer" title="Edit Promo Code">
+                                             <button type="button" onclick="openCouponModal(<?php echo $coupon['id']; ?>, '<?php echo h(addslashes($coupon['code'])); ?>', <?php echo $coupon['discount_percent']; ?>, '<?php echo h(addslashes($coupon['description'])); ?>', <?php echo $coupon['status']; ?>)" class="text-slate-400 hover:text-indigo-600 transition-colors p-1 cursor-pointer" title="Edit Promo Code">
                                                  <span class="iconify text-lg" data-icon="solar:pen-bold"></span>
                                              </button>
                                              <!-- Delete coupon -->
                                              <button type="button" onclick="openDeleteCouponModal('<?php echo $coupon['id']; ?>', '<?php echo h($coupon['code']); ?>')" class="text-red-550 hover:text-red-700 p-1 cursor-pointer" title="Remove Promo Code">
-                                                 <span class="iconify text-lg" data-icon="tabler:trash"></span>
+                                                 <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
                                              </button>
                                          </div>
                                     </td>
@@ -288,52 +288,52 @@ $emails_list_str = implode(', ', $emails_array);
 
 <!-- Modal 1: Delete Subscriber Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
-        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50 animate-pulse">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 animate-pulse">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Remove Subscriber?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to delete <strong id="delete-sub-email" class="font-semibold text-slate-900 dark:text-white"></strong> from the newsletter database? They will no longer receive updates.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Remove Subscriber?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to delete <strong id="delete-sub-email" class="font-semibold text-slate-900"></strong> from the newsletter database? They will no longer receive updates.
                 </p>
             </div>
         </div>
         <form method="POST" action="" id="delete-subscriber-form" class="flex gap-3 pt-2">
             <input type="hidden" name="delete_sub_id" id="delete-sub-id-input" value="">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-            <button type="button" onclick="closeDeleteModal()" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer transition-colors">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-755 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50 dark:border-red-900/55">Yes, Remove</button>
+            <button type="button" onclick="closeDeleteModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer transition-colors">Cancel</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-755 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50">Yes, Remove</button>
         </form>
     </div>
 </div>
 
 <!-- Modal 2: Get Emails List Modal -->
 <div id="emails-list-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-lg w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
-        <button type="button" onclick="closeEmailsListModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-lg w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <button type="button" onclick="closeEmailsListModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/20 text-[#0066cc] dark:text-[#2997ff] rounded-full flex items-center justify-center text-3xl mx-auto border border-indigo-100 dark:border-indigo-900/50">
+            <div class="w-16 h-16 bg-indigo-50 text-[#0066cc] rounded-full flex items-center justify-center text-3xl mx-auto border border-indigo-100">
                 <span class="iconify" data-icon="solar:users-group-two-rounded-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Subscribers Email List</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 font-light">
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Subscribers Email List</h3>
+                <p class="text-xs text-slate-500 font-light">
                     Copy these comma-separated email addresses directly into your newsletter campaign outbox (e.g. Mailchimp, SendGrid).
                 </p>
             </div>
         </div>
         
         <div class="space-y-4">
-            <textarea id="emails-textarea" readonly class="w-full h-32 p-3 text-xs font-mono border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 rounded-xl outline-none select-all text-slate-700 dark:text-slate-350"><?php echo h($emails_list_str); ?></textarea>
+            <textarea id="emails-textarea" readonly class="w-full h-32 p-3 text-xs font-mono border border-slate-200 bg-slate-50 rounded-xl outline-none select-all text-slate-700"><?php echo h($emails_list_str); ?></textarea>
             <div class="flex gap-3">
-                <button type="button" onclick="closeEmailsListModal()" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer transition-colors">Close</button>
+                <button type="button" onclick="closeEmailsListModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer transition-colors">Close</button>
                 <button type="button" onclick="copyEmailsToClipboard()" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Copy List</button>
             </div>
         </div>
@@ -342,14 +342,14 @@ $emails_list_str = implode(', ', $emails_array);
 
 <!-- Modal 3: Add / Edit Promo Code Modal -->
 <div id="coupon-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-left animate-fade-in">
-        <button type="button" onclick="closeCouponModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-left animate-fade-in">
+        <button type="button" onclick="closeCouponModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
         <div>
-            <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white" id="coupon-modal-title">Create Promo Code</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Configure active discount codes for shopping carts.</p>
+            <h3 class="font-heading font-extrabold text-xl text-slate-900" id="coupon-modal-title">Create Promo Code</h3>
+            <p class="text-xs text-slate-500 mt-1">Configure active discount codes for shopping carts.</p>
         </div>
         
         <form method="POST" action="" class="space-y-4">
@@ -359,26 +359,26 @@ $emails_list_str = implode(', ', $emails_array);
             
             <div class="space-y-1.5">
                 <label for="coupon-code" class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Coupon Code</label>
-                <input type="text" name="code" id="coupon-code" required placeholder="e.g. SUMMER30" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs font-mono uppercase outline-none focus:border-indigo-500 dark:text-white">
+                <input type="text" name="code" id="coupon-code" required placeholder="e.g. SUMMER30" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-xs font-mono uppercase outline-none focus:border-indigo-500">
             </div>
             
             <div class="space-y-1.5">
                 <label for="coupon-discount" class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Discount Percent (%)</label>
-                <input type="number" name="discount_percent" id="coupon-discount" required min="1" max="100" placeholder="e.g. 30" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs outline-none focus:border-indigo-500 dark:text-white">
+                <input type="number" name="discount_percent" id="coupon-discount" required min="1" max="100" placeholder="e.g. 30" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-xs outline-none focus:border-indigo-500">
             </div>
 
             <div class="space-y-1.5">
                 <label for="coupon-desc" class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Campaign Description</label>
-                <input type="text" name="description" id="coupon-desc" placeholder="e.g. 30% off summer campaign" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs outline-none focus:border-indigo-500 dark:text-white">
+                <input type="text" name="description" id="coupon-desc" placeholder="e.g. 30% off summer campaign" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-xs outline-none focus:border-indigo-500">
             </div>
 
             <div class="flex items-center gap-2.5 pt-2">
-                <input type="checkbox" name="status" id="coupon-status" value="1" checked class="w-4 h-4 rounded text-indigo-600 accent-indigo-600 border-slate-200 dark:border-slate-800 cursor-pointer">
-                <label for="coupon-status" class="text-xs text-slate-700 dark:text-slate-350 cursor-pointer select-none">Mark Coupon as Active & Valid immediately</label>
+                <input type="checkbox" name="status" id="coupon-status" value="1" checked class="w-4 h-4 rounded text-indigo-600 accent-indigo-600 border-slate-200 cursor-pointer">
+                <label for="coupon-status" class="text-xs text-slate-700 cursor-pointer select-none">Mark Coupon as Active & Valid immediately</label>
             </div>
             
-            <div class="flex gap-3 pt-4 border-t border-slate-200/50 dark:border-slate-800/50">
-                <button type="button" onclick="closeCouponModal()" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer transition-colors">Cancel</button>
+            <div class="flex gap-3 pt-4 border-t border-slate-200/50">
+                <button type="button" onclick="closeCouponModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer transition-colors">Cancel</button>
                 <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors text-center">Save Promo</button>
             </div>
         </form>
@@ -387,26 +387,26 @@ $emails_list_str = implode(', ', $emails_array);
 
 <!-- Modal 4: Delete Coupon Modal -->
 <div id="delete-coupon-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
-        <button type="button" onclick="closeDeleteCouponModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
-            <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <button type="button" onclick="closeDeleteCouponModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+            <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         <div class="space-y-4">
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50 animate-pulse">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 animate-pulse">
                 <span class="iconify" data-icon="solar:danger-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Delete Promo Code?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-                    Are you sure you want to permanently delete the promo code <strong id="delete-coupon-code" class="font-semibold text-slate-900 dark:text-white"></strong>? Active shopping carts referencing this code will lose the discount.
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Promo Code?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
+                    Are you sure you want to permanently delete the promo code <strong id="delete-coupon-code" class="font-semibold text-slate-900"></strong>? Active shopping carts referencing this code will lose the discount.
                 </p>
             </div>
         </div>
         <form method="POST" action="" id="delete-coupon-form" class="flex gap-3 pt-2">
             <input type="hidden" name="delete_coupon_id" id="delete-coupon-id-input" value="">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-            <button type="button" onclick="closeDeleteCouponModal()" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer transition-colors">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-755 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50 dark:border-red-900/55">Yes, Delete</button>
+            <button type="button" onclick="closeDeleteCouponModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer transition-colors">Cancel</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-755 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-600/10 cursor-pointer transition-colors border border-red-200/50">Yes, Delete</button>
         </form>
     </div>
 </div>
@@ -437,7 +437,7 @@ function copyEmailsToClipboard() {
         if (window.showToast) {
             window.showToast("Subscribers email list copied to clipboard!", "success");
         } else {
-            alert("Copied to clipboard!");
+            adminAlert("Copied to clipboard!", "success", "Copied");
         }
         closeEmailsListModal();
     }
@@ -545,7 +545,7 @@ function copyPromoLink(code) {
     if (window.showToast) {
         window.showToast("Auto-apply URL copied: " + code, "success");
     } else {
-        alert("Link copied: " + url);
+        adminAlert("Link copied: " + url, "success", "Copied");
     }
 }
 

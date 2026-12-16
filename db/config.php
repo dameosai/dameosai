@@ -34,7 +34,9 @@ $db_port = $_ENV['DB_PORT'] ?? '3306';
 $db_name = $_ENV['DB_NAME'] ?? 'dameosai_db';
 $db_user = $_ENV['DB_USER'] ?? 'root';
 $db_pass = $_ENV['DB_PASS'] ?? '';
-$jwt_secret = $_ENV['JWT_SECRET'] ?? 'dameosai_fallback_secret_key';
+$jwt_secret = !empty($_ENV['JWT_SECRET'])
+    ? $_ENV['JWT_SECRET']
+    : hash_hmac('sha256', __FILE__ . '|' . $db_name . '|' . $db_user, ($db_pass !== '' ? $db_pass : php_uname()));
 $jwt_exp = (int)($_ENV['JWT_EXPIRATION'] ?? 86400);
 
 // 2. Establish PDO Connection
@@ -78,10 +80,41 @@ try {
     exit;
 }
 
-// 3. Secure Session Setup
-$is_secure_conn = (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') 
-    || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
-    || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https');
+// 3. Cloudflare-Aware HTTPS & Client IP Helpers + Secure Session Setup
+function is_https_connection(): bool {
+    return (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off')
+        || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+        || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')
+        || (isset($_SERVER['HTTP_CF_VISITOR']) && strpos($_SERVER['HTTP_CF_VISITOR'], '"https"') !== false);
+}
+
+function get_client_ip(): string {
+    $candidates = [];
+    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+        $candidates[] = trim($_SERVER['HTTP_CF_CONNECTING_IP']);
+    }
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+        $candidates[] = trim($parts[0]);
+    }
+    if (!empty($_SERVER['HTTP_X_REAL_IP'])) {
+        $candidates[] = trim($_SERVER['HTTP_X_REAL_IP']);
+    }
+    if (!empty($_SERVER['REMOTE_ADDR'])) {
+        $candidates[] = trim($_SERVER['REMOTE_ADDR']);
+    }
+    foreach ($candidates as $ip) {
+        if ($ip === '::1') {
+            return '127.0.0.1';
+        }
+        if (filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $ip;
+        }
+    }
+    return '127.0.0.1';
+}
+
+$is_secure_conn = is_https_connection();
 
 if (session_status() === PHP_SESSION_NONE) {
     // Prevent session ID passing in URL
@@ -156,21 +189,29 @@ function generate_jwt($payload) {
 
 function verify_jwt($jwt) {
     global $jwt_secret;
-    if (empty($jwt)) return false;
+    if (empty($jwt) || !is_string($jwt)) return false;
     
     $parts = explode('.', $jwt);
     if (count($parts) !== 3) {
         return false;
     }
     list($header, $payload, $signature) = $parts;
+
+    $header_json = json_decode(base64url_decode($header), true);
+    if (!is_array($header_json) || ($header_json['alg'] ?? '') !== 'HS256') {
+        return false;
+    }
     
     $expected_signature = hash_hmac('sha256', $header . "." . $payload, $jwt_secret, true);
     $base64UrlExpectedSignature = base64url_encode($expected_signature);
     
     if (hash_equals($base64UrlExpectedSignature, $signature)) {
         $decoded_payload = json_decode(base64url_decode($payload), true);
-        if (isset($decoded_payload['exp']) && $decoded_payload['exp'] < time()) {
-            return false; // Expired token
+        if (!is_array($decoded_payload) || empty($decoded_payload['id'])) {
+            return false;
+        }
+        if (!isset($decoded_payload['exp']) || !is_numeric($decoded_payload['exp']) || (int)$decoded_payload['exp'] < time()) {
+            return false; // Missing or expired exp claim
         }
         return $decoded_payload;
     }
@@ -182,7 +223,7 @@ function generate_totp_secret() {
     $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
     $secret = '';
     for ($i = 0; $i < 16; $i++) {
-        $secret .= $chars[rand(0, 31)];
+        $secret .= $chars[random_int(0, 31)];
     }
     return $secret;
 }
@@ -238,14 +279,28 @@ function verify_totp_code($secret, $code) {
 $current_user = null;
 $jwt_cookie_name = 'dameosai_jwt';
 
+function clear_jwt_cookie() {
+    global $jwt_cookie_name, $is_secure_conn;
+    $opts = [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'domain' => '',
+        'secure' => (bool)$is_secure_conn,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ];
+    setcookie($jwt_cookie_name ?? 'dameosai_jwt', '', $opts);
+    setcookie('dameosai_jwt_token', '', $opts);
+}
+
 // Check both primary cookie and legacy name if present
 $active_jwt = $_COOKIE[$jwt_cookie_name] ?? $_COOKIE['dameosai_jwt_token'] ?? null;
 
 if ($active_jwt) {
     $decoded = verify_jwt($active_jwt);
     if ($decoded) {
-        $session_valid = true;
-        if (isset($decoded['session_token'])) {
+        $session_valid = !empty($decoded['session_token']);
+        if ($session_valid) {
             try {
                 $sess_stmt = $pdo->prepare("SELECT id FROM user_sessions WHERE session_token = ? AND user_id = ?");
                 $sess_stmt->execute([$decoded['session_token'], $decoded['id']]);
@@ -257,13 +312,12 @@ if ($active_jwt) {
                     $upd_sess->execute([$decoded['session_token']]);
                 }
             } catch (PDOException $e) {
-                // Fail silently if table not migrated yet
+                $session_valid = false;
             }
         }
         
         if (!$session_valid) {
-            setcookie($jwt_cookie_name, '', time() - 3600, '/', '', $is_secure_conn, true);
-            setcookie('dameosai_jwt_token', '', time() - 3600, '/', '', $is_secure_conn, true);
+            clear_jwt_cookie();
         } else {
             // Fetch fresh user data from database to ensure up-to-date role/details
             $stmt = $pdo->prepare("SELECT id, name, email, role, profile_image, first_name, last_name, company_name, failed_attempts, locked_until FROM users WHERE id = ?");
@@ -274,7 +328,7 @@ if ($active_jwt) {
                 $now = date('Y-m-d H:i:s');
                 if ($db_user['locked_until'] && $db_user['locked_until'] > $now) {
                     // Clear cookie if locked out
-                    setcookie($jwt_cookie_name, '', time() - 3600, '/', '', $is_secure_conn, true);
+                    clear_jwt_cookie();
                 } else {
                     $current_user = $db_user;
                 }
@@ -282,7 +336,7 @@ if ($active_jwt) {
         }
     } else {
         // Expired or invalid token, clear cookie
-        setcookie($jwt_cookie_name, '', time() - 3600, '/', '', $is_secure_conn, true);
+        clear_jwt_cookie();
     }
 }
 
@@ -331,8 +385,17 @@ function require_admin() {
     if (isset($_SESSION['admin_last_activity']) && ($now - $_SESSION['admin_last_activity'] > 1800)) {
         log_activity('auth', 'Admin Session Timeout', "User ID: {$current_user['id']}\nName: {$current_user['name']} has been logged out due to 30-minute inactivity.");
         
-        // Clear JWT cookie
-        setcookie($jwt_cookie_name, '', time() - 3600, '/', '', $is_secure_conn, true);
+        // Revoke server-side session & clear JWT cookie
+        $timeout_jwt = $_COOKIE[$jwt_cookie_name] ?? $_COOKIE['dameosai_jwt_token'] ?? null;
+        if ($timeout_jwt) {
+            $decoded_timeout = verify_jwt($timeout_jwt);
+            if ($decoded_timeout && !empty($decoded_timeout['session_token'])) {
+                try {
+                    $pdo->prepare("DELETE FROM user_sessions WHERE session_token = ?")->execute([$decoded_timeout['session_token']]);
+                } catch (PDOException $e) {}
+            }
+        }
+        clear_jwt_cookie();
         
         // Clear session variables
         $_SESSION = [];
@@ -384,7 +447,7 @@ function get_recaptcha_site_key() {
     if (strpos($host, 'localhost') !== false || strpos($host, '127.0.0.1') !== false || strpos($host, '[::1]') !== false) {
         return '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
     }
-    return '6LfvezwtAAAAAL-S3_W6ybqq7OrJ4yEODbXs7F3d';
+    return '';
 }
 
 function get_recaptcha_secret_key() {
@@ -397,7 +460,7 @@ function get_recaptcha_secret_key() {
     if (strpos($host, 'localhost') !== false || strpos($host, '127.0.0.1') !== false || strpos($host, '[::1]') !== false) {
         return '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe';
     }
-    return '6LfvezwtAAAAAGrYMju25XTWBVt-W-gDBe3XAr4_';
+    return '';
 }
 
 function is_recaptcha_enabled($action = null) {
@@ -434,7 +497,7 @@ function verify_recaptcha($action = null) {
     
     // Check if running on localhost / local IP
     $host = $_SERVER['HTTP_HOST'] ?? '';
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $ip = get_client_ip();
     $is_local = (
         strpos($host, 'localhost') !== false || 
         strpos($host, '127.0.0.1') !== false || 
@@ -460,7 +523,7 @@ function verify_recaptcha($action = null) {
     $data = [
         'secret' => $secret,
         'response' => $response,
-        'remoteip' => $_SERVER['REMOTE_ADDR'] ?? ''
+        'remoteip' => $ip
     ];
     
     $result = false;
@@ -559,9 +622,7 @@ function get_social_provider($provider) {
 function login_user_session($user, $exp_duration = 86400, $redirect_url = null) {
     global $pdo, $current_user, $jwt_cookie_name;
     $jwt_cookie_name = 'dameosai_jwt';
-    $is_secure_conn = (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') 
-        || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
-        || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https');
+    $is_secure_conn = is_https_connection();
     
     // Register active user in global and session state
     $current_user = $user;
@@ -575,23 +636,20 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
     // Generate new session token
     $session_token = bin2hex(random_bytes(32));
     
-    // IP and User Agent
-    $user_ip = $_SERVER['REMOTE_ADDR'] ?? '';
-    if ($user_ip === '::1') {
-        $user_ip = '127.0.0.1';
-    }
+    // IP and User Agent (Cloudflare-aware)
+    $user_ip = get_client_ip();
     $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
     $login_time = date('Y-m-d H:i:s');
     
-    // Location lookup
-    $location = 'Unknown Location';
+    // Location lookup (fast 1s timeout with Cloudflare country fallback)
+    $location = !empty($_SERVER['HTTP_CF_IPCOUNTRY']) ? ('Country: ' . $_SERVER['HTTP_CF_IPCOUNTRY']) : 'Unknown Location';
     $url = "http://ip-api.com/json/";
     if ($user_ip !== '127.0.0.1' && $user_ip !== '::1' && !empty($user_ip) && !preg_match('/^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/', $user_ip)) {
         $url .= urlencode($user_ip);
     }
     
     try {
-        $ctx = stream_context_create(['http' => ['timeout' => 2.0]]);
+        $ctx = stream_context_create(['http' => ['timeout' => 1.0]]);
         $geo_json = @file_get_contents($url, false, $ctx);
         if ($geo_json) {
             $geo_data = json_decode($geo_json, true);
@@ -776,7 +834,7 @@ function log_activity($log_type, $action, $details = '') {
         $details_str = (string)$details;
     }
     
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+    $ip = get_client_ip();
     $user_id = $current_user['id'] ?? null;
     
     // 1. Write to local log files (Manual Logging)
@@ -847,7 +905,7 @@ function generate_user_id($pdo) {
         $chars = '0123456789abcdefghijklmnopqrstuvwxyz';
         $random_suffix = '';
         for ($i = 0; $i < 4; $i++) {
-            $random_suffix .= $chars[rand(0, strlen($chars) - 1)];
+            $random_suffix .= $chars[random_int(0, strlen($chars) - 1)];
         }
         $id = 'dai' . $random_suffix;
         
@@ -1030,14 +1088,15 @@ function generate_order_invoice_file($pdo, $order_identifier) {
     }
 }
 
-// 11. Maintenance Mode Redirect Check
+// 11. Load Global Settings Array & Maintenance Mode Redirect Check
 try {
-    $m_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'maintenance_mode' LIMIT 1");
-    $m_stmt->execute();
-    $db_maintenance = $m_stmt->fetchColumn();
+    $settings_stmt = $pdo->query("SELECT setting_key, setting_value FROM settings");
+    $global_settings = $settings_stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 } catch (PDOException $e) {
-    $db_maintenance = '0';
+    $global_settings = [];
 }
+
+$db_maintenance = $global_settings['maintenance_mode'] ?? '0';
 
 if ($db_maintenance === '1') {
     $is_admin_user = ($current_user && ($current_user['role'] ?? '') === 'admin');
@@ -1053,12 +1112,4 @@ if ($db_maintenance === '1') {
         header("Location: " . $site_url . "maintenance");
         exit;
     }
-}
-
-// 12. Load Global Settings Array
-try {
-    $settings_stmt = $pdo->query("SELECT setting_key, setting_value FROM settings");
-    $global_settings = $settings_stmt->fetchAll(PDO::FETCH_KEY_PAIR);
-} catch (PDOException $e) {
-    $global_settings = [];
 }

@@ -388,8 +388,8 @@ include '../assets/php/admin_sidebar.php';
 <div class="space-y-6">
     <div class="flex justify-between items-center">
         <div>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">Cart & Orders Administration</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Review active shopping carts, validate payments screenshot proofs, manage orders, and edit bank details.</p>
+            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Cart & Orders Administration</h1>
+            <p class="text-xs text-slate-500 mt-1">Review active shopping carts, validate payments screenshot proofs, manage orders, and edit bank details.</p>
         </div>
     </div>
 
@@ -402,19 +402,19 @@ include '../assets/php/admin_sidebar.php';
     <?php endif; ?>
 
     <!-- Navigation Tabs (like Internship / Promotion page) -->
-    <div class="flex border-b border-slate-200 dark:border-slate-800">
-        <a href="cart?tab=carts" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'carts' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Active Shopping Carts (<?php echo count($carts); ?>)</a>
-        <a href="cart?tab=orders" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'orders' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Active Placed Orders (<?php echo count($orders); ?>)</a>
-        <a href="cart?tab=bank" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'bank' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Company Bank Details</a>
+    <div class="flex border-b border-slate-200">
+        <a href="cart?tab=carts" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'carts' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Shopping Carts (<?php echo count($carts); ?>)</a>
+        <a href="cart?tab=orders" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'orders' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Placed Orders (<?php echo count($orders); ?>)</a>
+        <a href="cart?tab=bank" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'bank' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Company Bank Details</a>
     </div>
 
     <!-- TAB 1: ACTIVE SHOPPING CARTS -->
     <?php if ($tab === 'carts'): ?>
-        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                        <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                             <th class="p-5">User Details</th>
                             <th class="p-5">Company Name</th>
                             <th class="p-5 text-center">Total Items</th>
@@ -426,29 +426,29 @@ include '../assets/php/admin_sidebar.php';
                     <tbody>
                         <?php if (count($carts) > 0): ?>
                             <?php foreach ($carts as $cart): ?>
-                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                     <td class="p-5">
-                                        <div class="font-bold text-slate-900 dark:text-white text-sm"><?php echo h($cart['username']); ?></div>
+                                        <div class="font-bold text-slate-900 text-sm"><?php echo h($cart['username']); ?></div>
                                         <div class="text-slate-400 mt-0.5"><?php echo h($cart['user_email']); ?></div>
                                     </td>
-                                    <td class="p-5 font-semibold text-slate-700 dark:text-slate-300">
+                                    <td class="p-5 font-semibold text-slate-700">
                                         <?php echo h($cart['company_name'] ?: 'N/A'); ?>
                                     </td>
-                                    <td class="p-5 text-center font-bold text-slate-700 dark:text-slate-300"><?php echo (int)$cart['total_items']; ?></td>
-                                    <td class="p-5 text-right font-mono font-bold text-emerald-600 dark:text-[#2997ff]">Rs. <?php echo number_format($cart['total_value']); ?></td>
-                                    <td class="p-5 text-slate-455 dark:text-slate-400 font-mono"><?php echo date('Y-m-d H:i', strtotime($cart['last_updated'])); ?></td>
+                                    <td class="p-5 text-center font-bold text-slate-700"><?php echo (int)$cart['total_items']; ?></td>
+                                    <td class="p-5 text-right font-mono font-bold text-emerald-600">Rs. <?php echo number_format($cart['total_value']); ?></td>
+                                    <td class="p-5 text-slate-455 font-mono"><?php echo date('Y-m-d H:i', strtotime($cart['last_updated'])); ?></td>
                                     <td class="p-5 text-right">
                                         <div class="flex items-center justify-end gap-3.5">
                                              <!-- View details -->
-                                             <button onclick="openCartDetailsModal(<?php echo htmlspecialchars(json_encode($cart)); ?>)" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 p-1 cursor-pointer" title="View Cart Items">
+                                             <button onclick="openCartDetailsModal(<?php echo htmlspecialchars(json_encode($cart)); ?>)" class="text-indigo-600 hover:text-indigo-900 p-1 cursor-pointer" title="View Cart Items">
                                                  <span class="iconify text-lg" data-icon="solar:eye-bold"></span>
                                              </button>
                                              <!-- Checkout reminder email -->
-                                             <button onclick="openMailModal('<?php echo h(addslashes($cart['user_email'])); ?>', 'Complete your Dameosai Service Subscription', 'info@dameosai.com')" class="text-slate-400 hover:text-indigo-600 dark:text-slate-455 dark:hover:text-indigo-400 p-1 cursor-pointer" title="Send Checkout Reminder">
+                                             <button onclick="openMailModal('<?php echo h(addslashes($cart['user_email'])); ?>', 'Complete your Dameosai Service Subscription', '<?php echo h(addslashes($global_settings['contact_email'] ?? ($_ENV['SMTP_USER_INFO'] ?? ''))); ?>')" class="text-slate-400 hover:text-indigo-600 p-1 cursor-pointer" title="Send Checkout Reminder">
                                                  <span class="iconify text-lg" data-icon="solar:letter-bold"></span>
                                              </button>
                                              <!-- Clear Cart action -->
-                                             <form action="" method="POST" onsubmit="return confirm('Are you sure you want to clear this customer\'s shopping cart?');" class="inline">
+                                             <form action="" method="POST" onsubmit="return adminConfirmForm(event, this, 'Are you sure you want to clear this customer\'s shopping cart?', 'Clear Customer Cart');" class="inline">
                                                  <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                                  <input type="hidden" name="clear_user_cart_id" value="<?php echo $cart['user_id']; ?>">
                                                  <button type="submit" class="text-rose-600 hover:text-rose-900 p-1 cursor-pointer" title="Clear User Cart">
@@ -472,11 +472,11 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 2: ACTIVE PLACED ORDERS -->
     <?php if ($tab === 'orders'): ?>
-        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                        <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                             <th class="p-5">Order No</th>
                             <th class="p-5">Buyer Details</th>
                             <th class="p-5 text-right">Grand Total</th>
@@ -488,32 +488,32 @@ include '../assets/php/admin_sidebar.php';
                     <tbody>
                         <?php if (count($orders) > 0): ?>
                             <?php foreach ($orders as $order): ?>
-                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
-                                    <td class="p-5 font-mono font-bold text-indigo-600 dark:text-violet-400 text-sm"><?php echo h($order['order_no']); ?></td>
+                                <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
+                                    <td class="p-5 font-mono font-bold text-indigo-600 text-sm"><?php echo h($order['order_no']); ?></td>
                                     <td class="p-5">
-                                        <div class="font-bold text-slate-900 dark:text-white"><?php echo h($order['username']); ?></div>
+                                        <div class="font-bold text-slate-900"><?php echo h($order['username']); ?></div>
                                         <div class="text-slate-400 mt-0.5"><?php echo h($order['user_email']); ?></div>
                                     </td>
-                                    <td class="p-5 text-right font-mono font-bold text-slate-800 dark:text-white">Rs. <?php echo number_format($order['grand_total']); ?></td>
+                                    <td class="p-5 text-right font-mono font-bold text-slate-800">Rs. <?php echo number_format($order['grand_total']); ?></td>
                                     <td class="p-5 text-center">
                                         <?php if ($order['status'] === 'Approved' || $order['status'] === 'Completed'): ?>
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-250 dark:border-emerald-900/50">Approved</span>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-250">Approved</span>
                                         <?php elseif ($order['status'] === 'Rejected'): ?>
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-400 border border-red-200 dark:border-red-900/50">Rejected</span>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-200">Rejected</span>
                                         <?php else: ?>
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-455 border border-amber-200 dark:border-amber-900/50">Pending</span>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="p-5 text-slate-455 dark:text-slate-400 font-mono"><?php echo date('Y-m-d H:i', strtotime($order['created_at'])); ?></td>
+                                    <td class="p-5 text-slate-455 font-mono"><?php echo date('Y-m-d H:i', strtotime($order['created_at'])); ?></td>
                                     <td class="p-5 text-right">
                                          <div class="flex items-center justify-end gap-3.5">
                                               <!-- View Details & Manage Status -->
-                                              <button onclick="openOrderModal(<?php echo htmlspecialchars(json_encode($order)); ?>)" class="text-indigo-650 hover:text-indigo-900 dark:text-indigo-400 font-bold flex items-center gap-1.5 cursor-pointer" title="View & Update Status">
+                                              <button onclick="openOrderModal(<?php echo htmlspecialchars(json_encode($order)); ?>)" class="text-indigo-650 hover:text-indigo-900 font-bold flex items-center gap-1.5 cursor-pointer" title="View & Update Status">
                                                   <span class="iconify text-lg" data-icon="solar:eye-bold"></span> View & Update
                                               </button>
                                               
                                               <!-- Delete Order Button -->
-                                              <form action="" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete this order and all its items? This action cannot be undone.');" class="inline">
+                                              <form action="" method="POST" onsubmit="return adminConfirmForm(event, this, 'Are you sure you want to permanently delete this order and all its items? This action cannot be undone.', 'Delete Order');" class="inline">
                                                   <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                                   <input type="hidden" name="delete_order_id" value="<?php echo $order['id']; ?>">
                                                   <button type="submit" class="text-red-550 hover:text-red-700 p-1 cursor-pointer flex items-center gap-1 font-bold text-xs" title="Delete Order">
@@ -537,9 +537,9 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 3: COMPANY BANK DETAILS -->
     <?php if ($tab === 'bank'): ?>
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl shadow-sm max-w-lg">
-            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800/50 pb-3">Update Bank Details</h3>
-            <p class="text-xs text-slate-450 dark:text-slate-400 mt-1 font-light mb-4">These bank account coordinates are rendered to users on the checkout page.</p>
+        <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm max-w-lg">
+            <h3 class="font-heading font-extrabold text-lg text-slate-900 border-b border-slate-100 pb-3">Update Bank Details</h3>
+            <p class="text-xs text-slate-450 mt-1 font-light mb-4">These bank account coordinates are rendered to users on the checkout page.</p>
             
             <form method="POST" action="" class="space-y-4">
                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
@@ -547,7 +547,7 @@ include '../assets/php/admin_sidebar.php';
                 
                 <div class="space-y-1.5">
                     <label for="bank-info-textarea" class="block text-[10px] font-bold uppercase tracking-widest text-slate-450">Bank Coordinates Info</label>
-                    <textarea name="bank_details_text" id="bank-info-textarea" rows="6" required class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs font-mono outline-none rounded-xl focus:border-indigo-500 text-slate-800 dark:text-white"><?php echo h($bank_details_val); ?></textarea>
+                    <textarea name="bank_details_text" id="bank-info-textarea" rows="6" required class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-xs font-mono outline-none rounded-xl focus:border-indigo-500 text-slate-800"><?php echo h($bank_details_val); ?></textarea>
                 </div>
                 
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs shadow-md transition-all cursor-pointer">Save Coordinates</button>
@@ -558,80 +558,80 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Modal 1: Cart Details Modal (Tab 1) -->
 <div id="cart-details-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-            <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+            <h3 class="font-bold text-slate-900 flex items-center gap-1.5">
                 <span class="iconify text-xl text-[#0066cc]" data-icon="solar:cart-bold"></span>
                 <span>Cart Details</span>
             </h3>
             <button onclick="closeCartModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+                <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         <div class="p-6 space-y-4 overflow-y-auto flex-1 pr-2">
-            <div class="bg-[#fafafc] dark:bg-[#1a2336]/60 border border-slate-200/50 dark:border-slate-800/60 p-4 rounded-xl text-xs space-y-1">
+            <div class="bg-[#fafafc] border border-slate-200/50 p-4 rounded-xl text-xs space-y-1">
                 <div class="flex justify-between">
                     <span class="text-[#7a7a7a] font-semibold">User:</span>
-                    <span id="modal-user-name" class="font-bold text-slate-900 dark:text-white"></span>
+                    <span id="modal-user-name" class="font-bold text-slate-900"></span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-[#7a7a7a] font-semibold">Email:</span>
-                    <span id="modal-user-email" class="font-medium text-slate-900 dark:text-white"></span>
+                    <span id="modal-user-email" class="font-medium text-slate-900"></span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-[#7a7a7a] font-semibold">Company:</span>
-                    <span id="modal-user-company" class="font-medium text-slate-900 dark:text-white"></span>
+                    <span id="modal-user-company" class="font-medium text-slate-900"></span>
                 </div>
             </div>
             <div class="space-y-2">
                 <span class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Items List</span>
                 <div id="modal-items-list" class="space-y-3"></div>
             </div>
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-800/60 flex justify-between items-center shrink-0">
+            <div class="pt-4 border-t border-slate-100 flex justify-between items-center shrink-0">
                 <span class="text-xs font-semibold text-slate-500">Cart Subtotal:</span>
-                <span id="modal-subtotal-val" class="font-mono font-bold text-lg text-emerald-600 dark:text-[#2997ff]"></span>
+                <span id="modal-subtotal-val" class="font-mono font-bold text-lg text-emerald-600"></span>
             </div>
         </div>
-        <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 shrink-0">
-            <button onclick="closeCartModal()" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all cursor-pointer">Close</button>
+        <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-3 shrink-0">
+            <button onclick="closeCartModal()" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-655 hover:bg-slate-50 transition-all cursor-pointer">Close</button>
         </div>
     </div>
 </div>
 
 <!-- Modal 2: Placed Order Details & Update Status Modal (Tab 2) -->
 <div id="order-details-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-            <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+            <h3 class="font-bold text-slate-900 flex items-center gap-1.5">
                 <span class="iconify text-xl text-indigo-600" data-icon="solar:clipboard-list-bold"></span>
-                <span>Order No: <span id="ord-modal-no" class="font-mono text-indigo-600 dark:text-violet-400"></span></span>
+                <span>Order No: <span id="ord-modal-no" class="font-mono text-indigo-600"></span></span>
             </h3>
             <button onclick="closeOrderModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+                <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
         <div class="p-6 space-y-5 overflow-y-auto flex-1 pr-2">
             <!-- Order stats summary -->
-            <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200/50 dark:border-slate-800/60">
+            <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200/50">
                 <div>
                     <span class="text-slate-450 block uppercase tracking-widest text-[9px] font-bold">Buyer</span>
-                    <strong id="ord-modal-buyer" class="text-slate-800 dark:text-white block mt-0.5"></strong>
+                    <strong id="ord-modal-buyer" class="text-slate-800 block mt-0.5"></strong>
                     <span id="ord-modal-email" class="text-slate-400 block font-light"></span>
                 </div>
                 <div>
                     <span class="text-slate-450 block uppercase tracking-widest text-[9px] font-bold">Grand Total</span>
-                    <strong id="ord-modal-total" class="text-emerald-600 dark:text-[#2997ff] text-sm block mt-0.5"></strong>
+                    <strong id="ord-modal-total" class="text-emerald-600 text-sm block mt-0.5"></strong>
                 </div>
             </div>
 
             <!-- Addresses display -->
-            <div class="grid grid-cols-2 gap-4 text-xs leading-relaxed border-t border-slate-100 dark:border-slate-850/60 pt-4 text-slate-600 dark:text-slate-350">
+            <div class="grid grid-cols-2 gap-4 text-xs leading-relaxed border-t border-slate-100 pt-4 text-slate-600">
                 <div id="ord-modal-shipping"></div>
                 <div id="ord-modal-billing"></div>
             </div>
 
             <!-- Order Items Display -->
-            <div class="border-t border-slate-100 dark:border-slate-850/60 pt-4 space-y-2">
+            <div class="border-t border-slate-100 pt-4 space-y-2">
                 <span class="block text-xs font-bold text-slate-400 uppercase tracking-widest">Ordered Products</span>
                 <div id="ord-modal-items-list" class="space-y-2.5">
                     <!-- Dynamic List -->
@@ -639,9 +639,9 @@ include '../assets/php/admin_sidebar.php';
             </div>
 
             <!-- Screenshot image link -->
-            <div id="ord-modal-screenshot-box" class="border-t border-slate-100 dark:border-slate-850/60 pt-4 space-y-2">
+            <div id="ord-modal-screenshot-box" class="border-t border-slate-100 pt-4 space-y-2">
                 <span class="block text-xs font-bold text-slate-400 uppercase tracking-widest">Transaction proof</span>
-                <a id="ord-modal-screenshot-link" href="" target="_blank" class="block w-32 aspect-[3/4] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative group cursor-zoom-in">
+                <a id="ord-modal-screenshot-link" href="" target="_blank" class="block w-32 aspect-[3/4] rounded-lg overflow-hidden border border-slate-200 shadow-sm relative group cursor-zoom-in">
                     <img id="ord-modal-screenshot-img" src="" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300">
                     <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
                         <span class="iconify text-xl" data-icon="solar:magnifer-zoom-in-bold"></span>
@@ -650,14 +650,14 @@ include '../assets/php/admin_sidebar.php';
             </div>
 
             <!-- Status Form -->
-            <form method="POST" action="" class="border-t border-slate-100 dark:border-slate-850/60 pt-4 space-y-3">
+            <form method="POST" action="" class="border-t border-slate-100 pt-4 space-y-3">
                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="update_order_status" value="1">
                 <input type="hidden" name="order_id" id="ord-modal-id-input" value="">
                 
                 <div class="space-y-1.5">
                     <label for="ord-modal-status-select" class="block text-[10px] font-bold uppercase tracking-widest text-slate-455">Change Validation Status</label>
-                    <select name="status" id="ord-modal-status-select" class="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs outline-none rounded-xl focus:border-indigo-500 text-slate-800 dark:text-white">
+                    <select name="status" id="ord-modal-status-select" class="w-full px-3 py-2 border border-slate-200 bg-[#fafafc] text-xs outline-none rounded-xl focus:border-indigo-500 text-slate-800">
                         <option value="Pending">Pending Review</option>
                         <option value="Approved">Approve / License Active</option>
                         <option value="Rejected">Reject / Invalid Transaction</option>
@@ -666,8 +666,8 @@ include '../assets/php/admin_sidebar.php';
                 </div>
 
                 <!-- Digital Delivery Options (Shown dynamically when status is Approved or Completed) -->
-                <div id="digital-delivery-box" class="space-y-3 hidden border-t border-slate-100 dark:border-slate-800/40 pt-3">
-                    <div class="bg-indigo-600/10 border border-indigo-650/20 text-indigo-750 dark:text-indigo-300 p-4 rounded-xl text-[11px] leading-relaxed flex items-start gap-2.5">
+                <div id="digital-delivery-box" class="space-y-3 hidden border-t border-slate-100 pt-3">
+                    <div class="bg-indigo-600/10 border border-indigo-650/20 text-indigo-750 p-4 rounded-xl text-[11px] leading-relaxed flex items-start gap-2.5">
                         <span class="iconify text-base shrink-0 mt-0.5 text-indigo-600" data-icon="solar:info-circle-bold"></span>
                         <div>
                             <strong class="font-bold block mb-0.5">Automated Digital Delivery Enabled</strong>
@@ -677,16 +677,16 @@ include '../assets/php/admin_sidebar.php';
                     
                     <!-- Send Review Form Checkbox -->
                     <div class="flex items-center gap-2.5 pt-1">
-                        <input type="checkbox" name="send_review_link" id="ord-send-review" value="1" checked class="w-4 h-4 rounded text-indigo-600 accent-indigo-600 border-slate-200 dark:border-slate-800 cursor-pointer">
-                        <label for="ord-send-review" class="text-xs text-slate-700 dark:text-slate-350 cursor-pointer select-none">Send review form link with delivery email</label>
+                        <input type="checkbox" name="send_review_link" id="ord-send-review" value="1" checked class="w-4 h-4 rounded text-indigo-600 accent-indigo-600 border-slate-200 cursor-pointer">
+                        <label for="ord-send-review" class="text-xs text-slate-700 cursor-pointer select-none">Send review form link with delivery email</label>
                     </div>
                 </div>
                 
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-md transition-all cursor-pointer">Update Status</button>
             </form>
         </div>
-        <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 shrink-0 bg-slate-50/50 dark:bg-slate-900/10">
-            <button onclick="closeOrderModal()" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all cursor-pointer">Close</button>
+        <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-3 shrink-0 bg-slate-50/50">
+            <button onclick="closeOrderModal()" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-655 hover:bg-slate-50 transition-all cursor-pointer">Close</button>
         </div>
     </div>
 </div>
@@ -718,15 +718,15 @@ function openCartDetailsModal(cartSummary) {
                 } else {
                     items.forEach(item => {
                         const itemHtml = `
-                            <div class="flex items-center gap-3.5 bg-slate-50 dark:bg-[#1a2336]/30 border border-slate-100 dark:border-slate-800/40 p-3 rounded-xl text-xs">
-                                <div class="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 shrink-0">
-                                    <img src="../${item.image || 'assets/images/placeholder.png'}" class="w-full h-full object-cover">
+                            <div class="flex items-center gap-3.5 bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs">
+                                <div class="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+                                    ${item.image ? `<img src="../${item.image}" class="w-full h-full object-cover">` : `<span class="iconify text-lg text-[#0066ff]" data-icon="solar:box-bold"></span>`}
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <h4 class="font-semibold text-slate-900 dark:text-white truncate">${item.title}</h4>
+                                    <h4 class="font-semibold text-slate-900 truncate">${item.title}</h4>
                                     <p class="text-slate-400 mt-0.5">Price: Rs. ${parseFloat(item.price).toLocaleString()} &times; ${item.quantity}</p>
                                 </div>
-                                <div class="font-mono font-bold text-slate-800 dark:text-slate-200">
+                                <div class="font-mono font-bold text-slate-800">
                                     Rs. ${parseFloat(item.price * item.quantity).toLocaleString()}
                                 </div>
                             </div>
@@ -808,15 +808,15 @@ function openOrderModal(order) {
                     }
                     if (ordItemsList) {
                         const itemHtml = `
-                            <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-800/50 p-3 rounded-xl text-xs">
-                                <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-100 shrink-0">
-                                    <img src="../${item.image || 'assets/images/placeholder.png'}" class="w-full h-full object-cover">
+                            <div class="flex items-center gap-3 bg-slate-50 border border-slate-200/50 p-3 rounded-xl text-xs">
+                                <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+                                    ${item.image ? `<img src="../${item.image}" class="w-full h-full object-cover">` : `<span class="iconify text-base text-[#0066ff]" data-icon="solar:box-bold"></span>`}
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <h4 class="font-semibold text-slate-800 dark:text-slate-200 truncate">${item.title}</h4>
+                                    <h4 class="font-semibold text-slate-800 truncate">${item.title}</h4>
                                     <p class="text-slate-400 mt-0.5">${item.category === 'web-templates' ? 'Web Template (Direct Download)' : 'License Activation Required'}</p>
                                 </div>
-                                <div class="font-semibold text-slate-700 dark:text-slate-350">
+                                <div class="font-semibold text-slate-700">
                                     Rs. ${parseFloat(item.price).toLocaleString()}
                                 </div>
                             </div>

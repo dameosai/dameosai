@@ -151,67 +151,67 @@ function uppercase_cat($cat) {
 <!-- Metrics Summary Grid -->
 <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 mb-10 text-xs">
     <!-- Total Revenue -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:card-transfer-bold"></span>
         </div>
         <div>
-            <div class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">Rs. <?php echo number_format($total_sales_revenue); ?></div>
+            <div class="text-lg font-extrabold text-slate-900 tracking-tight">Rs. <?php echo number_format($total_sales_revenue); ?></div>
             <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Total Sales</div>
         </div>
     </div>
 
     <!-- Total Users -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-950/40 text-indigo-650 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-650 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:users-group-two-rounded-bold"></span>
         </div>
         <div>
-            <div class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight"><?php echo $total_users; ?></div>
+            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_users; ?></div>
             <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Total Users</div>
         </div>
     </div>
     
     <!-- Total Services -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:box-bold"></span>
         </div>
         <div>
-            <div class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight"><?php echo $total_services; ?></div>
+            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_services; ?></div>
             <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Catalog</div>
         </div>
     </div>
     
     <!-- Total Messages -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-950/40 text-sky-500 dark:text-sky-400 flex items-center justify-center text-xl shrink-0">
+    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-500 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:letter-bold"></span>
         </div>
         <div>
-            <div class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight"><?php echo $total_messages; ?></div>
+            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_messages; ?></div>
             <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Inquiries</div>
         </div>
     </div>
 
     <!-- Total Internships -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xl shrink-0">
+    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:square-academic-cap-bold"></span>
         </div>
         <div>
-            <div class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight"><?php echo $total_internships; ?></div>
+            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_internships; ?></div>
             <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Interns</div>
         </div>
     </div>
 
     <!-- Total Cart requests -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-pink-100 dark:bg-pink-950/40 text-pink-500 dark:text-pink-400 flex items-center justify-center text-xl shrink-0">
+    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-pink-100 text-pink-500 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:bag-bold"></span>
         </div>
         <div>
-            <div class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight"><?php echo $total_carts; ?></div>
+            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_carts; ?></div>
             <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Carts</div>
         </div>
     </div>
@@ -221,16 +221,16 @@ function uppercase_cat($cat) {
 <section class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
     
     <!-- LINE GRAPH: Total Sales Performance (takes 2 columns) -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl shadow-sm space-y-4 lg:col-span-2">
-        <div class="flex flex-wrap justify-between items-center gap-4 pb-2 border-b border-slate-50 dark:border-slate-850/50">
+    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4 lg:col-span-2">
+        <div class="flex flex-wrap justify-between items-center gap-4 pb-2 border-b border-slate-50">
             <div>
-                <h3 class="font-heading font-extrabold text-sm text-slate-900 dark:text-white">Sales Performance Trend</h3>
+                <h3 class="font-heading font-extrabold text-sm text-slate-900">Sales Performance Trend</h3>
                 <span class="text-[10px] text-slate-400">Total in period: Rs. <?php echo number_format($total_sales_period); ?></span>
             </div>
             
             <!-- Filters form -->
             <form method="GET" action="" class="flex items-center gap-2">
-                <select name="sales_filter" onchange="this.form.submit()" class="text-[10px] font-bold uppercase tracking-wider bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 outline-none text-slate-600 dark:text-slate-400 focus:border-indigo-500">
+                <select name="sales_filter" onchange="this.form.submit()" class="text-[10px] font-bold uppercase tracking-wider bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none text-slate-600 focus:border-indigo-500">
                     <option value="7days" <?php echo $sales_filter === '7days' ? 'selected' : ''; ?>>Last 7 Days</option>
                     <option value="30days" <?php echo $sales_filter === '30days' ? 'selected' : ''; ?>>Last 30 Days</option>
                     <option value="this_month" <?php echo $sales_filter === 'this_month' ? 'selected' : ''; ?>>This Month</option>
@@ -244,8 +244,8 @@ function uppercase_cat($cat) {
     </div>
 
     <!-- Chart: Category distribution (Donut) (takes 1 column) -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl shadow-sm space-y-4 lg:col-span-1">
-        <h3 class="font-heading font-bold text-sm text-slate-900 dark:text-white border-b border-slate-50 dark:border-slate-850/50 pb-2">Services Distribution</h3>
+    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4 lg:col-span-1">
+        <h3 class="font-heading font-bold text-sm text-slate-900 border-b border-slate-50 pb-2">Services Distribution</h3>
         <div class="relative h-[240px] flex items-center justify-center">
             <?php if (count($cat_counts) > 0): ?>
                 <canvas id="categoryDistributionChart" class="max-h-[220px]"></canvas>
@@ -260,12 +260,12 @@ function uppercase_cat($cat) {
 <!-- Secondary Section: Inquiries -->
 <section class="grid grid-cols-1 gap-8 mb-10">
     <!-- Recent Inquiries Table -->
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl shadow-sm space-y-4">
-        <h3 class="font-heading font-bold text-sm text-slate-900 dark:text-white pb-2 border-b border-slate-50 dark:border-slate-850/50">Recent Customer Messages</h3>
+    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
+        <h3 class="font-heading font-bold text-sm text-slate-900 pb-2 border-b border-slate-50">Recent Customer Messages</h3>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                    <tr class="border-b border-slate-100 dark:border-slate-800/60 pb-3 font-bold uppercase text-slate-400">
+                    <tr class="border-b border-slate-100 pb-3 font-bold uppercase text-slate-400">
                         <th class="pb-2.5">Name</th>
                         <th class="pb-2.5">Subject</th>
                         <th class="pb-2.5">Date</th>
@@ -274,9 +274,9 @@ function uppercase_cat($cat) {
                 <tbody>
                     <?php if (count($recent_messages) > 0): ?>
                         <?php foreach ($recent_messages as $msg): ?>
-                            <tr class="border-b border-slate-50 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
-                                <td class="py-3 font-bold text-slate-850 dark:text-white"><?php echo h($msg['name']); ?></td>
-                                <td class="py-3 text-slate-550 dark:text-slate-350"><?php echo h($msg['subject']); ?></td>
+                            <tr class="border-b border-slate-50 hover:bg-slate-50/20 last:border-none transition-colors">
+                                <td class="py-3 font-bold text-slate-850"><?php echo h($msg['name']); ?></td>
+                                <td class="py-3 text-slate-550"><?php echo h($msg['subject']); ?></td>
                                 <td class="py-3 text-slate-400 font-mono"><?php echo date('M d, Y', strtotime($msg['created_at'])); ?></td>
                             </tr>
                         <?php endforeach; ?>
@@ -292,6 +292,7 @@ function uppercase_cat($cat) {
 </section>
 
 <!-- Chart Setup Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         // 1. Doughnut Chart: Category Distribution
