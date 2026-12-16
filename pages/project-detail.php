@@ -346,6 +346,22 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
 <!-- Slider & Favorite Action Controller -->
 <script>
+    // Never let the visual placeholder cover server-rendered project details.
+    (function () {
+        function revealProjectDetails() {
+            document.querySelectorAll('[data-detail-skeleton]').forEach(function (skeleton) {
+                skeleton.hidden = true;
+                skeleton.setAttribute('aria-hidden', 'true');
+            });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', revealProjectDetails, { once: true });
+        } else {
+            revealProjectDetails();
+        }
+        window.setTimeout(revealProjectDetails, 1500);
+    })();
+
     let currentSlide = 0;
     const slides = <?php echo json_encode($screenshots); ?>;
     const assetsBaseUrl = '<?php echo $base_url; ?>';
