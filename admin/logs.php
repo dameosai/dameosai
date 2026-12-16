@@ -2,6 +2,7 @@
 /**
  * Dameosai - Admin Activity Log Panel
  */
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 $page_title = "Activity Logs";
 include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
@@ -39,7 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Fetch logs count and compute pagination offset
 $limit = 10;
-$current_page = (int)($_GET['page'] ?? 1);
+$requested_page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+$current_page = $requested_page === false ? 1 : (int)$requested_page;
 if ($current_page < 1) {
     $current_page = 1;
 }
@@ -81,19 +83,23 @@ try {
 ?>
 
 <div class="space-y-6 animate-fade-in">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div><span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Audit trail</span><h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Activity Logs</h1><p class="mt-1 text-xs text-slate-500">Review recent account, email, and system activity.</p></div>
+        <span class="text-xs text-slate-500"><?php echo number_format($total_records); ?> records</span>
+    </div>
     <!-- Log Filter Buttons header -->
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-white border border-slate-200/50 p-4 rounded-2xl shadow-sm gap-4">
         <div class="flex flex-wrap items-center gap-2">
-            <a href="logs?filter=all" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'all' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
+            <a href="logs?filter=all" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'all' ? 'bg-[#0066ff] text-white shadow-lg shadow-blue-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
                 All Logs
             </a>
-            <a href="logs?filter=email" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'email' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
+            <a href="logs?filter=email" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'email' ? 'bg-[#0066ff] text-white shadow-lg shadow-blue-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
                 Email Logs
             </a>
-            <a href="logs?filter=auth" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'auth' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
+            <a href="logs?filter=auth" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'auth' ? 'bg-[#0066ff] text-white shadow-lg shadow-blue-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
                 Auth Logs
             </a>
-            <a href="logs?filter=system" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'system' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
+            <a href="logs?filter=system" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'system' ? 'bg-[#0066ff] text-white shadow-lg shadow-blue-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
                 System Logs
             </a>
         </div>
@@ -175,52 +181,14 @@ try {
         </div>
     </div>
 
-    <!-- Pagination Navigation Controls -->
-    <?php if ($total_pages > 1): ?>
-        <div class="flex flex-col sm:flex-row items-center justify-between bg-white border border-slate-200/50 p-4 rounded-2xl shadow-sm gap-4">
-            <div class="text-xs text-slate-450">
-                Showing <strong class="font-semibold text-slate-800"><?php echo min($total_records, $offset + 1); ?></strong> to <strong class="font-semibold text-slate-800"><?php echo min($total_records, $offset + count($logs)); ?></strong> of <strong class="font-semibold text-slate-800"><?php echo $total_records; ?></strong> logs
-            </div>
-            <div class="flex items-center gap-1">
-                <!-- Previous Page Button -->
-                <?php if ($current_page > 1): ?>
-                    <a href="logs?filter=<?php echo urlencode($filter); ?>&page=<?php echo $current_page - 1; ?>" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-650 hover:bg-slate-100 transition-colors text-xs font-bold flex items-center gap-1 cursor-pointer">
-                        <span class="iconify" data-icon="solar:arrow-left-bold"></span> Prev
-                    </a>
-                <?php else: ?>
-                    <span class="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50/50 text-slate-400 text-xs font-bold flex items-center gap-1 cursor-not-allowed opacity-50">
-                        <span class="iconify" data-icon="solar:arrow-left-bold"></span> Prev
-                    </span>
-                <?php endif; ?>
-
-                <!-- Page numbers list -->
-                <?php
-                $start_page = max(1, $current_page - 2);
-                $end_page = min($total_pages, $start_page + 4);
-                if ($end_page - $start_page < 4) {
-                    $start_page = max(1, $end_page - 4);
-                }
-                
-                for ($p = $start_page; $p <= $end_page; $p++):
-                ?>
-                    <a href="logs?filter=<?php echo urlencode($filter); ?>&page=<?php echo $p; ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all <?php echo $p === $current_page ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
-                        <?php echo $p; ?>
-                    </a>
-                <?php endfor; ?>
-
-                <!-- Next Page Button -->
-                <?php if ($current_page < $total_pages): ?>
-                    <a href="logs?filter=<?php echo urlencode($filter); ?>&page=<?php echo $current_page + 1; ?>" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-650 hover:bg-slate-100 transition-colors text-xs font-bold flex items-center gap-1 cursor-pointer">
-                        Next <span class="iconify" data-icon="solar:arrow-right-bold"></span>
-                    </a>
-                <?php else: ?>
-                    <span class="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50/50 text-slate-400 text-xs font-bold flex items-center gap-1 cursor-not-allowed opacity-50">
-                        Next <span class="iconify" data-icon="solar:arrow-right-bold"></span>
-                    </span>
-                <?php endif; ?>
-            </div>
-        </div>
-    <?php endif; ?>
+    <?php admin_render_pagination([
+        'total' => $total_records,
+        'page' => $current_page,
+        'pages' => max(1, (int)$total_pages),
+        'parameter' => 'page',
+        'from' => $total_records > 0 ? $offset + 1 : 0,
+        'to' => min($total_records, $offset + count($logs)),
+    ]); ?>
 </div>
 
 <!-- Log Details Modal Popup -->

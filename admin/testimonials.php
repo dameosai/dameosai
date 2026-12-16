@@ -2,6 +2,7 @@
 /**
  * Dameosai - Admin Testimonials & Reviews Moderator
  */
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 $page_title = "Manage Testimonials";
 include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
@@ -93,6 +94,8 @@ try {
 } catch (PDOException $e) {
     $reviews = [];
 }
+$reviews_pagination = admin_paginate_items($reviews, 'reviews_page');
+$reviews = $reviews_pagination['items'];
 ?>
 
 <main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-slate-800">
@@ -101,7 +104,8 @@ try {
         <!-- Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Customer Reviews</h1>
+                <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Community feedback</span>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Customer Reviews</h1>
                 <p class="text-xs text-slate-500 mt-1">Moderate testimonials submitted anonymously or create new manual reviews.</p>
             </div>
             <button onclick="openCustomReviewModal()" class="flex items-center gap-2 bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale">
@@ -192,6 +196,7 @@ try {
                 </div>
             <?php endif; ?>
         </div>
+        <?php admin_render_pagination($reviews_pagination); ?>
     </div>
 </main>
 

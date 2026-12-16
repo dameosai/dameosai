@@ -3,6 +3,7 @@
  * Dameosai - Admin Service Quotes & Custom IT Services Manager
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 $error_message = '';
@@ -94,6 +95,10 @@ try {
     $quotes = [];
     $custom_services = [];
 }
+$quotes_pagination = admin_paginate_items($quotes, 'quotes_page');
+$quotes = $quotes_pagination['items'];
+$services_pagination = admin_paginate_items($custom_services, 'services_page');
+$custom_services = $services_pagination['items'];
 
 $page_title = "Service Quotes & Settings";
 include '../assets/php/admin_header.php';
@@ -106,7 +111,8 @@ include '../assets/php/admin_sidebar.php';
         <!-- Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">IT Services & Quotes</h1>
+                <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Service requests</span>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">IT Services & Quotes</h1>
                 <p class="text-xs text-slate-500 mt-1">Review custom software proposal quote requests or manage front-end IT service details.</p>
             </div>
             <?php if ($tab === 'services'): ?>
@@ -199,6 +205,7 @@ include '../assets/php/admin_sidebar.php';
                     </table>
                 </div>
             </div>
+            <?php admin_render_pagination($quotes_pagination); ?>
         <?php else: ?>
             <!-- Custom Services plans management view -->
             <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
@@ -276,6 +283,7 @@ include '../assets/php/admin_sidebar.php';
                     </table>
                 </div>
             </div>
+            <?php admin_render_pagination($services_pagination); ?>
         <?php endif; ?>
     </div>
 </main>

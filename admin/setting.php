@@ -3,6 +3,7 @@
  * Dameosai - Admin Portal Site Settings & Page Metadata Manager
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 $tab = $_GET['tab'] ?? 'global';
@@ -623,12 +624,16 @@ $menus_list = [];
 try {
     $menus_list = $pdo->query("SELECT * FROM navigation_menus ORDER BY position ASC, sort_order ASC, id ASC")->fetchAll();
 } catch (PDOException $e) {}
+$menus_pagination = admin_paginate_items($menus_list, 'menus_page');
+$menus_list = $menus_pagination['items'];
 
 // Fetch custom features list
 $features_list = [];
 try {
     $features_list = $pdo->query("SELECT * FROM features ORDER BY sort_order ASC, id ASC")->fetchAll();
 } catch (PDOException $e) {}
+$features_pagination = admin_paginate_items($features_list, 'features_page');
+$features_list = $features_pagination['items'];
 
 // Fetch social logins configurations
 $social_logins_list = [];
@@ -730,6 +735,7 @@ include '../assets/php/admin_sidebar.php';
 <div class="space-y-6 max-w-4xl">
     <div class="flex justify-between items-center pb-4 border-b border-slate-150">
         <div>
+            <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Configuration</span>
             <h1 class="font-heading font-extrabold text-2xl text-slate-900">Portal & Settings Manager</h1>
             <p class="text-xs text-slate-550 mt-1">Manage global system configurations, assets, social connections, and customize page metadata SEO tags.</p>
         </div>
@@ -907,6 +913,8 @@ include '../assets/php/admin_sidebar.php';
                         try {
                             $dynamic_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_order ASC, id ASC")->fetchAll();
                         } catch (PDOException $e) {}
+                        $socials_pagination = admin_paginate_items($dynamic_socials, 'socials_page');
+                        $dynamic_socials = $socials_pagination['items'];
                         if (count($dynamic_socials) > 0):
                             foreach ($dynamic_socials as $ds):
                         ?>
@@ -940,6 +948,7 @@ include '../assets/php/admin_sidebar.php';
                     </tbody>
                 </table>
             </div>
+            <?php admin_render_pagination($socials_pagination); ?>
         </div>
     <?php endif; ?>
 
@@ -1291,6 +1300,7 @@ include '../assets/php/admin_sidebar.php';
                     </tbody>
                 </table>
             </div>
+            <?php admin_render_pagination($menus_pagination); ?>
         </div>
     <?php endif; ?>
 
@@ -1350,6 +1360,7 @@ include '../assets/php/admin_sidebar.php';
                     </tbody>
                 </table>
             </div>
+            <?php admin_render_pagination($features_pagination); ?>
         </div>
     <?php endif; ?>
 

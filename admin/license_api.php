@@ -3,6 +3,7 @@
  * Dameosai - Admin License API logs and tester page
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 // Handle AJAX actions
@@ -160,6 +161,8 @@ try {
     ");
     $bound_keys = $stmt->fetchAll();
 } catch (PDOException $e) {}
+$bound_keys_pagination = admin_paginate_items($bound_keys, 'bound_page');
+$bound_keys = $bound_keys_pagination['items'];
 
 // Fetch all generated API Keys
 $api_keys = [];
@@ -167,6 +170,15 @@ try {
     $stmt = $pdo->query("SELECT * FROM api_keys ORDER BY id DESC");
     $api_keys = $stmt->fetchAll();
 } catch (PDOException $e) {}
+$demo_api_key = 'YOUR_API_KEY_HERE';
+foreach ($api_keys as $ak) {
+    if ($ak['status'] === 'active') {
+        $demo_api_key = $ak['api_key'];
+        break;
+    }
+}
+$api_keys_pagination = admin_paginate_items($api_keys, 'api_keys_page');
+$api_keys = $api_keys_pagination['items'];
 
 // Pagination setup for logs
 $limit = 10;
@@ -225,15 +237,6 @@ try {
     // Fail silently
 }
 
-// Get the first active API key for documentation snippet preview
-$demo_api_key = 'YOUR_API_KEY_HERE';
-foreach ($api_keys as $ak) {
-    if ($ak['status'] === 'active') {
-        $demo_api_key = $ak['api_key'];
-        break;
-    }
-}
-
 // Set page headers
 $page_title = "License API Manager";
 include '../assets/php/admin_header.php';
@@ -244,7 +247,7 @@ include '../assets/php/admin_sidebar.php';
     <!-- Page Header Title -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="flex items-center gap-3">
-            <h1 class="text-2xl font-extrabold text-slate-900 font-heading">License Verification API</h1>
+            <div><span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Developer tools</span><h1 class="text-2xl font-extrabold text-slate-900 font-heading">License Verification API</h1></div>
             <!-- Setup Guide Icon Button -->
             <button type="button" onclick="openSetupModal()" class="w-8 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 flex items-center justify-center text-indigo-600 border border-indigo-200/50 cursor-pointer transition-colors shadow-sm" title="How to Setup API">
                 <span class="iconify text-lg" data-icon="solar:info-circle-bold"></span>
@@ -312,7 +315,7 @@ include '../assets/php/admin_sidebar.php';
             </div>
             <div>
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">API Keys</span>
-                <span class="text-2xl font-extrabold text-amber-600 mt-1 block"><?php echo number_format(count($api_keys)); ?></span>
+                <span class="text-2xl font-extrabold text-amber-600 mt-1 block"><?php echo number_format($api_keys_pagination['total']); ?></span>
             </div>
         </div>
     </div>
@@ -329,10 +332,10 @@ include '../assets/php/admin_sidebar.php';
                     API Verification Logs
                 </button>
                 <button type="button" onclick="switchMainTab('active-keys')" id="tab-btn-active-keys" class="px-6 py-3.5 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-450 hover:text-slate-700 transition-colors cursor-pointer shrink-0">
-                    Active Bound Licenses (<?php echo count($bound_keys); ?>)
+                    Active Bound Licenses (<?php echo $bound_keys_pagination['total']; ?>)
                 </button>
                 <button type="button" onclick="switchMainTab('api-keys')" id="tab-btn-api-keys" class="px-6 py-3.5 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-450 hover:text-slate-700 transition-colors cursor-pointer shrink-0">
-                    API Access Keys (<?php echo count($api_keys); ?>)
+                    API Access Keys (<?php echo $api_keys_pagination['total']; ?>)
                 </button>
             </div>
 
@@ -508,6 +511,7 @@ include '../assets/php/admin_sidebar.php';
                         </table>
                     </div>
                 </div>
+                <?php admin_render_pagination($bound_keys_pagination); ?>
             </div>
 
             <!-- Panel 3: Authorized API Keys View -->
@@ -577,6 +581,7 @@ include '../assets/php/admin_sidebar.php';
                         </table>
                     </div>
                 </div>
+                <?php admin_render_pagination($api_keys_pagination); ?>
             </div>
 
         </div>

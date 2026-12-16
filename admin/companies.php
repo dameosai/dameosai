@@ -2,6 +2,7 @@
 /**
  * Dameosai - Admin Companies Manager
  */
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 $page_title = "Manage Group Companies";
 include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
@@ -239,6 +240,13 @@ if ($tab === 'team') {
         $companies = [];
     }
 }
+$active_list = $tab === 'team' ? $team_members : $companies;
+$active_pagination = admin_paginate_items($active_list, 'page');
+if ($tab === 'team') {
+    $team_members = $active_pagination['items'];
+} else {
+    $companies = $active_pagination['items'];
+}
 ?>
 
 <main class="flex-grow ml-0 transition-all duration-300 min-h-screen text-slate-800">
@@ -247,6 +255,7 @@ if ($tab === 'team') {
         <!-- Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
+                <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Company directory</span>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">
                     <?php echo $tab === 'team' ? 'Founders & Board Manager' : 'Group Companies Manager'; ?>
                 </h1>
@@ -442,6 +451,7 @@ if ($tab === 'team') {
                 <?php endif; ?>
             </div>
         </div>
+        <?php admin_render_pagination($active_pagination); ?>
     </div>
 </main>
 

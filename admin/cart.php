@@ -3,6 +3,7 @@
  * Dameosai - Admin Cart Analytics & Abandoned Carts Manager
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 $tab = $_GET['tab'] ?? 'carts';
@@ -379,6 +380,13 @@ try {
 } catch (PDOException $e) {
     // Fail silently
 }
+$active_list = $tab === 'orders' ? $orders : $carts;
+$active_pagination = $tab === 'bank' ? null : admin_paginate_items($active_list, 'page');
+if ($tab === 'orders') {
+    $orders = $active_pagination['items'];
+} elseif ($tab === 'carts') {
+    $carts = $active_pagination['items'];
+}
 
 $page_title = "Admin Cart Details";
 include '../assets/php/admin_header.php';
@@ -388,7 +396,8 @@ include '../assets/php/admin_sidebar.php';
 <div class="space-y-6">
     <div class="flex justify-between items-center">
         <div>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Cart & Orders Administration</h1>
+            <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Commerce</span>
+            <h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Cart & Orders Administration</h1>
             <p class="text-xs text-slate-500 mt-1">Review active shopping carts, validate payments screenshot proofs, manage orders, and edit bank details.</p>
         </div>
     </div>
@@ -403,8 +412,8 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- Navigation Tabs (like Internship / Promotion page) -->
     <div class="flex border-b border-slate-200">
-        <a href="cart?tab=carts" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'carts' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Shopping Carts (<?php echo count($carts); ?>)</a>
-        <a href="cart?tab=orders" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'orders' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Placed Orders (<?php echo count($orders); ?>)</a>
+        <a href="cart?tab=carts" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'carts' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Shopping Carts (<?php echo $tab === 'carts' ? $active_pagination['total'] : count($carts); ?>)</a>
+        <a href="cart?tab=orders" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'orders' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Placed Orders (<?php echo $tab === 'orders' ? $active_pagination['total'] : count($orders); ?>)</a>
         <a href="cart?tab=bank" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'bank' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Company Bank Details</a>
     </div>
 
@@ -468,6 +477,7 @@ include '../assets/php/admin_sidebar.php';
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($active_pagination); ?>
     <?php endif; ?>
 
     <!-- TAB 2: ACTIVE PLACED ORDERS -->
@@ -533,6 +543,7 @@ include '../assets/php/admin_sidebar.php';
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($active_pagination); ?>
     <?php endif; ?>
 
     <!-- TAB 3: COMPANY BANK DETAILS -->

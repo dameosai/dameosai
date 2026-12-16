@@ -3,6 +3,7 @@
  * Dameosai - Admin Promotions & Subscriber Manager
  */
 require_once '../db/config.php';
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 
 $page_title = "Promotions & Subscribers";
 include '../assets/php/admin_header.php';
@@ -115,6 +116,13 @@ try {
 } catch (PDOException $e) {
     // Fail silently
 }
+$active_list = $tab === 'coupons' ? $coupons : $subscribers;
+$active_pagination = admin_paginate_items($active_list, 'page');
+if ($tab === 'coupons') {
+    $coupons = $active_pagination['items'];
+} else {
+    $subscribers = $active_pagination['items'];
+}
 
 // Generate comma-separated emails list for copy/paste
 $emails_array = array_map(function($sub) {
@@ -126,7 +134,8 @@ $emails_list_str = implode(', ', $emails_array);
 <div class="space-y-6">
     <div class="flex justify-between items-center">
         <div>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Promotions & Campaigns</h1>
+            <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Campaigns</span>
+            <h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Promotions & Campaigns</h1>
             <p class="text-xs text-slate-500 mt-1">Manage newsletter subscribers, promo codes, and campaign metrics.</p>
         </div>
         
@@ -153,8 +162,8 @@ $emails_list_str = implode(', ', $emails_array);
 
     <!-- Navigation Tabs -->
     <div class="flex border-b border-slate-200">
-        <a href="promotion?tab=subscribers" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'subscribers' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Newsletter Subscribers (<?php echo count($subscribers); ?>)</a>
-        <a href="promotion?tab=coupons" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'coupons' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Promo Codes & Coupons</a>
+        <a href="promotion?tab=subscribers" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'subscribers' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Newsletter Subscribers (<?php echo $tab === 'subscribers' ? $active_pagination['total'] : count($subscribers); ?>)</a>
+        <a href="promotion?tab=coupons" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'coupons' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Promo Codes & Coupons (<?php echo $tab === 'coupons' ? $active_pagination['total'] : count($coupons); ?>)</a>
     </div>
 
     <!-- TAB 1: SUBSCRIBERS LIST -->
@@ -207,6 +216,7 @@ $emails_list_str = implode(', ', $emails_array);
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($active_pagination); ?>
     <?php endif; ?>
 
     <!-- TAB 2: PROMO CODES -->
@@ -283,6 +293,7 @@ $emails_list_str = implode(', ', $emails_array);
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($active_pagination); ?>
     <?php endif; ?>
 </div>
 

@@ -3,6 +3,7 @@
  * Dameosai - Admin Portal Google Analytics Configuration
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 $error_message = '';
@@ -45,6 +46,7 @@ include '../assets/php/admin_sidebar.php';
     
     <div class="flex justify-between items-center border-b border-slate-150 pb-4">
         <div>
+            <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Tracking</span>
             <h1 class="font-heading font-extrabold text-2xl text-slate-900">Google Analytics Integration</h1>
             <p class="text-xs text-slate-550 mt-1">Configure and manage Google Analytics site tags tracking across your client portals.</p>
         </div>

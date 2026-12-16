@@ -3,6 +3,7 @@
  * Dameosai - Admin Learning Portal & Applications Manager
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 $error_message = '';
@@ -299,11 +300,20 @@ try {
 } catch (PDOException $e) {
     // Fail silently or assign empty array
 }
+$active_list = $tab === 'applications' ? $applications : ($tab === 'details' ? $submitted_details : $programs);
+$active_pagination = admin_paginate_items($active_list, 'page');
+if ($tab === 'applications') {
+    $applications = $active_pagination['items'];
+} elseif ($tab === 'details') {
+    $submitted_details = $active_pagination['items'];
+} else {
+    $programs = $active_pagination['items'];
+}
 ?>
 
 <div class="space-y-6">
     <div class="flex justify-between items-center">
-        <h1 class="font-heading font-extrabold text-2xl text-slate-900">Learning Portal Admin</h1>
+        <div><span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Learning inbox</span><h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Learning Portal Admin</h1></div>
         <?php if ($tab === 'programs'): ?>
             <button type="button" onclick="openAddProgramModal()" class="btn-primary flex items-center gap-2 text-xs font-semibold py-2.5 rounded-xl cursor-pointer">
                 <span class="iconify" data-icon="solar:plus-bold"></span> Add Program
@@ -415,6 +425,7 @@ try {
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($active_pagination); ?>
 
     <!-- TAB 2: SUBMITTED STUDENT DETAILS & LMS -->
     <?php elseif ($tab === 'details'): ?>
@@ -497,6 +508,7 @@ try {
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($active_pagination); ?>
 
     <!-- TAB 3: MANAGE PROGRAMS -->
     <?php else: ?>
@@ -562,6 +574,7 @@ try {
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($active_pagination); ?>
     <?php endif; ?>
 </div>
 

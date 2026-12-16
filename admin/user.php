@@ -2,6 +2,7 @@
 /**
  * Dameosai - Admin Users Manager
  */
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 $page_title = "Manage Users";
 include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
@@ -90,6 +91,8 @@ try {
 } catch (PDOException $e) {
     $users = [];
 }
+$users_pagination = admin_paginate_items($users, 'users_page');
+$users = $users_pagination['items'];
 ?>
 
 <main class="flex-grow ml-0 transition-all duration-300 min-h-screen text-slate-800">
@@ -98,7 +101,8 @@ try {
         <!-- Header -->
         <div class="flex justify-between items-center">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Users Manager</h1>
+                <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Accounts</span>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Users Manager</h1>
                 <p class="text-xs text-slate-500 mt-1">Manage user account details, credentials, and privilege permissions.</p>
             </div>
         </div>
@@ -177,6 +181,7 @@ try {
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($users_pagination); ?>
     </div>
 </main>
 

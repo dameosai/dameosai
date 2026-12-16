@@ -3,6 +3,7 @@
  * Dameosai - Admin Support Tickets Manager
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 // Run auto-close ticket cleanup: auto-close replied tickets older than 24 hours
@@ -150,6 +151,8 @@ try {
 } catch (PDOException $e) {
     $tickets = [];
 }
+$tickets_pagination = admin_paginate_items($tickets, 'tickets_page');
+$tickets = $tickets_pagination['items'];
 
 $page_title = "Support Tickets Inbox";
 include '../assets/php/admin_header.php';
@@ -162,7 +165,8 @@ include '../assets/php/admin_sidebar.php';
         <!-- Header -->
         <div class="flex justify-between items-center">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Support Tickets Tracker</h1>
+                <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Support inbox</span>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Support Tickets Tracker</h1>
                 <p class="text-xs text-slate-500 mt-1">Review diagnostic logs filed by users, post replies, and manually override status indicators.</p>
             </div>
         </div>
@@ -252,6 +256,7 @@ include '../assets/php/admin_sidebar.php';
                 </table>
             </div>
         </div>
+        <?php admin_render_pagination($tickets_pagination); ?>
 
     </div>
 </main>
