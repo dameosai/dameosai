@@ -63,134 +63,113 @@ $contact_address = $settings['contact_address'] ?? 'Small Industrial Estate DHA,
 $map_embed_link = $settings['map_embed_link'] ?? '';
 ?>
 
-<!-- Title Banner (Parchment Tile) -->
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333]">
-    <div class="max-w-4xl mx-auto px-4 space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Get in Touch</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] dark:text-white tracking-apple-tight leading-tight mt-6">
-            Contact Dameosai
-        </h1>
-    </div>
-</section>
+<!-- Contact Split Section (Reference Layout + Dameosai Logo Colors) -->
+<section class="py-16 lg:py-20 bg-white dark:bg-[#09090b] font-text">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
 
-<!-- Content split Section -->
-<section class="py-20 bg-white dark:bg-[#1d1d1f] font-text">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-            
-            <!-- Left Column: Contact details & Map -->
-            <div class="space-y-10">
-                <div class="space-y-6">
-                    <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Headquarters</span>
-                    <h2 class="font-display font-semibold text-3xl text-[#1d1d1f] dark:text-white tracking-apple-tight">Connect With Our Team</h2>
-                    <p class="text-[#7a7a7a] text-sm sm:text-base font-normal leading-relaxed">
-                        Have custom software specifications or queries about digital template licenses? Reach out directly and one of our representative will connect with you.
-                    </p>
-                </div>
-                
-                <!-- Detail cards list -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <!-- Email Card -->
-                    <div class="bg-white dark:bg-[#2a2a2c]/40 border border-[#e0e0e0] dark:border-[#333333] p-6 rounded-[18px] flex items-start gap-4 shadow-sm">
-                        <span class="w-10 h-10 rounded-full bg-[#fafafc] border border-[#e0e0e0] dark:bg-[#2a2a2c] dark:border-none text-[#0066cc] flex items-center justify-center text-xl shrink-0"><span class="iconify" data-icon="solar:letter-bold"></span></span>
-                        <div class="min-w-0">
-                            <h4 class="font-semibold text-sm text-[#1d1d1f] dark:text-white">Email Address</h4>
-                            <a href="mailto:<?php echo h($contact_email); ?>" class="text-xs text-[#0066cc] dark:text-[#2997ff] hover:underline block mt-1 break-all"><?php echo h($contact_email); ?></a>
-                        </div>
-                    </div>
-
-                    <!-- Phone Card -->
-                    <div class="bg-white dark:bg-[#2a2a2c]/40 border border-[#e0e0e0] dark:border-[#333333] p-6 rounded-[18px] flex items-start gap-4 shadow-sm">
-                        <span class="w-10 h-10 rounded-full bg-[#fafafc] border border-[#e0e0e0] dark:bg-[#2a2a2c] dark:border-none text-[#0066cc] flex items-center justify-center text-xl shrink-0"><span class="iconify" data-icon="solar:phone-bold"></span></span>
-                        <div class="min-w-0">
-                            <h4 class="font-semibold text-sm text-[#1d1d1f] dark:text-white">Phone Support</h4>
-                            <span class="text-xs text-[#7a7a7a] block mt-1"><?php echo h($contact_phone); ?></span>
-                        </div>
-                    </div>
-
-                    <!-- Address Card -->
-                    <div class="col-span-full bg-white dark:bg-[#2a2a2c]/40 border border-[#e0e0e0] dark:border-[#333333] p-6 rounded-[18px] flex items-start gap-4 shadow-sm">
-                        <span class="w-10 h-10 rounded-full bg-[#fafafc] border border-[#e0e0e0] dark:bg-[#2a2a2c] dark:border-none text-[#0066cc] flex items-center justify-center text-xl shrink-0"><span class="iconify" data-icon="solar:map-point-bold"></span></span>
-                        <div class="min-w-0">
-                            <h4 class="font-semibold text-sm text-[#1d1d1f] dark:text-white">Office Address</h4>
-                            <p class="text-xs text-[#7a7a7a] mt-1 leading-relaxed"><?php echo h($contact_address); ?></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Google Map Link -->
-                <?php if (!empty($map_embed_link)): ?>
-                    <div class="relative rounded-[18px] overflow-hidden shadow-sm aspect-video border border-[#e0e0e0] dark:border-[#333333]">
-                        <iframe src="<?php echo h($map_embed_link); ?>" class="w-full h-full border-0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                    </div>
-                <?php else: ?>
-                    <!-- Google Map Placeholder -->
-                    <div class="relative rounded-[18px] overflow-hidden shadow-sm aspect-video border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] flex items-center justify-center text-center text-[#7a7a7a]">
-                        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('assets/images/map_placeholder.png'); opacity: 0.15;"></div>
-                        <div class="relative z-10 space-y-2">
-                            <span class="iconify text-4xl text-[#0066cc] mx-auto" data-icon="solar:map-point-bold"></span>
-                            <h4 class="font-semibold text-sm text-[#1d1d1f] dark:text-[#f5f5f7]">Google Map Placeholder</h4>
-                            <p class="text-xs max-w-xs mx-auto leading-relaxed">Map representation of Islamabad Software House office is loaded here in production.</p>
-                        </div>
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <!-- Right Column: Contact form -->
-            <div class="bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] p-8 sm:p-10 rounded-[18px] shadow-sm space-y-6">
-                <div class="text-left">
-                    <h3 class="font-display font-semibold text-xl text-[#1d1d1f] dark:text-white tracking-apple-tight">Send a Message</h3>
-                    <p class="text-[#7a7a7a] text-xs font-normal mt-1">Please drop us your requests. We typically respond within 24 business hours.</p>
+            <!-- Left Column: Get in touch Form -->
+            <div class="lg:col-span-7 flex flex-col justify-center" data-aos="fade-up">
+                <div class="mb-8">
+                    <h1 class="font-display font-bold text-3xl sm:text-4xl text-[#0a0a0a] dark:text-white tracking-tight">Get in touch</h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">Have a question or need help? We're here for you.</p>
                 </div>
 
                 <!-- Alert Feedback messages -->
                 <?php if (!empty($error_message)): ?>
-                    <div class="alert alert-error text-xs"><?php echo h($error_message); ?></div>
+                    <div class="alert alert-error text-xs mb-4"><?php echo h($error_message); ?></div>
                 <?php endif; ?>
                 <?php if (!empty($success_message)): ?>
-                    <div class="alert alert-success text-xs"><?php echo h($success_message); ?></div>
+                    <div class="alert alert-success text-xs mb-4"><?php echo h($success_message); ?></div>
                 <?php endif; ?>
 
-                <form id="contact-form" method="POST" action="" class="space-y-4">
+                <form id="contact-form" method="POST" action="" class="space-y-5">
                     <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                    
-                    <!-- Name -->
-                    <div class="space-y-1">
-                        <label for="contact-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name</label>
-                        <input type="text" id="contact-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                    <input type="hidden" name="subject" value="General Inquiry">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="contact-name" class="block text-xs font-semibold text-[#0a0a0a] dark:text-slate-200 mb-1.5">Your Name <span class="text-red-500">*</span></label>
+                            <input type="text" id="contact-name" name="name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm outline-none text-[#0a0a0a] dark:text-white focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                        </div>
+                        <div>
+                            <label for="contact-email" class="block text-xs font-semibold text-[#0a0a0a] dark:text-slate-200 mb-1.5">Email <span class="text-red-500">*</span></label>
+                            <input type="email" id="contact-email" name="email" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm outline-none text-[#0a0a0a] dark:text-white focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                        </div>
                     </div>
 
-                    <!-- Email -->
-                    <div class="space-y-1">
-                        <label for="contact-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                        <input type="email" id="contact-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
-                    </div>
-
-                    <!-- Subject -->
-                    <div class="space-y-1">
-                        <label for="contact-subject" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Subject Title</label>
-                        <input type="text" id="contact-subject" name="subject" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter subject" required value="<?php echo isset($_POST['subject']) ? h($_POST['subject']) : ''; ?>">
-                    </div>
-
-                    <!-- Message -->
-                    <div class="space-y-1">
-                        <label for="contact-body" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Message Body</label>
-                        <textarea id="contact-body" name="message" rows="5" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Type details here..." required><?php echo isset($_POST['message']) ? h($_POST['message']) : ''; ?></textarea>
+                    <div>
+                        <label for="contact-body" class="block text-xs font-semibold text-[#0a0a0a] dark:text-slate-200 mb-1.5">Your Message <span class="text-red-500">*</span></label>
+                        <textarea id="contact-body" name="message" rows="6" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm outline-none text-[#0a0a0a] dark:text-white focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Enter Here" required><?php echo isset($_POST['message']) ? h($_POST['message']) : ''; ?></textarea>
                     </div>
 
                     <?php if (is_recaptcha_enabled('contact')): ?>
-                    <!-- Google reCAPTCHA widget -->
-                    <div class="py-2 flex justify-center">
+                    <div class="py-1 flex justify-start">
                         <div class="g-recaptcha" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
                     </div>
                     <?php endif; ?>
 
-                    <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold w-full py-3.5 rounded-full transition-all active-scale mt-2 text-sm cursor-pointer shadow-sm">Send Message</button>
+                    <button type="submit" class="inline-flex items-center justify-center bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-7 py-3 rounded-full transition-all active-scale text-sm cursor-pointer shadow-md shadow-[#0066ff]/20">
+                        Submit Message
+                    </button>
                 </form>
+            </div>
+
+            <!-- Right Column: Dark Info Card (Dameosai Black + Electric Blue Accent) -->
+            <div class="lg:col-span-5" data-aos="fade-left" data-aos-delay="100">
+                <div class="h-full bg-[#0a0f1c] text-white rounded-3xl p-8 sm:p-10 flex flex-col justify-between space-y-8 border border-[#0066ff]/20 shadow-xl">
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="font-display font-semibold text-xl text-white mb-2">Address</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed"><?php echo h($contact_address); ?></p>
+                        </div>
+
+                        <div>
+                            <h3 class="font-display font-semibold text-xl text-white mb-2">Contact</h3>
+                            <p class="text-slate-300 text-sm">Phone : <a href="tel:<?php echo h($contact_phone); ?>" class="hover:text-[#0066ff] transition-colors"><?php echo h($contact_phone); ?></a></p>
+                            <p class="text-slate-300 text-sm mt-1">Email : <a href="mailto:<?php echo h($contact_email); ?>" class="hover:text-[#0066ff] transition-colors"><?php echo h($contact_email); ?></a></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-display font-semibold text-xl text-white mb-3">Follow</h3>
+                        <div class="flex items-center gap-3">
+                            <a href="https://x.com/dameosai" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="X">
+                                <span class="iconify text-base" data-icon="ri:twitter-x-fill"></span>
+                            </a>
+                            <a href="https://instagram.com/dameosai" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="Instagram">
+                                <span class="iconify text-base" data-icon="ri:instagram-line"></span>
+                            </a>
+                            <a href="https://linkedin.com/company/dameosai" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="LinkedIn">
+                                <span class="iconify text-base" data-icon="ri:linkedin-fill"></span>
+                            </a>
+                            <a href="https://facebook.com/dameosai" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white text-[#0a0a0a] hover:bg-[#0066ff] hover:text-white flex items-center justify-center transition-colors" aria-label="Facebook">
+                                <span class="iconify text-base" data-icon="ri:facebook-fill"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
 
         </div>
     </div>
+</section>
+
+<!-- Full-Width Map Section -->
+<section class="w-full h-[380px] bg-slate-100 dark:bg-zinc-900 border-t border-slate-200/70 dark:border-zinc-800 relative overflow-hidden" data-aos="fade-up">
+    <?php if (!empty($map_embed_link)): ?>
+        <iframe src="<?php echo h($map_embed_link); ?>" class="w-full h-full border-0 grayscale-[20%]" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <?php else: ?>
+        <div class="w-full h-full flex items-center justify-center text-center px-4 relative">
+            <div class="absolute inset-0 bg-cover bg-center opacity-25" style="background-image: url('assets/images/map_placeholder.png');"></div>
+            <div class="relative z-10 flex flex-col items-center gap-2">
+                <span class="w-12 h-12 rounded-full bg-[#0066ff]/15 text-[#0066ff] flex items-center justify-center">
+                    <span class="w-4 h-4 rounded-full bg-[#0066ff] ring-4 ring-[#0066ff]/30"></span>
+                </span>
+                <p class="font-display font-semibold text-sm text-[#0a0a0a] dark:text-white"><?php echo h($contact_address); ?></p>
+            </div>
+        </div>
+    <?php endif; ?>
 </section>
 
 <?php include 'assets/php/footer.php'; ?>
