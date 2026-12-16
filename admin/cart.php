@@ -700,6 +700,12 @@ const modalUserCompany = document.getElementById('modal-user-company');
 const modalItemsList = document.getElementById('modal-items-list');
 const modalSubtotalVal = document.getElementById('modal-subtotal-val');
 
+function escapeCartValue(value) {
+    return String(value ?? "").replace(/[&<>\"'`]/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;", "`": "&#96;"
+    }[character]));
+}
+
 function openCartDetailsModal(cartSummary) {
     if (cartModal) {
         modalUserName.textContent = cartSummary.username;
@@ -720,10 +726,10 @@ function openCartDetailsModal(cartSummary) {
                         const itemHtml = `
                             <div class="flex items-center gap-3.5 bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs">
                                 <div class="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
-                                    ${item.image ? `<img src="../${item.image}" class="w-full h-full object-cover">` : `<span class="iconify text-lg text-[#0066ff]" data-icon="solar:box-bold"></span>`}
+                                    ${item.image ? `<img src="../${escapeCartValue(item.image)}" alt="" class="w-full h-full object-cover">` : `<span class="iconify text-lg text-[#0066ff]" data-icon="solar:box-bold"></span>`}
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <h4 class="font-semibold text-slate-900 truncate">${item.title}</h4>
+                                    <h4 class="font-semibold text-slate-900 truncate">${escapeCartValue(item.title)}</h4>
                                     <p class="text-slate-400 mt-0.5">Price: Rs. ${parseFloat(item.price).toLocaleString()} &times; ${item.quantity}</p>
                                 </div>
                                 <div class="font-mono font-bold text-slate-800">
@@ -771,8 +777,8 @@ function openOrderModal(order) {
         ordModalEmail.textContent = order.user_email;
         ordModalTotal.textContent = 'Rs. ' + parseFloat(order.grand_total).toLocaleString();
         
-        ordModalShipping.innerHTML = order.shipping_address;
-        ordModalBilling.innerHTML = order.billing_address;
+        ordModalShipping.textContent = order.shipping_address || '';
+        ordModalBilling.textContent = order.billing_address || '';
         
         if (order.screenshot_path) {
             document.getElementById('ord-modal-screenshot-box').classList.remove('hidden');
@@ -810,10 +816,10 @@ function openOrderModal(order) {
                         const itemHtml = `
                             <div class="flex items-center gap-3 bg-slate-50 border border-slate-200/50 p-3 rounded-xl text-xs">
                                 <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
-                                    ${item.image ? `<img src="../${item.image}" class="w-full h-full object-cover">` : `<span class="iconify text-base text-[#0066ff]" data-icon="solar:box-bold"></span>`}
+                                    ${item.image ? `<img src="../${escapeCartValue(item.image)}" alt="" class="w-full h-full object-cover">` : `<span class="iconify text-base text-[#0066ff]" data-icon="solar:box-bold"></span>`}
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <h4 class="font-semibold text-slate-800 truncate">${item.title}</h4>
+                                    <h4 class="font-semibold text-slate-800 truncate">${escapeCartValue(item.title)}</h4>
                                     <p class="text-slate-400 mt-0.5">${item.category === 'web-templates' ? 'Web Template (Direct Download)' : 'License Activation Required'}</p>
                                 </div>
                                 <div class="font-semibold text-slate-700">

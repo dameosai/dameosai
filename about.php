@@ -27,6 +27,7 @@ try {
     // Fail silently
 }
 ?>
+<main id="main-content" class="site-page-content">
 
 <!-- Title Banner (Parchment Tile) -->
 <section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0] font-text">
@@ -267,4 +268,5 @@ try {
   window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
+</main>
 <?php include 'assets/php/footer.php'; ?>

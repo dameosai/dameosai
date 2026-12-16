@@ -7,6 +7,7 @@ require_once 'db/config.php';
 $page_title = "Contact Us";
 include 'assets/php/header.php';
 ?>
+<main id="main-content" class="site-page-content">
 <?php if (is_recaptcha_enabled('contact')): ?>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <?php endif; ?>
@@ -142,4 +143,5 @@ try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_o
   window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
+</main>
 <?php include 'assets/php/footer.php'; ?>

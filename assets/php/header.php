@@ -90,6 +90,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="<?php echo h($seo_description); ?>" />
     <meta name="keywords" content="<?php echo h($seo_keywords); ?>" />
     <meta name="robots" content="<?php echo h($seo_robots); ?>" />
@@ -129,7 +130,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
       (function() {
         document.documentElement.setAttribute("data-theme", "light");
         document.documentElement.classList.remove("dark");
-        localStorage.setItem("dameosai_theme", "light");
+        try { localStorage.setItem("dameosai_theme", "light"); } catch (error) { /* Storage may be disabled. */ }
       })();
     </script>
     
@@ -142,8 +143,8 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
 
     <!-- Global Variables for Javascript -->
     <script>
-        window.baseUrl = "<?php echo $base_url; ?>";
-        window.siteUrl = "<?php echo $_ENV['SITE_URL'] ?? 'https://dameosai.com/'; ?>";
+        window.baseUrl = <?php echo json_encode($base_url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        window.siteUrl = <?php echo json_encode($_ENV['SITE_URL'] ?? 'https://dameosai.com/', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         window.isLoggedIn = <?php echo $current_user ? 'true' : 'false'; ?>;
     </script>
 
@@ -155,107 +156,33 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       
-      // Load saved consent settings or establish defaults
-      var savedConsent = localStorage.getItem('dameosai_consent_mode');
-      if (savedConsent) {
-        try {
-          var consentObj = JSON.parse(savedConsent);
-          gtag('consent', 'default', consentObj);
-        } catch (e) {
-          // If parsing fails, fall back to defaults
-          localStorage.removeItem('dameosai_consent_mode');
-        }
-      }
-      
-      // If no saved consent exists, define region-scoped defaults
-      if (!localStorage.getItem('dameosai_consent_mode')) {
-        // Set default consent state for all users
-        gtag('consent', 'default', {
-          'ad_storage': 'granted',
-          'analytics_storage': 'granted',
-          'ad_user_data': 'granted',
-          'ad_personalization': 'granted',
-          'functionality_storage': 'granted',
-          'personalization_storage': 'granted',
-          'security_storage': 'granted'
-        });
-
-        // Override default consent state for EEA regions + UK + Switzerland
-        gtag('consent', 'default', {
-          'ad_storage': 'denied',
-          'analytics_storage': 'denied',
-          'ad_user_data': 'denied',
-          'ad_personalization': 'denied',
-          'region': ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB', 'CH', 'NO', 'IS', 'LI']
-        });
-      }
+      // Optional measurement and marketing remain disabled until the visitor opts in.
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'analytics_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'functionality_storage': 'granted',
+        'personalization_storage': 'denied',
+        'security_storage': 'granted'
+      });
     </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo h($google_analytics_id); ?>"></script>
     <script>
       gtag('js', new Date());
-      gtag('config', '<?php echo h($google_analytics_id); ?>');
     </script>
     <?php endif; ?>
     <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
 </head>
-<body class="bg-white text-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
-
-    <!-- Skeleton Loading Overlay -->
-    <div id="preloader" class="fixed inset-0 z-[9999] bg-white transition-opacity duration-300 overflow-hidden">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-10 animate-pulse">
-        <!-- Skeleton Header -->
-        <div class="flex items-center justify-between h-12">
-          <div class="h-7 w-28 bg-slate-200 rounded-lg"></div>
-          <div class="hidden md:flex items-center gap-6 bg-slate-100 px-6 py-2.5 rounded-full">
-            <div class="h-3 w-12 bg-slate-200 rounded-full"></div>
-            <div class="h-3 w-14 bg-slate-200 rounded-full"></div>
-            <div class="h-3 w-14 bg-slate-200 rounded-full"></div>
-            <div class="h-3 w-12 bg-slate-200 rounded-full"></div>
-          </div>
-          <div class="h-9 w-28 bg-blue-100 rounded-full"></div>
-        </div>
-        <!-- Skeleton Hero -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-6">
-          <div class="lg:col-span-6 space-y-5">
-            <div class="h-6 w-44 bg-blue-50 rounded-full"></div>
-            <div class="h-12 w-full bg-slate-200 rounded-2xl"></div>
-            <div class="h-12 w-4/5 bg-slate-200 rounded-2xl"></div>
-            <div class="h-4 w-3/4 bg-slate-100 rounded-full"></div>
-            <div class="h-12 w-72 bg-slate-200 rounded-full mt-4"></div>
-          </div>
-          <div class="lg:col-span-6">
-            <div class="h-80 w-full bg-blue-50/80 rounded-3xl"></div>
-          </div>
-        </div>
-        <!-- Skeleton Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-          <div class="h-44 bg-slate-100 rounded-3xl"></div>
-          <div class="h-44 bg-slate-100 rounded-3xl"></div>
-          <div class="h-44 bg-slate-100 rounded-3xl"></div>
-        </div>
-      </div>
-    </div>
-    <script>
-      window.addEventListener('load', function() {
-        const loader = document.getElementById('preloader');
-        if (loader) {
-          loader.style.opacity = '0';
-          setTimeout(() => {
-            loader.style.display = 'none';
-            if (typeof AOS !== 'undefined') {
-              AOS.refreshHard();
-            }
-          }, 300);
-        }
-      });
-    </script>
+<body class="bg-white text-[#0a0a0a] font-sans min-h-screen flex flex-col">
+    <a class="site-skip-link" href="#main-content">Skip to content</a>
 
     <!-- Global Nav (Clean Light-First SaaS Header) -->
-    <div class="sticky top-0 z-50 text-slate-700 h-16 flex items-center">
-        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    <header class="sticky top-3 z-50 text-slate-700 flex items-center px-4 sm:px-6 lg:px-8">
+        <div class="site-header-shell max-w-7xl mx-auto w-full px-5 sm:px-7 lg:px-8 flex items-center justify-between">
             <!-- Left: Brand Logo -->
-            <a href="<?php echo $base_url; ?>" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] tracking-tight active-scale">
+            <a href="<?php echo $base_url; ?>" aria-label="<?php echo h($site_name); ?> home" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] tracking-tight active-scale">
                 <?php if (!empty($logo_path)): ?>
                     <img src="<?php echo $base_url . h($logo_path); ?>" alt="<?php echo h($site_name); ?>" class="h-8 w-auto object-contain">
                 <?php else: ?>
@@ -265,7 +192,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
             </a>
 
             <!-- Center: Pill Nav (Desktop) -->
-            <nav class="hidden md:flex items-center space-x-6 text-[13px] font-medium text-slate-600 bg-white border border-slate-200/80 rounded-full px-6 py-2 shadow-sm">
+            <nav class="desktop-site-nav hidden md:flex items-center space-x-6 text-[13px] font-medium text-slate-600 bg-white border border-slate-200/80 rounded-full px-6 py-2 shadow-sm" aria-label="Main navigation">
                 <?php foreach ($header_menus as $menu): ?>
                     <?php 
                     $target_url = $base_url . $menu['url'];
@@ -273,7 +200,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                         $target_url = $menu['url'];
                     }
                     ?>
-                    <a href="<?php echo h($target_url); ?>" class="hover:text-[#0066ff] transition-colors <?php echo $current_page === $menu['url'] ? 'text-[#0066ff] font-semibold' : ''; ?>"><?php echo h($menu['label']); ?></a>
+                    <a href="<?php echo h($target_url); ?>" <?php echo $current_page === $menu['url'] ? 'aria-current="page"' : ''; ?> class="hover:text-[#0066ff] transition-colors <?php echo $current_page === $menu['url'] ? 'text-[#0066ff] font-semibold' : ''; ?>"><?php echo h($menu['label']); ?></a>
                 <?php endforeach; ?>
             </nav>
 
@@ -294,12 +221,12 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                 <!-- User Account Dropdown -->
                 <div class="account-dropdown-wrapper relative inline-block">
                     <?php if ($current_user): ?>
-                        <button class="account-avatar-btn flex items-center justify-center rounded-full hover:ring-1 hover:ring-[#0066cc] transition-all focus:outline-none" id="account-dropdown-btn">
+                        <button type="button" aria-label="Account menu" aria-expanded="false" aria-controls="account-dropdown-menu" class="account-avatar-btn flex items-center justify-center rounded-full hover:ring-1 hover:ring-[#0066cc] transition-all" id="account-dropdown-btn">
                             <?php if (!empty($current_user['profile_image'])): ?>
                                 <img src="<?php echo $base_url . h($current_user['profile_image']); ?>" class="w-6 h-6 rounded-full object-cover" alt="Profile">
                             <?php else: ?>
                                 <span class="iconify text-xl text-[#0066ff]" data-icon="solar:user-circle-bold"></span>
-                            <?php endif; ?>
+            <?php endif; ?>
                         </button>
                         <!-- Logged-in Menu -->
                         <div class="absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1 hidden" id="account-dropdown-menu">
@@ -331,7 +258,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                             </div>
                         </div>
                     <?php else: ?>
-                        <button class="account-avatar-btn hover:text-[#0066ff] transition-colors active-scale cursor-pointer" id="account-dropdown-btn">
+                        <button type="button" aria-label="Account menu" aria-expanded="false" aria-controls="account-dropdown-menu" class="account-avatar-btn hover:text-[#0066ff] transition-colors active-scale cursor-pointer" id="account-dropdown-btn">
                             <span class="iconify text-lg" data-icon="solar:user-bold"></span>
                         </button>
                         <!-- Guest Menu -->
@@ -350,15 +277,14 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                 </div>
 
                 <!-- Hamburger menu (Mobile) -->
-                <button class="md:hidden hover:text-[#0066ff] transition-colors mobile-menu-btn active-scale cursor-pointer" aria-label="Mobile Navigation Menu">
+                <button class="md:hidden hover:text-[#0066ff] transition-colors mobile-menu-btn active-scale cursor-pointer" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-mobile-nav" type="button">
                     <span class="iconify text-xl" data-icon="solar:hamburger-menu-linear"></span>
                 </button>
             </div>
         </div>
     </div>
-
     <!-- Mobile Navigation Menu Dropdown -->
-    <div class="md:hidden nav-menu hidden border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 py-3 space-y-2 z-30 sticky top-16">
+    <nav id="site-mobile-nav" aria-label="Mobile navigation" class="md:hidden nav-menu hidden border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 py-3 space-y-2 z-30 absolute inset-x-0 top-full rounded-2xl shadow-lg">
         <?php foreach ($header_menus as $menu): ?>
             <?php 
             $target_url = $base_url . $menu['url'];
@@ -366,9 +292,9 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                 $target_url = $menu['url'];
             }
             ?>
-            <a href="<?php echo h($target_url); ?>" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-white text-slate-700"><?php echo h($menu['label']); ?></a>
+            <a href="<?php echo h($target_url); ?>" <?php echo $current_page === $menu['url'] ? 'aria-current="page"' : ''; ?> class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-white text-slate-700"><?php echo h($menu['label']); ?></a>
         <?php endforeach; ?>
-    </div>
+    </nav>
     </header>
 
     <!-- Side Drawers Overlay backdrop -->

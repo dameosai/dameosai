@@ -207,6 +207,7 @@ if (isset($pdo)) {
     }
 }
 ?>
+<div id="main-content" class="site-page-content">
 
 <!-- Catalog Title Banner (Parchment Tile) -->
 <section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
@@ -449,4 +450,5 @@ if (isset($pdo)) {
   window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
+</div>
 <?php include 'assets/php/footer.php'; ?>

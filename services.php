@@ -47,6 +47,7 @@ try {
 $page_title = "Custom Software Services";
 include 'assets/php/header.php';
 ?>
+<main id="main-content" class="site-page-content">
 <?php if (is_recaptcha_enabled('services')): ?>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <?php endif; ?>
@@ -198,4 +199,5 @@ document.getElementById("quote-modal").addEventListener("click", function(e) {
   window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
 </script>
 
+</main>
 <?php include 'assets/php/footer.php'; ?>

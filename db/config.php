@@ -529,7 +529,7 @@ function verify_recaptcha($action = null) {
     $result = false;
     $http_status = 200;
     
-    // 1. Try cURL with fast timeout and disabled SSL verify (bypasses cert handshake issues on shared hosting)
+    // Verify Google's certificate so untrusted endpoints cannot receive the reCAPTCHA secret.
     if (function_exists('curl_init')) {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -538,8 +538,8 @@ function verify_recaptcha($action = null) {
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 3); // 3 seconds max timeout
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         $result = curl_exec($ch);
         $http_status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
@@ -555,8 +555,8 @@ function verify_recaptcha($action = null) {
                 'timeout' => 3
             ],
             'ssl' => [
-                'verify_peer' => false,
-                'verify_peer_name' => false
+                'verify_peer' => true,
+                'verify_peer_name' => true
             ]
         ];
         $context = stream_context_create($options);

@@ -12,7 +12,7 @@ if (!isset($base_url)) {
 }
 ?>
 <!-- Footer Section -->
-<footer class="mt-auto bg-[#f5f5f7] text-[#333333] border-t border-[#e0e0e0] py-16 relative z-10 font-text">
+<footer class="mt-auto site-footer bg-[#f8fafc] text-[#0a0a0a] border-t border-[#e2e8f0] py-16 relative z-10 font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8">
             <!-- Branding -->
@@ -23,7 +23,7 @@ if (!isset($base_url)) {
                     <?php echo h($global_settings['site_footer_description']); ?>
                 </p>
                 <?php endif; ?>
-                <?php
+        <?php
                 $socials = [];
                 if (isset($pdo)) {
                     try {
@@ -33,9 +33,9 @@ if (!isset($base_url)) {
                     }
                 }
                 ?>
-                <div class="flex flex-wrap gap-4 text-zinc-400">
+                <div class="flex flex-wrap gap-4 text-slate-500">
                     <?php foreach ($socials as $social): ?>
-                        <a href="<?php echo h($social['url']); ?>" target="_blank" class="hover:text-[#0066cc] transition-colors text-lg active-scale" title="<?php echo h($social['name']); ?>">
+                        <a href="<?php echo h($social['url']); ?>" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors text-lg active-scale" title="<?php echo h($social['name']); ?>">
                             <span class="iconify" data-icon="<?php echo h($social['icon']); ?>"></span>
                         </a>
                     <?php endforeach; ?>
@@ -43,8 +43,8 @@ if (!isset($base_url)) {
             </div>
             <!-- Categories -->
             <div>
-                <h4 class="text-[#1d1d1f] font-semibold text-[14px] uppercase tracking-wider mb-4">Our Services</h4>
-                <ul class="space-y-0.5 text-[17px] leading-[2.41] text-[#333333]">
+                <h4 class="text-[#0a0a0a] font-semibold text-sm uppercase tracking-wider mb-4">Our Services</h4>
+                <ul class="space-y-1.5 text-sm leading-relaxed text-slate-600">
                     <?php
                     $footer_services = [];
                     if (isset($pdo)) {
@@ -58,14 +58,14 @@ if (!isset($base_url)) {
                             $target_url = $menu['url'];
                         }
                     ?>
-                        <li><a href="<?php echo h($target_url); ?>" class="hover:text-[#0066cc] transition-colors"><?php echo h($menu['label']); ?></a></li>
+                        <li><a href="<?php echo h($target_url); ?>" class="hover:text-[#0066ff] transition-colors"><?php echo h($menu['label']); ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             </div>
             <!-- Support & Links -->
             <div>
-                <h4 class="text-[#1d1d1f] font-semibold text-[14px] uppercase tracking-wider mb-4">Company</h4>
-                <ul class="space-y-0.5 text-[17px] leading-[2.41] text-[#333333]">
+                <h4 class="text-[#0a0a0a] font-semibold text-sm uppercase tracking-wider mb-4">Company</h4>
+                <ul class="space-y-1.5 text-sm leading-relaxed text-slate-600">
                     <?php
                     $footer_company = [];
                     if (isset($pdo)) {
@@ -79,60 +79,60 @@ if (!isset($base_url)) {
                             $target_url = $menu['url'];
                         }
                     ?>
-                        <li><a href="<?php echo h($target_url); ?>" class="hover:text-[#0066cc] transition-colors"><?php echo h($menu['label']); ?></a></li>
+                        <li><a href="<?php echo h($target_url); ?>" class="hover:text-[#0066ff] transition-colors"><?php echo h($menu['label']); ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             </div>
             <!-- Company Portals -->
             <div>
-                <h4 class="text-[#1d1d1f] font-semibold text-[14px] uppercase tracking-wider mb-4">Company Portals</h4>
-                <ul class="space-y-0.5 text-[17px] leading-[2.41] text-[#333333]">
-                    <li><a href="https://lms.dameosai.com" target="_blank" class="hover:text-[#0066cc] transition-colors">DameosLMS</a></li>
-                    <li><a href="https://mail.dameosai.com" target="_blank" class="hover:text-[#0066cc] transition-colors">Dameosmail</a></li>
-                    <li><a href="https://pms.dameosai.com" target="_blank" class="hover:text-[#0066cc] transition-colors">DameosPMS</a></li>
+                <h4 class="text-[#0a0a0a] font-semibold text-sm uppercase tracking-wider mb-4">Company Portals</h4>
+                <ul class="space-y-1.5 text-sm leading-relaxed text-slate-600">
+                    <li><a href="https://lms.dameosai.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">DameosLMS</a></li>
+                    <li><a href="https://mail.dameosai.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">Dameosmail</a></li>
+                    <li><a href="https://pms.dameosai.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">DameosPMS</a></li>
                 </ul>
             </div>
             <!-- Subscribe -->
             <div>
-                <h4 class="text-[#1d1d1f] font-semibold text-[14px] uppercase tracking-wider mb-4">Subscribe</h4>
-                <p class="text-[14px] text-[#7a7a7a] mb-4">Stay updated with our latest news and offers.</p>
+                <h4 class="text-[#0a0a0a] font-semibold text-sm uppercase tracking-wider mb-4">Subscribe</h4>
+                <p class="text-[14px] text-slate-500 mb-4">Stay updated with our latest news and offers.</p>
                 <form id="footer-subscribe-form" action="<?php echo $base_url; ?>subscribe" method="POST" class="flex flex-col gap-2">
-                    <input type="email" name="email" placeholder="Your email address" class="w-full px-4 py-2 rounded-xl bg-white border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] placeholder:text-[#7a7a7a] focus:border-[#0066cc] transition-colors" required>
-                    <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold py-2 px-4 rounded-xl transition-colors active-scale">Subscribe</button>
+                    <input type="email" name="email" placeholder="Your email address" class="w-full px-4 py-2 rounded-xl bg-white border border-[#e0e0e0] text-sm outline-none text-[#0a0a0a] placeholder:text-slate-500 focus:border-[#0066ff] transition-colors" required>
+                    <button type="submit" class="w-full bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-semibold py-2 px-4 rounded-xl transition-colors active-scale">Subscribe</button>
                 </form>
             </div>
         </div>
 
-        <div class="mt-12 pt-8 border-t border-[#e0e0e0] text-center flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#7a7a7a]">
+        <div class="mt-12 pt-8 border-t border-[#e2e8f0] text-center flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
             <p>
                 &copy; <span id="year"></span>
-                <a href="<?php echo $base_url; ?>" class="hover:text-[#0066cc] transition-colors">Dameosai</a>. All rights reserved.
+                <a href="<?php echo $base_url; ?>" class="hover:text-[#0066ff] transition-colors">Dameosai</a>. All rights reserved.
             </p>
             <div>
                 <ul class="flex flex-wrap justify-center gap-x-4 gap-y-2">
-                    <li><a href="<?php echo $base_url; ?>policies/privacy-policy" class="hover:text-[#0066cc] transition-colors">Privacy Policy</a></li>
-                    <li><a href="<?php echo $base_url; ?>policies/term-and-condition" class="hover:text-[#0066cc] transition-colors">Terms of Service</a></li>
-                    <li><a href="<?php echo $base_url; ?>policies/refund-policy" class="hover:text-[#0066cc] transition-colors">Refund Policy</a></li>
-                    <li><a href="<?php echo $base_url; ?>policies/cookies" class="hover:text-[#0066cc] transition-colors">Cookie Policy</a></li>
+                    <li><a href="<?php echo $base_url; ?>policies/privacy-policy" class="hover:text-[#0066ff] transition-colors">Privacy Policy</a></li>
+                    <li><a href="<?php echo $base_url; ?>policies/term-and-condition" class="hover:text-[#0066ff] transition-colors">Terms of Service</a></li>
+                    <li><a href="<?php echo $base_url; ?>policies/refund-policy" class="hover:text-[#0066ff] transition-colors">Refund Policy</a></li>
+                    <li><a href="<?php echo $base_url; ?>policies/cookies" class="hover:text-[#0066ff] transition-colors">Cookie Policy</a></li>
                 </ul>
             </div>
-            <p>Owned by <a href="https://entracloud.net/" class="hover:text-[#0066cc] transition-colors">entracloud</a></p>
+            <p>Owned by <a href="https://entracloud.net/" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">entracloud</a></p>
         </div>
         <div class="mt-10 pt-6 overflow-hidden text-center">
-            <div class="mm-wordmark bg-gradient-to-b from-slate-900/20 via-slate-900/10 to-transparent bg-clip-text text-transparent tracking-tighter">Dameosai</div>
+            <div class="mm-wordmark bg-gradient-to-b from-blue-700/25 via-slate-900/10 to-transparent bg-clip-text text-transparent tracking-tighter" aria-hidden="true">Dameosai</div>
         </div>
     </div>
 </footer>
 
 <!-- Premium Cookie Consent Banner (Google Consent Mode v2 Advanced Compliance) -->
-<div id="consent-banner" class="fixed bottom-6 left-6 right-6 md:left-auto md:max-w-md z-[9999] bg-white/95 backdrop-blur-md border border-slate-200/60 p-6 rounded-3xl shadow-2xl transition-all duration-500 translate-y-12 opacity-0 pointer-events-none space-y-4">
+<div id="consent-banner" role="dialog" aria-modal="false" aria-labelledby="consent-heading" aria-describedby="consent-description" class="fixed bottom-6 left-6 right-6 md:left-auto md:max-w-md z-[9999] bg-white/95 backdrop-blur-md border border-slate-200/60 p-6 rounded-3xl shadow-2xl transition-all duration-500 translate-y-12 opacity-0 pointer-events-none space-y-4">
     <div class="flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-650 flex items-center justify-center text-xl shrink-0 border border-indigo-100/40">
+        <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl shrink-0 border border-indigo-100/40">
             <span class="iconify" data-icon="solar:shield-keyhole-bold"></span>
         </div>
         <div class="space-y-1">
-            <h4 class="font-heading font-extrabold text-sm text-slate-900">Cookie Consent Preferences</h4>
-            <p class="text-[11px] text-slate-500 font-light leading-relaxed">
+            <h2 id="consent-heading" class="font-heading font-extrabold text-sm text-slate-900">Cookie Consent Preferences</h2>
+            <p id="consent-description" class="text-[11px] text-slate-500 font-light leading-relaxed">
                 We use cookies and analytical tags to optimize your performance and marketing experience. Customize your choices below.
             </p>
         </div>
@@ -146,7 +146,7 @@ if (!isset($base_url)) {
                 <span class="text-[10px] font-bold text-slate-700 block">Essential & Security</span>
                 <p class="text-[9px] text-slate-450">Required for website authentication, CSRF, and cart.</p>
             </div>
-            <input type="checkbox" checked disabled class="w-4 h-4 rounded cursor-not-allowed accent-indigo-600">
+            <input type="checkbox" checked disabled class="w-4 h-4 rounded cursor-not-allowed accent-blue-600">
         </div>
         <!-- Analytics Storage -->
         <div class="flex items-center justify-between py-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100/40">
@@ -154,7 +154,7 @@ if (!isset($base_url)) {
                 <span class="text-[10px] font-bold text-slate-700 block">Analytics & Performance</span>
                 <p class="text-[9px] text-slate-450">Helps us analyze visitor counts and traffic origins.</p>
             </div>
-            <input type="checkbox" id="consent-chk-analytics" checked class="w-4 h-4 rounded cursor-pointer accent-indigo-600">
+            <input type="checkbox" id="consent-chk-analytics" class="w-4 h-4 rounded cursor-pointer accent-blue-600">
         </div>
         <!-- Ad Storage & Personalization -->
         <div class="flex items-center justify-between py-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100/40">
@@ -162,7 +162,7 @@ if (!isset($base_url)) {
                 <span class="text-[10px] font-bold text-slate-700 block">Marketing & Ads</span>
                 <p class="text-[9px] text-slate-450">Enables personalized Google advertisements and data feeds.</p>
             </div>
-            <input type="checkbox" id="consent-chk-marketing" checked class="w-4 h-4 rounded cursor-pointer accent-indigo-600">
+            <input type="checkbox" id="consent-chk-marketing" class="w-4 h-4 rounded cursor-pointer accent-blue-600">
         </div>
         <!-- Personalization Storage -->
         <div class="flex items-center justify-between py-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100/40">
@@ -170,7 +170,7 @@ if (!isset($base_url)) {
                 <span class="text-[10px] font-bold text-slate-700 block">Personalization preferences</span>
                 <p class="text-[9px] text-slate-450">Preserves language choices and dashboard styling preferences.</p>
             </div>
-            <input type="checkbox" id="consent-chk-personalization" checked class="w-4 h-4 rounded cursor-pointer accent-indigo-600">
+            <input type="checkbox" id="consent-chk-personalization" class="w-4 h-4 rounded cursor-pointer accent-blue-600">
         </div>
     </div>
 
@@ -178,17 +178,18 @@ if (!isset($base_url)) {
     <div class="flex flex-col gap-2 pt-2 border-t border-slate-150/40">
         <div class="flex gap-2">
             <button id="consent-btn-reject" class="flex-1 px-4 py-2 border border-slate-200 text-slate-655 font-bold rounded-xl text-[10px] hover:bg-slate-50 transition-all cursor-pointer">Reject All</button>
-            <button id="consent-btn-accept" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-[10px] shadow-lg shadow-indigo-600/10 transition-colors cursor-pointer">Accept All</button>
+            <button id="consent-btn-accept" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-[10px] shadow-lg shadow-blue-600/10 transition-colors cursor-pointer">Accept All</button>
         </div>
         <div class="flex justify-between items-center text-[9px] px-1 pt-1 text-slate-450">
             <button id="consent-btn-customize" class="hover:text-indigo-600 transition-all font-semibold cursor-pointer underline">Customize Settings...</button>
             <span class="font-light">Advanced Consent Mode</span>
         </div>
     </div>
+    </div>
 <!-- Login Required Modal for Free Downloads -->
-<div id="login-required-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-all duration-300">
+<div id="login-required-modal" role="dialog" aria-modal="true" aria-labelledby="login-required-heading" aria-describedby="login-required-description" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-all duration-300">
     <div class="bg-white border border-[#e0e0e0] rounded-[24px] max-w-md w-full p-8 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-        <button type="button" onclick="closeLoginModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-[#7a7a7a] hover:text-[#1d1d1f] transition-colors flex items-center justify-center cursor-pointer">
+        <button type="button" onclick="closeLoginModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-slate-500 hover:text-[#0a0a0a] transition-colors flex items-center justify-center cursor-pointer">
             <span class="iconify text-lg" data-icon="solar:close-circle-bold"></span>
         </button>
         <div class="text-center space-y-4">
@@ -196,22 +197,22 @@ if (!isset($base_url)) {
                 <span class="iconify" data-icon="solar:lock-password-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-display font-bold text-2xl text-[#1d1d1f]">Sign In to Download</h3>
-                <p class="text-sm text-[#7a7a7a] leading-relaxed font-normal">
+                <h2 id="login-required-heading" class="font-display font-bold text-2xl text-[#0a0a0a]">Sign In to Download</h2>
+                <p id="login-required-description" class="text-sm text-slate-500 leading-relaxed font-normal">
                     Free project downloads require an active Dameosai account. Please sign in or create a free account to download instantly.
                 </p>
             </div>
             <div class="pt-4 flex flex-col gap-3">
-                <a id="login-modal-signin-btn" href="<?php echo $base_url; ?>auth/login" class="w-full py-3.5 px-6 rounded-full bg-[#0066cc] hover:bg-[#0077ed] text-white font-semibold text-sm transition-all shadow-md active-scale flex items-center justify-center gap-2">
+                <a id="login-modal-signin-btn" href="<?php echo $base_url; ?>auth/login" class="w-full py-3.5 px-6 rounded-full bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold text-sm transition-all shadow-md active-scale flex items-center justify-center gap-2">
                     <span class="iconify text-lg" data-icon="solar:login-2-bold"></span>
                     <span>Sign In to Your Account</span>
                 </a>
-                <a id="login-modal-signup-btn" href="<?php echo $base_url; ?>auth/signup" class="w-full py-3.5 px-6 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-[#1d1d1f] font-semibold text-sm transition-all border border-[#e0e0e0] active-scale flex items-center justify-center gap-2">
+                <a id="login-modal-signup-btn" href="<?php echo $base_url; ?>auth/signup" class="w-full py-3.5 px-6 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-[#0a0a0a] font-semibold text-sm transition-all border border-[#e0e0e0] active-scale flex items-center justify-center gap-2">
                     <span class="iconify text-lg" data-icon="solar:user-plus-bold"></span>
                     <span>Create Free Account</span>
                 </a>
             </div>
-            <p class="text-[11px] text-[#7a7a7a] pt-2">Instant download begins immediately after authentication.</p>
+            <p class="text-[11px] text-slate-500 pt-2">Instant download begins immediately after authentication.</p>
         </div>
     </div>
 </div>
@@ -242,17 +243,27 @@ if (!isset($base_url)) {
     ?>
     var targetCountries = <?php echo json_encode(array_values($countries_arr)); ?>;
 
-    // Check if user choice is already saved
+    // Restore saved optional consent, when present.
     var savedChoice = localStorage.getItem('dameosai_consent_mode');
     if (savedChoice) {
-        return; // Already handled, do not show banner
+        try {
+            var savedConsent = JSON.parse(savedChoice);
+            if (savedConsent && typeof savedConsent === 'object' && typeof gtag === 'function') {
+                gtag('consent', 'update', savedConsent);
+            }
+        } catch (e) {
+            localStorage.removeItem('dameosai_consent_mode');
+            savedChoice = null;
+        }
+        if (savedChoice) return;
     }
 
     // Check for debug flag or localhost to force display during development
     var urlParams = new URLSearchParams(window.location.search);
     var isDebug = urlParams.has('debug_consent') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    var shouldRequestConsent = !targetCountries.length || isDebug;
 
-    if (isDebug) {
+    if (shouldRequestConsent) {
         showBanner();
     } else {
         // Fetch GeoIP country code dynamically
@@ -314,10 +325,29 @@ if (!isset($base_url)) {
 
         function processCountry(code) {
             if (code && typeof code === 'string' && code.trim() !== '' && targetCountries.indexOf(code.toUpperCase()) !== -1) {
+                shouldRequestConsent = true;
                 showBanner();
             }
         }
     }
+
+    window.dameosaiConsentApplied = function(consentObj) {
+        if (!consentObj || typeof consentObj !== 'object') return;
+        if (!shouldRequestConsent) {
+            consentObj.ad_storage = 'denied';
+            consentObj.analytics_storage = 'denied';
+            consentObj.ad_user_data = 'denied';
+            consentObj.ad_personalization = 'denied';
+            consentObj.personalization_storage = 'denied';
+        }
+        localStorage.setItem('dameosai_consent_mode', JSON.stringify(consentObj));
+        if (typeof gtag === 'function') gtag('consent', 'update', consentObj);
+        if (shouldRequestConsent && !window.dameosaiAnalyticsConfigured && typeof gtag === 'function') {
+            gtag('config', '<?php echo h($google_analytics_id ?? ''); ?>');
+            window.dameosaiAnalyticsConfigured = true;
+        }
+        hideBanner();
+    };
 
     function showBanner() {
         banner.classList.remove('pointer-events-none', 'opacity-0', 'translate-y-12');
@@ -380,11 +410,7 @@ if (!isset($base_url)) {
     });
 
     function updateConsent(consentObj) {
-        if (typeof gtag === 'function') {
-            gtag('consent', 'update', consentObj);
-        }
-        localStorage.setItem('dameosai_consent_mode', JSON.stringify(consentObj));
-        hideBanner();
+        window.dameosaiConsentApplied(consentObj);
     }
 })();
 </script>
