@@ -11,26 +11,26 @@ include 'assets/php/header.php';
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
             <!-- Left Sidebar: Categories -->
-            <aside class="lg:col-span-4 lg:border-r lg:border-slate-200/80 lg:pr-8 space-y-6" data-aos="fade-up">
+            <aside class="faq-sidebar-panel lg:col-span-4 lg:border-r lg:border-slate-200/80 lg:pr-8 space-y-4" data-aos="fade-up">
                 <h2 class="font-display font-semibold text-base text-slate-900">Help Topics</h2>
-                <nav class="space-y-1 text-sm" id="faq-sidebar">
-                    <a href="#general" class="flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold text-[#0066ff] bg-blue-50/70 transition-colors">
+                <nav class="faq-sidebar-nav text-sm" id="faq-sidebar" aria-label="FAQ topics">
+                    <a href="#general" aria-current="location" class="faq-sidebar-link is-active flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
                         <span class="iconify text-xs" data-icon="solar:alt-arrow-right-linear"></span>
                         <span>General &amp; Business Identity</span>
                     </a>
-                    <a href="#licensing" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
+                    <a href="#licensing" class="faq-sidebar-link flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
                         <span class="iconify text-xs" data-icon="solar:alt-arrow-right-linear"></span>
                         <span>Products &amp; Licensing</span>
                     </a>
-                    <a href="#payments" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
+                    <a href="#payments" class="faq-sidebar-link flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
                         <span class="iconify text-xs" data-icon="solar:alt-arrow-right-linear"></span>
                         <span>Payments &amp; Pricing (PKR)</span>
                     </a>
-                    <a href="#refunds" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
+                    <a href="#refunds" class="faq-sidebar-link flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
                         <span class="iconify text-xs" data-icon="solar:alt-arrow-right-linear"></span>
                         <span>Refunds &amp; Cancellations</span>
                     </a>
-                    <a href="#security" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
+                    <a href="#security" class="faq-sidebar-link flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
                         <span class="iconify text-xs" data-icon="solar:alt-arrow-right-linear"></span>
                         <span>Security &amp; Data Privacy</span>
                     </a>
@@ -189,6 +189,25 @@ document.querySelectorAll('.faq-trigger').forEach(btn => {
         btn.setAttribute('aria-expanded', String(!isOpen));
     });
 });
+
+const faqLinks = Array.from(document.querySelectorAll('#faq-sidebar a'));
+const faqSections = faqLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+function setActiveFaqTopic(id) {
+    faqLinks.forEach(link => {
+        const active = link.hash === '#' + id;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+    });
+}
+faqLinks.forEach(link => link.addEventListener('click', () => setActiveFaqTopic(link.hash.slice(1))));
+if ('IntersectionObserver' in window) {
+    const faqObserver = new IntersectionObserver(entries => {
+        const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) setActiveFaqTopic(visible[0].target.id);
+    }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+    faqSections.forEach(section => faqObserver.observe(section));
+}
 </script>
 
 
