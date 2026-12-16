@@ -191,6 +191,7 @@ try {
     </script>
     <?php endif; ?>
     <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 </head>
 <body class="bg-white text-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
 

@@ -413,21 +413,6 @@ if (!isset($base_url)) {
     }
 })();
 </script>
-<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof AOS !== 'undefined') {
-      AOS.init({ duration: 700, once: true, offset: 40, easing: 'ease-out-cubic' });
-    }
-  });
-  window.addEventListener('load', function () {
-    if (typeof AOS !== 'undefined') {
-      setTimeout(function () {
-        AOS.refreshHard();
-      }, 350);
-    }
-  });
-</script>
 </body>
 
 </html>

@@ -442,4 +442,14 @@ if (isset($pdo)) {
     }
 </script>
 
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 40, easing: 'ease-out-cubic' }); }
+  });
+  window.addEventListener('load', function () {
+    if (typeof AOS !== 'undefined') { setTimeout(function () { AOS.refreshHard(); }, 350); }
+  });
+</script>
+
 <?php include 'assets/php/footer.php'; ?>

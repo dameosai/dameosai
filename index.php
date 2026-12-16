@@ -5,58 +5,21 @@
 $page_title = "Home - Software House & Code Shop";
 include 'assets/php/header.php';
 
-// Fetch featured and best-seller services/projects from database with cache
-$cache_file = __DIR__ . '/db/cache_homepage.json';
-$cache_time = 3600; // Cache for 1 hour
+// Fetch featured and best-seller services/projects directly from database
+$featured_projects = [];
+$best_sellers = [];
+$technologies_list = [];
+$testimonials_list = [];
+$features_list = [];
 
-$homepage_data = null;
-if (file_exists($cache_file) && (time() - filemtime($cache_file) < $cache_time)) {
-    $homepage_data = json_decode(file_get_contents($cache_file), true);
-}
-
-if (!$homepage_data) {
-    try {
-        $stmt = $pdo->query("SELECT * FROM services WHERE featured = 1 LIMIT 4");
-        $featured_projects = $stmt->fetchAll();
-
-        $stmt = $pdo->query("SELECT * FROM services WHERE best_seller = 1 LIMIT 4");
-        $best_sellers = $stmt->fetchAll();
-        
-        $tech_stmt = $pdo->query("SELECT * FROM technologies WHERE status = 1 ORDER BY sort_order ASC");
-        $technologies_list = $tech_stmt->fetchAll();
-
-        $test_stmt = $pdo->query("SELECT * FROM testimonials WHERE status = 1 ORDER BY created_at DESC LIMIT 6");
-        $testimonials_list = $test_stmt->fetchAll();
-
-        $feat_stmt = $pdo->query("SELECT * FROM features ORDER BY sort_order ASC, id ASC");
-        $features_list = $feat_stmt->fetchAll();
-
-        $homepage_data = [
-            'featured_projects' => $featured_projects,
-            'best_sellers' => $best_sellers,
-            'technologies_list' => $technologies_list,
-            'testimonials_list' => $testimonials_list,
-            'features_list' => $features_list
-        ];
-
-        // Save to cache
-        @file_put_contents($cache_file, json_encode($homepage_data));
-    } catch (PDOException $e) {
-        $featured_projects = [];
-        $best_sellers = [];
-        $technologies_list = [];
-        $testimonials_list = [];
-        $features_list = [];
-        $homepage_data = null;
-    }
-}
-
-if ($homepage_data) {
-    $featured_projects = $homepage_data['featured_projects'];
-    $best_sellers = $homepage_data['best_sellers'];
-    $technologies_list = $homepage_data['technologies_list'];
-    $testimonials_list = $homepage_data['testimonials_list'];
-    $features_list = $homepage_data['features_list'];
+try {
+    $featured_projects = $pdo->query("SELECT * FROM services WHERE featured = 1 LIMIT 4")->fetchAll();
+    $best_sellers = $pdo->query("SELECT * FROM services WHERE best_seller = 1 LIMIT 4")->fetchAll();
+    $technologies_list = $pdo->query("SELECT * FROM technologies WHERE status = 1 ORDER BY sort_order ASC")->fetchAll();
+    $testimonials_list = $pdo->query("SELECT * FROM testimonials WHERE status = 1 ORDER BY created_at DESC LIMIT 6")->fetchAll();
+    $features_list = $pdo->query("SELECT * FROM features ORDER BY sort_order ASC, id ASC")->fetchAll();
+} catch (PDOException $e) {
+    // Fail silently with empty arrays
 }
 
 // Dynamically resolve active prices based on current time
@@ -544,6 +507,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+</script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 40, easing: 'ease-out-cubic' }); }
+  });
+  window.addEventListener('load', function () {
+    if (typeof AOS !== 'undefined') { setTimeout(function () { AOS.refreshHard(); }, 350); }
+  });
 </script>
 
 <?php include 'assets/php/footer.php'; ?>
