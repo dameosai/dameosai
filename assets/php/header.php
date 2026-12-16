@@ -172,14 +172,17 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
       gtag('js', new Date());
     </script>
     <?php endif; ?>
-    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"></noscript>
+    <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body class="bg-white text-[#0a0a0a] font-sans min-h-screen flex flex-col">
+    <div class="site-loading-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <a class="site-skip-link" href="#main-content">Skip to content</a>
 
     <!-- Global Nav (Clean Light-First SaaS Header) -->
-    <header class="sticky top-3 z-50 text-slate-700 flex items-center px-4 sm:px-6 lg:px-8">
+    <header class="site-global-header <?php echo $current_page === 'index' ? 'site-global-header-home' : 'sticky top-3'; ?> z-50 text-slate-700 flex items-center px-4 sm:px-6 lg:px-8">
         <div class="site-header-shell max-w-7xl mx-auto w-full px-5 sm:px-7 lg:px-8 flex items-center justify-between">
             <!-- Left: Brand Logo -->
             <a href="<?php echo $base_url; ?>" aria-label="<?php echo h($site_name); ?> home" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] tracking-tight active-scale">

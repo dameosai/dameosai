@@ -53,7 +53,7 @@ unset($product);
 
 <!-- Hero Banner Section (Sky-Blue SaaS Reference + AOS) -->
 <main id="main-content">
-<section class="relative sky-hero-bg pt-14 pb-20 lg:pt-20 lg:pb-24">
+<section class="relative sky-hero-bg pt-24 pb-16 sm:pb-20 lg:pt-28 lg:pb-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <!-- Left Column -->
@@ -350,10 +350,5 @@ unset($product);
 </div>
 
 </main>
-
-<script>
-  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic', disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches }); }
-  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
-</script>
 
 <?php include 'assets/php/footer.php'; ?>

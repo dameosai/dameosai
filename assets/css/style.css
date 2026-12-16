@@ -741,6 +741,50 @@
     backdrop-filter: blur(14px);
 }
 
+/* Keep the homepage navigation over its hero and let other pages retain normal flow. */
+.site-global-header-home {
+    position: absolute;
+    inset: .75rem 0 auto;
+}
+.site-loading-skeleton {
+    position: fixed;
+    z-index: 9998;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 4.5rem minmax(9rem, 1fr) 1.25rem;
+    gap: 1rem;
+    padding: 1rem max(1rem, calc((100vw - 74rem) / 2));
+    background: #fff;
+    transition: opacity .16s ease, visibility .16s ease;
+    pointer-events: none;
+}
+.site-loading-skeleton span {
+    border-radius: 1rem;
+    background: linear-gradient(100deg, #f1f5f9 25%, #e8f1ff 42%, #f1f5f9 60%);
+    background-size: 220% 100%;
+    animation: site-skeleton-shimmer 1.2s linear infinite;
+}
+.site-loading-skeleton span:first-child { grid-column: 1 / -1; border-radius: 999px; }
+.site-loading-skeleton span:nth-child(2) { grid-row: 2; }
+.site-loading-skeleton span:nth-child(3) { grid-row: 2; }
+.site-loading-skeleton span:last-child { grid-column: 1 / -1; height: 1.25rem; }
+.site-loading-skeleton-hidden { opacity: 0; visibility: hidden; }
+@keyframes site-skeleton-shimmer { to { background-position-x: -220%; } }
+@media (max-width: 640px) {
+    .site-global-header-home { inset-block-start: .5rem; padding-inline: .75rem; }
+    .site-header-shell { min-height: 3.75rem; padding-inline: .9rem; }
+    .site-loading-skeleton { grid-template-columns: 1fr; grid-template-rows: 3.75rem minmax(12rem, 38vh) 1rem; gap: .75rem; padding: .75rem; }
+    .site-loading-skeleton span:nth-child(3) { display: none; }
+}
+html, body { overflow-x: clip; }
+img, video, iframe { max-width: 100%; }
+input, select, textarea { max-width: 100%; }
+pre { max-width: 100%; overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) {
+    .site-loading-skeleton span { animation: none; }
+}
+
 .home-code-art {
     display: grid;
     place-items: center;
@@ -857,7 +901,7 @@
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
-    [data-aos] { transform: none !important; }
+    [data-aos] { opacity: 1 !important; transform: none !important; }
 }
 
 

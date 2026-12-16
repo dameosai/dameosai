@@ -465,9 +465,6 @@ include __DIR__ . '/assets/php/header.php';
 </script>
 
 
-<script>
-  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
-  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
-</script>
+
 
 <?php include __DIR__ . '/assets/php/footer.php'; ?>

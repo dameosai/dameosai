@@ -96,11 +96,14 @@ try {
         }
     </style>
     <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-    <style>html,body{font-family:'Sreda','Roboto Slab','Inter',sans-serif;}</style>
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"></noscript>
+    <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
+    <style>.site-loading-skeleton{position:fixed;z-index:9998;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:4rem minmax(10rem,1fr);gap:1rem;padding:1rem;background:#0a0f1c;transition:opacity .16s ease,visibility .16s ease;pointer-events:none}.site-loading-skeleton span{border-radius:1rem;background:linear-gradient(100deg,#172033 25%,#243a5a 42%,#172033 60%);background-size:220% 100%;animation:site-shimmer 1.2s linear infinite}.site-loading-skeleton span:first-child{grid-column:1/-1;border-radius:999px}.site-loading-skeleton-hidden{opacity:0;visibility:hidden}@keyframes site-shimmer{to{background-position-x:-220%}}@media(prefers-reduced-motion:reduce){.site-loading-skeleton span{animation:none}[data-aos]{opacity:1!important;transform:none!important}}html,body{font-family:'Sreda','Roboto Slab','Inter',sans-serif;}</style>
 </head>
 <body class="text-white font-sans min-h-screen flex flex-col items-center justify-between p-6">
+    <div class="site-loading-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <!-- Top Bar -->
     <header class="w-full max-w-7xl mx-auto flex items-center justify-between py-4">
         <div data-aos="fade-up" class="flex items-center gap-1.5 font-display text-[14px] font-semibold tracking-tight">
@@ -166,8 +169,7 @@ try {
             </a>
         </div>
     </footer>
-<script>
-  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
-</script>
+
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.AOS&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)AOS.init({duration:450,once:true,offset:20});var s=document.querySelector('.site-loading-skeleton');if(s)requestAnimationFrame(function(){s.classList.add('site-loading-skeleton-hidden');setTimeout(function(){s.remove()},180)})});setTimeout(function(){if(!window.AOS)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')})},1200)</script>
 </body>
 </html>

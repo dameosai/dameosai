@@ -138,10 +138,7 @@ try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_o
 
 
 
-<script>
-  if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }
-  window.addEventListener('load', function () { if (typeof AOS !== 'undefined') { AOS.refreshHard(); } });
-</script>
+
 
 </main>
 <?php include 'assets/php/footer.php'; ?>

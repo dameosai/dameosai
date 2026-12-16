@@ -62,6 +62,10 @@ $logo_path = $global_settings['logo_path'] ?? '';
     
     <!-- Custom CSS -->
     <link rel="stylesheet" href="<?php echo $base_url; ?>assets/css/style.css?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/css/style.css'); ?>" />
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"></noscript>
+    <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <noscript><style>#preloader{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
     
     <!-- Iconify Icons (Deferred for faster first paint) -->
     <script defer src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
