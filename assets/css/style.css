@@ -761,3 +761,8 @@
 html, body, .font-sans, .font-display, .font-text {
     font-family: 'Sreda', 'Roboto Slab', 'Inter', sans-serif;
 }
+
+/* Collapsed Admin Sidebar hides nested sub-menus cleanly */
+#admin-sidebar.collapsed .sidebar-submenu {
+    display: none !important;
+}

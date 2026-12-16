@@ -3,22 +3,37 @@
  * Dameosai - Blog Post Detail Viewer
  */
 $slug = isset($_GET['slug']) ? trim($_GET['slug']) : '';
+$req_path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
 
-require_once 'db/config.php';
+// Redirect legacy /blog-detail?slug=... URLs cleanly to /blog/<slug>
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !empty($slug) && strpos($req_path, 'blog-detail') !== false) {
+    $dir_prefix = rtrim(dirname($req_path), '/\\');
+    $target = ($dir_prefix ? $dir_prefix : '') . '/blog/' . rawurlencode($slug);
+    if (isset($_GET['preview'])) {
+        $target .= '?preview=' . urlencode($_GET['preview']);
+    }
+    header("Location: " . $target, true, 301);
+    exit;
+}
+
+$base_url = (strpos($req_path, '/blog/') !== false) ? "../" : "./";
+
+require_once __DIR__ . '/db/config.php';
 
 $post = null;
 $post_tags = [];
 $recent_posts = [];
 $categories = [];
+$is_admin_preview = isset($_GET['preview']) && $current_user && strtolower(trim($current_user['role'] ?? '')) === 'admin';
 
 if (!empty($slug)) {
     try {
-        // Fetch specific post
+        $status_clause = $is_admin_preview ? "" : "AND p.status = 'published'";
         $stmt = $pdo->prepare("
             SELECT p.*, c.name as category_name, c.slug as category_slug 
             FROM blog_posts p 
             LEFT JOIN blog_categories c ON p.category_id = c.id
-            WHERE p.slug = ? AND p.status = 'published' 
+            WHERE p.slug = ? $status_clause
             LIMIT 1
         ");
         $stmt->execute([$slug]);
@@ -29,7 +44,6 @@ if (!empty($slug)) {
 
     if ($post) {
         try {
-            // Fetch tags for this post
             $tags_stmt = $pdo->prepare("
                 SELECT t.name, t.slug 
                 FROM blog_tags t 
@@ -44,7 +58,6 @@ if (!empty($slug)) {
     }
 
     try {
-        // Fetch recent posts for sidebar
         $recent_posts = $pdo->query("
             SELECT title, slug, created_at 
             FROM blog_posts 
@@ -57,7 +70,6 @@ if (!empty($slug)) {
     }
 
     try {
-        // Fetch all categories with post count
         $categories = $pdo->query("
             SELECT c.name, c.slug, COUNT(p.id) as post_count 
             FROM blog_categories c 
@@ -70,13 +82,40 @@ if (!empty($slug)) {
     }
 }
 
-// Fetch all social links globally (outside if)
 $social_links = [];
 try {
     $social_links = $pdo->query("SELECT * FROM social_links ORDER BY sort_order ASC, id ASC")->fetchAll();
 } catch (PDOException $e) {}
 
-$page_title = $post ? h($post['title']) . " - Dameosai Insights" : "Publication Not Found";
+// Build per-post SEO overrides from page_meta ('blog/' . slug)
+$site_root = rtrim($_ENV['SITE_URL'] ?? ((is_https_connection() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'dameosai.com')), '/');
+if ($post) {
+    $post_meta = null;
+    try {
+        $pm_stmt = $pdo->prepare("SELECT * FROM page_meta WHERE page_name = ? LIMIT 1");
+        $pm_stmt->execute(['blog/' . $post['slug']]);
+        $post_meta = $pm_stmt->fetch();
+    } catch (PDOException $e) {}
+
+    $site_label = $global_settings['site_name'] ?? 'Dameosai';
+    $custom_seo = [
+        'title' => !empty($post_meta['title']) ? $post_meta['title'] : ($post['title'] . ' - ' . $site_label),
+        'description' => !empty($post_meta['description']) ? $post_meta['description'] : mb_substr(trim(strip_tags($post['summary'])), 0, 160),
+        'keywords' => !empty($post_meta['keywords']) ? $post_meta['keywords'] : implode(', ', array_column($post_tags, 'name')),
+        'robots' => !empty($post_meta['robots']) ? $post_meta['robots'] : ($post['status'] === 'published' ? 'index, follow' : 'noindex, nofollow'),
+        'canonical' => $site_root . '/blog/' . $post['slug'],
+        'og_image' => !empty($post['image']) ? ($site_root . '/' . ltrim($post['image'], '/')) : ''
+    ];
+    $page_title = $custom_seo['title'];
+} else {
+    http_response_code(404);
+    $custom_seo = [
+        'title' => 'Publication Not Found - ' . ($global_settings['site_name'] ?? 'Dameosai'),
+        'robots' => 'noindex, nofollow'
+    ];
+    $page_title = "Publication Not Found";
+}
+
 include 'assets/php/header.php';
 ?>
 
@@ -91,26 +130,26 @@ include 'assets/php/header.php';
                 <article data-aos="fade-up" class="lg:col-span-8 space-y-8">
                     
                     <!-- Back navigation link -->
-                    <a href="blog" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0066cc] transition-colors uppercase tracking-wider">
+                    <a href="<?php echo $base_url; ?>blog" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0066ff] transition-colors uppercase tracking-wider">
                         <span class="iconify" data-icon="solar:arrow-left-linear"></span> Back to Insights
                     </a>
                     
                     <!-- Post Header Meta -->
                     <div class="space-y-4">
                         <?php if (!empty($post['category_name'])): ?>
-                            <a href="blog?category=<?php echo h($post['category_slug']); ?>" class="inline-block bg-indigo-50 border border-indigo-100 text-indigo-650 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                            <a href="<?php echo $base_url; ?>blog?category=<?php echo h($post['category_slug']); ?>" class="inline-block bg-[#eff6ff] border border-[#0066ff]/20 text-[#0066ff] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                                 <?php echo h($post['category_name']); ?>
                             </a>
                         <?php endif; ?>
                         
-                        <h1 class="font-display font-semibold text-3xl sm:text-4xl text-slate-900 tracking-apple-tight leading-tight">
+                        <h1 class="font-display font-semibold text-3xl sm:text-4xl text-[#0a0a0a] tracking-tight leading-tight">
                             <?php echo h($post['title']); ?>
                         </h1>
                         
-                        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400 font-light border-b border-slate-100 pb-4">
+                        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 font-light border-b border-slate-100 pb-4">
                             <span class="flex items-center gap-1"><span class="iconify" data-icon="solar:calendar-linear"></span> <?php echo date('F d, Y', strtotime($post['created_at'])); ?></span>
                             <span class="text-slate-200">|</span>
-                            <span class="flex items-center gap-1"><span class="iconify" data-icon="solar:clock-circle-linear"></span> <?php echo ceil(str_word_count(strip_tags($post['content'])) / 200); ?> min read</span>
+                            <span class="flex items-center gap-1"><span class="iconify" data-icon="solar:clock-circle-linear"></span> <?php echo max(1, (int)ceil(str_word_count(strip_tags($post['content'])) / 200)); ?> min read</span>
                         </div>
                     </div>
 
@@ -122,8 +161,8 @@ include 'assets/php/header.php';
                     <?php endif; ?>
                     
                     <!-- Post Content Body -->
-                    <div class="prose prose-indigo max-w-none text-slate-700 leading-relaxed font-light text-sm sm:text-base space-y-6">
-                        <?php echo $post['content']; // Outputting raw content safely (administered by markdown/rich-text from backend) ?>
+                    <div class="prose max-w-none text-slate-700 leading-relaxed text-sm sm:text-base space-y-6">
+                        <?php echo sanitize_blog_content((string)$post['content']); ?>
                     </div>
                     
                     <!-- Post Tags Cloud -->
@@ -132,7 +171,7 @@ include 'assets/php/header.php';
                             <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Topic Tags</h4>
                             <div class="flex flex-wrap gap-2">
                                 <?php foreach ($post_tags as $tag): ?>
-                                    <a href="blog?tag=<?php echo h($tag['slug']); ?>" class="text-[10px] font-semibold bg-slate-55 border border-slate-200 px-3 py-1 rounded-full text-slate-655 hover:border-[#0066cc] hover:text-[#0066cc] transition-all">
+                                    <a href="<?php echo $base_url; ?>blog?tag=<?php echo h($tag['slug']); ?>" class="text-[10px] font-semibold bg-slate-50 border border-slate-200 px-3 py-1 rounded-full text-slate-600 hover:border-[#0066ff] hover:text-[#0066ff] transition-all">
                                         #<?php echo h($tag['name']); ?>
                                     </a>
                                 <?php endforeach; ?>
@@ -141,38 +180,37 @@ include 'assets/php/header.php';
                     <?php endif; ?>
                     
                     <!-- Sharing block -->
-                    <div class="p-6 bg-slate-50 border border-slate-250/60 rounded-3xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="p-6 bg-[#f8fafc] border border-slate-200 rounded-3xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div class="space-y-1">
-                            <h4 class="font-bold text-slate-800 text-sm">Did you find this helpful?</h4>
-                            <p class="text-xs text-slate-450 font-light">Share this architect guide with your developer circles.</p>
+                            <h4 class="font-bold text-[#0a0a0a] text-sm">Did you find this helpful?</h4>
+                            <p class="text-xs text-slate-500 font-light">Share this architect guide with your developer circles.</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <?php 
-                            $share_url = (empty($_SERVER['HTTPS']) ? 'http' : 'https') . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+                            $share_url = (is_https_connection() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'dameosai.com') . ($_SERVER['REQUEST_URI'] ?? '');
                             $share_title = $post['title'];
                             ?>
-                            <button onclick="copyPostLink()" class="flex items-center gap-1.5 px-4 py-2 border border-slate-250/70 hover:bg-slate-100 text-xs font-semibold rounded-xl text-slate-700 transition-colors active-scale">
-                                <span class="iconify text-sm" data-icon="solar:copy-linear"></span> Copy Link
+                            <button type="button" onclick="copyPostLink()" id="copy-post-link-btn" class="flex items-center gap-1.5 px-4 py-2 border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold rounded-xl text-slate-700 transition-colors active-scale cursor-pointer">
+                                <span class="iconify text-sm" data-icon="solar:copy-linear"></span> <span>Copy Link</span>
                             </button>
-                            <a href="https://twitter.com/intent/tweet?url=<?php echo urlencode($share_url); ?>&text=<?php echo urlencode($share_title); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-zinc-900 hover:bg-black text-white text-base active-scale animate-fade-in" title="Post on X">
+                            <a href="https://twitter.com/intent/tweet?url=<?php echo urlencode($share_url); ?>&text=<?php echo urlencode($share_title); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#0a0a0a] hover:bg-black text-white text-base active-scale" title="Post on X">
                                 <span class="iconify" data-icon="ri:twitter-x-fill"></span>
                             </a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u=<?php echo urlencode($share_url); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-750 text-white text-lg active-scale animate-fade-in" title="Share on Facebook">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=<?php echo urlencode($share_url); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#0066ff] hover:bg-[#0052cc] text-white text-lg active-scale" title="Share on Facebook">
                                 <span class="iconify" data-icon="akar-icons:facebook-fill"></span>
                             </a>
-                            <a href="https://www.linkedin.com/sharing/share-offsite/?url=<?php echo urlencode($share_url); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#0a66c2] hover:bg-[#004182] text-white text-lg active-scale animate-fade-in" title="Share on LinkedIn">
+                            <a href="https://www.linkedin.com/sharing/share-offsite/?url=<?php echo urlencode($share_url); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#0a66c2] hover:bg-[#004182] text-white text-lg active-scale" title="Share on LinkedIn">
                                 <span class="iconify" data-icon="akar-icons:linkedin-fill"></span>
                             </a>
-                            <a href="https://api.whatsapp.com/send?text=<?php echo urlencode($share_title . ' - ' . $share_url); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#25d366] hover:bg-[#20ba5a] text-white text-lg active-scale animate-fade-in" title="Share on WhatsApp">
+                            <a href="https://api.whatsapp.com/send?text=<?php echo urlencode($share_title . ' - ' . $share_url); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#25d366] hover:bg-[#20ba5a] text-white text-lg active-scale" title="Share on WhatsApp">
                                 <span class="iconify" data-icon="akar-icons:whatsapp-fill"></span>
                             </a>
                             
-                            <!-- Dynamic settings socials (Instagram, GitHub, YouTube etc.) -->
                             <?php foreach ($social_links as $s): 
                                 $name_lower = strtolower($s['name']);
                                 if (in_array($name_lower, ['twitter', 'x', 'facebook', 'linkedin', 'whatsapp'])) continue;
                             ?>
-                                <a href="<?php echo h($s['url']); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-750 text-lg active-scale animate-fade-in" title="<?php echo h($s['name']); ?>">
+                                <a href="<?php echo h($s['url']); ?>" target="_blank" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-lg active-scale" title="<?php echo h($s['name']); ?>">
                                     <span class="iconify" data-icon="<?php echo h($s['icon']); ?>"></span>
                                 </a>
                             <?php endforeach; ?>
@@ -186,13 +224,13 @@ include 'assets/php/header.php';
                     
                     <!-- Categories Widget -->
                     <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
-                        <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Categories</h3>
+                        <h3 class="font-display font-bold text-[#0a0a0a] text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Categories</h3>
                         <ul class="space-y-2.5">
                             <?php foreach ($categories as $cat): ?>
                                 <li>
-                                    <a href="blog?category=<?php echo h($cat['slug']); ?>" class="flex items-center justify-between text-xs font-semibold text-slate-655 hover:text-[#0066cc] transition-colors <?php echo $post['category_slug'] === $cat['slug'] ? 'text-[#0066cc]' : ''; ?>">
+                                    <a href="<?php echo $base_url; ?>blog?category=<?php echo h($cat['slug']); ?>" class="flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-[#0066ff] transition-colors <?php echo ($post['category_slug'] ?? '') === $cat['slug'] ? 'text-[#0066ff]' : ''; ?>">
                                         <span><?php echo h($cat['name']); ?></span>
-                                        <span class="bg-slate-100 px-2 py-0.5 rounded-full text-[10px] text-slate-450"><?php echo $cat['post_count']; ?></span>
+                                        <span class="bg-slate-100 px-2 py-0.5 rounded-full text-[10px] text-slate-500"><?php echo $cat['post_count']; ?></span>
                                     </a>
                                 </li>
                             <?php endforeach; ?>
@@ -202,11 +240,11 @@ include 'assets/php/header.php';
                     <!-- Recent Publications -->
                     <?php if (count($recent_posts) > 0): ?>
                         <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
-                            <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Recent Posts</h3>
+                            <h3 class="font-display font-bold text-[#0a0a0a] text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Recent Posts</h3>
                             <ul class="space-y-3.5">
                                 <?php foreach ($recent_posts as $recent): ?>
                                     <li class="space-y-1">
-                                        <a href="blog-detail?slug=<?php echo h($recent['slug']); ?>" class="block text-xs font-bold text-slate-800 hover:text-[#0066cc] transition-colors leading-snug">
+                                        <a href="<?php echo $base_url; ?>blog/<?php echo h($recent['slug']); ?>" class="block text-xs font-bold text-slate-800 hover:text-[#0066ff] transition-colors leading-snug">
                                             <?php echo h($recent['title']); ?>
                                         </a>
                                         <span class="block text-[9px] text-slate-400 font-light"><?php echo date('M d, Y', strtotime($recent['created_at'])); ?></span>
@@ -216,13 +254,13 @@ include 'assets/php/header.php';
                         </div>
                     <?php endif; ?>
 
-                    <!-- Follow Us dynamic widget (links added from admin settings page) -->
+                    <!-- Follow Us dynamic widget -->
                     <?php if (!empty($social_links)): ?>
-                        <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4 animate-fade-in">
-                            <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Follow Dameosai</h3>
+                        <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                            <h3 class="font-display font-bold text-[#0a0a0a] text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Follow Dameosai</h3>
                             <div class="flex flex-wrap gap-3">
                                 <?php foreach ($social_links as $s): ?>
-                                    <a href="<?php echo h($s['url']); ?>" target="_blank" class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-550 hover:text-[#0066cc] hover:border-[#0066cc] text-xl transition-all active-scale" title="<?php echo h($s['name']); ?>">
+                                    <a href="<?php echo h($s['url']); ?>" target="_blank" class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#0066ff] hover:border-[#0066ff] text-xl transition-all active-scale" title="<?php echo h($s['name']); ?>">
                                         <span class="iconify" data-icon="<?php echo h($s['icon']); ?>"></span>
                                     </a>
                                 <?php endforeach; ?>
@@ -238,9 +276,18 @@ include 'assets/php/header.php';
             function copyPostLink() {
                 const url = window.location.href;
                 navigator.clipboard.writeText(url).then(function() {
-                    alert('Post link successfully copied to clipboard!');
-                }, function(err) {
-                    console.error('Could not copy text: ', err);
+                    if (window.showToast) {
+                        window.showToast('Post link copied to clipboard!', 'success');
+                    }
+                    const btn = document.getElementById('copy-post-link-btn');
+                    if (btn) {
+                        const label = btn.querySelector('span:last-child');
+                        if (label) {
+                            const orig = label.textContent;
+                            label.textContent = 'Copied!';
+                            setTimeout(() => { label.textContent = orig; }, 2000);
+                        }
+                    }
                 });
             }
             </script>
@@ -253,13 +300,13 @@ include 'assets/php/header.php';
                 </div>
                 
                 <div class="space-y-2">
-                    <h2 class="font-display font-bold text-2xl text-slate-900">Publication Not Found</h2>
-                    <p class="text-sm text-slate-450 font-light leading-relaxed">
+                    <h2 class="font-display font-bold text-2xl text-[#0a0a0a]">Publication Not Found</h2>
+                    <p class="text-sm text-slate-500 font-light leading-relaxed">
                         The requested technical guide does not exist, has been draft-locked, or the url slug is invalid.
                     </p>
                 </div>
                 
-                <a href="blog" class="inline-block bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold px-6 py-2.5 rounded-full transition-colors active-scale shadow-sm">
+                <a href="<?php echo $base_url; ?>blog" class="inline-block bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-semibold px-6 py-2.5 rounded-full transition-colors active-scale shadow-sm">
                     Back to Blog list
                 </a>
             </div>
@@ -267,7 +314,6 @@ include 'assets/php/header.php';
         
     </div>
 </section>
-
 
 <script>
   if (typeof AOS !== 'undefined') { AOS.init({ duration: 700, once: true, offset: 30, easing: 'ease-out-cubic' }); }

@@ -143,11 +143,41 @@ if (!function_exists('is_admin_active')) {
                     <span class="sidebar-label">Google Analytics</span>
                 </a>
             </li>
+            <?php $is_blog_section = in_array($current_page, ['blog', 'blog-editor']); ?>
             <li>
-                <a href="<?php echo $base_url; ?>admin/blog" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all <?php echo is_admin_active('blog', $current_page); ?>">
-                    <span class="iconify text-xl shrink-0" data-icon="solar:notebook-bookmark-bold"></span>
-                    <span class="sidebar-label">Blog Manager</span>
-                </a>
+                <button type="button" onclick="document.getElementById('sidebar-blog-submenu').classList.toggle('hidden'); document.getElementById('sidebar-blog-chevron').classList.toggle('rotate-180');" class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer <?php echo $is_blog_section ? 'bg-[#0066ff] text-white shadow-md shadow-[#0066ff]/20' : 'text-slate-600 hover:bg-slate-100 hover:text-[#0a0a0a]'; ?>">
+                    <span class="flex items-center gap-3.5">
+                        <span class="iconify text-xl shrink-0" data-icon="solar:notebook-bookmark-bold"></span>
+                        <span class="sidebar-label">Blog Manager</span>
+                    </span>
+                    <span id="sidebar-blog-chevron" class="iconify text-sm shrink-0 transition-transform duration-200 sidebar-label <?php echo $is_blog_section ? 'rotate-180' : ''; ?>" data-icon="solar:alt-arrow-down-linear"></span>
+                </button>
+                <ul id="sidebar-blog-submenu" class="sidebar-submenu mt-1 ml-4 pl-3 border-l border-slate-200 space-y-1 <?php echo $is_blog_section ? '' : 'hidden'; ?>">
+                    <li>
+                        <a href="<?php echo $base_url; ?>admin/blog?tab=posts" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors <?php echo ($current_page === 'blog' && (($_GET['tab'] ?? 'posts') === 'posts')) ? 'text-[#0066ff] bg-[#eff6ff] font-semibold' : 'text-slate-600 hover:text-[#0066ff] hover:bg-slate-50'; ?>">
+                            <span class="iconify text-base shrink-0" data-icon="solar:documents-bold"></span>
+                            <span>All Publications</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?php echo $base_url; ?>admin/blog-editor" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors <?php echo $current_page === 'blog-editor' ? 'text-[#0066ff] bg-[#eff6ff] font-semibold' : 'text-slate-600 hover:text-[#0066ff] hover:bg-slate-50'; ?>">
+                            <span class="iconify text-base shrink-0" data-icon="solar:pen-new-square-bold"></span>
+                            <span>Create Blog</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?php echo $base_url; ?>admin/blog?tab=categories" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors <?php echo ($current_page === 'blog' && (($_GET['tab'] ?? '') === 'categories')) ? 'text-[#0066ff] bg-[#eff6ff] font-semibold' : 'text-slate-600 hover:text-[#0066ff] hover:bg-slate-50'; ?>">
+                            <span class="iconify text-base shrink-0" data-icon="solar:folder-with-files-bold"></span>
+                            <span>Categories</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?php echo $base_url; ?>admin/blog?tab=tags" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors <?php echo ($current_page === 'blog' && (($_GET['tab'] ?? '') === 'tags')) ? 'text-[#0066ff] bg-[#eff6ff] font-semibold' : 'text-slate-600 hover:text-[#0066ff] hover:bg-slate-50'; ?>">
+                            <span class="iconify text-base shrink-0" data-icon="solar:tag-bold"></span>
+                            <span>Tags</span>
+                        </a>
+                    </li>
+                </ul>
             </li>
             <li>
                 <a href="<?php echo $base_url; ?>admin/setting" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all <?php echo is_admin_active('setting', $current_page); ?>">

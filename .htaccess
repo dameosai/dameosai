@@ -30,6 +30,11 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^projects/([^/]+)/?$ project-detail.php?slug=$1 [NC,L,QSA]
 
+# Route blog/some-post-slug to blog-detail.php?slug=some-post-slug
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^blog/([^/]+)/?$ blog-detail.php?slug=$1 [NC,L,QSA]
+
 # Internally route /page to /page.php (internal rewrite)
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}\.php -f

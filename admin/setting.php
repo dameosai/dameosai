@@ -185,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db_pages_stmt = $pdo->query("SELECT DISTINCT page_name FROM page_meta");
             $db_pages = $db_pages_stmt->fetchAll(PDO::FETCH_COLUMN);
             foreach ($db_pages as $db_page) {
-                if (!empty($db_page) && !in_array($db_page, ['login', 'signup', 'forgot-password', 'activate']) && !in_array($db_page, $sitemap_pages)) {
+                if (!empty($db_page) && strpos($db_page, 'blog/') !== 0 && !in_array($db_page, ['login', 'signup', 'forgot-password', 'activate']) && !in_array($db_page, $sitemap_pages)) {
                     $sitemap_pages[] = $db_page;
                 }
             }
@@ -233,13 +233,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             
-            // Add active blog posts if blog-detail is do follow index
+            // Add active blog posts if blog-detail / post robots is index, follow
             $blog_detail_robots = $meta_directives['blog-detail'] ?? 'index, follow';
-            if (strtolower(trim($blog_detail_robots)) === 'index, follow') {
-                $blog_stmt = $pdo->query("SELECT slug, created_at FROM blog_posts WHERE status = 'published'");
-                $blog_posts = $blog_stmt->fetchAll();
-                foreach ($blog_posts as $bp) {
-                    $loc = $site_url . 'blog-detail?slug=' . $bp['slug'];
+            $blog_stmt = $pdo->query("SELECT slug, created_at FROM blog_posts WHERE status = 'published'");
+            $blog_posts = $blog_stmt->fetchAll();
+            foreach ($blog_posts as $bp) {
+                $post_robots = $meta_directives['blog/' . $bp['slug']] ?? $blog_detail_robots;
+                if (strtolower(trim($post_robots)) === 'index, follow') {
+                    $loc = $site_url . 'blog/' . $bp['slug'];
                     $lastmod = !empty($bp['created_at']) ? date('Y-m-d', strtotime($bp['created_at'])) : date('Y-m-d');
                     $xml .= '  <url>' . "\n";
                     $xml .= '    <loc>' . h($loc) . '</loc>' . "\n";
@@ -695,7 +696,7 @@ try {
     $db_pages_stmt = $pdo->query("SELECT DISTINCT page_name FROM page_meta");
     $db_pages = $db_pages_stmt->fetchAll(PDO::FETCH_COLUMN);
     foreach ($db_pages as $db_page) {
-        if (!empty($db_page) && !in_array($db_page, ['login', 'signup', 'forgot-password', 'activate']) && !array_key_exists($db_page, $main_pages)) {
+        if (!empty($db_page) && strpos($db_page, 'blog/') !== 0 && !in_array($db_page, ['login', 'signup', 'forgot-password', 'activate']) && !array_key_exists($db_page, $main_pages)) {
             $main_pages[$db_page] = get_readable_page_label($db_page);
         }
     }

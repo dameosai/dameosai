@@ -73,6 +73,17 @@ try {
 } catch (PDOException $e) {
     $seo_title = isset($page_title) ? $page_title . " - Dameosai" : "Dameosai - Software House & Premium Code Shop";
 }
+
+$seo_canonical = '';
+$seo_og_image = '';
+if (!empty($custom_seo) && is_array($custom_seo)) {
+    if (!empty($custom_seo['title'])) $seo_title = $custom_seo['title'];
+    if (!empty($custom_seo['description'])) $seo_description = $custom_seo['description'];
+    if (!empty($custom_seo['keywords'])) $seo_keywords = $custom_seo['keywords'];
+    if (!empty($custom_seo['robots'])) $seo_robots = $custom_seo['robots'];
+    if (!empty($custom_seo['canonical'])) $seo_canonical = $custom_seo['canonical'];
+    if (!empty($custom_seo['og_image'])) $seo_og_image = $custom_seo['og_image'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -82,7 +93,17 @@ try {
     <meta name="description" content="<?php echo h($seo_description); ?>" />
     <meta name="keywords" content="<?php echo h($seo_keywords); ?>" />
     <meta name="robots" content="<?php echo h($seo_robots); ?>" />
+    <?php if (!empty($seo_canonical)): ?>
+    <link rel="canonical" href="<?php echo h($seo_canonical); ?>" />
+    <?php endif; ?>
+    <meta property="og:title" content="<?php echo h($seo_title); ?>" />
+    <meta property="og:description" content="<?php echo h($seo_description); ?>" />
+    <?php if (!empty($seo_og_image)): ?>
+    <meta property="og:image" content="<?php echo h($seo_og_image); ?>" />
+    <?php endif; ?>
+    <?php if (!empty($favicon_path)): ?>
     <link rel="icon" type="image/png" href="<?php echo $base_url . h($favicon_path); ?>" />
+    <?php endif; ?>
     
     <!-- Sreda Font (CDNFonts) & Google Fonts Fallback -->
     <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />

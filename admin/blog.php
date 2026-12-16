@@ -9,26 +9,32 @@ include '../assets/php/admin_sidebar.php';
 $error_message = '';
 $success_message = '';
 
-$tab = $_GET['tab'] ?? 'posts';
+if (!empty($_SESSION['toast_message'])) {
+    if (($_SESSION['toast_type'] ?? 'success') === 'error') {
+        $error_message = $_SESSION['toast_message'];
+    } else {
+        $success_message = $_SESSION['toast_message'];
+    }
+    unset($_SESSION['toast_message'], $_SESSION['toast_type']);
+}
 
-// Handle Actions (CRUD)
+$tab = $_GET['tab'] ?? 'posts';
+if (!in_array($tab, ['posts', 'categories', 'tags'], true)) {
+    $tab = 'posts';
+}
+
+// Handle Actions (Categories, Tags, Post Deletion)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh.";
-    } 
-    
+    }
     // ACTION 1: Save Category
     elseif (isset($_POST['save_category'])) {
         $cat_id = (int)($_POST['category_id'] ?? 0);
         $name = trim($_POST['name'] ?? '');
         $slug = trim($_POST['slug'] ?? '');
-        
-        if (empty($slug)) {
-            $slug = slugify($name);
-        } else {
-            $slug = slugify($slug);
-        }
-        
+        $slug = empty($slug) ? slugify($name) : slugify($slug);
+
         if (empty($name)) {
             $error_message = "Category Name is required.";
         } else {
@@ -49,7 +55,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-    
     // ACTION 2: Delete Category
     elseif (isset($_POST['delete_category'])) {
         $cat_id = (int)$_POST['delete_category_id'];
@@ -62,19 +67,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Failed to delete category: " . $e->getMessage();
         }
     }
-    
     // ACTION 3: Save Tag
     elseif (isset($_POST['save_tag'])) {
         $tag_id = (int)($_POST['tag_id'] ?? 0);
         $name = trim($_POST['name'] ?? '');
         $slug = trim($_POST['slug'] ?? '');
-        
-        if (empty($slug)) {
-            $slug = slugify($name);
-        } else {
-            $slug = slugify($slug);
-        }
-        
+        $slug = empty($slug) ? slugify($name) : slugify($slug);
+
         if (empty($name)) {
             $error_message = "Tag Name is required.";
         } else {
@@ -95,7 +94,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-    
     // ACTION 4: Delete Tag
     elseif (isset($_POST['delete_tag'])) {
         $tag_id = (int)$_POST['delete_tag_id'];
@@ -108,106 +106,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Failed to delete tag: " . $e->getMessage();
         }
     }
-    
-    // ACTION 5: Save Blog Post
-    elseif (isset($_POST['save_post'])) {
-        $post_id = (int)($_POST['post_id'] ?? 0);
-        $title = trim($_POST['title'] ?? '');
-        $slug = trim($_POST['slug'] ?? '');
-        $summary = trim($_POST['summary'] ?? '');
-        $content = trim($_POST['content'] ?? '');
-        $category_id = !empty($_POST['category_id']) ? (int)$_POST['category_id'] : null;
-        $status = trim($_POST['status'] ?? 'draft');
-        $selected_tags = isset($_POST['tags']) ? $_POST['tags'] : [];
-        
-        if (empty($slug)) {
-            $slug = slugify($title);
-        } else {
-            $slug = slugify($slug);
-        }
-        
-        if (empty($title) || empty($summary) || empty($content)) {
-            $error_message = "Title, Summary, and Content fields are required.";
-        } else {
-            try {
-                $pdo->beginTransaction();
-                
-                // Handle Image Upload
-                $image_path = $_POST['existing_image'] ?? null;
-                if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-                    $file = $_FILES['image'];
-                    $allowed_types = ['image/jpeg', 'image/png', 'image/webp'];
-                    $file_type = mime_content_type($file['tmp_name']);
-                    
-                    if (in_array($file_type, $allowed_types)) {
-                        $upload_dir = '../uploads/blog/';
-                        if (!is_dir($upload_dir)) {
-                            mkdir($upload_dir, 0755, true);
-                        }
-                        
-                        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-                        $filename = 'post_' . time() . '_' . rand(100, 999) . '.' . $ext;
-                        $dest = $upload_dir . $filename;
-                        
-                        if (move_uploaded_file($file['tmp_name'], $dest)) {
-                            $image_path = 'uploads/blog/' . $filename;
-                        }
-                    } else {
-                        $error_message = "Invalid image file type. Only JPG, PNG, and WEBP formats are accepted.";
-                    }
-                }
-                
-                if (empty($error_message)) {
-                    if ($post_id > 0) {
-                        // Update Post
-                        $stmt = $pdo->prepare("
-                            UPDATE blog_posts 
-                            SET title = ?, slug = ?, summary = ?, content = ?, image = ?, category_id = ?, status = ? 
-                            WHERE id = ?
-                        ");
-                        $stmt->execute([$title, $slug, $summary, $content, $image_path, $category_id, $status, $post_id]);
-                        $success_message = "Blog post updated successfully.";
-                        log_activity('system', 'Updated Blog Post', "ID: $post_id\nTitle: $title");
-                    } else {
-                        // Create Post
-                        $stmt = $pdo->prepare("
-                            INSERT INTO blog_posts (title, slug, summary, content, image, category_id, status) 
-                            VALUES (?, ?, ?, ?, ?, ?, ?)
-                        ");
-                        $stmt->execute([$title, $slug, $summary, $content, $image_path, $category_id, $status]);
-                        $post_id = $pdo->lastInsertId();
-                        $success_message = "Blog post published / saved successfully.";
-                        log_activity('system', 'Created Blog Post', "ID: $post_id\nTitle: $title");
-                    }
-                    
-                    // Sync tags in pivot table
-                    $pdo->prepare("DELETE FROM blog_post_tags WHERE post_id = ?")->execute([$post_id]);
-                    if (!empty($selected_tags)) {
-                        $tag_stmt = $pdo->prepare("INSERT INTO blog_post_tags (post_id, tag_id) VALUES (?, ?)");
-                        foreach ($selected_tags as $t_id) {
-                            $tag_stmt->execute([$post_id, (int)$t_id]);
-                        }
-                    }
-                    
-                    $pdo->commit();
-                } else {
-                    $pdo->rollBack();
-                }
-            } catch (PDOException $e) {
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
-                }
-                $error_message = "Failed to save blog post. Check if the slug URL is unique. " . $e->getMessage();
-            }
-        }
-    }
-    
-    // ACTION 6: Delete Blog Post
+    // ACTION 5: Delete Blog Post (+ cleanup page_meta SEO)
     elseif (isset($_POST['delete_post'])) {
         $post_id = (int)$_POST['delete_post_id'];
         try {
+            $slug_stmt = $pdo->prepare("SELECT slug FROM blog_posts WHERE id = ? LIMIT 1");
+            $slug_stmt->execute([$post_id]);
+            $old_slug = $slug_stmt->fetchColumn();
+
             $stmt = $pdo->prepare("DELETE FROM blog_posts WHERE id = ?");
             $stmt->execute([$post_id]);
+
+            if (!empty($old_slug)) {
+                $pdo->prepare("DELETE FROM page_meta WHERE page_name = ?")->execute(['blog/' . $old_slug]);
+            }
+
             $success_message = "Blog post deleted successfully.";
             log_activity('system', 'Deleted Blog Post', "ID: $post_id");
         } catch (PDOException $e) {
@@ -220,18 +133,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $posts_list = [];
 $categories_list = [];
 $tags_list = [];
+$post_tags_mapping = [];
+$seo_configured_map = [];
 
 try {
-    // Fetch all posts with category info
     $posts_list = $pdo->query("
         SELECT p.*, c.name as category_name 
         FROM blog_posts p 
         LEFT JOIN blog_categories c ON p.category_id = c.id 
         ORDER BY p.created_at DESC
     ")->fetchAll();
-    
-    // Get tags mappings per post
-    $post_tags_mapping = [];
+
     $mappings = $pdo->query("
         SELECT pt.post_id, t.name 
         FROM blog_post_tags pt 
@@ -241,46 +153,37 @@ try {
         $post_tags_mapping[$m['post_id']][] = $m['name'];
     }
 
-    // Resolve tag IDs per post in a single query to prevent N+1 query loops
-    $post_tag_ids_mapping = [];
-    $tag_ids_mappings = $pdo->query("
-        SELECT post_id, tag_id 
-        FROM blog_post_tags
-    ")->fetchAll();
-    foreach ($tag_ids_mappings as $m) {
-        $post_tag_ids_mapping[$m['post_id']][] = (int)$m['tag_id'];
+    $seo_rows = $pdo->query("SELECT page_name FROM page_meta WHERE page_name LIKE 'blog/%'")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($seo_rows as $sr) {
+        $seo_configured_map[$sr] = true;
     }
 
-    // Fetch all categories
     $categories_list = $pdo->query("SELECT * FROM blog_categories ORDER BY name ASC")->fetchAll();
-
-    // Fetch all tags
     $tags_list = $pdo->query("SELECT * FROM blog_tags ORDER BY name ASC")->fetchAll();
-    
 } catch (PDOException $e) {}
 ?>
 
-<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-slate-800">
+<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-[#0a0a0a]">
     <div class="max-w-7xl mx-auto space-y-6">
-        
-        <!-- Header banner title -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-150">
+
+        <!-- Header Banner Title -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-200">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Blog & Insights Manager</h1>
-                <p class="text-xs text-slate-500 mt-1">Publish engineering deep dives, write tutorials, set categories, and map search keywords tags.</p>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Blog &amp; Insights Manager</h1>
+                <p class="text-xs text-slate-500 mt-1">Manage publications, categories, tags, and per-post SEO settings.</p>
             </div>
-            
+
             <div class="flex items-center gap-2">
                 <?php if ($tab === 'posts'): ?>
-                    <button onclick="openAddPostModal()" class="flex items-center gap-2 bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">
-                        <span class="iconify text-lg" data-icon="solar:document-text-bold"></span> Add Publication
-                    </button>
+                    <a href="blog-editor" class="flex items-center gap-2 bg-[#0066ff] hover:bg-[#0052cc] text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all active-scale">
+                        <span class="iconify text-lg" data-icon="solar:pen-new-square-bold"></span> Create New Blog
+                    </a>
                 <?php elseif ($tab === 'categories'): ?>
-                    <button onclick="openAddCategoryModal()" class="flex items-center gap-2 bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">
+                    <button type="button" onclick="openAddCategoryModal()" class="flex items-center gap-2 bg-[#0066ff] hover:bg-[#0052cc] text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">
                         <span class="iconify text-lg" data-icon="solar:add-circle-bold"></span> Add Category
                     </button>
                 <?php else: ?>
-                    <button onclick="openAddTagModal()" class="flex items-center gap-2 bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">
+                    <button type="button" onclick="openAddTagModal()" class="flex items-center gap-2 bg-[#0066ff] hover:bg-[#0052cc] text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">
                         <span class="iconify text-lg" data-icon="solar:tag-bold"></span> Add Tag
                     </button>
                 <?php endif; ?>
@@ -289,238 +192,279 @@ try {
 
         <!-- System Alerts -->
         <?php if (!empty($error_message)): ?>
-            <div class="bg-red-50 border border-red-100 text-red-650 p-4 rounded-xl text-xs flex items-start gap-3">
-                <span class="iconify text-lg shrink-0 mt-0.5" data-icon="solar:danger-bold"></span>
+            <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-xs flex items-start gap-3">
+                <span class="iconify text-lg shrink-0 mt-0.5" data-icon="solar:danger-triangle-bold"></span>
                 <span><?php echo h($error_message); ?></span>
             </div>
         <?php endif; ?>
 
         <?php if (!empty($success_message)): ?>
-            <div class="bg-emerald-50 border border-emerald-100 text-emerald-650 p-4 rounded-xl text-xs flex items-start gap-3">
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 p-4 rounded-2xl text-xs flex items-start gap-3">
                 <span class="iconify text-lg shrink-0 mt-0.5" data-icon="solar:check-circle-bold"></span>
                 <span><?php echo h($success_message); ?></span>
             </div>
         <?php endif; ?>
 
-        <!-- Horizontal tabs bar -->
-        <div class="flex border-b border-slate-200 gap-2 pb-px mb-6">
-            <a href="blog?tab=posts" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'posts' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-450 hover:text-slate-800' ?>">Publications</a>
-            <a href="blog?tab=categories" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'categories' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-450 hover:text-slate-800' ?>">Categories</a>
-            <a href="blog?tab=tags" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'tags' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-450 hover:text-slate-800' ?>">Tags Cloud</a>
+        <!-- 2-Column Blog Sub-Sidebar + Content Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Blog Sub-Sidebar -->
+            <aside class="lg:col-span-3 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-2 lg:sticky lg:top-6">
+                <div class="px-3 pb-2 border-b border-slate-100">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Blog Sub-Menu</span>
+                </div>
+
+                <nav class="space-y-1 text-xs">
+                    <a href="blog?tab=posts" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold transition-colors <?php echo $tab === 'posts' ? 'bg-[#eff6ff] text-[#0066ff]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a]'; ?>">
+                        <span class="flex items-center gap-2.5">
+                            <span class="iconify text-base" data-icon="solar:documents-bold"></span>
+                            <span>All Publications</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] <?php echo $tab === 'posts' ? 'bg-[#0066ff] text-white' : 'bg-slate-100 text-slate-500'; ?>"><?php echo count($posts_list); ?></span>
+                    </a>
+
+                    <a href="blog-editor" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-slate-600 hover:bg-[#eff6ff] hover:text-[#0066ff] transition-colors">
+                        <span class="flex items-center gap-2.5">
+                            <span class="iconify text-base text-[#0066ff]" data-icon="solar:pen-new-square-bold"></span>
+                            <span>Create Blog</span>
+                        </span>
+                        <span class="iconify text-sm text-slate-400" data-icon="solar:alt-arrow-right-linear"></span>
+                    </a>
+
+                    <a href="blog?tab=categories" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold transition-colors <?php echo $tab === 'categories' ? 'bg-[#eff6ff] text-[#0066ff]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a]'; ?>">
+                        <span class="flex items-center gap-2.5">
+                            <span class="iconify text-base" data-icon="solar:folder-with-files-bold"></span>
+                            <span>Categories</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] <?php echo $tab === 'categories' ? 'bg-[#0066ff] text-white' : 'bg-slate-100 text-slate-500'; ?>"><?php echo count($categories_list); ?></span>
+                    </a>
+
+                    <a href="blog?tab=tags" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold transition-colors <?php echo $tab === 'tags' ? 'bg-[#eff6ff] text-[#0066ff]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a]'; ?>">
+                        <span class="flex items-center gap-2.5">
+                            <span class="iconify text-base" data-icon="solar:tag-bold"></span>
+                            <span>Tags Cloud</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] <?php echo $tab === 'tags' ? 'bg-[#0066ff] text-white' : 'bg-slate-100 text-slate-500'; ?>"><?php echo count($tags_list); ?></span>
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- Right Main Content -->
+            <div class="lg:col-span-9 min-w-0">
+
+                <!-- TAB 1: BLOG PUBLICATIONS -->
+                <?php if ($tab === 'posts'): ?>
+                    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-[#f8fafc] text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
+                                        <th class="p-4">Featured Image</th>
+                                        <th class="p-4">Post Title &amp; Permalink</th>
+                                        <th class="p-4">Category</th>
+                                        <th class="p-4">Tags</th>
+                                        <th class="p-4">Status</th>
+                                        <th class="p-4">Date</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <?php if (count($posts_list) > 0): ?>
+                                        <?php foreach ($posts_list as $post): ?>
+                                            <tr class="hover:bg-slate-50/60 transition-colors">
+                                                <td class="p-4">
+                                                    <div class="w-16 h-10 rounded-lg overflow-hidden border border-slate-200/60 bg-slate-50 flex items-center justify-center p-0.5">
+                                                        <?php if (!empty($post['image'])): ?>
+                                                            <img src="../<?php echo h($post['image']); ?>" class="max-h-full max-w-full object-cover rounded-md" onerror="this.style.display='none'">
+                                                        <?php else: ?>
+                                                            <span class="iconify text-xl text-[#0066ff]" data-icon="solar:gallery-bold"></span>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </td>
+                                                <td class="p-4">
+                                                    <a href="blog-editor?id=<?php echo (int)$post['id']; ?>" class="font-bold text-[#0a0a0a] hover:text-[#0066ff] text-sm transition-colors block">
+                                                        <?php echo h($post['title']); ?>
+                                                    </a>
+                                                    <div class="flex items-center gap-2 mt-0.5">
+                                                        <span class="text-[10px] text-slate-400 font-mono">/blog/<?php echo h($post['slug']); ?></span>
+                                                        <?php if (isset($seo_configured_map['blog/' . $post['slug']])): ?>
+                                                            <span class="px-1.5 py-0.2 rounded bg-[#eff6ff] text-[#0066ff] text-[9px] font-bold">SEO</span>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </td>
+                                                <td class="p-4">
+                                                    <span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md font-semibold"><?php echo h($post['category_name'] ?: 'Unassigned'); ?></span>
+                                                </td>
+                                                <td class="p-4 max-w-xs">
+                                                    <div class="flex flex-wrap gap-1">
+                                                        <?php 
+                                                        $mapped = $post_tags_mapping[$post['id']] ?? [];
+                                                        if (count($mapped) > 0):
+                                                            foreach ($mapped as $tname):
+                                                        ?>
+                                                            <span class="bg-[#eff6ff] text-[#0066ff] px-1.5 py-0.5 border border-[#0066ff]/15 rounded text-[9px] font-semibold">#<?php echo h($tname); ?></span>
+                                                        <?php 
+                                                            endforeach;
+                                                        else:
+                                                            echo '<span class="text-slate-400 text-[10px]">None</span>';
+                                                        endif; 
+                                                        ?>
+                                                    </div>
+                                                </td>
+                                                <td class="p-4">
+                                                    <?php if ($post['status'] === 'published'): ?>
+                                                        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Published</span>
+                                                    <?php else: ?>
+                                                        <span class="bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Draft</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="p-4 text-slate-500 font-light"><?php echo date('M d, Y', strtotime($post['created_at'])); ?></td>
+                                                <td class="p-4 text-right">
+                                                    <div class="flex items-center justify-end gap-3">
+                                                        <a href="../blog/<?php echo h($post['slug']); ?><?php echo $post['status'] !== 'published' ? '?preview=1' : ''; ?>" target="_blank" class="text-slate-400 hover:text-[#0066ff] transition-colors" title="View Live">
+                                                            <span class="iconify text-base" data-icon="solar:eye-bold"></span>
+                                                        </a>
+                                                        <a href="blog-editor?id=<?php echo (int)$post['id']; ?>" class="text-[#0066ff] hover:text-[#0052cc] p-0.5 transition-colors" title="Edit Post & SEO">
+                                                            <span class="iconify text-base" data-icon="solar:pen-bold"></span>
+                                                        </a>
+                                                        <button type="button" onclick="openDeletePostModal(<?php echo (int)$post['id']; ?>, '<?php echo h(addslashes($post['title'])); ?>')" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer transition-colors" title="Delete Post">
+                                                            <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <tr>
+                                            <td colspan="7" class="text-center py-12 text-slate-400">
+                                                No blog publications created yet. <a href="blog-editor" class="text-[#0066ff] font-semibold hover:underline">Create your first blog post &rarr;</a>
+                                            </td>
+                                        </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <!-- TAB 2: BLOG CATEGORIES -->
+                <?php if ($tab === 'categories'): ?>
+                    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-[#f8fafc] text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
+                                        <th class="p-4">Category ID</th>
+                                        <th class="p-4">Category Name</th>
+                                        <th class="p-4">Slug Identifier</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <?php if (count($categories_list) > 0): ?>
+                                        <?php foreach ($categories_list as $cat): ?>
+                                            <tr class="hover:bg-slate-50/60 transition-colors">
+                                                <td class="p-4 font-semibold text-slate-500">#<?php echo $cat['id']; ?></td>
+                                                <td class="p-4 font-bold text-[#0a0a0a]"><?php echo h($cat['name']); ?></td>
+                                                <td class="p-4 text-slate-500"><code><?php echo h($cat['slug']); ?></code></td>
+                                                <td class="p-4 text-right">
+                                                    <div class="flex items-center justify-end gap-3">
+                                                        <button type="button" onclick='openEditCategoryModal(<?php echo json_encode($cat); ?>)' class="text-[#0066ff] hover:text-[#0052cc] p-0.5 cursor-pointer">
+                                                            <span class="iconify text-base" data-icon="solar:pen-bold"></span>
+                                                        </button>
+                                                        <button type="button" onclick="openDeleteCategoryModal(<?php echo (int)$cat['id']; ?>, '<?php echo h(addslashes($cat['name'])); ?>')" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer">
+                                                            <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <tr>
+                                            <td colspan="4" class="text-center py-10 text-slate-400">No blog categories configured yet.</td>
+                                        </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <!-- TAB 3: TAGS CLOUD -->
+                <?php if ($tab === 'tags'): ?>
+                    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-[#f8fafc] text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
+                                        <th class="p-4">Tag ID</th>
+                                        <th class="p-4">Tag Label Name</th>
+                                        <th class="p-4">Slug URL Tag</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <?php if (count($tags_list) > 0): ?>
+                                        <?php foreach ($tags_list as $tag): ?>
+                                            <tr class="hover:bg-slate-50/60 transition-colors">
+                                                <td class="p-4 font-semibold text-slate-500">#<?php echo $tag['id']; ?></td>
+                                                <td class="p-4 font-bold text-[#0a0a0a]">#<?php echo h($tag['name']); ?></td>
+                                                <td class="p-4 text-slate-500"><code><?php echo h($tag['slug']); ?></code></td>
+                                                <td class="p-4 text-right">
+                                                    <div class="flex items-center justify-end gap-3">
+                                                        <button type="button" onclick='openEditTagModal(<?php echo json_encode($tag); ?>)' class="text-[#0066ff] hover:text-[#0052cc] p-0.5 cursor-pointer">
+                                                            <span class="iconify text-base" data-icon="solar:pen-bold"></span>
+                                                        </button>
+                                                        <button type="button" onclick="openDeleteTagModal(<?php echo (int)$tag['id']; ?>, '<?php echo h(addslashes($tag['name'])); ?>')" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer">
+                                                            <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <tr>
+                                            <td colspan="4" class="text-center py-10 text-slate-400">No blog tags configured yet.</td>
+                                        </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+            </div>
         </div>
-
-        <!-- TAB 1: BLOG PUBLICATIONS -->
-        <?php if ($tab === 'posts'): ?>
-            <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden text-xs">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
-                                <th class="p-4">Featured Image</th>
-                                <th class="p-4">Post Title</th>
-                                <th class="p-4">Category</th>
-                                <th class="p-4">Tags mapped</th>
-                                <th class="p-4">Publish Status</th>
-                                <th class="p-4">Date Created</th>
-                                <th class="p-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            <?php if (count($posts_list) > 0): ?>
-                                <?php foreach ($posts_list as $post): ?>
-                                    <tr class="hover:bg-slate-50/50 transition-colors">
-                                        <td class="p-4">
-                                            <div class="w-16 h-10 rounded-lg overflow-hidden border border-slate-200/40 bg-slate-50 flex items-center justify-center p-0.5">
-                                                <?php if (!empty($post['image'])): ?>
-                                                    <img src="../<?php echo h($post['image']); ?>" class="max-h-full max-w-full object-cover rounded-md" onerror="this.style.display='none'">
-                                                <?php else: ?>
-                                                    <span class="iconify text-xl text-[#0066ff]" data-icon="solar:gallery-bold"></span>
-                                                <?php endif; ?>
-                                            </div>
-                                        </td>
-                                        <td class="p-4">
-                                            <div class="font-bold text-slate-900 text-sm"><?php echo h($post['title']); ?></div>
-                                            <div class="text-[10px] text-slate-400 mt-0.5">/blog-detail?slug=<?php echo h($post['slug']); ?></div>
-                                        </td>
-                                        <td class="p-4">
-                                            <span class="bg-slate-100 text-slate-655 px-2 py-0.5 rounded-md font-semibold"><?php echo h($post['category_name'] ?: 'Unassigned'); ?></span>
-                                        </td>
-                                        <td class="p-4 max-w-xs">
-                                            <div class="flex flex-wrap gap-1">
-                                                <?php 
-                                                $mapped = $post_tags_mapping[$post['id']] ?? [];
-                                                if (count($mapped) > 0):
-                                                    foreach ($mapped as $tname):
-                                                ?>
-                                                    <span class="bg-indigo-50 text-indigo-650 px-1.5 py-0.2 border border-indigo-100/40 rounded text-[9px]">#<?php echo h($tname); ?></span>
-                                                <?php 
-                                                    endforeach;
-                                                else:
-                                                    echo '<span class="text-slate-400 text-[10px]">None</span>';
-                                                endif; 
-                                                ?>
-                                            </div>
-                                        </td>
-                                        <td class="p-4">
-                                            <?php if ($post['status'] === 'published'): ?>
-                                                <span class="bg-emerald-50 text-emerald-650 border border-emerald-100/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Published</span>
-                                            <?php else: ?>
-                                                <span class="bg-slate-100 text-slate-500 border border-slate-200/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Draft</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td class="p-4 text-slate-450 font-light"><?php echo date('M d, Y', strtotime($post['created_at'])); ?></td>
-                                        <td class="p-4 text-right">
-                                            <div class="flex items-center justify-end gap-3">
-                                                <!-- Open button -->
-                                                <a href="../blog-detail?slug=<?php echo h($post['slug']); ?>" target="_blank" class="text-slate-400 hover:text-[#0066cc]" title="View Live">
-                                                    <span class="iconify text-base" data-icon="solar:eye-bold"></span>
-                                                </a>
-                                                <!-- Edit button -->
-                                                <?php 
-                                                // Retrieve tag IDs from local pre-fetched array
-                                                $linked_tags = $post_tag_ids_mapping[$post['id']] ?? [];
-                                                $post_with_tags = array_merge($post, ['tags' => $linked_tags]);
-                                                ?>
-                                                <button onclick='openEditPostModal(<?php echo json_encode($post_with_tags); ?>)' class="text-indigo-650 hover:text-indigo-900 p-0.5 cursor-pointer" title="Edit Post">
-                                                    <span class="iconify text-base" data-icon="solar:pen-bold"></span>
-                                                </button>
-                                                <!-- Delete button -->
-                                                <button onclick="openDeletePostModal(<?php echo $post['id']; ?>, '<?php echo h(addslashes($post['title'])); ?>')" class="text-rose-600 hover:text-rose-900 p-0.5 cursor-pointer" title="Delete Post">
-                                                    <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="7" class="text-center py-10 text-slate-400">No blog publications published yet.</td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        <?php endif; ?>
-
-        <!-- TAB 2: BLOG CATEGORIES -->
-        <?php if ($tab === 'categories'): ?>
-            <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden text-xs">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
-                                <th class="p-4">Category ID</th>
-                                <th class="p-4">Category Name</th>
-                                <th class="p-4">Slug Identifier</th>
-                                <th class="p-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            <?php if (count($categories_list) > 0): ?>
-                                <?php foreach ($categories_list as $cat): ?>
-                                    <tr class="hover:bg-slate-50/50 transition-colors">
-                                        <td class="p-4 font-semibold text-slate-450">#<?php echo $cat['id']; ?></td>
-                                        <td class="p-4 font-bold text-slate-900"><?php echo h($cat['name']); ?></td>
-                                        <td class="p-4 text-slate-450"><code><?php echo h($cat['slug']); ?></code></td>
-                                        <td class="p-4 text-right">
-                                            <div class="flex items-center justify-end gap-3">
-                                                <button onclick='openEditCategoryModal(<?php echo json_encode($cat); ?>)' class="text-indigo-650 hover:text-indigo-900 p-0.5 cursor-pointer">
-                                                    <span class="iconify text-base" data-icon="solar:pen-bold"></span>
-                                                </button>
-                                                <button onclick="openDeleteCategoryModal(<?php echo $cat['id']; ?>, '<?php echo h(addslashes($cat['name'])); ?>')" class="text-rose-600 hover:text-rose-900 p-0.5 cursor-pointer">
-                                                    <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="4" class="text-center py-10 text-slate-400">No blog categories configured yet.</td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        <?php endif; ?>
-
-        <!-- TAB 3: TAGS CLOUD -->
-        <?php if ($tab === 'tags'): ?>
-            <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden text-xs">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
-                                <th class="p-4">Tag ID</th>
-                                <th class="p-4">Tag Label Name</th>
-                                <th class="p-4">Slug URL tag</th>
-                                <th class="p-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            <?php if (count($tags_list) > 0): ?>
-                                <?php foreach ($tags_list as $tag): ?>
-                                    <tr class="hover:bg-slate-50/50 transition-colors">
-                                        <td class="p-4 font-semibold text-slate-450">#<?php echo $tag['id']; ?></td>
-                                        <td class="p-4 font-bold text-slate-900">#<?php echo h($tag['name']); ?></td>
-                                        <td class="p-4 text-slate-450"><code><?php echo h($tag['slug']); ?></code></td>
-                                        <td class="p-4 text-right">
-                                            <div class="flex items-center justify-end gap-3">
-                                                <button onclick='openEditTagModal(<?php echo json_encode($tag); ?>)' class="text-indigo-650 hover:text-indigo-900 p-0.5 cursor-pointer">
-                                                    <span class="iconify text-base" data-icon="solar:pen-bold"></span>
-                                                </button>
-                                                <button onclick="openDeleteTagModal(<?php echo $tag['id']; ?>, '<?php echo h(addslashes($tag['name'])); ?>')" class="text-rose-600 hover:text-rose-900 p-0.5 cursor-pointer">
-                                                    <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="4" class="text-center py-10 text-slate-400">No blog tags configured yet.</td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        <?php endif; ?>
-        
     </div>
 </main>
-
-<!-- ==================== MODALS CONFIGURATIONS ==================== -->
 
 <!-- Add/Edit Category Modal -->
 <div id="category-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 text-sm" id="category-modal-title">Add Category</h3>
-            <button onclick="closeCategoryModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
+            <h3 class="font-bold text-[#0a0a0a] text-sm" id="category-modal-title">Add Category</h3>
+            <button onclick="closeCategoryModal()" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">
                 <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
-        <form action="" method="POST" class="p-6 space-y-4">
+        <form action="blog?tab=categories" method="POST" class="p-6 space-y-4">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="save_category" value="1">
             <input type="hidden" name="category_id" id="category-id-input">
             
             <div class="space-y-1.5">
-                <label for="category-name" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Category Name *</label>
-                <input type="text" name="name" id="category-name" required placeholder="e.g. Web Development" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
+                <label for="category-name" class="block font-bold text-slate-500 uppercase tracking-widest text-[9px]">Category Name *</label>
+                <input type="text" name="name" id="category-name" required placeholder="e.g. Web Development" class="w-full px-4 py-2 bg-[#f8fafc] border border-slate-200 rounded-xl outline-none focus:border-[#0066ff] text-[#0a0a0a]">
             </div>
             
             <div class="space-y-1.5">
-                <label for="category-slug" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Slug Identifier</label>
-                <input type="text" name="slug" id="category-slug" placeholder="e.g. web-development (auto-generated if empty)" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
+                <label for="category-slug" class="block font-bold text-slate-500 uppercase tracking-widest text-[9px]">Slug Identifier</label>
+                <input type="text" name="slug" id="category-slug" placeholder="e.g. web-development (auto-generated if empty)" class="w-full px-4 py-2 bg-[#f8fafc] border border-slate-200 rounded-xl outline-none focus:border-[#0066ff] text-[#0a0a0a]">
             </div>
             
             <div class="flex gap-3 pt-2">
-                <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Save Category</button>
+                <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 rounded-full border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 flex-1 transition-all cursor-pointer">Cancel</button>
+                <button type="submit" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-bold py-2 rounded-full flex-1 shadow-md shadow-[#0066ff]/15 cursor-pointer transition-colors">Save Category</button>
             </div>
         </form>
     </div>
@@ -535,23 +479,23 @@ try {
         
         <div class="space-y-4">
             <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
-                <span class="iconify" data-icon="solar:danger-bold"></span>
+                <span class="iconify" data-icon="solar:danger-triangle-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Category?</h3>
+                <h3 class="font-heading font-extrabold text-xl text-[#0a0a0a]">Delete Category?</h3>
                 <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
-                    Are you sure you want to permanently delete category <strong id="delete-category-name" class="font-semibold text-slate-900"></strong>? All posts in this category will be unassigned.
+                    Are you sure you want to permanently delete category <strong id="delete-category-name" class="font-semibold text-[#0a0a0a]"></strong>? All posts in this category will be unassigned.
                 </p>
             </div>
         </div>
         
-        <form method="POST" action="" class="flex gap-3 pt-2">
+        <form method="POST" action="blog?tab=categories" class="flex gap-3 pt-2">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="delete_category" value="1">
             <input type="hidden" name="delete_category_id" id="delete-category-id-input">
             
-            <button type="button" onclick="closeDeleteCategoryModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-2.5 rounded-xl flex-1 shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
+            <button type="button" onclick="closeDeleteCategoryModal()" class="px-4 py-2.5 rounded-full border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 flex-1 transition-all cursor-pointer">Cancel</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-full flex-1 shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
         </form>
     </div>
 </div>
@@ -560,29 +504,29 @@ try {
 <div id="tag-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 text-sm" id="tag-modal-title">Add Tag</h3>
-            <button onclick="closeTagModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
+            <h3 class="font-bold text-[#0a0a0a] text-sm" id="tag-modal-title">Add Tag</h3>
+            <button onclick="closeTagModal()" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">
                 <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
-        <form action="" method="POST" class="p-6 space-y-4">
+        <form action="blog?tab=tags" method="POST" class="p-6 space-y-4">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="save_tag" value="1">
             <input type="hidden" name="tag_id" id="tag-id-input">
             
             <div class="space-y-1.5">
-                <label for="tag-name" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Tag Name *</label>
-                <input type="text" name="name" id="tag-name" required placeholder="e.g. PHP" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
+                <label for="tag-name" class="block font-bold text-slate-500 uppercase tracking-widest text-[9px]">Tag Name *</label>
+                <input type="text" name="name" id="tag-name" required placeholder="e.g. PHP" class="w-full px-4 py-2 bg-[#f8fafc] border border-slate-200 rounded-xl outline-none focus:border-[#0066ff] text-[#0a0a0a]">
             </div>
             
             <div class="space-y-1.5">
-                <label for="tag-slug" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Slug Identifier</label>
-                <input type="text" name="slug" id="tag-slug" placeholder="e.g. php (auto-generated if empty)" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
+                <label for="tag-slug" class="block font-bold text-slate-500 uppercase tracking-widest text-[9px]">Slug Identifier</label>
+                <input type="text" name="slug" id="tag-slug" placeholder="e.g. php (auto-generated if empty)" class="w-full px-4 py-2 bg-[#f8fafc] border border-slate-200 rounded-xl outline-none focus:border-[#0066ff] text-[#0a0a0a]">
             </div>
             
             <div class="flex gap-3 pt-2">
-                <button type="button" onclick="closeTagModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Save Tag</button>
+                <button type="button" onclick="closeTagModal()" class="px-4 py-2 rounded-full border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 flex-1 transition-all cursor-pointer">Cancel</button>
+                <button type="submit" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-bold py-2 rounded-full flex-1 shadow-md shadow-[#0066ff]/15 cursor-pointer transition-colors">Save Tag</button>
             </div>
         </form>
     </div>
@@ -597,112 +541,23 @@ try {
         
         <div class="space-y-4">
             <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
-                <span class="iconify" data-icon="solar:danger-bold"></span>
+                <span class="iconify" data-icon="solar:danger-triangle-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Tag?</h3>
+                <h3 class="font-heading font-extrabold text-xl text-[#0a0a0a]">Delete Tag?</h3>
                 <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
-                    Are you sure you want to permanently delete tag <strong id="delete-tag-name" class="font-semibold text-slate-900"></strong>?
+                    Are you sure you want to permanently delete tag <strong id="delete-tag-name" class="font-semibold text-[#0a0a0a]"></strong>?
                 </p>
             </div>
         </div>
         
-        <form method="POST" action="" class="flex gap-3 pt-2">
+        <form method="POST" action="blog?tab=tags" class="flex gap-3 pt-2">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="delete_tag" value="1">
             <input type="hidden" name="delete_tag_id" id="delete-tag-id-input">
             
-            <button type="button" onclick="closeDeleteTagModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-2.5 rounded-xl flex-1 shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
-        </form>
-    </div>
-</div>
-
-<!-- Add/Edit Blog Publication Modal -->
-<div id="post-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs">
-    <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 text-sm" id="post-modal-title">Add Publication</h3>
-            <button onclick="closePostModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
-                <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
-            </button>
-        </div>
-        
-        <form action="" method="POST" enctype="multipart/form-data" class="flex-grow overflow-y-auto p-6 space-y-4">
-            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-            <input type="hidden" name="save_post" value="1">
-            <input type="hidden" name="post_id" id="post-id-input">
-            <input type="hidden" name="existing_image" id="post-existing-image">
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="space-y-1.5">
-                    <label for="post-title" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Post Title *</label>
-                    <input type="text" name="title" id="post-title" required placeholder="e.g. Defending PHP Scripts" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
-                </div>
-                
-                <div class="space-y-1.5">
-                    <label for="post-slug" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Slug Identifier URL</label>
-                    <input type="text" name="slug" id="post-slug" placeholder="e.g. defending-php-scripts (auto-generated if empty)" class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="space-y-1.5">
-                    <label for="post-category" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Category Placement</label>
-                    <select name="category_id" id="post-category" class="w-full px-3 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800 font-semibold">
-                        <option value="">-- Select Category --</option>
-                        <?php foreach ($categories_list as $cat): ?>
-                            <option value="<?php echo $cat['id']; ?>"><?php echo h($cat['name']); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                
-                <div class="space-y-1.5">
-                    <label for="post-status" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Status</label>
-                    <select name="status" id="post-status" class="w-full px-3 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800 font-semibold">
-                        <option value="draft">Draft / Hidden</option>
-                        <option value="published">Published / Live</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="space-y-1.5">
-                <label for="post-image" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Featured Header Image</label>
-                <div class="flex items-center gap-4">
-                    <div class="w-16 h-10 border border-slate-200/50 rounded-lg overflow-hidden bg-slate-50 flex items-center justify-center p-0.5" id="post-image-preview-container">
-                        <img src="" id="post-image-preview" class="max-h-full max-w-full object-cover">
-                    </div>
-                    <input type="file" id="post-image" name="image" accept="image/*" class="w-full text-slate-450 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-50 file:text-indigo-650 cursor-pointer">
-                </div>
-            </div>
-
-            <div class="space-y-1.5">
-                <label for="post-summary" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Summary (SEO Snippet & List View Description) *</label>
-                <textarea name="summary" id="post-summary" required rows="2" placeholder="Write a short summary or excerpt..." class="w-full px-4 py-2 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800"></textarea>
-            </div>
-
-            <div class="space-y-1.5">
-                <label for="post-content" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Publication Body Content (HTML Supported) *</label>
-                <textarea name="content" id="post-content" required rows="8" placeholder="<p>Write your detailed content here...</p>" class="w-full px-4 py-3 bg-[#fafafc] border border-slate-200 rounded-xl outline-none focus:border-indigo-500 text-slate-800 font-mono"></textarea>
-                <p class="text-[9px] text-slate-400 font-light mt-0.5">Use HTML tags such as <code>&lt;p&gt;</code>, <code>&lt;h3&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;pre&gt;&lt;code&gt;</code> to format layout properly.</p>
-            </div>
-
-            <div class="space-y-1.5">
-                <label class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Map Tag Keywords</label>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 border border-slate-200 rounded-xl bg-slate-50/50 max-h-32 overflow-y-auto">
-                    <?php foreach ($tags_list as $tg): ?>
-                        <label class="flex items-center gap-1.5 cursor-pointer text-slate-700">
-                            <input type="checkbox" name="tags[]" value="<?php echo $tg['id']; ?>" class="post-tag-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-0">
-                            <span>#<?php echo h($tg['name']); ?></span>
-                        </label>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-
-            <div class="flex gap-3 pt-2 pb-4">
-                <button type="button" onclick="closePostModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl flex-1 shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors">Publish Publication</button>
-            </div>
+            <button type="button" onclick="closeDeleteTagModal()" class="px-4 py-2.5 rounded-full border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 flex-1 transition-all cursor-pointer">Cancel</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-full flex-1 shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
         </form>
     </div>
 </div>
@@ -716,31 +571,33 @@ try {
         
         <div class="space-y-4">
             <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
-                <span class="iconify" data-icon="solar:danger-bold"></span>
+                <span class="iconify" data-icon="solar:danger-triangle-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900">Delete Publication?</h3>
+                <h3 class="font-heading font-extrabold text-xl text-[#0a0a0a]">Delete Publication?</h3>
                 <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
-                    Are you sure you want to permanently delete publication <strong id="delete-post-title" class="font-semibold text-slate-900"></strong>? This cannot be undone.
+                    Are you sure you want to permanently delete publication <strong id="delete-post-title" class="font-semibold text-[#0a0a0a]"></strong>? This cannot be undone.
                 </p>
             </div>
         </div>
         
-        <form method="POST" action="" class="flex gap-3 pt-2">
+        <form method="POST" action="blog?tab=posts" class="flex gap-3 pt-2">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="delete_post" value="1">
             <input type="hidden" name="delete_post_id" id="delete-post-id-input">
             
-            <button type="button" onclick="closeDeletePostModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-655 font-semibold hover:bg-slate-50 flex-1 transition-all">Cancel</button>
-            <button type="submit" class="bg-red-600 hover:bg-red-750 text-white font-bold py-2.5 rounded-xl flex-1 shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
+            <button type="button" onclick="closeDeletePostModal()" class="px-4 py-2.5 rounded-full border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 flex-1 transition-all cursor-pointer">Cancel</button>
+            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-full flex-1 shadow-lg shadow-red-600/10 cursor-pointer transition-colors">Yes, Delete</button>
         </form>
     </div>
 </div>
 
 <script>
-// Category Modals Trigger
 const categoryModal = document.getElementById('category-modal');
 const deleteCategoryModal = document.getElementById('delete-category-modal');
+const tagModal = document.getElementById('tag-modal');
+const deleteTagModal = document.getElementById('delete-tag-modal');
+const deletePostModal = document.getElementById('delete-post-modal');
 
 function openAddCategoryModal() {
     document.getElementById('category-modal-title').textContent = 'Add Category';
@@ -773,10 +630,6 @@ function closeDeleteCategoryModal() {
     deleteCategoryModal.classList.add('hidden');
 }
 
-// Tags Modals Trigger
-const tagModal = document.getElementById('tag-modal');
-const deleteTagModal = document.getElementById('delete-tag-modal');
-
 function openAddTagModal() {
     document.getElementById('tag-modal-title').textContent = 'Add Tag';
     document.getElementById('tag-id-input').value = '';
@@ -808,68 +661,6 @@ function closeDeleteTagModal() {
     deleteTagModal.classList.add('hidden');
 }
 
-// Blog Posts Modals Trigger
-const postModal = document.getElementById('post-modal');
-const deletePostModal = document.getElementById('delete-post-modal');
-
-function openAddPostModal() {
-    document.getElementById('post-modal-title').textContent = 'Add Publication';
-    document.getElementById('post-id-input').value = '';
-    document.getElementById('post-title').value = '';
-    document.getElementById('post-slug').value = '';
-    document.getElementById('post-category').value = '';
-    document.getElementById('post-status').value = 'draft';
-    document.getElementById('post-summary').value = '';
-    document.getElementById('post-content').value = '';
-    document.getElementById('post-existing-image').value = '';
-    
-    // Clear tags
-    const checkboxes = document.querySelectorAll('.post-tag-checkbox');
-    checkboxes.forEach(cb => cb.checked = false);
-    
-    // Image preview
-    document.getElementById('post-image-preview').src = '';
-    document.getElementById('post-image-preview-container').style.display = 'none';
-    
-    postModal.classList.remove('hidden');
-    postModal.classList.add('flex');
-}
-
-function openEditPostModal(item) {
-    document.getElementById('post-modal-title').textContent = 'Edit Publication';
-    document.getElementById('post-id-input').value = item.id;
-    document.getElementById('post-title').value = item.title;
-    document.getElementById('post-slug').value = item.slug;
-    document.getElementById('post-category').value = item.category_id || '';
-    document.getElementById('post-status').value = item.status;
-    document.getElementById('post-summary').value = item.summary;
-    document.getElementById('post-content').value = item.content;
-    document.getElementById('post-existing-image').value = item.image || '';
-    
-    // Select tags checkboxes
-    const checkboxes = document.querySelectorAll('.post-tag-checkbox');
-    checkboxes.forEach(cb => {
-        cb.checked = item.tags && item.tags.includes(parseInt(cb.value));
-    });
-    
-    // Image preview
-    if (item.image) {
-        document.getElementById('post-image-preview').src = '../' + item.image;
-        document.getElementById('post-image-preview-container').style.display = 'flex';
-    } else {
-        document.getElementById('post-image-preview').src = '';
-        document.getElementById('post-image-preview-container').style.display = 'none';
-    }
-    
-    postModal.classList.remove('hidden');
-    postModal.classList.add('flex');
-}
-
-function closePostModal() {
-    postModal.classList.remove('flex');
-    postModal.classList.add('hidden');
-}
-
 function openDeletePostModal(id, title) {
     document.getElementById('delete-post-id-input').value = id;
     document.getElementById('delete-post-title').textContent = title;
@@ -881,13 +672,11 @@ function closeDeletePostModal() {
     deletePostModal.classList.add('hidden');
 }
 
-// Close modals when clicking overlay backdrop
 document.addEventListener('click', function(e) {
     if (e.target === categoryModal) closeCategoryModal();
     if (e.target === deleteCategoryModal) closeDeleteCategoryModal();
     if (e.target === tagModal) closeTagModal();
     if (e.target === deleteTagModal) closeDeleteTagModal();
-    if (e.target === postModal) closePostModal();
     if (e.target === deletePostModal) closeDeletePostModal();
 });
 </script>

@@ -183,8 +183,8 @@ try {
                                         <span><?php echo date('M d, Y', strtotime($post['created_at'])); ?></span>
                                     </div>
                                     
-                                    <h3 class="font-display font-semibold text-lg text-slate-900 leading-snug group-hover:text-[#0066cc] transition-colors">
-                                        <a href="blog-detail?slug=<?php echo h($post['slug']); ?>">
+                                    <h3 class="font-display font-semibold text-lg text-slate-900 leading-snug group-hover:text-[#0066ff] transition-colors">
+                                        <a href="blog/<?php echo h($post['slug']); ?>">
                                             <?php echo h($post['title']); ?>
                                         </a>
                                     </h3>
@@ -194,7 +194,7 @@ try {
                                     </p>
                                     
                                     <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                                        <a href="blog-detail?slug=<?php echo h($post['slug']); ?>" class="text-[11px] font-bold text-[#0066cc] hover:underline flex items-center gap-1 uppercase tracking-wider">
+                                        <a href="blog/<?php echo h($post['slug']); ?>" class="text-[11px] font-bold text-[#0066ff] hover:underline flex items-center gap-1 uppercase tracking-wider">
                                             Read More &rarr;
                                         </a>
                                     </div>
@@ -255,7 +255,7 @@ try {
                     <ul class="space-y-3.5">
                         <?php foreach ($recent_posts as $recent): ?>
                             <li class="space-y-1">
-                                <a href="blog-detail?slug=<?php echo h($recent['slug']); ?>" class="block text-xs font-bold text-slate-800 hover:text-[#0066cc] transition-colors leading-snug">
+                                <a href="blog/<?php echo h($recent['slug']); ?>" class="block text-xs font-bold text-slate-800 hover:text-[#0066ff] transition-colors leading-snug">
                                     <?php echo h($recent['title']); ?>
                                 </a>
                                 <span class="block text-[9px] text-slate-400 font-light"><?php echo date('M d, Y', strtotime($recent['created_at'])); ?></span>
