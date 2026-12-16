@@ -102,20 +102,20 @@ try {
 ?>
 
 <!-- Title Banner Section (Parchment Tile) -->
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333] font-text">
+<section class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0] font-text">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Dameosai Engineering</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] dark:text-white tracking-apple-tight leading-tight mt-6">
+        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
             Insights, Guides & Architectures
         </h1>
-        <p class="text-[17px] sm:text-[20px] text-[#7a7a7a] dark:text-slate-400 font-light max-w-2xl mx-auto leading-relaxed">
+        <p class="text-[17px] sm:text-[20px] text-[#7a7a7a] font-light max-w-2xl mx-auto leading-relaxed">
             Deep dives into framework tuning, cybersecurity strategies, and premium boilerplate systems logic.
         </p>
     </div>
 </section>
 
 <!-- Main Blog Section -->
-<section class="py-16 bg-white dark:bg-[#151D30] font-text min-h-screen">
+<section class="py-16 bg-white font-text min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
             
@@ -123,25 +123,25 @@ try {
             <div class="lg:col-span-8 space-y-10">
                 
                 <!-- Search & Filters Info Mobile/Desktop -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#e0e0e0] dark:border-zinc-800">
-                    <div class="text-slate-800 dark:text-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#e0e0e0]">
+                    <div class="text-slate-800">
                         <?php if (!empty($search) || !empty($cat_slug) || !empty($tag_slug)): ?>
-                            <span class="text-sm font-light text-slate-500 dark:text-slate-400">Filtering by:</span>
+                            <span class="text-sm font-light text-slate-500">Filtering by:</span>
                             <div class="flex flex-wrap gap-2 mt-1.5">
                                 <?php if (!empty($search)): ?>
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2 py-0.5 rounded-full text-slate-700 dark:text-slate-350">
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full text-slate-700">
                                         Search: <?php echo h($search); ?>
                                         <a href="?<?php echo http_build_query(array_diff_key($_GET, ['q' => ''])); ?>" class="text-red-500 font-bold hover:text-red-655 ml-1">&times;</a>
                                     </span>
                                 <?php endif; ?>
                                 <?php if (!empty($cat_slug)): ?>
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 px-2 py-0.5 rounded-full text-indigo-650 dark:text-indigo-400">
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full text-indigo-650">
                                         Category: <?php echo h($cat_slug); ?>
                                         <a href="?<?php echo http_build_query(array_diff_key($_GET, ['category' => ''])); ?>" class="text-red-500 font-bold hover:text-red-655 ml-1">&times;</a>
                                     </span>
                                 <?php endif; ?>
                                 <?php if (!empty($tag_slug)): ?>
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/40 px-2 py-0.5 rounded-full text-violet-650 dark:text-violet-400">
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-violet-50 border border-violet-100 px-2 py-0.5 rounded-full text-violet-650">
                                         Tag: <?php echo h($tag_slug); ?>
                                         <a href="?<?php echo http_build_query(array_diff_key($_GET, ['tag' => ''])); ?>" class="text-red-500 font-bold hover:text-red-655 ml-1">&times;</a>
                                     </span>
@@ -156,7 +156,7 @@ try {
                     <form method="GET" action="" class="relative max-w-xs w-full">
                         <?php if (!empty($cat_slug)): ?><input type="hidden" name="category" value="<?php echo h($cat_slug); ?>"><?php endif; ?>
                         <?php if (!empty($tag_slug)): ?><input type="hidden" name="tag" value="<?php echo h($tag_slug); ?>"><?php endif; ?>
-                        <input type="text" name="q" value="<?php echo h($search); ?>" placeholder="Search insights..." class="w-full pl-9 pr-4 py-2 border border-slate-200 dark:border-zinc-800 bg-[#fafafc] dark:bg-zinc-900 rounded-xl text-xs outline-none focus:border-indigo-500 text-slate-800 dark:text-white transition-colors">
+                        <input type="text" name="q" value="<?php echo h($search); ?>" placeholder="Search insights..." class="w-full pl-9 pr-4 py-2 border border-slate-200 bg-[#fafafc] rounded-xl text-xs outline-none focus:border-indigo-500 text-slate-800 transition-colors">
                         <span class="iconify absolute left-3 top-2.5 text-slate-400 text-sm" data-icon="solar:magnifer-linear"></span>
                     </form>
                 </div>
@@ -165,9 +165,9 @@ try {
                 <?php if (count($posts) > 0): ?>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
                         <?php foreach ($posts as $post): ?>
-                            <article class="bg-white dark:bg-[#1a233a] border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group">
+                            <article class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group">
                                 <?php if (!empty($post['image'])): ?>
-                                    <div class="aspect-video w-full overflow-hidden bg-slate-50 dark:bg-slate-900 relative">
+                                    <div class="aspect-video w-full overflow-hidden bg-slate-50 relative">
                                         <img src="<?php echo h($base_url . $post['image']); ?>" alt="<?php echo h($post['title']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" onerror="this.src='https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80'">
                                         <?php if (!empty($post['category_name'])): ?>
                                             <a href="?category=<?php echo h($post['category_slug']); ?>" class="absolute bottom-3 left-3 bg-[#0066cc] text-white text-[9px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-sm hover:bg-[#0071e3] transition-colors">
@@ -178,23 +178,23 @@ try {
                                 <?php endif; ?>
                                 
                                 <div class="p-6 flex flex-col flex-grow space-y-4">
-                                    <div class="flex items-center gap-2 text-[10px] text-slate-400 dark:text-slate-500 font-light">
+                                    <div class="flex items-center gap-2 text-[10px] text-slate-400 font-light">
                                         <span class="iconify" data-icon="solar:calendar-linear"></span>
                                         <span><?php echo date('M d, Y', strtotime($post['created_at'])); ?></span>
                                     </div>
                                     
-                                    <h3 class="font-display font-semibold text-lg text-slate-900 dark:text-white leading-snug group-hover:text-[#0066cc] dark:group-hover:text-[#2997ff] transition-colors">
+                                    <h3 class="font-display font-semibold text-lg text-slate-900 leading-snug group-hover:text-[#0066cc] transition-colors">
                                         <a href="blog-detail?slug=<?php echo h($post['slug']); ?>">
                                             <?php echo h($post['title']); ?>
                                         </a>
                                     </h3>
                                     
-                                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-450 leading-relaxed font-light flex-grow">
+                                    <p class="text-xs sm:text-sm text-slate-500 leading-relaxed font-light flex-grow">
                                         <?php echo h($post['summary']); ?>
                                     </p>
                                     
-                                    <div class="pt-4 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-                                        <a href="blog-detail?slug=<?php echo h($post['slug']); ?>" class="text-[11px] font-bold text-[#0066cc] dark:text-[#2997ff] hover:underline flex items-center gap-1 uppercase tracking-wider">
+                                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                                        <a href="blog-detail?slug=<?php echo h($post['slug']); ?>" class="text-[11px] font-bold text-[#0066cc] hover:underline flex items-center gap-1 uppercase tracking-wider">
                                             Read More &rarr;
                                         </a>
                                     </div>
@@ -207,25 +207,25 @@ try {
                     <?php if ($total_pages > 1): ?>
                         <div class="flex items-center justify-center gap-2 pt-10">
                             <?php if ($page > 1): ?>
-                                <a href="?<?php echo http_build_query(array_merge($_GET, ['page' => $page - 1])); ?>" class="w-10 h-10 border border-slate-200 dark:border-zinc-800 rounded-xl flex items-center justify-center text-slate-655 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors">&larr;</a>
+                                <a href="?<?php echo http_build_query(array_merge($_GET, ['page' => $page - 1])); ?>" class="w-10 h-10 border border-slate-200 rounded-xl flex items-center justify-center text-slate-655 hover:bg-slate-50 transition-colors">&larr;</a>
                             <?php endif; ?>
                             
                             <?php for ($i = 1; $i <= $total_pages; $i++): ?>
-                                <a href="?<?php echo http_build_query(array_merge($_GET, ['page' => $i])); ?>" class="w-10 h-10 border <?php echo $i === $page ? 'bg-[#0066cc] border-[#0066cc] text-white' : 'border-slate-200 dark:border-zinc-800 text-slate-655 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-zinc-900'; ?> rounded-xl flex items-center justify-center font-bold text-xs transition-colors"><?php echo $i; ?></a>
+                                <a href="?<?php echo http_build_query(array_merge($_GET, ['page' => $i])); ?>" class="w-10 h-10 border <?php echo $i === $page ? 'bg-[#0066cc] border-[#0066cc] text-white' : 'border-slate-200 text-slate-655 hover:bg-slate-50'; ?> rounded-xl flex items-center justify-center font-bold text-xs transition-colors"><?php echo $i; ?></a>
                             <?php endfor; ?>
                             
                             <?php if ($page < $total_pages): ?>
-                                <a href="?<?php echo http_build_query(array_merge($_GET, ['page' => $page + 1])); ?>" class="w-10 h-10 border border-slate-200 dark:border-zinc-800 rounded-xl flex items-center justify-center text-slate-655 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors">&rarr;</a>
+                                <a href="?<?php echo http_build_query(array_merge($_GET, ['page' => $page + 1])); ?>" class="w-10 h-10 border border-slate-200 rounded-xl flex items-center justify-center text-slate-655 hover:bg-slate-50 transition-colors">&rarr;</a>
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
                     
                 <?php else: ?>
-                    <div class="text-center py-20 border border-dashed border-slate-200 dark:border-zinc-800 rounded-3xl space-y-3">
-                        <span class="iconify text-slate-300 dark:text-slate-700 text-5xl mx-auto block" data-icon="solar:document-text-linear"></span>
-                        <h4 class="font-bold text-slate-750 dark:text-slate-350">No publications matched</h4>
+                    <div class="text-center py-20 border border-dashed border-slate-200 rounded-3xl space-y-3">
+                        <span class="iconify text-slate-300 text-5xl mx-auto block" data-icon="solar:document-text-linear"></span>
+                        <h4 class="font-bold text-slate-750">No publications matched</h4>
                         <p class="text-xs text-slate-400 font-light">Try resetting the filters or modifying your query term.</p>
-                        <a href="blog" class="inline-block bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 px-4 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-semibold transition-colors mt-2">Reset Filters</a>
+                        <a href="blog" class="inline-block bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs text-slate-700 font-semibold transition-colors mt-2">Reset Filters</a>
                     </div>
                 <?php endif; ?>
                 
@@ -235,14 +235,14 @@ try {
             <aside class="lg:col-span-4 space-y-10">
                 
                 <!-- Categories Widget -->
-                <div class="bg-white dark:bg-[#1a233a] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
-                    <h3 class="font-display font-bold text-slate-900 dark:text-white text-sm uppercase tracking-wider pb-2 border-b border-slate-100 dark:border-zinc-800">Categories</h3>
+                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                    <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Categories</h3>
                     <ul class="space-y-2.5">
                         <?php foreach ($categories as $cat): ?>
                             <li>
-                                <a href="?category=<?php echo h($cat['slug']); ?>" class="flex items-center justify-between text-xs font-semibold text-slate-655 dark:text-slate-400 hover:text-[#0066cc] dark:hover:text-[#2997ff] transition-colors <?php echo $cat_slug === $cat['slug'] ? 'text-[#0066cc] dark:text-[#2997ff]' : ''; ?>">
+                                <a href="?category=<?php echo h($cat['slug']); ?>" class="flex items-center justify-between text-xs font-semibold text-slate-655 hover:text-[#0066cc] transition-colors <?php echo $cat_slug === $cat['slug'] ? 'text-[#0066cc]' : ''; ?>">
                                     <span><?php echo h($cat['name']); ?></span>
-                                    <span class="bg-slate-100 dark:bg-zinc-900 px-2 py-0.5 rounded-full text-[10px] text-slate-450 dark:text-slate-500"><?php echo $cat['post_count']; ?></span>
+                                    <span class="bg-slate-100 px-2 py-0.5 rounded-full text-[10px] text-slate-450"><?php echo $cat['post_count']; ?></span>
                                 </a>
                             </li>
                         <?php endforeach; ?>
@@ -250,12 +250,12 @@ try {
                 </div>
                 
                 <!-- Recent Publications -->
-                <div class="bg-white dark:bg-[#1a233a] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
-                    <h3 class="font-display font-bold text-slate-900 dark:text-white text-sm uppercase tracking-wider pb-2 border-b border-slate-100 dark:border-zinc-800">Recent Posts</h3>
+                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                    <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Recent Posts</h3>
                     <ul class="space-y-3.5">
                         <?php foreach ($recent_posts as $recent): ?>
                             <li class="space-y-1">
-                                <a href="blog-detail?slug=<?php echo h($recent['slug']); ?>" class="block text-xs font-bold text-slate-800 dark:text-slate-300 hover:text-[#0066cc] dark:hover:text-[#2997ff] transition-colors leading-snug">
+                                <a href="blog-detail?slug=<?php echo h($recent['slug']); ?>" class="block text-xs font-bold text-slate-800 hover:text-[#0066cc] transition-colors leading-snug">
                                     <?php echo h($recent['title']); ?>
                                 </a>
                                 <span class="block text-[9px] text-slate-400 font-light"><?php echo date('M d, Y', strtotime($recent['created_at'])); ?></span>
@@ -265,11 +265,11 @@ try {
                 </div>
                 
                 <!-- Tags Cloud -->
-                <div class="bg-white dark:bg-[#1a233a] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
-                    <h3 class="font-display font-bold text-slate-900 dark:text-white text-sm uppercase tracking-wider pb-2 border-b border-slate-100 dark:border-zinc-800">Popular Tags</h3>
+                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                    <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Popular Tags</h3>
                     <div class="flex flex-wrap gap-2">
                         <?php foreach ($tags as $tg): ?>
-                            <a href="?tag=<?php echo h($tg['slug']); ?>" class="text-[10px] font-semibold bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-[#0066cc] dark:hover:border-[#2997ff] px-2.5 py-1 rounded-full text-slate-655 dark:text-slate-400 hover:text-[#0066cc] dark:hover:text-[#2997ff] transition-colors <?php echo $tag_slug === $tg['slug'] ? 'border-[#0066cc] dark:border-[#2997ff] text-[#0066cc] dark:text-[#2997ff]' : ''; ?>">
+                            <a href="?tag=<?php echo h($tg['slug']); ?>" class="text-[10px] font-semibold bg-slate-100 border border-slate-200 hover:border-[#0066cc] px-2.5 py-1 rounded-full text-slate-655 hover:text-[#0066cc] transition-colors <?php echo $tag_slug === $tg['slug'] ? 'border-[#0066cc] text-[#0066cc]' : ''; ?>">
                                 #<?php echo h($tg['name']); ?> (<?php echo $tg['post_count']; ?>)
                             </a>
                         <?php endforeach; ?>

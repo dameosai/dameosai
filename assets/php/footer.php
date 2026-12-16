@@ -60,14 +60,6 @@ if (!isset($base_url)) {
                             $footer_services = $pdo->query("SELECT * FROM navigation_menus WHERE position = 'footer_services' ORDER BY sort_order ASC, id ASC")->fetchAll();
                         } catch (PDOException $e) {}
                     }
-                    if (empty($footer_services)) {
-                        $footer_services = [
-                            ['label' => 'Full-Stack Web Apps', 'url' => 'projects?cat=fullstack'],
-                            ['label' => 'Mobile Flutter Apps', 'url' => 'projects?cat=mobile'],
-                            ['label' => 'Backend APIs & Bots', 'url' => 'projects?cat=scripts'],
-                            ['label' => 'Web Templates & Landing Pages', 'url' => 'projects?cat=web-templates']
-                        ];
-                    }
                     foreach ($footer_services as $menu):
                         $target_url = $base_url . $menu['url'];
                         if (strpos($menu['url'], 'http://') === 0 || strpos($menu['url'], 'https://') === 0) {
@@ -88,15 +80,6 @@ if (!isset($base_url)) {
                         try {
                             $footer_company = $pdo->query("SELECT * FROM navigation_menus WHERE position = 'footer_company' ORDER BY sort_order ASC, id ASC")->fetchAll();
                         } catch (PDOException $e) {}
-                    }
-                    if (empty($footer_company)) {
-                        $footer_company = [
-                            ['label' => 'About Us', 'url' => 'about'],
-                            ['label' => 'Companies', 'url' => 'companies'],
-                            ['label' => 'FAQs', 'url' => 'faq'],
-                            ['label' => 'Dameos Support', 'url' => 'support'],
-                            ['label' => 'Sitemap XML', 'url' => 'sitemap.xml']
-                        ];
                     }
                     foreach ($footer_company as $menu):
                         $target_url = $base_url . $menu['url'];
@@ -144,85 +127,85 @@ if (!isset($base_url)) {
             <p>Owned by <a href="https://entracloud.net/" class="hover:text-[#0066cc] transition-colors">entracloud</a></p>
         </div>
         <div class="mt-10 pt-6 overflow-hidden text-center">
-            <div class="mm-wordmark bg-gradient-to-b from-slate-900/20 via-slate-900/10 to-transparent dark:from-white/15 dark:via-white/5 dark:to-transparent bg-clip-text text-transparent tracking-tighter">Dameosai</div>
+            <div class="mm-wordmark bg-gradient-to-b from-slate-900/20 via-slate-900/10 to-transparent bg-clip-text text-transparent tracking-tighter">Dameosai</div>
         </div>
     </div>
 </footer>
 
 <!-- Premium Cookie Consent Banner (Google Consent Mode v2 Advanced Compliance) -->
-<div id="consent-banner" class="fixed bottom-6 left-6 right-6 md:left-auto md:max-w-md z-[9999] bg-white/95 dark:bg-[#151D30]/95 backdrop-blur-md border border-slate-200/60 dark:border-slate-800/60 p-6 rounded-3xl shadow-2xl transition-all duration-500 translate-y-12 opacity-0 pointer-events-none space-y-4">
+<div id="consent-banner" class="fixed bottom-6 left-6 right-6 md:left-auto md:max-w-md z-[9999] bg-white/95 backdrop-blur-md border border-slate-200/60 p-6 rounded-3xl shadow-2xl transition-all duration-500 translate-y-12 opacity-0 pointer-events-none space-y-4">
     <div class="flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-violet-950/20 text-indigo-650 dark:text-violet-400 flex items-center justify-center text-xl shrink-0 border border-indigo-100/40 dark:border-indigo-900/30">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-650 flex items-center justify-center text-xl shrink-0 border border-indigo-100/40">
             <span class="iconify" data-icon="solar:shield-keyhole-bold"></span>
         </div>
         <div class="space-y-1">
-            <h4 class="font-heading font-extrabold text-sm text-slate-900 dark:text-white">Cookie Consent Preferences</h4>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-light leading-relaxed">
+            <h4 class="font-heading font-extrabold text-sm text-slate-900">Cookie Consent Preferences</h4>
+            <p class="text-[11px] text-slate-500 font-light leading-relaxed">
                 We use cookies and analytical tags to optimize your performance and marketing experience. Customize your choices below.
             </p>
         </div>
     </div>
 
     <!-- Granular customization panel -->
-    <div id="consent-custom-panel" class="hidden border-t border-slate-100 dark:border-slate-800/60 pt-4 mt-3 space-y-3 max-h-[160px] overflow-y-auto pr-1">
+    <div id="consent-custom-panel" class="hidden border-t border-slate-100 pt-4 mt-3 space-y-3 max-h-[160px] overflow-y-auto pr-1">
         <!-- Essential storage (always checked & disabled) -->
-        <div class="flex items-center justify-between py-1 bg-slate-50 dark:bg-slate-900/20 p-2.5 rounded-xl border border-slate-100/40 dark:border-slate-800/20">
+        <div class="flex items-center justify-between py-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100/40">
             <div class="space-y-0.5">
-                <span class="text-[10px] font-bold text-slate-700 dark:text-slate-355 block">Essential & Security</span>
-                <p class="text-[9px] text-slate-450 dark:text-slate-500">Required for website authentication, CSRF, and cart.</p>
+                <span class="text-[10px] font-bold text-slate-700 block">Essential & Security</span>
+                <p class="text-[9px] text-slate-450">Required for website authentication, CSRF, and cart.</p>
             </div>
             <input type="checkbox" checked disabled class="w-4 h-4 rounded cursor-not-allowed accent-indigo-600">
         </div>
         <!-- Analytics Storage -->
-        <div class="flex items-center justify-between py-1 bg-slate-50 dark:bg-slate-900/20 p-2.5 rounded-xl border border-slate-100/40 dark:border-slate-800/20">
+        <div class="flex items-center justify-between py-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100/40">
             <div class="space-y-0.5">
-                <span class="text-[10px] font-bold text-slate-700 dark:text-slate-355 block">Analytics & Performance</span>
-                <p class="text-[9px] text-slate-450 dark:text-slate-500">Helps us analyze visitor counts and traffic origins.</p>
+                <span class="text-[10px] font-bold text-slate-700 block">Analytics & Performance</span>
+                <p class="text-[9px] text-slate-450">Helps us analyze visitor counts and traffic origins.</p>
             </div>
             <input type="checkbox" id="consent-chk-analytics" checked class="w-4 h-4 rounded cursor-pointer accent-indigo-600">
         </div>
         <!-- Ad Storage & Personalization -->
-        <div class="flex items-center justify-between py-1 bg-slate-50 dark:bg-slate-900/20 p-2.5 rounded-xl border border-slate-100/40 dark:border-slate-800/20">
+        <div class="flex items-center justify-between py-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100/40">
             <div class="space-y-0.5">
-                <span class="text-[10px] font-bold text-slate-700 dark:text-slate-355 block">Marketing & Ads</span>
-                <p class="text-[9px] text-slate-450 dark:text-slate-500">Enables personalized Google advertisements and data feeds.</p>
+                <span class="text-[10px] font-bold text-slate-700 block">Marketing & Ads</span>
+                <p class="text-[9px] text-slate-450">Enables personalized Google advertisements and data feeds.</p>
             </div>
             <input type="checkbox" id="consent-chk-marketing" checked class="w-4 h-4 rounded cursor-pointer accent-indigo-600">
         </div>
         <!-- Personalization Storage -->
-        <div class="flex items-center justify-between py-1 bg-slate-50 dark:bg-slate-900/20 p-2.5 rounded-xl border border-slate-100/40 dark:border-slate-800/20">
+        <div class="flex items-center justify-between py-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100/40">
             <div class="space-y-0.5">
-                <span class="text-[10px] font-bold text-slate-700 dark:text-slate-355 block">Personalization preferences</span>
-                <p class="text-[9px] text-slate-450 dark:text-slate-500">Preserves language choices and dashboard styling preferences.</p>
+                <span class="text-[10px] font-bold text-slate-700 block">Personalization preferences</span>
+                <p class="text-[9px] text-slate-450">Preserves language choices and dashboard styling preferences.</p>
             </div>
             <input type="checkbox" id="consent-chk-personalization" checked class="w-4 h-4 rounded cursor-pointer accent-indigo-600">
         </div>
     </div>
 
     <!-- Actions block -->
-    <div class="flex flex-col gap-2 pt-2 border-t border-slate-150/40 dark:border-slate-800/60">
+    <div class="flex flex-col gap-2 pt-2 border-t border-slate-150/40">
         <div class="flex gap-2">
-            <button id="consent-btn-reject" class="flex-1 px-4 py-2 border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 font-bold rounded-xl text-[10px] hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all cursor-pointer">Reject All</button>
+            <button id="consent-btn-reject" class="flex-1 px-4 py-2 border border-slate-200 text-slate-655 font-bold rounded-xl text-[10px] hover:bg-slate-50 transition-all cursor-pointer">Reject All</button>
             <button id="consent-btn-accept" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-[10px] shadow-lg shadow-indigo-600/10 transition-colors cursor-pointer">Accept All</button>
         </div>
         <div class="flex justify-between items-center text-[9px] px-1 pt-1 text-slate-450">
-            <button id="consent-btn-customize" class="hover:text-indigo-600 dark:hover:text-violet-400 transition-all font-semibold cursor-pointer underline">Customize Settings...</button>
+            <button id="consent-btn-customize" class="hover:text-indigo-600 transition-all font-semibold cursor-pointer underline">Customize Settings...</button>
             <span class="font-light">Advanced Consent Mode</span>
         </div>
     </div>
 <!-- Login Required Modal for Free Downloads -->
 <div id="login-required-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-all duration-300">
-    <div class="bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] rounded-[24px] max-w-md w-full p-8 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-        <button type="button" onclick="closeLoginModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-[#2a2a2c] hover:bg-[#e5e5e7] dark:hover:bg-[#3a3a3c] text-[#7a7a7a] hover:text-[#1d1d1f] dark:hover:text-white transition-colors flex items-center justify-center cursor-pointer">
+    <div class="bg-white border border-[#e0e0e0] rounded-[24px] max-w-md w-full p-8 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+        <button type="button" onclick="closeLoginModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-[#7a7a7a] hover:text-[#1d1d1f] transition-colors flex items-center justify-center cursor-pointer">
             <span class="iconify text-lg" data-icon="solar:close-circle-bold"></span>
         </button>
         <div class="text-center space-y-4">
-            <div class="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center text-3xl shadow-inner">
+            <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-3xl shadow-inner">
                 <span class="iconify" data-icon="solar:lock-password-bold"></span>
             </div>
             <div class="space-y-2">
-                <h3 class="font-display font-bold text-2xl text-[#1d1d1f] dark:text-white">Sign In to Download</h3>
-                <p class="text-sm text-[#7a7a7a] dark:text-slate-400 leading-relaxed font-normal">
+                <h3 class="font-display font-bold text-2xl text-[#1d1d1f]">Sign In to Download</h3>
+                <p class="text-sm text-[#7a7a7a] leading-relaxed font-normal">
                     Free project downloads require an active Dameosai account. Please sign in or create a free account to download instantly.
                 </p>
             </div>
@@ -231,7 +214,7 @@ if (!isset($base_url)) {
                     <span class="iconify text-lg" data-icon="solar:login-2-bold"></span>
                     <span>Sign In to Your Account</span>
                 </a>
-                <a id="login-modal-signup-btn" href="<?php echo $base_url; ?>auth/signup" class="w-full py-3.5 px-6 rounded-full bg-[#f5f5f7] dark:bg-[#2a2a2c] hover:bg-[#e5e5e7] dark:hover:bg-[#3a3a3c] text-[#1d1d1f] dark:text-white font-semibold text-sm transition-all border border-[#e0e0e0] dark:border-[#333333] active-scale flex items-center justify-center gap-2">
+                <a id="login-modal-signup-btn" href="<?php echo $base_url; ?>auth/signup" class="w-full py-3.5 px-6 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-[#1d1d1f] font-semibold text-sm transition-all border border-[#e0e0e0] active-scale flex items-center justify-center gap-2">
                     <span class="iconify text-lg" data-icon="solar:user-plus-bold"></span>
                     <span>Create Free Account</span>
                 </a>

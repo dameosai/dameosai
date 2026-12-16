@@ -179,23 +179,23 @@ try {
 
     <title>Recover Password - Dameosai</title>
 </head>
-<body class="bg-[#f5f5f7] dark:bg-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
+<body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
     
     <div class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <!-- Forgot Password Card -->
-        <div class="w-full max-w-md bg-white dark:bg-[#272729] rounded-[18px] border border-[#e0e0e0] dark:border-[#333333] shadow-apple-product p-8 relative animate-fade-in">
+        <div class="w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
             
             <!-- Home Icon -->
-            <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] dark:hover:text-[#2997ff] text-xl transition-colors">
+            <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] text-xl transition-colors">
                 <span class="iconify" data-icon="solar:home-bold"></span>
             </a>
 
             <!-- Logo -->
             <div class="text-center font-text">
-                <a href="../" class="font-display font-semibold text-2xl tracking-apple-tight text-[#1d1d1f] dark:text-white inline-block">
+                <a href="../" class="font-display font-semibold text-2xl tracking-apple-tight text-[#1d1d1f] inline-block">
                     <span>DAMEOSAI</span>
                 </a>
-                <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] dark:text-white font-display tracking-apple-tight">
+                <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] font-display tracking-apple-tight">
                     <?php echo $token_valid ? 'Reset Password' : 'Reset Password'; ?>
                 </h1>
                 <p class="text-center text-[#7a7a7a] mb-6 text-sm font-normal">
@@ -213,10 +213,10 @@ try {
 
             <?php if (!empty($simulated_link)): ?>
                 <!-- Localhost testing assistance box -->
-                <div class="p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-[12px] text-xs text-amber-800 dark:text-amber-300 mt-2 mb-4 leading-relaxed font-normal">
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-[12px] text-xs text-amber-800 mt-2 mb-4 leading-relaxed font-normal">
                     <strong class="font-bold block mb-1">Local Testing Mode:</strong>
                     Copy and visit this link to reset password:<br>
-                    <a href="<?php echo $simulated_link; ?>" class="underline font-mono text-[#0066cc] dark:text-[#2997ff] break-all"><?php echo $simulated_link; ?></a>
+                    <a href="<?php echo $simulated_link; ?>" class="underline font-mono text-[#0066cc] break-all"><?php echo $simulated_link; ?></a>
                 </div>
             <?php endif; ?>
 
@@ -227,7 +227,7 @@ try {
                     
                     <div class="space-y-1 relative">
                         <label for="reset-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">New Password</label>
-                        <input id="reset-pass" name="new_password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter new password" required minlength="6">
+                        <input id="reset-pass" name="new_password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter new password" required minlength="6">
                         <span class="password-toggle" title="Show/Hide Password">
                             <iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon>
                         </span>
@@ -235,7 +235,7 @@ try {
 
                     <div class="space-y-1 relative">
                         <label for="reset-confirm" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Confirm Password</label>
-                        <input id="reset-confirm" name="confirm_password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm new password" required minlength="6">
+                        <input id="reset-confirm" name="confirm_password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm new password" required minlength="6">
                         <span class="password-toggle" title="Show/Hide Password">
                             <iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon>
                         </span>
@@ -248,7 +248,7 @@ try {
                 <form id="forgot-form" method="POST" action="" class="space-y-4">
                     <div class="space-y-1">
                         <label for="forgot-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                        <input id="forgot-email" name="email" type="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email address" required autocomplete="email">
+                        <input id="forgot-email" name="email" type="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email address" required autocomplete="email">
                     </div>
 
                     <?php if (is_recaptcha_enabled('forgot')): ?>
@@ -264,7 +264,7 @@ try {
 
             <div class="text-center mt-6 text-xs text-[#7a7a7a] font-text">
                 Remember your password? 
-                <a href="login" class="text-[#0066cc] dark:text-[#2997ff] font-semibold hover:underline font-text">Sign In Here</a>
+                <a href="login" class="text-[#0066cc] font-semibold hover:underline font-text">Sign In Here</a>
             </div>
         </div>
     </div>

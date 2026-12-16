@@ -237,18 +237,18 @@ include 'assets/php/header.php';
 <?php endif; ?>
 
 <!-- Title Banner -->
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333]">
+<section class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Academy of Code</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] dark:text-white tracking-apple-tight leading-tight mt-6">Dameosai Learning Programs</h1>
-        <p class="text-sm sm:text-base text-[#7a7a7a] dark:text-slate-400 max-w-2xl mx-auto leading-relaxed font-normal">
+        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">Dameosai Learning Programs</h1>
+        <p class="text-sm sm:text-base text-[#7a7a7a] max-w-2xl mx-auto leading-relaxed font-normal">
             Accelerate your professional engineering credentials. Enroll in our intensive, project-driven learning tracks designed by industry specialists.
         </p>
     </div>
 </section>
 
 <!-- Main Programs Catalog Grid -->
-<section class="py-16 bg-white dark:bg-[#1d1d1f] font-text">
+<section class="py-16 bg-white font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Alerts Feedback -->
@@ -260,24 +260,24 @@ include 'assets/php/header.php';
         <?php endif; ?>
 
         <?php if (empty($programs)): ?>
-            <div class="max-w-md mx-auto text-center py-16 px-6 space-y-4 bg-white dark:bg-[#272729]/50 border border-[#e0e0e0] dark:border-[#333333] rounded-[24px] shadow-sm">
+            <div class="max-w-md mx-auto text-center py-16 px-6 space-y-4 bg-white border border-[#e0e0e0] rounded-[24px] shadow-sm">
                 <span class="text-5xl block animate-bounce">📚</span>
-                <h3 class="font-display font-semibold text-lg text-[#1d1d1f] dark:text-white tracking-apple-tight">No Active Learning Tracks Available</h3>
-                <p class="text-xs sm:text-sm text-[#7a7a7a] dark:text-slate-400 leading-relaxed">
+                <h3 class="font-display font-semibold text-lg text-[#1d1d1f] tracking-apple-tight">No Active Learning Tracks Available</h3>
+                <p class="text-xs sm:text-sm text-[#7a7a7a] leading-relaxed">
                     We don't have any open learning programs at the moment. Please check back later or subscribe to our newsletter for academy updates!
                 </p>
             </div>
         <?php else: ?>              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <?php foreach ($programs as $program): ?>
-                    <div class="bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] rounded-[18px] overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between group shadow-sm">
+                    <div class="bg-white border border-[#e0e0e0] rounded-[18px] overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between group shadow-sm">
                         
                         <!-- Program Image Banner -->
-                        <div class="relative h-56 bg-[#f5f5f7] dark:bg-[#2a2a2c] overflow-hidden border-b border-[#e0e0e0] dark:border-[#333333]">
+                        <div class="relative h-56 bg-[#f5f5f7] overflow-hidden border-b border-[#e0e0e0]">
                             <?php if (!empty($program['image']) && file_exists($program['image'])): ?>
                                 <img src="<?php echo h($program['image']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($program['title']); ?>">
                             <?php else: ?>
                                 <!-- Premium fallback -->
-                                <div class="w-full h-full bg-[#f5f5f7] dark:bg-[#2a2a2c] flex items-center justify-center p-6 relative">
+                                <div class="w-full h-full bg-[#f5f5f7] flex items-center justify-center p-6 relative">
                                     <div class="text-center space-y-2 z-10">
                                         <span class="iconify text-[#0066cc] text-5xl mx-auto" data-icon="solar:notebook-bold"></span>
                                         <div class="text-[#7a7a7a] text-[10px] font-mono tracking-widest uppercase">Academy Track</div>
@@ -301,13 +301,13 @@ include 'assets/php/header.php';
                                 
                                 if ($is_closed):
                                 ?>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200 dark:bg-rose-950/20 dark:border-rose-900 shadow-sm">Applications Closed</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200 shadow-sm">Applications Closed</span>
                                 <?php elseif ($remaining_seats === 0): $is_closed = true; ?>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200 dark:bg-rose-950/20 dark:border-rose-900 shadow-sm">Seats Full</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200 shadow-sm">Seats Full</span>
                                 <?php elseif ($remaining_seats <= 5): ?>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-600 border border-amber-200 dark:bg-amber-950/20 dark:border-amber-900 shadow-sm animate-pulse">Only <?php echo $remaining_seats; ?> Seats Left!</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-600 border border-amber-200 shadow-sm animate-pulse">Only <?php echo $remaining_seats; ?> Seats Left!</span>
                                 <?php else: ?>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900 shadow-sm"><?php echo $remaining_seats; ?> Seats Available</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-sm"><?php echo $remaining_seats; ?> Seats Available</span>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -334,26 +334,26 @@ include 'assets/php/header.php';
                         <!-- Card Info Contents -->
                         <div class="p-6 flex-grow space-y-4 flex flex-col justify-between font-text">
                             <div class="space-y-2">
-                                <h3 class="font-display font-semibold text-xl text-[#1d1d1f] dark:text-white tracking-apple-tight leading-snug group-hover:text-[#0066cc] dark:group-hover:text-[#2997ff] transition-colors"><?php echo h($program['title']); ?></h3>
+                                <h3 class="font-display font-semibold text-xl text-[#1d1d1f] tracking-apple-tight leading-snug group-hover:text-[#0066cc] transition-colors"><?php echo h($program['title']); ?></h3>
                                 <p class="text-[#7a7a7a] text-xs sm:text-sm font-normal leading-relaxed">
                                     <?php echo h($program['description']); ?>
                                 </p>
                             </div>
 
-                            <div class="pt-4 border-t border-[#e0e0e0] dark:border-[#333333] flex flex-wrap gap-y-2 justify-between items-center">
+                            <div class="pt-4 border-t border-[#e0e0e0] flex flex-wrap gap-y-2 justify-between items-center">
                                 <div class="flex flex-col gap-1">
                                     <div class="flex items-center gap-1.5 text-xs text-[#7a7a7a]">
                                         <span class="iconify text-sm text-[#0066cc]" data-icon="solar:clock-circle-bold"></span>
-                                        <span>Duration: <strong class="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]"><?php echo h($program['duration']); ?></strong></span>
+                                        <span>Duration: <strong class="font-semibold text-[#1d1d1f]"><?php echo h($program['duration']); ?></strong></span>
                                     </div>
                                     <div class="flex items-center gap-1.5 text-xs text-[#7a7a7a]">
                                         <span class="iconify text-sm text-[#10e36c]" data-icon="solar:tag-price-bold"></span>
                                         <span>Fee: 
                                             <?php if ($has_active_discount): ?>
-                                                <strong class="font-semibold text-emerald-600 dark:text-emerald-400"><?php echo number_format($program['discounted_price'], 2); ?> PKR</strong>
+                                                <strong class="font-semibold text-emerald-600"><?php echo number_format($program['discounted_price'], 2); ?> PKR</strong>
                                                 <span class="text-[10px] text-slate-400 line-through ml-1"><?php echo number_format($program['original_price'], 2); ?> PKR</span>
                                             <?php else: ?>
-                                                <strong class="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]"><?php echo number_format($program['original_price'], 2); ?> PKR</strong>
+                                                <strong class="font-semibold text-[#1d1d1f]"><?php echo number_format($program['original_price'], 2); ?> PKR</strong>
                                             <?php endif; ?>
                                         </span>
                                     </div>
@@ -383,21 +383,21 @@ include 'assets/php/header.php';
 
 <!-- Application submission Popup modal dialog (2-Step verification) -->
 <div id="apply-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 font-text">
-    <div class="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-[#333333] p-8 rounded-[18px] max-w-lg w-full relative shadow-apple-product flex flex-col max-h-[90vh]">
+    <div class="bg-white border border-[#e0e0e0] p-8 rounded-[18px] max-w-lg w-full relative shadow-apple-product flex flex-col max-h-[90vh]">
         
         <!-- Close button icon -->
-        <button onclick="closeApplyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-[#7a7a7a] cursor-pointer z-10">
+        <button onclick="closeApplyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#7a7a7a] cursor-pointer z-10">
             <span class="iconify text-xl" data-icon="material-symbols:close"></span>
         </button>
         
         <div class="text-center space-y-2 mb-4 shrink-0">
             <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] block">Enrollment Application</span>
-            <h3 class="font-display font-semibold text-2xl text-[#1d1d1f] dark:text-white tracking-apple-tight" id="modal-title">Academy Application</h3>
+            <h3 class="font-display font-semibold text-2xl text-[#1d1d1f] tracking-apple-tight" id="modal-title">Academy Application</h3>
             <p class="text-xs text-[#7a7a7a] font-normal" id="modal-subtitle">Step 1: Tell us about your background and coding career goals.</p>
         </div>
 
         <!-- AJAX step 1 error display box -->
-        <div id="step-1-error" class="hidden mb-4 p-3 bg-red-100 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400 text-xs rounded-xl text-center"></div>
+        <div id="step-1-error" class="hidden mb-4 p-3 bg-red-100 border border-red-200 text-red-700 text-xs rounded-xl text-center"></div>
 
         <form id="learning-application-form" method="POST" action="" enctype="multipart/form-data" class="space-y-4 pt-2 overflow-y-auto pr-2 flex-1 scrollbar-thin">
             <input type="hidden" name="apply_learning_verify" value="1">
@@ -408,19 +408,19 @@ include 'assets/php/header.php';
                 <!-- Full Name field -->
                 <div class="space-y-1">
                     <label for="apply-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name</label>
-                    <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                    <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
                 </div>
                 
                 <!-- Email field -->
                 <div class="space-y-1">
                     <label for="apply-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                    <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                    <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
                 </div>
 
                 <!-- Program Selector dropdown -->
                 <div class="space-y-1">
                     <label for="apply-program-select" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Selected Learning Track</label>
-                    <select id="apply-program-select" name="program_id" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors h-[46px]" required>
+                    <select id="apply-program-select" name="program_id" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors h-[46px]" required>
                         <option value="" disabled selected class="dark:bg-[#1d1d1f]">Select Track</option>
                         <?php foreach ($programs as $prog): 
                             $active_price = $prog['original_price'];
@@ -436,7 +436,7 @@ include 'assets/php/header.php';
                 <!-- Statement / Cover Letter text box -->
                 <div class="space-y-1">
                     <label for="apply-cover" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Statement of Purpose / Cover Letter</label>
-                    <textarea id="apply-cover" name="cover_letter" rows="4" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Describe why you want to join this program..." required><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
+                    <textarea id="apply-cover" name="cover_letter" rows="4" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Describe why you want to join this program..." required><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
                 </div>
 
                 <?php if (is_recaptcha_enabled('learning')): ?>
@@ -459,7 +459,7 @@ include 'assets/php/header.php';
                 <!-- Code input -->
                 <div class="space-y-1">
                     <label for="verification_code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">6-Digit Verification Code</label>
-                    <input type="text" id="verification_code" name="verification_code" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a] text-center tracking-[4px] font-bold" placeholder="123456" maxlength="6">
+                    <input type="text" id="verification_code" name="verification_code" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] text-center tracking-[4px] font-bold" placeholder="123456" maxlength="6">
                     <p class="text-[9px] text-[#7a7a7a] mt-1 text-center">We sent a 6-digit confirmation code to your email. Enter it above to continue.</p>
                 </div>
 
@@ -480,14 +480,14 @@ include 'assets/php/header.php';
                 <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] block">Choose Payment Method</span>
                 
                 <!-- Price Display Box -->
-                <div class="bg-indigo-50 dark:bg-indigo-950/20 p-4 rounded-xl border border-indigo-250 dark:border-indigo-900/30 text-left space-y-1">
-                    <div class="flex justify-between items-center text-xs text-[#1d1d1f] dark:text-gray-300">
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-250 text-left space-y-1">
+                    <div class="flex justify-between items-center text-xs text-[#1d1d1f]">
                         <span>Actual Course Fee:</span>
                         <span id="step-3-original-price" class="font-semibold line-through"></span>
                     </div>
                     <div class="flex justify-between items-center text-sm font-bold">
                         <span>Discounted/Final Price:</span>
-                        <span class="text-emerald-600 dark:text-emerald-400"><span id="step-3-discounted-price"></span> PKR</span>
+                        <span class="text-emerald-600"><span id="step-3-discounted-price"></span> PKR</span>
                     </div>
                 </div>
 
@@ -496,34 +496,34 @@ include 'assets/php/header.php';
                     <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Select Payment Method</label>
                     <div class="grid grid-cols-1 gap-2">
                         <!-- Bank Transfer Radio Option -->
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-[#0066cc] bg-[#0066cc]/5 dark:bg-[#0066cc]/10 cursor-pointer transition-all">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-[#0066cc] bg-[#0066cc]/5 cursor-pointer transition-all">
                             <input type="radio" name="payment_method" value="bank" checked class="w-4 h-4 text-[#0066cc] focus:ring-[#0066cc] accent-[#0066cc]">
                             <div class="text-left">
-                                <span class="block text-xs font-bold text-[#1d1d1f] dark:text-white">Bank Account Transfer / Deposit</span>
+                                <span class="block text-xs font-bold text-[#1d1d1f]">Bank Account Transfer / Deposit</span>
                                 <span class="block text-[10px] text-[#7a7a7a] mt-0.5">Upload bank receipt screenshot or deposit slip proof.</span>
                             </div>
                         </label>
                         <!-- Gateway Radio Option (Disabled) -->
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-dashed border-[#e0e0e0] dark:border-[#333333] opacity-60 cursor-not-allowed transition-all">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-dashed border-[#e0e0e0] opacity-60 cursor-not-allowed transition-all">
                             <input type="radio" name="payment_method" value="gateway" disabled class="w-4 h-4 text-slate-400 accent-slate-400">
                             <div class="text-left">
                                 <span class="block text-xs font-bold text-[#7a7a7a]">Online Card Payment (Visa, Mastercard, Stripe)</span>
-                                <span class="block text-[10px] text-amber-600 dark:text-amber-450 mt-0.5">Offline / Coming Soon.</span>
+                                <span class="block text-[10px] text-amber-600 mt-0.5">Offline / Coming Soon.</span>
                             </div>
                         </label>
                     </div>
                 </div>
 
                 <!-- Bank Transfer Account Details Info Box -->
-                <div id="bank-transfer-details-box" class="bg-[#fafafc] dark:bg-[#2a2a2c] p-4 rounded-xl border border-[#e0e0e0] dark:border-[#333333] space-y-2 text-left">
+                <div id="bank-transfer-details-box" class="bg-[#fafafc] p-4 rounded-xl border border-[#e0e0e0] space-y-2 text-left">
                     <span class="text-[9px] font-bold text-[#7a7a7a] uppercase tracking-wider block">Company Bank Account Details</span>
-                    <div id="step-3-bank-details" class="text-xs text-[#1d1d1f] dark:text-gray-300 font-mono whitespace-pre-wrap leading-relaxed"></div>
+                    <div id="step-3-bank-details" class="text-xs text-[#1d1d1f] font-mono whitespace-pre-wrap leading-relaxed"></div>
                 </div>
                 
                 <!-- Payment Receipt Upload Screenshot Field -->
                 <div id="payment-screenshot-box" class="space-y-1">
                     <label for="screenshot" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Upload Payment Screenshot / Proof</label>
-                    <input type="file" id="screenshot" name="screenshot" accept="image/*,.pdf" class="w-full px-4 py-2.5 rounded-xl border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#7a7a7a] focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors">
+                    <input type="file" id="screenshot" name="screenshot" accept="image/*,.pdf" class="w-full px-4 py-2.5 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#7a7a7a] focus:border-[#0066cc] transition-colors">
                     <p class="text-[9px] text-[#7a7a7a] mt-1">Upload a screenshot of your digital transaction receipt or paper deposit slip.</p>
                 </div>
 

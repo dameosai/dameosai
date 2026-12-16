@@ -44,54 +44,6 @@ try {
     $custom_services_list = [];
 }
 
-// Fallback to default custom services if DB query is empty
-if (empty($custom_services_list)) {
-    $custom_services_list = [
-        [
-            'title' => 'Custom Web Applications',
-            'icon' => 'solar:globus-bold',
-            'description' => 'Full-stack business portals, administrative control panels, and SaaS networks engineered with clean architectures and fast database persistence.',
-            'features' => "React & Next.js Frontends\nSecure PHP / Laravel Backends\nReal-time WebSocket Portals",
-            'starting_price' => 95000.00
-        ],
-        [
-            'title' => 'Mobile Application Dev',
-            'icon' => 'solar:iphone-bold',
-            'description' => 'Cross-platform iOS and Android apps engineered with shared base code to minimize overheads while maximizing native execution speeds.',
-            'features' => "Flutter & React Native Engines\nPush Notifications & Offline Sync\nPlay Store & App Store Publishing",
-            'starting_price' => 120000.00
-        ],
-        [
-            'title' => 'DevOps & Cloud Systems',
-            'icon' => 'solar:cloud-bold',
-            'description' => 'Highly available network orchestrations, automatic load balancing, staging pipeline systems, and custom database replication structures.',
-            'features' => "AWS, GCP & DigitalOcean\nDocker & Kubernetes Deployments\nStrict Automated CI/CD Pipelines",
-            'starting_price' => 80000.00
-        ],
-        [
-            'title' => 'UI/UX Interactive Design',
-            'icon' => 'solar:palette-bold',
-            'description' => 'User journey mapping, wireframe structures, high-fidelity Figma mockups, and micro-interactive component design ready for coding.',
-            'features' => "Figma Prototyping & Flowcharts\nBranding, Assets & Logo Design\nMobile-First Responsive layouts",
-            'starting_price' => 45000.00
-        ],
-        [
-            'title' => 'Custom SaaS Architecture',
-            'icon' => 'solar:database-bold',
-            'description' => 'Multitenant frameworks, secure JWT/Token authorization setups, stripe subscription flows, and third-party REST API orchestrations.',
-            'features' => "Multitenancy Database Isolation\nPayment Systems Integration\nScalable Database Indexing",
-            'starting_price' => 150000.00
-        ],
-        [
-            'title' => 'Maintenance & SEO Audits',
-            'icon' => 'solar:settings-bold',
-            'description' => 'Security audit evaluations, speed performance enhancements, semantic markup index optimization, and ongoing retainer updates.',
-            'features' => "Core Web Vitals Optimization\nSecurity Vulnerability Audits\nOrganic SEO Keyword Ranking",
-            'starting_price' => 30000.00
-        ]
-    ];
-}
-
 $page_title = "Custom Software Services";
 include 'assets/php/header.php';
 ?>

@@ -64,15 +64,15 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
 ?>
 
 <!-- Contact Split Section (Reference Layout + Dameosai Logo Colors) -->
-<section class="py-16 lg:py-20 bg-white dark:bg-[#09090b] font-text">
+<section class="py-16 lg:py-20 bg-white font-text">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
 
             <!-- Left Column: Get in touch Form -->
             <div class="lg:col-span-7 flex flex-col justify-center" data-aos="fade-up">
                 <div class="mb-8">
-                    <h1 class="font-display font-bold text-3xl sm:text-4xl text-[#0a0a0a] dark:text-white tracking-tight">Get in touch</h1>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">Have a question or need help? We're here for you.</p>
+                    <h1 class="font-display font-bold text-3xl sm:text-4xl text-[#0a0a0a] tracking-tight">Get in touch</h1>
+                    <p class="text-slate-500 text-sm mt-2">Have a question or need help? We're here for you.</p>
                 </div>
 
                 <!-- Alert Feedback messages -->
@@ -89,18 +89,18 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="contact-name" class="block text-xs font-semibold text-[#0a0a0a] dark:text-slate-200 mb-1.5">Your Name <span class="text-red-500">*</span></label>
-                            <input type="text" id="contact-name" name="name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm outline-none text-[#0a0a0a] dark:text-white focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                            <label for="contact-name" class="block text-xs font-semibold text-[#0a0a0a] mb-1.5">Your Name <span class="text-red-500">*</span></label>
+                            <input type="text" id="contact-name" name="name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
                         </div>
                         <div>
-                            <label for="contact-email" class="block text-xs font-semibold text-[#0a0a0a] dark:text-slate-200 mb-1.5">Email <span class="text-red-500">*</span></label>
-                            <input type="email" id="contact-email" name="email" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm outline-none text-[#0a0a0a] dark:text-white focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                            <label for="contact-email" class="block text-xs font-semibold text-[#0a0a0a] mb-1.5">Email <span class="text-red-500">*</span></label>
+                            <input type="email" id="contact-email" name="email" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
                         </div>
                     </div>
 
                     <div>
-                        <label for="contact-body" class="block text-xs font-semibold text-[#0a0a0a] dark:text-slate-200 mb-1.5">Your Message <span class="text-red-500">*</span></label>
-                        <textarea id="contact-body" name="message" rows="6" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm outline-none text-[#0a0a0a] dark:text-white focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Enter Here" required><?php echo isset($_POST['message']) ? h($_POST['message']) : ''; ?></textarea>
+                        <label for="contact-body" class="block text-xs font-semibold text-[#0a0a0a] mb-1.5">Your Message <span class="text-red-500">*</span></label>
+                        <textarea id="contact-body" name="message" rows="6" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 transition-all placeholder:text-slate-400" placeholder="Enter Here" required><?php echo isset($_POST['message']) ? h($_POST['message']) : ''; ?></textarea>
                     </div>
 
                     <?php if (is_recaptcha_enabled('contact')): ?>
@@ -156,7 +156,7 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
 </section>
 
 <!-- Full-Width Map Section -->
-<section class="w-full h-[380px] bg-slate-100 dark:bg-zinc-900 border-t border-slate-200/70 dark:border-zinc-800 relative overflow-hidden" data-aos="fade-up">
+<section class="w-full h-[380px] bg-slate-100 border-t border-slate-200/70 relative overflow-hidden" data-aos="fade-up">
     <?php if (!empty($map_embed_link)): ?>
         <iframe src="<?php echo h($map_embed_link); ?>" class="w-full h-full border-0 grayscale-[20%]" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <?php else: ?>
@@ -166,7 +166,7 @@ $map_embed_link = $settings['map_embed_link'] ?? '';
                 <span class="w-12 h-12 rounded-full bg-[#0066ff]/15 text-[#0066ff] flex items-center justify-center">
                     <span class="w-4 h-4 rounded-full bg-[#0066ff] ring-4 ring-[#0066ff]/30"></span>
                 </span>
-                <p class="font-display font-semibold text-sm text-[#0a0a0a] dark:text-white"><?php echo h($contact_address); ?></p>
+                <p class="font-display font-semibold text-sm text-[#0a0a0a]"><?php echo h($contact_address); ?></p>
             </div>
         </div>
     <?php endif; ?>

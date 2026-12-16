@@ -33,22 +33,11 @@ if (isset($pdo)) {
         // Fail silently
     }
 }
-if (empty($header_menus)) {
-    $header_menus = [
-        ['label' => 'Home', 'url' => 'index'],
-        ['label' => 'Services', 'url' => 'services'],
-        ['label' => 'Projects', 'url' => 'projects'],
-        ['label' => 'Internship', 'url' => 'internship'],
-        ['label' => 'About Us', 'url' => 'about'],
-        ['label' => 'Blog', 'url' => 'blog'],
-        ['label' => 'Contact', 'url' => 'contact']
-    ];
-}
 
 // Active navigation helper
 $current_page = basename($_SERVER['SCRIPT_NAME'], '.php');
 function is_active($page, $current_page) {
-    return $current_page === $page ? 'text-indigo-600 dark:text-violet-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-violet-400 font-medium';
+    return $current_page === $page ? 'text-indigo-600 font-semibold' : 'text-slate-600 hover:text-indigo-600 font-medium';
 }
 
 // Fetch Page-Specific SEO Metadata & Favicon
@@ -117,13 +106,9 @@ try {
     </script>
     <script>
       (function() {
-        const savedTheme = localStorage.getItem("dameosai_theme") || "light";
-        document.documentElement.setAttribute("data-theme", savedTheme);
-        if (savedTheme === "dark") {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
+        document.documentElement.setAttribute("data-theme", "light");
+        document.documentElement.classList.remove("dark");
+        localStorage.setItem("dameosai_theme", "light");
       })();
     </script>
     
@@ -196,37 +181,37 @@ try {
 <body class="bg-white text-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
 
     <!-- Skeleton Loading Overlay -->
-    <div id="preloader" class="fixed inset-0 z-[9999] bg-white dark:bg-zinc-950 transition-opacity duration-300 overflow-hidden">
+    <div id="preloader" class="fixed inset-0 z-[9999] bg-white transition-opacity duration-300 overflow-hidden">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-10 animate-pulse">
         <!-- Skeleton Header -->
         <div class="flex items-center justify-between h-12">
-          <div class="h-7 w-28 bg-slate-200 dark:bg-zinc-800 rounded-lg"></div>
-          <div class="hidden md:flex items-center gap-6 bg-slate-100 dark:bg-zinc-900 px-6 py-2.5 rounded-full">
-            <div class="h-3 w-12 bg-slate-200 dark:bg-zinc-800 rounded-full"></div>
-            <div class="h-3 w-14 bg-slate-200 dark:bg-zinc-800 rounded-full"></div>
-            <div class="h-3 w-14 bg-slate-200 dark:bg-zinc-800 rounded-full"></div>
-            <div class="h-3 w-12 bg-slate-200 dark:bg-zinc-800 rounded-full"></div>
+          <div class="h-7 w-28 bg-slate-200 rounded-lg"></div>
+          <div class="hidden md:flex items-center gap-6 bg-slate-100 px-6 py-2.5 rounded-full">
+            <div class="h-3 w-12 bg-slate-200 rounded-full"></div>
+            <div class="h-3 w-14 bg-slate-200 rounded-full"></div>
+            <div class="h-3 w-14 bg-slate-200 rounded-full"></div>
+            <div class="h-3 w-12 bg-slate-200 rounded-full"></div>
           </div>
-          <div class="h-9 w-28 bg-blue-100 dark:bg-zinc-800 rounded-full"></div>
+          <div class="h-9 w-28 bg-blue-100 rounded-full"></div>
         </div>
         <!-- Skeleton Hero -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-6">
           <div class="lg:col-span-6 space-y-5">
-            <div class="h-6 w-44 bg-blue-50 dark:bg-zinc-800 rounded-full"></div>
-            <div class="h-12 w-full bg-slate-200 dark:bg-zinc-800 rounded-2xl"></div>
-            <div class="h-12 w-4/5 bg-slate-200 dark:bg-zinc-800 rounded-2xl"></div>
-            <div class="h-4 w-3/4 bg-slate-100 dark:bg-zinc-900 rounded-full"></div>
-            <div class="h-12 w-72 bg-slate-200 dark:bg-zinc-800 rounded-full mt-4"></div>
+            <div class="h-6 w-44 bg-blue-50 rounded-full"></div>
+            <div class="h-12 w-full bg-slate-200 rounded-2xl"></div>
+            <div class="h-12 w-4/5 bg-slate-200 rounded-2xl"></div>
+            <div class="h-4 w-3/4 bg-slate-100 rounded-full"></div>
+            <div class="h-12 w-72 bg-slate-200 rounded-full mt-4"></div>
           </div>
           <div class="lg:col-span-6">
-            <div class="h-80 w-full bg-blue-50/80 dark:bg-zinc-900 rounded-3xl"></div>
+            <div class="h-80 w-full bg-blue-50/80 rounded-3xl"></div>
           </div>
         </div>
         <!-- Skeleton Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-          <div class="h-44 bg-slate-100 dark:bg-zinc-900 rounded-3xl"></div>
-          <div class="h-44 bg-slate-100 dark:bg-zinc-900 rounded-3xl"></div>
-          <div class="h-44 bg-slate-100 dark:bg-zinc-900 rounded-3xl"></div>
+          <div class="h-44 bg-slate-100 rounded-3xl"></div>
+          <div class="h-44 bg-slate-100 rounded-3xl"></div>
+          <div class="h-44 bg-slate-100 rounded-3xl"></div>
         </div>
       </div>
     </div>
@@ -246,7 +231,7 @@ try {
     <div class="sticky top-0 z-50 text-slate-700 h-16 flex items-center">
         <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
             <!-- Left: Brand Logo -->
-            <a href="<?php echo $base_url; ?>" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] dark:text-white tracking-tight active-scale">
+            <a href="<?php echo $base_url; ?>" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] tracking-tight active-scale">
                 <?php if (!empty($logo_path)): ?>
                     <img src="<?php echo $base_url . h($logo_path); ?>" alt="<?php echo h($site_name); ?>" class="h-8 w-auto object-contain">
                 <?php else: ?>
@@ -256,7 +241,7 @@ try {
             </a>
 
             <!-- Center: Pill Nav (Desktop) -->
-            <nav class="hidden md:flex items-center space-x-6 text-[13px] font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-full px-6 py-2 shadow-sm">
+            <nav class="hidden md:flex items-center space-x-6 text-[13px] font-medium text-slate-600 bg-white border border-slate-200/80 rounded-full px-6 py-2 shadow-sm">
                 <?php foreach ($header_menus as $menu): ?>
                     <?php 
                     $target_url = $base_url . $menu['url'];
@@ -264,22 +249,22 @@ try {
                         $target_url = $menu['url'];
                     }
                     ?>
-                    <a href="<?php echo h($target_url); ?>" class="hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors <?php echo $current_page === $menu['url'] ? 'text-[#0066ff] dark:text-[#3b82f6] font-semibold' : ''; ?>"><?php echo h($menu['label']); ?></a>
+                    <a href="<?php echo h($target_url); ?>" class="hover:text-[#0066ff] transition-colors <?php echo $current_page === $menu['url'] ? 'text-[#0066ff] font-semibold' : ''; ?>"><?php echo h($menu['label']); ?></a>
                 <?php endforeach; ?>
             </nav>
 
             <!-- Right: Actions -->
-            <div class="flex items-center gap-4 text-slate-600 dark:text-slate-400 text-[14px]">
+            <div class="flex items-center gap-4 text-slate-600 text-[14px]">
                 <!-- Favorites button -->
-                <button class="hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors relative active-scale cursor-pointer" id="wishlist-open-btn" aria-label="Favorites list">
+                <button class="hover:text-[#0066ff] transition-colors relative active-scale cursor-pointer" id="wishlist-open-btn" aria-label="Favorites list">
                     <span class="iconify text-lg" data-icon="solar:heart-bold"></span>
-                    <span class="wishlist-count absolute -top-1.5 -right-1.5 bg-[#0066ff] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white dark:border-zinc-950" style="display: none;">0</span>
+                    <span class="wishlist-count absolute -top-1.5 -right-1.5 bg-[#0066ff] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white" style="display: none;">0</span>
                 </button>
 
                 <!-- Cart button -->
-                <button class="hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors relative active-scale cursor-pointer" id="cart-open-btn" aria-label="Shopping Cart">
+                <button class="hover:text-[#0066ff] transition-colors relative active-scale cursor-pointer" id="cart-open-btn" aria-label="Shopping Cart">
                     <span class="iconify text-lg" data-icon="solar:bag-bold"></span>
-                    <span class="cart-count absolute -top-1.5 -right-1.5 bg-[#0066ff] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white dark:border-zinc-950" style="display: none;">0</span>
+                    <span class="cart-count absolute -top-1.5 -right-1.5 bg-[#0066ff] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white" style="display: none;">0</span>
                 </button>
 
                 <!-- User Account Dropdown -->
@@ -322,7 +307,7 @@ try {
                             </div>
                         </div>
                     <?php else: ?>
-                        <button class="account-avatar-btn hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors active-scale cursor-pointer" id="account-dropdown-btn">
+                        <button class="account-avatar-btn hover:text-[#0066ff] transition-colors active-scale cursor-pointer" id="account-dropdown-btn">
                             <span class="iconify text-lg" data-icon="solar:user-bold"></span>
                         </button>
                         <!-- Guest Menu -->
@@ -341,7 +326,7 @@ try {
                 </div>
 
                 <!-- Hamburger menu (Mobile) -->
-                <button class="md:hidden hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors mobile-menu-btn active-scale cursor-pointer" aria-label="Mobile Navigation Menu">
+                <button class="md:hidden hover:text-[#0066ff] transition-colors mobile-menu-btn active-scale cursor-pointer" aria-label="Mobile Navigation Menu">
                     <span class="iconify text-xl" data-icon="solar:hamburger-menu-linear"></span>
                 </button>
             </div>
@@ -349,7 +334,7 @@ try {
     </div>
 
     <!-- Mobile Navigation Menu Dropdown -->
-    <div class="md:hidden nav-menu hidden border-b border-slate-200 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md px-4 py-3 space-y-2 z-30 sticky top-16">
+    <div class="md:hidden nav-menu hidden border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 py-3 space-y-2 z-30 sticky top-16">
         <?php foreach ($header_menus as $menu): ?>
             <?php 
             $target_url = $base_url . $menu['url'];
@@ -366,44 +351,44 @@ try {
     <div id="drawer-overlay" class="drawer-overlay fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-40 hidden transition-opacity duration-300"></div>
 
     <!-- Favorite side-drawer -->
-    <div id="wishlist-drawer" class="drawer fixed top-0 right-0 h-full w-full max-w-sm bg-white dark:bg-[#151D30] z-50 border-l border-slate-200 dark:border-slate-850 shadow-2xl translate-x-full flex flex-col">
-        <div class="p-5 border-b border-slate-200/50 dark:border-slate-800/50 flex items-center justify-between">
-            <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2"><span class="iconify text-violet-500" data-icon="solar:heart-bold"></span> Favorites</h3>
-            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors" id="wishlist-close-btn"><span class="iconify text-xl" data-icon="material-symbols:close"></span></button>
+    <div id="wishlist-drawer" class="drawer fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 border-l border-slate-200 shadow-2xl translate-x-full flex flex-col">
+        <div class="p-5 border-b border-slate-200/50 flex items-center justify-between">
+            <h3 class="font-heading font-bold text-lg text-slate-900 flex items-center gap-2"><span class="iconify text-violet-500" data-icon="solar:heart-bold"></span> Favorites</h3>
+            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors" id="wishlist-close-btn"><span class="iconify text-xl" data-icon="material-symbols:close"></span></button>
         </div>
         <div class="flex-grow overflow-y-auto p-4 space-y-3" id="wishlist-drawer-items">
             <!-- Dynamically populated via JS -->
             <div class="text-center py-12 space-y-3">
-                <span class="iconify text-slate-300 dark:text-slate-600 text-5xl mx-auto block" data-icon="solar:heart-linear"></span>
-                <p class="text-sm text-slate-400 dark:text-slate-500">No favorite projects yet.</p>
+                <span class="iconify text-slate-300 text-5xl mx-auto block" data-icon="solar:heart-linear"></span>
+                <p class="text-sm text-slate-400">No favorite projects yet.</p>
             </div>
         </div>
     </div>
 
     <!-- Shopping Cart side-drawer -->
-    <div id="cart-drawer" class="drawer fixed top-0 right-0 h-full w-full max-w-sm bg-white dark:bg-[#151D30] z-50 border-l border-slate-200 dark:border-slate-850 shadow-2xl translate-x-full flex flex-col">
-        <div class="p-5 border-b border-slate-200/50 dark:border-slate-800/50 flex items-center justify-between">
-            <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2"><span class="iconify text-indigo-600" data-icon="solar:bag-bold"></span> Shopping Cart</h3>
-            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors" id="cart-close-btn"><span class="iconify text-xl" data-icon="material-symbols:close"></span></button>
+    <div id="cart-drawer" class="drawer fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 border-l border-slate-200 shadow-2xl translate-x-full flex flex-col">
+        <div class="p-5 border-b border-slate-200/50 flex items-center justify-between">
+            <h3 class="font-heading font-bold text-lg text-slate-900 flex items-center gap-2"><span class="iconify text-indigo-600" data-icon="solar:bag-bold"></span> Shopping Cart</h3>
+            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors" id="cart-close-btn"><span class="iconify text-xl" data-icon="material-symbols:close"></span></button>
         </div>
         <div class="flex-grow overflow-y-auto p-4 space-y-3" id="cart-drawer-items">
             <!-- Dynamically populated via JS -->
             <div class="text-center py-12 space-y-3">
-                <span class="iconify text-slate-300 dark:text-slate-600 text-5xl mx-auto block" data-icon="solar:bag-linear"></span>
-                <p class="text-sm text-slate-400 dark:text-slate-500">Your cart is empty.</p>
+                <span class="iconify text-slate-300 text-5xl mx-auto block" data-icon="solar:bag-linear"></span>
+                <p class="text-sm text-slate-400">Your cart is empty.</p>
             </div>
         </div>
-        <div class="p-5 border-t border-slate-200/50 dark:border-slate-800/50 space-y-4 bg-slate-50/50 dark:bg-[#0B0F19]/40 shrink-0">
-            <div class="space-y-2 text-sm font-bold text-slate-700 dark:text-slate-300">
+        <div class="p-5 border-t border-slate-200/50 space-y-4 bg-slate-50/50 shrink-0">
+            <div class="space-y-2 text-sm font-bold text-slate-700">
                 <div class="flex justify-between items-center">
                     <span>Subtotal:</span>
-                    <span id="cart-subtotal" class="font-heading text-base text-slate-900 dark:text-white">Rs. 0</span>
+                    <span id="cart-subtotal" class="font-heading text-base text-slate-900">Rs. 0</span>
                 </div>
-                <div id="cart-drawer-discount-row" class="flex justify-between items-center text-emerald-600 dark:text-emerald-400 hidden">
+                <div id="cart-drawer-discount-row" class="flex justify-between items-center text-emerald-600 hidden">
                     <span>Discount (<span id="cart-drawer-discount-percent">0</span>%):</span>
                     <span>-<span id="cart-drawer-discount-amount">Rs. 0</span></span>
                 </div>
-                <div id="cart-drawer-grand-total-row" class="flex justify-between items-center text-indigo-600 dark:text-violet-400 border-t border-slate-200/20 dark:border-slate-800/20 pt-2 hidden">
+                <div id="cart-drawer-grand-total-row" class="flex justify-between items-center text-indigo-600 border-t border-slate-200/20 pt-2 hidden">
                     <span>Grand Total:</span>
                     <span id="cart-drawer-grand-total" class="font-heading text-base">Rs. 0</span>
                 </div>
@@ -417,21 +402,21 @@ try {
 
     <!-- Checkout Login Prompt Modal -->
     <div id="checkout-auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999] items-center justify-center hidden p-4">
-        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+        <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
             <!-- Close icon button -->
-            <button type="button" onclick="closeCheckoutAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
+            <button type="button" onclick="closeCheckoutAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
                 <span class="iconify text-xl" data-icon="material-symbols:close"></span>
             </button>
             
             <div class="space-y-4">
                 <!-- User Lock icon -->
-                <div class="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/20 text-[#0066cc] dark:text-[#2997ff] rounded-full flex items-center justify-center text-3xl mx-auto border border-indigo-100 dark:border-indigo-900/50">
+                <div class="w-16 h-16 bg-indigo-50 text-[#0066cc] rounded-full flex items-center justify-center text-3xl mx-auto border border-indigo-100">
                     <span class="iconify" data-icon="solar:lock-keyhole-bold"></span>
                 </div>
                 
                 <div class="space-y-2">
-                    <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Authentication Required</h3>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
+                    <h3 class="font-heading font-extrabold text-xl text-slate-900">Authentication Required</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
                         Please log in or create a new account to complete your checkout and retrieve your digital licenses.
                     </p>
                 </div>
@@ -439,7 +424,7 @@ try {
             
             <div class="flex flex-col gap-3 pt-2">
                 <a href="<?php echo $base_url; ?>auth/login" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-bold py-3 rounded-xl text-xs text-center shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors active-scale">Sign In</a>
-                <a href="<?php echo $base_url; ?>auth/register" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-350 font-bold py-3 rounded-xl text-xs text-center cursor-pointer transition-colors active-scale">Create Account</a>
+                <a href="<?php echo $base_url; ?>auth/register" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs text-center cursor-pointer transition-colors active-scale">Create Account</a>
             </div>
         </div>
     </div>

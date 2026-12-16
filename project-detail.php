@@ -138,30 +138,30 @@ include __DIR__ . '/assets/php/header.php';
 ?>
 
 <!-- Title Banner (Parchment Tile) -->
-<section class="py-16 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-b border-[#e0e0e0] dark:border-[#333333] font-text">
+<section class="py-16 bg-[#f5f5f7] border-b border-[#e0e0e0] font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="space-y-2">
-            <a href="<?php echo $base_url; ?>projects" class="text-xs font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline flex items-center gap-1">
+            <a href="<?php echo $base_url; ?>projects" class="text-xs font-semibold text-[#0066cc] hover:underline flex items-center gap-1">
                 &larr; Back to Marketplace
             </a>
-            <h1 class="font-display font-semibold text-2xl sm:text-3xl text-[#1d1d1f] dark:text-white tracking-apple-tight">
+            <h1 class="font-display font-semibold text-2xl sm:text-3xl text-[#1d1d1f] tracking-apple-tight">
                 <?php echo h($project['title']); ?>
             </h1>
         </div>
         <div class="text-left md:text-right shrink-0 flex flex-col md:items-end gap-1">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">License Price</span>
-            <div class="text-2xl font-semibold text-[#1d1d1f] dark:text-white flex items-baseline justify-end gap-2">
+            <div class="text-2xl font-semibold text-[#1d1d1f] flex items-baseline justify-end gap-2">
                 <?php if ($is_free): ?>
-                    <span class="text-emerald-600 dark:text-emerald-400 font-bold">Free Download</span>
+                    <span class="text-emerald-600 font-bold">Free Download</span>
                 <?php elseif ($is_discounted): ?>
-                    <span class="text-emerald-600 dark:text-emerald-400 font-bold">Rs. <?php echo number_format($discounted_price); ?></span>
+                    <span class="text-emerald-600 font-bold">Rs. <?php echo number_format($discounted_price); ?></span>
                     <span class="text-sm text-slate-400 line-through">Rs. <?php echo number_format($original_price); ?></span>
                 <?php else: ?>
                     Rs. <?php echo number_format($display_price); ?>
                 <?php endif; ?>
             </div>
             <?php if ($is_discounted && !$is_free): ?>
-                <div class="inline-flex items-center gap-1.5 bg-[#1e1b4b] dark:bg-[#0f172a] text-white text-[9px] font-bold px-2.5 py-1 rounded-full shadow-sm mt-0.5">
+                <div class="inline-flex items-center gap-1.5 bg-[#1e1b4b] text-white text-[9px] font-bold px-2.5 py-1 rounded-full shadow-sm mt-0.5">
                     <span class="iconify text-[#ffcc00] animate-bounce text-xs" data-icon="solar:fire-bold"></span>
                     <span>PROMO LIMIT: <strong class="countdown-timer font-mono text-[#ffcc00] ml-0.5" data-endtime="<?php echo date('Y-m-d\TH:i:s', strtotime($discount_end_time)); ?>">Loading...</strong></span>
                 </div>
@@ -171,22 +171,22 @@ include __DIR__ . '/assets/php/header.php';
 </section>
 
 <!-- Main Details Layout Section -->
-<section class="py-16 bg-white dark:bg-[#1d1d1f] font-text min-h-[60vh]">
+<section class="py-16 bg-white font-text min-h-[60vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             
             <!-- Left Column: Image Slider -->
             <div class="lg:col-span-7 space-y-4">
                 <!-- Main Display Box -->
-                <div class="relative aspect-video bg-[#f5f5f7] dark:bg-[#2a2a2c] rounded-2xl overflow-hidden border border-[#e0e0e0] dark:border-[#333333] shadow-sm flex items-center justify-center p-6">
+                <div class="relative aspect-video bg-[#f5f5f7] rounded-2xl overflow-hidden border border-[#e0e0e0] shadow-sm flex items-center justify-center p-6">
                     <img id="main-slide-img" src="<?php echo $base_url . h($screenshots[0]); ?>" alt="<?php echo h($project['title']); ?>" class="max-h-full max-w-full object-contain shadow-apple-product rounded-xl transition-all duration-300">
                     
                     <?php if (count($screenshots) > 1): ?>
                         <!-- Nav controls -->
-                        <button id="prev-slide-btn" type="button" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 dark:bg-black/60 hover:bg-white dark:hover:bg-black text-[#1d1d1f] dark:text-white flex items-center justify-center shadow transition-all cursor-pointer z-10">
+                        <button id="prev-slide-btn" type="button" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#1d1d1f] flex items-center justify-center shadow transition-all cursor-pointer z-10">
                             <span class="iconify text-xl" data-icon="solar:alt-arrow-left-bold"></span>
                         </button>
-                        <button id="next-slide-btn" type="button" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 dark:bg-black/60 hover:bg-white dark:hover:bg-black text-[#1d1d1f] dark:text-white flex items-center justify-center shadow transition-all cursor-pointer z-10">
+                        <button id="next-slide-btn" type="button" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#1d1d1f] flex items-center justify-center shadow transition-all cursor-pointer z-10">
                             <span class="iconify text-xl" data-icon="solar:alt-arrow-right-bold"></span>
                         </button>
                     <?php endif; ?>
@@ -196,7 +196,7 @@ include __DIR__ . '/assets/php/header.php';
                     <!-- Slide Thumbnails Grid -->
                     <div class="flex flex-wrap gap-3 pt-2">
                         <?php foreach ($screenshots as $index => $shot): ?>
-                            <button type="button" onclick="setSlide(<?php echo $index; ?>)" class="slide-thumb-btn w-20 h-14 rounded-lg bg-[#f5f5f7] dark:bg-[#2a2a2c] border-2 <?php echo $index === 0 ? 'border-[#0066cc]' : 'border-transparent'; ?> overflow-hidden p-1 transition-all cursor-pointer shrink-0 flex items-center justify-center">
+                            <button type="button" onclick="setSlide(<?php echo $index; ?>)" class="slide-thumb-btn w-20 h-14 rounded-lg bg-[#f5f5f7] border-2 <?php echo $index === 0 ? 'border-[#0066cc]' : 'border-transparent'; ?> overflow-hidden p-1 transition-all cursor-pointer shrink-0 flex items-center justify-center">
                                 <img src="<?php echo $base_url . h($shot); ?>" class="max-h-full max-w-full object-contain rounded">
                             </button>
                         <?php endforeach; ?>
@@ -209,16 +209,16 @@ include __DIR__ . '/assets/php/header.php';
                 <!-- Short Description -->
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest text-[#7a7a7a] block mb-2"><?php echo h($project['category']); ?></span>
-                    <p class="text-sm text-[#7a7a7a] dark:text-slate-400 leading-relaxed font-normal">
+                    <p class="text-sm text-[#7a7a7a] leading-relaxed font-normal">
                         <?php echo h($project['short_description']); ?>
                     </p>
                 </div>
 
                 <!-- Core Features -->
                 <div class="space-y-3">
-                    <h4 class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] mb-2 border-b border-[#e0e0e0]/50 dark:border-[#333333]/30 pb-2">Core Features</h4>
+                    <h4 class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] mb-2 border-b border-[#e0e0e0]/50 pb-2">Core Features</h4>
                     <?php if (count($features) > 0): ?>
-                        <ul class="space-y-2.5 text-sm text-[#333333] dark:text-slate-350">
+                        <ul class="space-y-2.5 text-sm text-[#333333]">
                             <?php foreach ($features as $feature): ?>
                                 <li class="flex items-start gap-2.5 leading-tight">
                                     <span class="iconify text-emerald-500 text-lg shrink-0 mt-0.5" data-icon="solar:check-circle-bold"></span>
@@ -232,7 +232,7 @@ include __DIR__ . '/assets/php/header.php';
                 </div>
 
                 <!-- Buttons Area (Add to Cart + Live Demo + Fav) -->
-                <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-[#e0e0e0]/50 dark:border-[#333333]/30">
+                <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-[#e0e0e0]/50">
                     <?php if ($is_free): ?>
                         <!-- Direct Free Download Button -->
                         <a href="<?php echo $base_url; ?>download?id=<?php echo $project['id']; ?>" onclick="return handleFreeDownloadClick(event, '<?php echo $project['id']; ?>', '<?php echo $base_url; ?>download?id=<?php echo $project['id']; ?>');" download="<?php echo slugify($project['title']); ?>.zip" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-full font-semibold text-sm transition-all active-scale flex items-center justify-center gap-2 shadow-md">
@@ -242,7 +242,7 @@ include __DIR__ . '/assets/php/header.php';
                         
                         <!-- Live Demo (only if exists) -->
                         <?php if (!empty($project['demo_link'])): ?>
-                            <a href="<?php echo h($project['demo_link']); ?>" target="_blank" class="px-6 py-3 rounded-full border border-[#e0e0e0] dark:border-[#333333] text-[#1d1d1f] dark:text-white hover:bg-[#fafafc] dark:hover:bg-[#2a2a2c] text-sm font-semibold transition-all active-scale flex items-center justify-center gap-2">
+                            <a href="<?php echo h($project['demo_link']); ?>" target="_blank" class="px-6 py-3 rounded-full border border-[#e0e0e0] text-[#1d1d1f] hover:bg-[#fafafc] text-sm font-semibold transition-all active-scale flex items-center justify-center gap-2">
                                 <span class="iconify text-base" data-icon="solar:square-share-line-bold"></span> Live Demo
                             </a>
                         <?php endif; ?>
@@ -258,7 +258,7 @@ include __DIR__ . '/assets/php/header.php';
                         
                         <!-- Live Demo (only if exists) -->
                         <?php if (!empty($project['demo_link'])): ?>
-                            <a href="<?php echo h($project['demo_link']); ?>" target="_blank" class="px-6 py-3 rounded-full border border-[#e0e0e0] dark:border-[#333333] text-[#1d1d1f] dark:text-white hover:bg-[#fafafc] dark:hover:bg-[#2a2a2c] text-sm font-semibold transition-all active-scale flex items-center justify-center gap-2">
+                            <a href="<?php echo h($project['demo_link']); ?>" target="_blank" class="px-6 py-3 rounded-full border border-[#e0e0e0] text-[#1d1d1f] hover:bg-[#fafafc] text-sm font-semibold transition-all active-scale flex items-center justify-center gap-2">
                                 <span class="iconify text-base" data-icon="solar:square-share-line-bold"></span> Live Demo
                             </a>
                         <?php endif; ?>
@@ -270,14 +270,14 @@ include __DIR__ . '/assets/php/header.php';
                         
                         <!-- Live Demo (only if exists) -->
                         <?php if (!empty($project['demo_link'])): ?>
-                            <a href="<?php echo h($project['demo_link']); ?>" target="_blank" class="px-6 py-3 rounded-full border border-[#e0e0e0] dark:border-[#333333] text-[#1d1d1f] dark:text-white hover:bg-[#fafafc] dark:hover:bg-[#2a2a2c] text-sm font-semibold transition-all active-scale flex items-center justify-center gap-2">
+                            <a href="<?php echo h($project['demo_link']); ?>" target="_blank" class="px-6 py-3 rounded-full border border-[#e0e0e0] text-[#1d1d1f] hover:bg-[#fafafc] text-sm font-semibold transition-all active-scale flex items-center justify-center gap-2">
                                 <span class="iconify text-base" data-icon="solar:square-share-line-bold"></span> Live Demo
                             </a>
                         <?php endif; ?>
                     <?php endif; ?>
                     
                     <!-- Favorite Toggle Button -->
-                    <button type="button" id="fav-detail-btn" onclick="toggleDetailFavorite('<?php echo $project['id']; ?>')" class="w-12 h-12 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer <?php echo $is_fav ? 'text-red-500 bg-red-50/50 dark:bg-red-950/20' : 'text-slate-450 bg-white dark:bg-[#272729]'; ?>" title="Add to Favorites">
+                    <button type="button" id="fav-detail-btn" onclick="toggleDetailFavorite('<?php echo $project['id']; ?>')" class="w-12 h-12 rounded-full border border-[#e0e0e0] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer <?php echo $is_fav ? 'text-red-500 bg-red-50/50' : 'text-slate-450 bg-white'; ?>" title="Add to Favorites">
                         <span class="iconify text-xl" id="fav-detail-icon" data-icon="<?php echo $is_fav ? 'ph:heart-fill' : 'ph:heart-bold'; ?>"></span>
                     </button>
                 </div>
@@ -286,7 +286,7 @@ include __DIR__ . '/assets/php/header.php';
                     <!-- Active license code display -->
                     <div class="bg-indigo-650/10 border border-indigo-650/20 p-5 rounded-2xl space-y-2">
                         <span class="text-[9px] font-bold text-[#7a7a7a] uppercase tracking-wider block">Assigned Activation License Key</span>
-                        <code class="block font-mono text-base font-bold text-indigo-600 dark:text-indigo-400 select-all bg-white dark:bg-slate-900 border border-indigo-100 dark:border-indigo-950 p-2.5 rounded-lg text-center tracking-wider"><?php echo h($license_key_user); ?></code>
+                        <code class="block font-mono text-base font-bold text-indigo-600 select-all bg-white border border-indigo-100 p-2.5 rounded-lg text-center tracking-wider"><?php echo h($license_key_user); ?></code>
                     </div>
                 <?php endif; ?>
 
@@ -296,10 +296,10 @@ include __DIR__ . '/assets/php/header.php';
         </div>
 
         <!-- Technology Stack & Full Detailed Description (Full Width) -->
-        <div class="m-16 pt-10 border-t border-[#e0e0e0] dark:border-[#333333] grid grid-cols-1 gap-10">
+        <div class="m-16 pt-10 border-t border-[#e0e0e0] grid grid-cols-1 gap-10">
             <!-- Technologies tag list -->
             <div class="space-y-3">
-                <h4 class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] border-b border-[#e0e0e0]/50 dark:border-[#333333]/30 pb-2">Technology Stack</h4>
+                <h4 class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] border-b border-[#e0e0e0]/50 pb-2">Technology Stack</h4>
                 <div class="flex flex-wrap gap-2">
                     <?php
                     $tech_stack_str = trim($project['tech_stack'] ?? '');
@@ -311,7 +311,7 @@ include __DIR__ . '/assets/php/header.php';
                             if ($trimmed === '') continue;
                             $has_tags = true;
                             ?>
-                            <span class="px-4 py-1.5 rounded-full bg-[#f5f5f7] dark:bg-[#2a2a2c] text-xs font-medium text-[#333333] dark:text-[#f5f5f7] border border-[#e0e0e0]/70 dark:border-none">
+                            <span class="px-4 py-1.5 rounded-full bg-[#f5f5f7] text-xs font-medium text-[#333333] border border-[#e0e0e0]/70">
                                 <?php echo h($trimmed); ?>
                             </span>
                             <?php 
@@ -328,9 +328,9 @@ include __DIR__ . '/assets/php/header.php';
             </div>
 
             <!-- Detailed Description -->
-            <div class="space-y-3 pt-4 border-t border-[#e0e0e0]/50 dark:border-[#333333]/30">
-                <h4 class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] border-b border-[#e0e0e0]/50 dark:border-[#333333]/30 pb-2">Detailed Description</h4>
-                <p class="text-sm text-[#7a7a7a] dark:text-slate-400 leading-relaxed font-normal whitespace-pre-line max-w-5xl">
+            <div class="space-y-3 pt-4 border-t border-[#e0e0e0]/50">
+                <h4 class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] border-b border-[#e0e0e0]/50 pb-2">Detailed Description</h4>
+                <p class="text-sm text-[#7a7a7a] leading-relaxed font-normal whitespace-pre-line max-w-5xl">
                     <?php echo h($project['full_description']); ?>
                 </p>
             </div>
@@ -399,7 +399,7 @@ include __DIR__ . '/assets/php/header.php';
                 const btn = document.getElementById('fav-detail-btn');
                 const icon = document.getElementById('fav-detail-icon');
                 if (btn && icon) {
-                    btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-red-500 bg-red-50/50 dark:bg-red-950/20";
+                    btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-red-500 bg-red-50/50";
                     icon.setAttribute('data-icon', 'ph:heart-fill');
                 }
             }
@@ -416,14 +416,14 @@ include __DIR__ . '/assets/php/header.php';
             if (idx > -1) {
                 wishlist.splice(idx, 1);
                 if (btn && icon) {
-                    btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-slate-450 bg-white dark:bg-[#272729]";
+                    btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-slate-450 bg-white";
                     icon.setAttribute('data-icon', 'ph:heart-bold');
                 }
                 showToast("Removed from wishlist", "success");
             } else {
                 wishlist.push(serviceId.toString());
                 if (btn && icon) {
-                    btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-red-500 bg-red-50/50 dark:bg-red-950/20";
+                    btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-red-500 bg-red-50/50";
                     icon.setAttribute('data-icon', 'ph:heart-fill');
                 }
                 showToast("Added to wishlist", "success");
@@ -447,10 +447,10 @@ include __DIR__ . '/assets/php/header.php';
                 const icon = document.getElementById('fav-detail-icon');
                 if (btn && icon) {
                     if (res.is_favorite) {
-                        btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-red-500 bg-red-50/50 dark:bg-red-950/20";
+                        btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-red-500 bg-red-50/50";
                         icon.setAttribute('data-icon', 'ph:heart-fill');
                     } else {
-                        btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-slate-450 bg-white dark:bg-[#272729]";
+                        btn.className = "w-12 h-12 rounded-full border border-[#e0e0e0] hover:text-red-550 flex items-center justify-center transition-colors shadow-sm cursor-pointer text-slate-450 bg-white";
                         icon.setAttribute('data-icon', 'ph:heart-bold');
                     }
                 }

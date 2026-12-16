@@ -228,15 +228,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 
 <!-- Title Banner -->
-<section class="py-16 bg-slate-100 dark:bg-[#151D30]/20 text-center border-b border-slate-200/50 dark:border-slate-800/50">
+<section class="py-16 bg-slate-100 text-center border-b border-slate-200/50">
     <div class="max-w-4xl mx-auto px-4">
-        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400">Control Panel</span>
-        <h1 class="font-heading font-extrabold text-4xl text-slate-900 dark:text-white mt-1">Account Settings</h1>
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Control Panel</span>
+        <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">Account Settings</h1>
     </div>
 </section>
 
 <!-- Settings content section -->
-<section class="py-16 bg-white dark:bg-[#0B0F19]">
+<section class="py-16 bg-white">
     <div class="max-w-5xl mx-auto px-4">
         
         <!-- Alerts Feedback -->
@@ -250,14 +250,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             
             <!-- Sidebar Navigation Links for Profile/Settings -->
-            <div class="bg-slate-50 dark:bg-[#151D30]/40 border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-2">
-                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors">
+            <div class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
+                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                     <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
                 </a>
                 <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-600/10">
                     <span class="iconify text-lg" data-icon="solar:settings-bold"></span> Preferences Settings
                 </a>
-                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors">
+                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                     <span class="iconify text-lg" data-icon="solar:clipboard-list-bold"></span> Track Order
                 </a>
             </div>
@@ -265,25 +265,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <!-- Settings fields panels -->
             <div class="md:col-span-2 space-y-6">
                 <!-- Tabs Navigation -->
-                <div class="flex border-b border-slate-200 dark:border-slate-800 pb-px mb-6 overflow-x-auto gap-4">
-                    <a href="setting?tab=notifications" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'notifications' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Notifications</a>
-                    <a href="setting?tab=password" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'password' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Change Password</a>
-                    <a href="setting?tab=devices" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'devices' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Active Devices</a>
-                    <a href="setting?tab=twofactor" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'twofactor' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Two-Step Verification</a>
+                <div class="flex border-b border-slate-200 pb-px mb-6 overflow-x-auto gap-4">
+                    <a href="setting?tab=notifications" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'notifications' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Notifications</a>
+                    <a href="setting?tab=password" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'password' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Change Password</a>
+                    <a href="setting?tab=devices" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'devices' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Devices</a>
+                    <a href="setting?tab=twofactor" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'twofactor' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Two-Step Verification</a>
                 </div>
 
                 <!-- Notifications Toggles -->
                 <?php if ($tab === 'notifications'): ?>
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-4 animate-fade-in">
-                    <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Notification Preferences</h3>
+                <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 animate-fade-in">
+                    <h3 class="font-heading font-bold text-lg text-slate-900">Notification Preferences</h3>
                     <form method="POST" action="" class="space-y-4">
                         <input type="hidden" name="update_prefs" value="1">
                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         
                         <!-- Toggle 1: Newsletter -->
-                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/40 pb-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                             <div>
-                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Email Newsletter</h4>
+                                <h4 class="text-sm font-bold text-slate-900">Email Newsletter</h4>
                                 <p class="text-xs text-slate-450 font-light mt-0.5">Receive notifications of new code drops, templates, and script packages.</p>
                             </div>
                             <input type="checkbox" name="newsletter" value="1" <?php echo $newsletter_pref ? 'checked' : ''; ?> class="w-5 h-5 rounded cursor-pointer accent-indigo-600">
@@ -292,7 +292,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <!-- Toggle 2: Security Alerts -->
                         <div class="flex items-center justify-between pb-2">
                             <div>
-                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Security & Login Alerts</h4>
+                                <h4 class="text-sm font-bold text-slate-900">Security & Login Alerts</h4>
                                 <p class="text-xs text-slate-450 font-light mt-0.5">Get notified immediately upon logins from new browsers or password lockout attempts.</p>
                             </div>
                             <input type="checkbox" name="security_alerts" value="1" <?php echo $alerts_pref ? 'checked' : ''; ?> class="w-5 h-5 rounded cursor-pointer accent-indigo-600">
@@ -305,15 +305,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Form 2: Password Changer -->
                 <?php if ($tab === 'password'): ?>
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-4 animate-fade-in">
-                    <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Change Password</h3>
+                <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 animate-fade-in">
+                    <h3 class="font-heading font-bold text-lg text-slate-900">Change Password</h3>
                     <form method="POST" action="" class="space-y-4">
                         <input type="hidden" name="change_password" value="1">
                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         
                         <div class="space-y-1 relative">
                             <label for="old-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Current Password</label>
-                            <input type="password" id="old-pass" name="old_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter current password" required>
+                            <input type="password" id="old-pass" name="old_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter current password" required>
                             <span class="password-toggle absolute right-4 top-9 text-slate-400 cursor-pointer" title="Show/Hide">
                                 <iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon>
                             </span>
@@ -321,7 +321,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         
                         <div class="space-y-1 relative">
                             <label for="new-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">New Password</label>
-                            <input type="password" id="new-pass" name="new_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter new password" required minlength="6">
+                            <input type="password" id="new-pass" name="new_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter new password" required minlength="6">
                             <span class="password-toggle absolute right-4 top-9 text-slate-400 cursor-pointer" title="Show/Hide">
                                 <iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon>
                             </span>
@@ -329,7 +329,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         <div class="space-y-1 relative">
                             <label for="confirm-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Confirm New Password</label>
-                            <input type="password" id="confirm-pass" name="confirm_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm new password" required minlength="6">
+                            <input type="password" id="confirm-pass" name="confirm_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm new password" required minlength="6">
                             <span class="password-toggle absolute right-4 top-9 text-slate-400 cursor-pointer" title="Show/Hide">
                                 <iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon>
                             </span>
@@ -342,9 +342,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Active Devices Tab Panel -->
                 <?php if ($tab === 'devices'): ?>
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-6 animate-fade-in">
+                <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
                     <div>
-                        <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Active Sessions</h3>
+                        <h3 class="font-heading font-bold text-lg text-slate-900">Active Sessions</h3>
                         <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Here is a list of browsers and devices that have logged in to your account. You can log out / revoke individual active sessions.</p>
                     </div>
 
@@ -360,14 +360,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     $loc_label = $sess['location'] ?: 'Unknown Location';
                                     $last_active_time = date('M d, Y H:i', strtotime($sess['last_active']));
                                 ?>
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border <?php echo $is_current ? 'border-indigo-500/30 bg-indigo-50/5 dark:bg-indigo-950/10' : 'border-slate-100 dark:border-slate-800/60 bg-slate-50/30 dark:bg-slate-900/10' ?> gap-4 transition-colors">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border <?php echo $is_current ? 'border-indigo-500/30 bg-indigo-50/5' : 'border-slate-100 bg-slate-50/30' ?> gap-4 transition-colors">
                                     <div class="flex items-start gap-3">
-                                        <span class="iconify text-2xl mt-0.5 <?php echo $is_current ? 'text-indigo-600 dark:text-violet-400' : 'text-slate-400' ?>" data-icon="<?php echo strpos(strtolower($device_label), 'windows') !== false || strpos(strtolower($device_label), 'mac') !== false || strpos(strtolower($device_label), 'linux') !== false ? 'solar:laptop-bold' : 'solar:smartphone-bold' ?>"></span>
+                                        <span class="iconify text-2xl mt-0.5 <?php echo $is_current ? 'text-indigo-600' : 'text-slate-400' ?>" data-icon="<?php echo strpos(strtolower($device_label), 'windows') !== false || strpos(strtolower($device_label), 'mac') !== false || strpos(strtolower($device_label), 'linux') !== false ? 'solar:laptop-bold' : 'solar:smartphone-bold' ?>"></span>
                                         <div>
                                             <div class="flex items-center gap-2">
-                                                <h4 class="text-xs font-bold text-slate-900 dark:text-white"><?php echo h($device_label); ?></h4>
+                                                <h4 class="text-xs font-bold text-slate-900"><?php echo h($device_label); ?></h4>
                                                 <?php if ($is_current): ?>
-                                                    <span class="text-[9px] font-semibold text-emerald-600 bg-emerald-100 dark:bg-emerald-950/20 px-2 py-0.5 rounded-full">Current Device</span>
+                                                    <span class="text-[9px] font-semibold text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">Current Device</span>
                                                 <?php endif; ?>
                                             </div>
                                             <div class="text-[11px] text-slate-450 mt-1 font-light space-y-0.5">
@@ -380,7 +380,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <input type="hidden" name="revoke_session" value="1">
                                         <input type="hidden" name="session_id" value="<?php echo $sess['id']; ?>">
                                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                                        <button type="submit" class="px-3.5 py-1.5 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer <?php echo $is_current ? 'border-red-500/30 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20' : 'border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 dark:hover:bg-slate-800/40' ?>">
+                                        <button type="submit" class="px-3.5 py-1.5 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer <?php echo $is_current ? 'border-red-500/30 text-red-600 hover:bg-red-50' : 'border-slate-200 text-slate-500 hover:text-slate-800' ?>">
                                             <?php echo $is_current ? 'Log out' : 'Revoke Session' ?>
                                         </button>
                                     </form>
@@ -393,21 +393,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Two-Step Verification Tab Panel -->
                 <?php if ($tab === 'twofactor'): ?>
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-6 animate-fade-in">
+                <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
                     <div>
-                        <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Two-Step Verification (MFA)</h3>
+                        <h3 class="font-heading font-bold text-lg text-slate-900">Two-Step Verification (MFA)</h3>
                         <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Protect your account from unauthorized entry by adding an additional layer of verification on login.</p>
                     </div>
 
                     <div class="space-y-5">
                         <!-- Option 1: Email Code -->
-                        <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/10">
+                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/20">
                             <form method="POST" action="">
                                 <input type="hidden" name="toggle_email_2fa" value="1">
                                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                 <div class="flex items-center justify-between gap-4">
                                     <div>
-                                        <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                        <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                                             <span class="iconify text-base text-indigo-500" data-icon="solar:letter-bold"></span> Email Code Verification
                                         </h4>
                                         <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Sends a secure 6-digit login verification passcode to your email.</p>
@@ -418,11 +418,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <!-- Option 2: SMS/WhatsApp -->
-                        <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/10 opacity-55 cursor-not-allowed">
+                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/20 opacity-55 cursor-not-allowed">
                             <div class="flex items-center justify-between gap-4">
                                 <div>
-                                    <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                                        <span class="iconify text-base text-slate-450" data-icon="solar:phone-bold"></span> SMS / WhatsApp OTP <span class="text-[9px] bg-slate-200 dark:bg-slate-800 text-slate-500 px-2 py-0.5 rounded-full ml-1 font-semibold uppercase">Coming Soon</span>
+                                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                                        <span class="iconify text-base text-slate-450" data-icon="solar:phone-bold"></span> SMS / WhatsApp OTP <span class="text-[9px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full ml-1 font-semibold uppercase">Coming Soon</span>
                                     </h4>
                                     <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Receive validation codes directly on your mobile device via SMS text messages.</p>
                                 </div>
@@ -431,10 +431,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <!-- Option 3: Authenticator App -->
-                        <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/10">
+                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/20">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div>
-                                    <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                                         <span class="iconify text-base text-indigo-500" data-icon="solar:shield-keyhole-bold"></span> Authenticator App
                                     </h4>
                                     <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Generate verification codes using any TOTP application (e.g. Google Authenticator, Microsoft Authenticator).</p>
@@ -444,7 +444,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <form method="POST" action="" class="flex items-center">
                                         <input type="hidden" name="disable_2fa" value="1">
                                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                                        <button type="submit" class="px-4 py-2 rounded-xl text-[10px] font-bold border border-red-200 text-red-650 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer">
+                                        <button type="submit" class="px-4 py-2 rounded-xl text-[10px] font-bold border border-red-200 text-red-650 hover:bg-red-50 transition-colors cursor-pointer">
                                             Disable Authenticator
                                         </button>
                                     </form>
@@ -475,12 +475,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Backdrop -->
         <div onclick="closeAuthModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
         <!-- Card Container -->
-        <div class="relative bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 w-full max-w-md p-6 rounded-2xl shadow-xl animate-fade-in space-y-4 mx-4">
-            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer">
+        <div class="relative bg-white border border-slate-200 w-full max-w-md p-6 rounded-2xl shadow-xl animate-fade-in space-y-4 mx-4">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
                 <span class="iconify text-xl" data-icon="solar:close-square-bold"></span>
             </button>
-            <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
-                <span class="iconify text-xl text-indigo-600 dark:text-violet-400" data-icon="solar:shield-keyhole-bold"></span> Setup Authenticator
+            <h3 class="font-heading font-bold text-lg text-slate-900 flex items-center gap-2">
+                <span class="iconify text-xl text-indigo-600" data-icon="solar:shield-keyhole-bold"></span> Setup Authenticator
             </h3>
             
             <form method="POST" action="" class="space-y-4">
@@ -489,7 +489,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 <div class="space-y-1">
                     <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">1. Select Authenticator App</label>
-                    <select name="app_type" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-xs outline-none text-slate-850 dark:text-white">
+                    <select name="app_type" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs outline-none text-slate-850">
                         <option value="google">Google Authenticator</option>
                         <option value="microsoft">Microsoft Authenticator</option>
                     </select>
@@ -497,11 +497,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 <div class="space-y-2">
                     <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">2. Scan QR Code or Enter Key</label>
-                    <div class="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+                    <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-200/50">
                         <img src="<?php echo $qr_url; ?>" alt="Scan QR Code" class="w-40 h-40 rounded-lg bg-white p-2 border border-slate-100 mb-2">
                         <div class="text-center">
                             <span class="text-[9px] text-slate-400 block uppercase font-semibold">Manual Secret Key</span>
-                            <code class="text-xs font-bold font-mono tracking-wider select-all text-indigo-700 dark:text-violet-450 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded mt-1 inline-block"><?php echo implode(' ', str_split($_SESSION['temp_2fa_secret'], 4)); ?></code>
+                            <code class="text-xs font-bold font-mono tracking-wider select-all text-indigo-700 bg-slate-100 px-2 py-1 rounded mt-1 inline-block"><?php echo implode(' ', str_split($_SESSION['temp_2fa_secret'], 4)); ?></code>
                         </div>
                     </div>
                 </div>
@@ -509,7 +509,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="space-y-1">
                     <label for="verification-code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">3. Confirm Code from App</label>
                     <input id="verification-code" name="code" type="text" required placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="off"
-                        class="w-full px-4 py-2.5 rounded-full border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white text-center font-bold tracking-widest focus:border-indigo-600">
+                        class="w-full px-4 py-2.5 rounded-full border border-slate-200 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] text-center font-bold tracking-widest focus:border-indigo-600">
                 </div>
                 
                 <button type="submit" class="w-full btn-primary py-2.5 rounded-full text-xs font-semibold cursor-pointer">Verify & Enable</button>
@@ -556,11 +556,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         if (lightCard && darkCard) {
             if (currentTheme === "dark") {
-                darkCard.className = "border-2 border-indigo-600 bg-indigo-50/5 dark:bg-indigo-950/10 rounded-xl p-4 cursor-pointer text-center space-y-2";
-                lightCard.className = "border-2 border-slate-200 dark:border-slate-800 rounded-xl p-4 cursor-pointer hover:border-indigo-500 transition-colors text-center space-y-2";
+                darkCard.className = "border-2 border-indigo-600 bg-indigo-50/5 rounded-xl p-4 cursor-pointer text-center space-y-2";
+                lightCard.className = "border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-indigo-500 transition-colors text-center space-y-2";
             } else {
-                lightCard.className = "border-2 border-indigo-600 bg-indigo-50/5 dark:bg-indigo-950/10 rounded-xl p-4 cursor-pointer text-center space-y-2";
-                darkCard.className = "border-2 border-slate-200 dark:border-slate-800 rounded-xl p-4 cursor-pointer hover:border-indigo-500 transition-colors text-center space-y-2";
+                lightCard.className = "border-2 border-indigo-600 bg-indigo-50/5 rounded-xl p-4 cursor-pointer text-center space-y-2";
+                darkCard.className = "border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-indigo-500 transition-colors text-center space-y-2";
             }
         }
     }

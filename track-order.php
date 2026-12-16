@@ -51,25 +51,25 @@ try {
 ?>
 
 <!-- Title Banner -->
-<section class="py-16 bg-slate-100 dark:bg-[#151D30]/20 text-center border-b border-slate-200/50 dark:border-slate-800/50 mt-8">
+<section class="py-16 bg-slate-100 text-center border-b border-slate-200/50 mt-8">
     <div class="max-w-4xl mx-auto px-4">
-        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400">Outbox Logistics</span>
-        <h1 class="font-heading font-extrabold text-4xl text-slate-900 dark:text-white mt-1">Track My Orders</h1>
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Outbox Logistics</span>
+        <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">Track My Orders</h1>
     </div>
 </section>
 
 <!-- Main Portal section -->
-<section class="py-16 bg-white dark:bg-[#0B0F19]">
+<section class="py-16 bg-white">
     <div class="max-w-5xl mx-auto px-4">
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             
             <!-- Profile/Settings Navigation Sidebar (Identical to profile.php) -->
-            <div class="bg-slate-50 dark:bg-[#151D30]/40 border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-2">
-                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors">
+            <div class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
+                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                     <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
                 </a>
-                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors">
+                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                     <span class="iconify text-lg" data-icon="solar:settings-bold"></span> Preferences Settings
                 </a>
                 <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-600/10">
@@ -86,14 +86,14 @@ try {
 
                 <?php if ($order): ?>
                     <!-- CASE 1: DISPLAY SPECIFIC ORDER STATUS TRACKER -->
-                    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-6 shadow-sm">
+                    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 shadow-sm">
                         
-                        <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-100 dark:border-slate-850/50">
+                        <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-100">
                             <div>
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Order Details</span>
-                                <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">No: <span class="font-mono text-indigo-600 dark:text-violet-400"><?php echo h($order['order_no']); ?></span></h3>
+                                <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-0.5">No: <span class="font-mono text-indigo-600"><?php echo h($order['order_no']); ?></span></h3>
                             </div>
-                            <span class="text-xs text-slate-400 dark:text-slate-400 font-mono"><?php echo date('Y-m-d H:i', strtotime($order['created_at'])); ?></span>
+                            <span class="text-xs text-slate-400 font-mono"><?php echo date('Y-m-d H:i', strtotime($order['created_at'])); ?></span>
                         </div>
 
                         <!-- Status Step Progress Bar -->
@@ -106,7 +106,7 @@ try {
                                     <div class="w-10 h-10 rounded-full mx-auto flex items-center justify-center font-bold text-sm bg-indigo-600 text-white shadow-md">
                                         <span class="iconify text-xl" data-icon="solar:cart-large-bold"></span>
                                     </div>
-                                    <span class="text-[11px] font-bold text-slate-800 dark:text-white block">Placed</span>
+                                    <span class="text-[11px] font-bold text-slate-800 block">Placed</span>
                                 </div>
 
                                 <!-- Step 2: Under Review -->
@@ -122,7 +122,7 @@ try {
                                             <span class="iconify text-xl animate-spin" style="animation-duration: 3.5s;" data-icon="solar:clock-circle-bold"></span>
                                         <?php endif; ?>
                                     </div>
-                                    <span class="text-[11px] font-bold text-slate-800 dark:text-white block">
+                                    <span class="text-[11px] font-bold text-slate-800 block">
                                         <?php echo $order['status'] === 'Rejected' ? 'Rejected' : 'Reviewing'; ?>
                                     </span>
                                 </div>
@@ -130,21 +130,21 @@ try {
                                 <!-- Step 3: Approved / Completed -->
                                 <div class="space-y-2 z-10">
                                     <?php 
-                                    $step3_bg = ($order['status'] === 'Approved' || $order['status'] === 'Completed') ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/10' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500';
+                                    $step3_bg = ($order['status'] === 'Approved' || $order['status'] === 'Completed') ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/10' : 'bg-slate-100 text-slate-400';
                                     ?>
                                     <div class="w-10 h-10 rounded-full mx-auto flex items-center justify-center font-bold text-sm <?php echo $step3_bg; ?>">
                                         <span class="iconify text-xl" data-icon="solar:check-circle-bold"></span>
                                     </div>
-                                    <span class="text-[11px] font-bold text-slate-800 dark:text-white block">Approved</span>
+                                    <span class="text-[11px] font-bold text-slate-800 block">Approved</span>
                                 </div>
 
                                 <!-- Connecting Horizontal Lines -->
-                                <div class="absolute top-5 left-[16.6%] right-[16.6%] h-0.5 bg-slate-200 dark:bg-slate-800 -z-10"></div>
+                                <div class="absolute top-5 left-[16.6%] right-[16.6%] h-0.5 bg-slate-200 -z-10"></div>
                             </div>
                         </div>
 
                         <!-- Products Summary -->
-                        <div class="space-y-3.5 pt-4 border-t border-slate-100 dark:border-slate-850/50">
+                        <div class="space-y-3.5 pt-4 border-t border-slate-100">
                             <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Purchased Products</h4>
                             
                             <div class="space-y-4">
@@ -175,25 +175,25 @@ try {
                                         }
                                     }
                                 ?>
-                                    <div class="bg-slate-50 dark:bg-slate-900/30 p-4 rounded-xl border border-slate-200/30 dark:border-slate-800/30 space-y-3">
+                                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/30 space-y-3">
                                         <div class="flex items-center gap-3.5 text-xs">
-                                            <img src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50 dark:border-slate-800/50" alt="product">
+                                            <img src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50" alt="product">
                                             <div class="min-w-0 flex-grow">
-                                                <h5 class="font-bold text-slate-900 dark:text-white truncate"><?php echo h($item['title']); ?></h5>
+                                                <h5 class="font-bold text-slate-900 truncate"><?php echo h($item['title']); ?></h5>
                                                 <span class="text-[10px] text-slate-400 font-mono">Qty: <?php echo $item['quantity']; ?></span>
                                             </div>
-                                            <span class="font-bold text-slate-700 dark:text-slate-350">Rs. <?php echo number_format($item['price'] * $item['quantity']); ?></span>
+                                            <span class="font-bold text-slate-700">Rs. <?php echo number_format($item['price'] * $item['quantity']); ?></span>
                                         </div>
                                         
                                         <?php if (!empty($download_link) || !empty($allocated_key)): ?>
-                                            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-dashed border-slate-200/40 dark:border-slate-800/40">
+                                            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-dashed border-slate-200/40">
                                                 <?php if (!empty($download_link)): ?>
                                                     <a href="<?php echo h($download_link); ?>" class="bg-[#0066cc] hover:bg-[#0071e3] text-white text-[10px] font-bold px-3 py-1.5 rounded-lg transition-all active-scale inline-flex items-center gap-1 shadow-sm">
                                                         <span class="iconify" data-icon="solar:download-square-bold"></span> Download Source
                                                     </a>
                                                 <?php endif; ?>
                                                 <?php if (!empty($allocated_key)): ?>
-                                                    <span class="bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold px-3 py-1.5 rounded-lg border border-indigo-150/50 dark:border-indigo-900/50 font-mono">
+                                                    <span class="bg-indigo-50 text-indigo-600 text-[10px] font-bold px-3 py-1.5 rounded-lg border border-indigo-150/50 font-mono">
                                                         License: <?php echo h($allocated_key); ?>
                                                     </span>
                                                 <?php endif; ?>
@@ -205,25 +205,25 @@ try {
                         </div>
 
                         <!-- Price Breakdown -->
-                        <div class="space-y-2.5 pt-4 border-t border-slate-100 dark:border-slate-850/50 text-xs">
+                        <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs">
                             <div class="flex justify-between text-slate-500">
                                 <span>Subtotal:</span>
                                 <span>Rs. <?php echo number_format($order['subtotal']); ?></span>
                             </div>
                             <?php if ($order['discount'] > 0): ?>
-                                <div class="flex justify-between text-emerald-600 dark:text-emerald-450 font-bold">
+                                <div class="flex justify-between text-emerald-600 font-bold">
                                     <span>Coupon Discount (<?php echo h($order['coupon_code']); ?>):</span>
                                     <span>-Rs. <?php echo number_format($order['discount']); ?></span>
                                 </div>
                             <?php endif; ?>
-                            <div class="flex justify-between items-center font-bold text-slate-900 dark:text-white text-sm pt-1 border-t border-slate-100/50 dark:border-slate-800/30">
+                            <div class="flex justify-between items-center font-bold text-slate-900 text-sm pt-1 border-t border-slate-100/50">
                                 <span>Grand Total Paid:</span>
-                                <span class="text-indigo-600 dark:text-violet-400 font-heading">Rs. <?php echo number_format($order['grand_total']); ?></span>
+                                <span class="text-indigo-600 font-heading">Rs. <?php echo number_format($order['grand_total']); ?></span>
                             </div>
                         </div>
 
                         <!-- Address split display -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-slate-100 dark:border-slate-850/50 text-xs leading-relaxed text-slate-600 dark:text-slate-350">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-slate-100 text-xs leading-relaxed text-slate-600">
                             <div>
                                 <?php echo $order['shipping_address']; ?>
                             </div>
@@ -234,9 +234,9 @@ try {
 
                         <!-- Screenshot Preview -->
                         <?php if ($order['screenshot_path']): ?>
-                            <div class="pt-4 border-t border-slate-100 dark:border-slate-850/50 space-y-2">
+                            <div class="pt-4 border-t border-slate-100 space-y-2">
                                 <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Transaction Proof Screenshot</h4>
-                                <a href="<?php echo h($order['screenshot_path']); ?>" target="_blank" class="block w-40 aspect-[3/4] bg-slate-50 dark:bg-slate-900/60 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative group cursor-zoom-in">
+                                <a href="<?php echo h($order['screenshot_path']); ?>" target="_blank" class="block w-40 aspect-[3/4] bg-slate-50 rounded-xl overflow-hidden border border-slate-200 shadow-sm relative group cursor-zoom-in">
                                     <img src="<?php echo h($order['screenshot_path']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300" alt="Proof">
                                     <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
                                         <span class="iconify text-xl" data-icon="solar:magnifer-zoom-in-bold"></span>
@@ -251,30 +251,30 @@ try {
                     </div>
                 <?php else: ?>
                     <!-- CASE 2: LIST OF ALL ORDERS & TRACK FINDER FORM -->
-                    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-6 shadow-sm">
-                        <div class="border-b border-slate-100 dark:border-slate-850/50 pb-3">
-                            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white">Track Order</h3>
-                            <p class="text-xs text-slate-450 dark:text-slate-400 mt-1 font-light">Enter your unique order number below to check its validation status.</p>
+                    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 shadow-sm">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h3 class="font-heading font-extrabold text-lg text-slate-900">Track Order</h3>
+                            <p class="text-xs text-slate-450 mt-1 font-light">Enter your unique order number below to check its validation status.</p>
                         </div>
                         
                         <!-- Search form -->
                         <form method="GET" action="" class="flex gap-2">
-                            <input type="text" name="ord" required placeholder="e.g. orddev8A7F9E" class="flex-grow px-4 py-2.5 border-2 border-slate-200 dark:border-slate-800 bg-transparent text-xs rounded-xl outline-none focus:border-indigo-500 font-mono uppercase text-slate-800 dark:text-white">
+                            <input type="text" name="ord" required placeholder="e.g. orddev8A7F9E" class="flex-grow px-4 py-2.5 border-2 border-slate-200 bg-transparent text-xs rounded-xl outline-none focus:border-indigo-500 font-mono uppercase text-slate-800">
                             <button type="submit" class="bg-indigo-600 hover:bg-indigo-750 text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow-md transition-all cursor-pointer">Find</button>
                         </form>
                     </div>
 
                     <!-- User's Recent Orders List -->
-                    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-4 shadow-sm">
-                        <div class="border-b border-slate-100 dark:border-slate-850/50 pb-3">
-                            <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white">Order History</h3>
-                            <p class="text-xs text-slate-450 dark:text-slate-400 font-light mt-0.5">List of all orders placed through your developer account.</p>
+                    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 shadow-sm">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h3 class="font-heading font-bold text-base text-slate-900">Order History</h3>
+                            <p class="text-xs text-slate-450 font-light mt-0.5">List of all orders placed through your developer account.</p>
                         </div>
 
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider bg-slate-50/50 dark:bg-slate-900/10">
+                                    <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider bg-slate-50/50">
                                         <th class="p-4">Order No</th>
                                         <th class="p-4">Date</th>
                                         <th class="p-4">Total</th>
@@ -285,21 +285,21 @@ try {
                                 <tbody>
                                     <?php if (count($my_orders) > 0): ?>
                                         <?php foreach ($my_orders as $my_ord): ?>
-                                            <tr class="border-b border-slate-100 dark:border-slate-800/40 last:border-0 hover:bg-slate-50/20 transition-colors">
-                                                <td class="p-4 font-mono font-bold text-slate-800 dark:text-white"><?php echo h($my_ord['order_no']); ?></td>
+                                            <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/20 transition-colors">
+                                                <td class="p-4 font-mono font-bold text-slate-800"><?php echo h($my_ord['order_no']); ?></td>
                                                 <td class="p-4 text-slate-500 font-mono"><?php echo date('Y-m-d H:i', strtotime($my_ord['created_at'])); ?></td>
-                                                <td class="p-4 font-bold text-slate-800 dark:text-white">Rs. <?php echo number_format($my_ord['grand_total']); ?></td>
+                                                <td class="p-4 font-bold text-slate-800">Rs. <?php echo number_format($my_ord['grand_total']); ?></td>
                                                 <td class="p-4 text-center">
                                                     <?php if ($my_ord['status'] === 'Approved' || $my_ord['status'] === 'Completed'): ?>
-                                                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-250 dark:border-emerald-900/50">Approved</span>
+                                                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-250">Approved</span>
                                                     <?php elseif ($my_ord['status'] === 'Rejected'): ?>
-                                                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-400 border border-red-200 dark:border-red-900/50">Rejected</span>
+                                                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-200">Rejected</span>
                                                     <?php else: ?>
-                                                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-455 border border-amber-200 dark:border-amber-900/50">Pending</span>
+                                                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>
                                                     <?php endif; ?>
                                                 </td>
                                                 <td class="p-4 text-right">
-                                                    <a href="track-order?ord=<?php echo urlencode($my_ord['order_no']); ?>" class="text-indigo-600 dark:text-violet-400 hover:underline font-bold">Track &rarr;</a>
+                                                    <a href="track-order?ord=<?php echo urlencode($my_ord['order_no']); ?>" class="text-indigo-600 hover:underline font-bold">Track &rarr;</a>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>

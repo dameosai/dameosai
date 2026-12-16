@@ -171,23 +171,23 @@ try {
     <?php endif; ?>
     <title>Create Account - Dameosai</title>
 </head>
-<body class="bg-[#f5f5f7] dark:bg-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
+<body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
     
     <div class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <!-- Signup Card -->
-        <div class="w-full max-w-md bg-white dark:bg-[#272729] rounded-[18px] border border-[#e0e0e0] dark:border-[#333333] shadow-apple-product p-8 relative animate-fade-in">
+        <div class="w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
             
             <!-- Home Icon -->
-            <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] dark:hover:text-[#2997ff] text-xl transition-colors">
+            <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] text-xl transition-colors">
                 <span class="iconify" data-icon="solar:home-bold"></span>
             </a>
 
             <!-- Logo -->
             <div class="text-center font-text">
-                <a href="../" class="font-display font-semibold text-2xl tracking-apple-tight text-[#1d1d1f] dark:text-white inline-block">
+                <a href="../" class="font-display font-semibold text-2xl tracking-apple-tight text-[#1d1d1f] inline-block">
                     <span>DAMEOSAI</span>
                 </a>
-                <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] dark:text-white font-display tracking-apple-tight">Sign Up</h1>
+                <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] font-display tracking-apple-tight">Sign Up</h1>
                 <p class="text-center text-[#7a7a7a] mb-6 text-sm font-normal">Create a free developer account today.</p>
             </div>
 
@@ -197,14 +197,14 @@ try {
                     <span class="w-6 h-6 rounded-full bg-[#0066cc] text-white flex items-center justify-center text-xs font-semibold shadow-sm transition-all duration-300">1</span>
                     <span class="text-[9px] font-semibold uppercase tracking-widest text-[#0066cc] transition-all duration-300">Name</span>
                 </div>
-                <div class="h-0.5 bg-[#e0e0e0] dark:bg-[#333333] flex-1 -mt-5 transition-all duration-300" id="line-step-1"></div>
+                <div class="h-0.5 bg-[#e0e0e0] flex-1 -mt-5 transition-all duration-300" id="line-step-1"></div>
                 <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-2">
-                    <span class="w-6 h-6 rounded-full bg-[#fafafc] dark:bg-[#2a2a2c] text-[#7a7a7a] border border-[#e0e0e0] dark:border-[#333333] flex items-center justify-center text-xs font-semibold transition-all duration-300">2</span>
+                    <span class="w-6 h-6 rounded-full bg-[#fafafc] text-[#7a7a7a] border border-[#e0e0e0] flex items-center justify-center text-xs font-semibold transition-all duration-300">2</span>
                     <span class="text-[9px] font-semibold uppercase tracking-widest text-[#7a7a7a] transition-all duration-300">Account</span>
                 </div>
-                <div class="h-0.5 bg-[#e0e0e0] dark:bg-[#333333] flex-1 -mt-5 transition-all duration-300" id="line-step-2"></div>
+                <div class="h-0.5 bg-[#e0e0e0] flex-1 -mt-5 transition-all duration-300" id="line-step-2"></div>
                 <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-3">
-                    <span class="w-6 h-6 rounded-full bg-[#fafafc] dark:bg-[#2a2a2c] text-[#7a7a7a] border border-[#e0e0e0] dark:border-[#333333] flex items-center justify-center text-xs font-semibold transition-all duration-300">3</span>
+                    <span class="w-6 h-6 rounded-full bg-[#fafafc] text-[#7a7a7a] border border-[#e0e0e0] flex items-center justify-center text-xs font-semibold transition-all duration-300">3</span>
                     <span class="text-[9px] font-semibold uppercase tracking-widest text-[#7a7a7a] transition-all duration-300">Security</span>
                 </div>
             </div>
@@ -221,12 +221,12 @@ try {
                 <div id="step-1" class="signup-step space-y-4 transition-all duration-300">
                     <div class="space-y-1">
                         <label for="signup-firstname" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">First Name</label>
-                        <input id="signup-firstname" name="first_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter first name" 
+                        <input id="signup-firstname" name="first_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter first name" 
                                autocomplete="given-name" value="<?php echo isset($_POST['first_name']) ? h($_POST['first_name']) : ''; ?>">
                     </div>
                     <div class="space-y-1">
                         <label for="signup-lastname" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Name</label>
-                        <input id="signup-lastname" name="last_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter last name" 
+                        <input id="signup-lastname" name="last_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter last name" 
                                autocomplete="family-name" value="<?php echo isset($_POST['last_name']) ? h($_POST['last_name']) : ''; ?>">
                     </div>
                     <button type="button" onclick="goToStep(2)" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale mt-2 flex items-center justify-center gap-1">Next Step &rarr;</button>
@@ -236,29 +236,29 @@ try {
                 <div id="step-2" class="signup-step space-y-4 hidden transition-all duration-300">
                     <div class="space-y-1">
                         <label for="signup-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Username</label>
-                        <input id="signup-name" name="name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Choose username" 
+                        <input id="signup-name" name="name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Choose username" 
                                autocomplete="username" value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
                     </div>
                     <div class="space-y-1">
                         <label for="signup-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                        <input id="signup-email" name="email" type="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" 
+                        <input id="signup-email" name="email" type="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" 
                                autocomplete="email" value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
                     </div>
                     
                     <div class="flex items-center gap-2.5 py-1">
-                        <input type="checkbox" id="is_company" name="is_company" value="1" class="w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0] dark:border-[#333333] cursor-pointer" <?php echo isset($_POST['is_company']) ? 'checked' : ''; ?>>
-                        <label for="is_company" class="text-xs text-[#7a7a7a] dark:text-[#f5f5f7] cursor-pointer select-none font-medium">I am registering on behalf of a company</label>
+                        <input type="checkbox" id="is_company" name="is_company" value="1" class="w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0] cursor-pointer" <?php echo isset($_POST['is_company']) ? 'checked' : ''; ?>>
+                        <label for="is_company" class="text-xs text-[#7a7a7a] cursor-pointer select-none font-medium">I am registering on behalf of a company</label>
                     </div>
 
                     <!-- Company Name form field -->
                     <div id="company-name-container" class="<?php echo isset($_POST['is_company']) ? '' : 'hidden'; ?> space-y-1 transition-all duration-300">
                         <label for="signup-company" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Company Name</label>
-                        <input id="signup-company" name="company_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter company name" 
+                        <input id="signup-company" name="company_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter company name" 
                                autocomplete="organization" value="<?php echo isset($_POST['company_name']) ? h($_POST['company_name']) : ''; ?>">
                     </div>
 
                     <div class="flex gap-3 pt-2">
-                        <button type="button" onclick="goToStep(1)" class="w-1/3 border border-[#e0e0e0] dark:border-[#333333] text-[#1d1d1f] dark:text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">&larr; Back</button>
+                        <button type="button" onclick="goToStep(1)" class="w-1/3 border border-[#e0e0e0] text-[#1d1d1f] font-semibold py-3 rounded-full text-sm transition-all active-scale">&larr; Back</button>
                         <button type="button" onclick="goToStep(3)" class="w-2/3 bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">Next Step &rarr;</button>
                     </div>
                 </div>
@@ -267,7 +267,7 @@ try {
                 <div id="step-3" class="signup-step space-y-4 hidden transition-all duration-300">
                     <div class="space-y-1 relative">
                         <label for="signup-password" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Password</label>
-                        <input id="signup-password" name="password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter password" 
+                        <input id="signup-password" name="password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter password" 
                                autocomplete="new-password">
                         <span class="password-toggle" title="Show/Hide Password">
                             <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
@@ -275,7 +275,7 @@ try {
                     </div>
                     <div class="space-y-1 relative">
                         <label for="signup-confirm" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Confirm Password</label>
-                        <input id="signup-confirm" name="confirm_password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm password" 
+                        <input id="signup-confirm" name="confirm_password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm password" 
                                autocomplete="new-password">
                         <span class="password-toggle" title="Show/Hide Password">
                             <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
@@ -290,7 +290,7 @@ try {
                     <?php endif; ?>
 
                     <div class="flex gap-3 pt-2">
-                        <button type="button" onclick="goToStep(2)" class="w-1/3 border border-[#e0e0e0] dark:border-[#333333] text-[#1d1d1f] dark:text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">&larr; Back</button>
+                        <button type="button" onclick="goToStep(2)" class="w-1/3 border border-[#e0e0e0] text-[#1d1d1f] font-semibold py-3 rounded-full text-sm transition-all active-scale">&larr; Back</button>
                         <button type="submit" class="w-2/3 bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">Sign Up</button>
                     </div>
                 </div>
@@ -305,10 +305,10 @@ try {
             ?>
                 <div class="relative my-6">
                     <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-[#e0e0e0] dark:border-[#333333]"></div>
+                        <div class="w-full border-t border-[#e0e0e0]"></div>
                     </div>
                     <div class="relative flex justify-center text-[10px] uppercase tracking-wider font-semibold">
-                        <span class="bg-white dark:bg-[#272729] px-3 text-[#7a7a7a]">Or register with</span>
+                        <span class="bg-white px-3 text-[#7a7a7a]">Or register with</span>
                     </div>
                 </div>
 
@@ -318,7 +318,7 @@ try {
                         $icon = 'logos:' . ($p_name === 'google' ? 'google-icon' : ($p_name === 'github' ? 'github-icon' : 'facebook'));
                         $lbl = ucfirst($p_name);
                     ?>
-                        <a href="social-login?provider=<?php echo $p_name; ?>&action=signup" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:bg-slate-50 dark:hover:bg-[#333335] text-slate-800 dark:text-white font-medium text-xs transition-all active-scale">
+                        <a href="social-login?provider=<?php echo $p_name; ?>&action=signup" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-[#e0e0e0] hover:bg-slate-50 text-slate-800 font-medium text-xs transition-all active-scale">
                             <span class="iconify text-base shrink-0" data-icon="<?php echo $icon; ?>"></span>
                             <span class="truncate font-text font-medium"><?php echo $lbl; ?></span>
                         </a>
@@ -328,7 +328,7 @@ try {
 
             <div class="text-center mt-6 text-xs text-[#7a7a7a]">
                 Already have an account? 
-                <a href="login" class="text-[#0066cc] dark:text-[#2997ff] font-semibold hover:underline font-text">Sign In Here</a>
+                <a href="login" class="text-[#0066cc] font-semibold hover:underline font-text">Sign In Here</a>
             </div>
         </div>
     </div>

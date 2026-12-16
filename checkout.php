@@ -272,16 +272,16 @@ include 'assets/php/header.php';
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-text mt-8">
     
     <?php if (!empty($success_message)): ?>
-        <div class="max-w-3xl mx-auto text-center py-16 bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-3xl p-8 space-y-6 shadow-2xl animate-fade-in">
-            <div class="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500 rounded-full flex items-center justify-center text-4xl mx-auto border border-emerald-100 dark:border-emerald-900/50 animate-bounce">
+        <div class="max-w-3xl mx-auto text-center py-16 bg-white border border-slate-200/50 rounded-3xl p-8 space-y-6 shadow-2xl animate-fade-in">
+            <div class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center text-4xl mx-auto border border-emerald-100 animate-bounce">
                 <span class="iconify" data-icon="solar:check-circle-bold"></span>
             </div>
             <div class="space-y-2">
-                <h2 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">Order Received!</h2>
-                <p class="text-sm text-slate-500 dark:text-slate-400 font-light max-w-md mx-auto">
-                    Your payment verification screenshot has been uploaded. Order number <strong class="text-indigo-600 dark:text-violet-400 font-mono"><?php echo h($order_number); ?></strong> has been created.
+                <h2 class="font-heading font-extrabold text-2xl text-slate-900">Order Received!</h2>
+                <p class="text-sm text-slate-500 font-light max-w-md mx-auto">
+                    Your payment verification screenshot has been uploaded. Order number <strong class="text-indigo-600 font-mono"><?php echo h($order_number); ?></strong> has been created.
                 </p>
-                <p class="text-xs text-slate-400 font-light">We have sent a receipt containing your direct order status tracking link to <strong class="font-normal text-slate-700 dark:text-slate-300"><?php echo h($current_user['email']); ?></strong>.</p>
+                <p class="text-xs text-slate-400 font-light">We have sent a receipt containing your direct order status tracking link to <strong class="font-normal text-slate-700"><?php echo h($current_user['email']); ?></strong>.</p>
             </div>
             <div class="pt-4 flex justify-center gap-4">
                 <a href="track-order?ord=<?php echo urlencode($order_number); ?>" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl text-xs shadow-lg transition-all">Track Order Status</a>
@@ -301,44 +301,44 @@ include 'assets/php/header.php';
                 <?php endif; ?>
 
                 <!-- Block 1: Account / User Details -->
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-4 shadow-sm">
-                    <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/50 pb-3">
-                        <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:user-bold"></span> 1. Buyer Account Details
+                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm">
+                    <h3 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="iconify text-indigo-600 text-lg" data-icon="solar:user-bold"></span> 1. Buyer Account Details
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div class="space-y-1">
                             <label class="block font-bold text-slate-400 uppercase tracking-widest text-[9px]">Full Name</label>
-                            <input type="text" value="<?php echo h($current_user['name']); ?>" readonly class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                            <input type="text" value="<?php echo h($current_user['name']); ?>" readonly class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed">
                         </div>
                         <div class="space-y-1">
                             <label class="block font-bold text-slate-400 uppercase tracking-widest text-[9px]">Email Address</label>
-                            <input type="email" value="<?php echo h($current_user['email']); ?>" readonly class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                            <input type="email" value="<?php echo h($current_user['email']); ?>" readonly class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed">
                         </div>
                     </div>
                 </div>
 
                 <!-- Block 2: Company Bank Details / Payment Method -->
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-4 shadow-sm">
-                    <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/50 pb-3">
-                        <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:card-transfer-bold"></span> 2. Choose Payment Method
+                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm">
+                    <h3 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="iconify text-indigo-600 text-lg" data-icon="solar:card-transfer-bold"></span> 2. Choose Payment Method
                     </h3>
                     
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                         <!-- Option 1: Bank Transfer -->
-                        <label onclick="selectPaymentMethod('bank')" class="flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 dark:bg-indigo-950/10 cursor-pointer transition-all" id="pm-label-bank">
+                        <label onclick="selectPaymentMethod('bank')" class="flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 cursor-pointer transition-all" id="pm-label-bank">
                             <input type="radio" name="payment_method" value="bank" checked class="w-4 h-4 text-indigo-600 focus:ring-indigo-600 accent-indigo-600">
                             <div class="text-left">
-                                <span class="block text-xs font-bold text-slate-900 dark:text-white">Bank Account Transfer</span>
+                                <span class="block text-xs font-bold text-slate-900">Bank Account Transfer</span>
                                 <span class="block text-[10px] text-slate-400 mt-0.5">Upload screenshot proof of deposit.</span>
                             </div>
                         </label>
                         <!-- Option 2: Payment Gateway -->
-                        <label onclick="selectPaymentMethod('gateway')" class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/30 cursor-pointer transition-all" id="pm-label-gateway">
+                        <label onclick="selectPaymentMethod('gateway')" class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all" id="pm-label-gateway">
                             <input type="radio" name="payment_method" value="gateway" class="w-4 h-4 text-indigo-600 focus:ring-indigo-600 accent-indigo-600">
                             <div class="text-left flex-grow">
                                 <div class="flex items-center justify-between gap-1.5">
-                                    <span class="block text-xs font-bold text-slate-900 dark:text-white">Payment Gateway</span>
-                                    <span class="bg-amber-100 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider scale-90">Offline</span>
+                                    <span class="block text-xs font-bold text-slate-900">Payment Gateway</span>
+                                    <span class="bg-amber-100 text-amber-700 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider scale-90">Offline</span>
                                 </div>
                                 <span class="block text-[10px] text-slate-400 mt-0.5">Pay online using Credit / Debit Card.</span>
                             </div>
@@ -347,21 +347,21 @@ include 'assets/php/header.php';
 
                     <!-- Bank Transfer Account Details Info Box -->
                     <div id="bank-transfer-details-box" class="space-y-3">
-                        <div class="bg-indigo-50/40 dark:bg-violet-950/10 border border-indigo-100/50 dark:border-violet-900/30 p-5 rounded-2xl">
-                            <p class="text-xs text-slate-650 dark:text-slate-300 whitespace-pre-line leading-relaxed font-mono"><?php echo h($company_bank); ?></p>
+                        <div class="bg-indigo-50/40 border border-indigo-100/50 p-5 rounded-2xl">
+                            <p class="text-xs text-slate-650 whitespace-pre-line leading-relaxed font-mono"><?php echo h($company_bank); ?></p>
                         </div>
                         <p class="text-[11px] text-slate-400 font-light">Please transfer the grand total amount to the account above via internet banking, and capture a screenshot of the confirmation page.</p>
                     </div>
                 </div>
 
                 <!-- Block 3: Addresses Details -->
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-6 shadow-sm">
-                    <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800/50 pb-3">
-                        <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                            <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:map-point-bold"></span> 3. Delivery / Billing Address
+                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-6 shadow-sm">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                        <h3 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2">
+                            <span class="iconify text-indigo-600 text-lg" data-icon="solar:map-point-bold"></span> 3. Delivery / Billing Address
                         </h3>
                         <?php if (count($user_addresses) > 0): ?>
-                            <select id="address-template-select" onchange="autoFillAddress(this)" class="text-[11px] font-semibold bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 outline-none text-slate-600 dark:text-slate-400">
+                            <select id="address-template-select" onchange="autoFillAddress(this)" class="text-[11px] font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 outline-none text-slate-600">
                                 <option value="">-- Autocomplete from saved addresses --</option>
                                 <?php foreach ($user_addresses as $addr): ?>
                                     <option value="<?php echo h(json_encode($addr)); ?>"><?php echo h($addr['address_type'] === 'shipping' ? 'Shipping' : 'Billing'); ?>: <?php echo h($addr['name']); ?> - <?php echo h($addr['city']); ?></option>
@@ -372,71 +372,71 @@ include 'assets/php/header.php';
 
                     <!-- Shipping Address Details -->
                     <div class="space-y-4">
-                        <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">Shipping Destination Address</h4>
+                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Shipping Destination Address</h4>
                         
                         <div class="space-y-3.5 text-xs">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="space-y-1">
-                                    <label class="block font-semibold text-slate-450 dark:text-slate-400">Recipient Full Name *</label>
-                                    <input type="text" name="shipping_name" id="s_name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    <label class="block font-semibold text-slate-450">Recipient Full Name *</label>
+                                    <input type="text" name="shipping_name" id="s_name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="block font-semibold text-slate-450 dark:text-slate-400">Contact Phone Number *</label>
-                                    <input type="text" name="shipping_phone" id="s_phone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    <label class="block font-semibold text-slate-450">Contact Phone Number *</label>
+                                    <input type="text" name="shipping_phone" id="s_phone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                 </div>
                             </div>
                             <div class="space-y-1">
-                                <label class="block font-semibold text-slate-450 dark:text-slate-400">Street Address *</label>
-                                <input type="text" name="shipping_street" id="s_street" required placeholder="House/Flat No, Block, Street Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                <label class="block font-semibold text-slate-450">Street Address *</label>
+                                <input type="text" name="shipping_street" id="s_street" required placeholder="House/Flat No, Block, Street Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                             </div>
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-1">
-                                    <label class="block font-semibold text-slate-450 dark:text-slate-400">City *</label>
-                                    <input type="text" name="shipping_city" id="s_city" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    <label class="block font-semibold text-slate-450">City *</label>
+                                    <input type="text" name="shipping_city" id="s_city" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="block font-semibold text-slate-450 dark:text-slate-400">Province / State</label>
-                                    <input type="text" name="shipping_state" id="s_state" placeholder="e.g. Punjab" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    <label class="block font-semibold text-slate-450">Province / State</label>
+                                    <input type="text" name="shipping_state" id="s_state" placeholder="e.g. Punjab" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <hr class="border-slate-200 dark:border-slate-800/60">
+                    <hr class="border-slate-200">
 
                     <!-- Billing Address Selector -->
                     <div class="space-y-4">
                         <div class="flex items-center gap-2.5">
-                            <input type="checkbox" name="billing_same_as_shipping" id="billing_same" value="1" checked onchange="toggleBillingAddress(this)" class="w-4 h-4 rounded text-indigo-600 accent-indigo-600 border-slate-200 dark:border-slate-850 cursor-pointer">
-                            <label for="billing_same" class="text-xs font-bold text-slate-800 dark:text-slate-350 cursor-pointer select-none">Billing Address is same as Shipping Address</label>
+                            <input type="checkbox" name="billing_same_as_shipping" id="billing_same" value="1" checked onchange="toggleBillingAddress(this)" class="w-4 h-4 rounded text-indigo-600 accent-indigo-600 border-slate-200 cursor-pointer">
+                            <label for="billing_same" class="text-xs font-bold text-slate-800 cursor-pointer select-none">Billing Address is same as Shipping Address</label>
                         </div>
 
                         <!-- Secondary Billing Form -->
                         <div class="space-y-4 hidden" id="billing-fields-box">
-                            <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">Billing Destination Details</h4>
+                            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Billing Destination Details</h4>
                             <div class="space-y-3.5 text-xs">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div class="space-y-1">
                                         <label class="block font-semibold text-slate-455">Billing Name *</label>
-                                        <input type="text" name="billing_name" id="b_name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                        <input type="text" name="billing_name" id="b_name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                     </div>
                                     <div class="space-y-1">
                                         <label class="block font-semibold text-slate-455">Billing Phone *</label>
-                                        <input type="text" name="billing_phone" id="b_phone" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                        <input type="text" name="billing_phone" id="b_phone" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                     </div>
                                 </div>
                                 <div class="space-y-1">
                                     <label class="block font-semibold text-slate-455">Billing Street *</label>
-                                    <input type="text" name="billing_street" id="b_street" placeholder="House/Flat No, Block, Street Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    <input type="text" name="billing_street" id="b_street" placeholder="House/Flat No, Block, Street Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                 </div>
                                 <div class="grid grid-cols-2 gap-4">
                                     <div class="space-y-1">
                                         <label class="block font-semibold text-slate-455">Billing City *</label>
-                                        <input type="text" name="billing_city" id="b_city" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                        <input type="text" name="billing_city" id="b_city" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                     </div>
                                     <div class="space-y-1">
                                         <label class="block font-semibold text-slate-455">Billing State</label>
-                                        <input type="text" name="billing_state" id="b_state" placeholder="e.g. Punjab" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                        <input type="text" name="billing_state" id="b_state" placeholder="e.g. Punjab" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 outline-none focus:border-indigo-500">
                                     </div>
                                 </div>
                             </div>
@@ -445,27 +445,27 @@ include 'assets/php/header.php';
                 </div>
 
                 <!-- Block 4: Payment Verification / Details -->
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-4 shadow-sm" id="checkout-block-4">
+                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm" id="checkout-block-4">
                     <!-- Title for Bank Transfer -->
-                    <div id="block-4-bank-title" class="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/50 pb-3">
-                        <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:camera-bold"></span> 
-                        <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white">4. Upload Transaction Screenshot Proof</h3>
+                    <div id="block-4-bank-title" class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="iconify text-indigo-600 text-lg" data-icon="solar:camera-bold"></span> 
+                        <h3 class="font-heading font-bold text-base text-slate-900">4. Upload Transaction Screenshot Proof</h3>
                     </div>
                     <!-- Title for Gateway -->
-                    <div id="block-4-gateway-title" class="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/50 pb-3 hidden">
-                        <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:card-bold"></span> 
-                        <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white">4. Credit / Debit Card Details</h3>
+                    <div id="block-4-gateway-title" class="flex items-center gap-2 border-b border-slate-100 pb-3 hidden">
+                        <span class="iconify text-indigo-600 text-lg" data-icon="solar:card-bold"></span> 
+                        <h3 class="font-heading font-bold text-base text-slate-900">4. Credit / Debit Card Details</h3>
                     </div>
 
                     <!-- Content 1: Bank Transfer Screenshot Upload -->
                     <div id="block-4-bank-content" class="space-y-3">
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Please upload your payment confirmation receipt screenshot (Max 5MB, JPG/PNG/WEBP): *</label>
-                        <input type="file" name="screenshot" id="screenshot-file-input" accept="image/*" required class="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 dark:file:bg-violet-950/20 file:text-indigo-700 dark:file:text-violet-455 hover:file:bg-indigo-100 dark:hover:file:bg-violet-900/30 cursor-pointer">
+                        <label class="block text-xs font-semibold text-slate-500">Please upload your payment confirmation receipt screenshot (Max 5MB, JPG/PNG/WEBP): *</label>
+                        <input type="file" name="screenshot" id="screenshot-file-input" accept="image/*" required class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
                     </div>
 
                     <!-- Content 2: Payment Gateway Card Details (Disabled / Coming Soon) -->
                     <div id="block-4-gateway-content" class="space-y-4 hidden">
-                        <div class="bg-amber-50 dark:bg-amber-950/20 border border-amber-250 dark:border-amber-900/50 p-4 rounded-xl text-xs text-amber-700 dark:text-amber-400 flex items-start gap-2.5">
+                        <div class="bg-amber-50 border border-amber-250 p-4 rounded-xl text-xs text-amber-700 flex items-start gap-2.5">
                             <span class="iconify text-lg shrink-0 mt-0.5" data-icon="solar:danger-triangle-bold"></span>
                             <div>
                                 <strong class="font-bold block mb-0.5">Online Payment Gateway Offline</strong>
@@ -476,24 +476,24 @@ include 'assets/php/header.php';
                         <!-- Card Fields (Disabled) -->
                         <div class="space-y-3.5 text-xs opacity-60">
                             <div class="space-y-1">
-                                <label class="block font-semibold text-slate-450 dark:text-slate-400">Cardholder Name</label>
-                                <input type="text" disabled placeholder="e.g. John Doe" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 outline-none cursor-not-allowed">
+                                <label class="block font-semibold text-slate-450">Cardholder Name</label>
+                                <input type="text" disabled placeholder="e.g. John Doe" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed">
                             </div>
                             <div class="space-y-1">
                                 <label class="block font-semibold text-slate-455">Card Number</label>
                                 <div class="relative">
-                                    <input type="text" disabled placeholder="4000 1234 5678 9010" class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 outline-none cursor-not-allowed font-mono">
+                                    <input type="text" disabled placeholder="4000 1234 5678 9010" class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed font-mono">
                                     <span class="iconify absolute right-3.5 top-3.5 text-lg text-slate-400" data-icon="logos:visa"></span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-1">
                                     <label class="block font-semibold text-slate-455">Expiration Date</label>
-                                    <input type="text" disabled placeholder="MM / YY" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 outline-none cursor-not-allowed font-mono text-center">
+                                    <input type="text" disabled placeholder="MM / YY" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed font-mono text-center">
                                 </div>
                                 <div class="space-y-1">
                                     <label class="block font-semibold text-slate-455">Security Code (CVV)</label>
-                                    <input type="password" disabled placeholder="123" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 outline-none cursor-not-allowed font-mono text-center">
+                                    <input type="password" disabled placeholder="123" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed font-mono text-center">
                                 </div>
                             </div>
                         </div>
@@ -510,43 +510,43 @@ include 'assets/php/header.php';
             <div class="space-y-6">
                 
                 <!-- Summary Card -->
-                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-6 shadow-sm">
-                    <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Checkout Summary</h3>
+                <div class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-6 shadow-sm">
+                    <h3 class="font-heading font-bold text-lg text-slate-900">Checkout Summary</h3>
                     
                     <!-- Items list -->
                     <div class="space-y-3 max-h-48 overflow-y-auto pr-1 scrollbar-thin">
                         <?php foreach ($items as $item): ?>
                             <div class="flex items-center gap-3 text-xs">
-                                <img src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50 dark:border-slate-800/50" alt="product">
+                                <img src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50" alt="product">
                                 <div class="min-w-0 flex-grow">
-                                    <h4 class="font-bold text-slate-900 dark:text-white truncate"><?php echo h($item['title']); ?></h4>
+                                    <h4 class="font-bold text-slate-900 truncate"><?php echo h($item['title']); ?></h4>
                                     <span class="text-[10px] text-slate-400 font-mono">Qty: <?php echo $item['quantity']; ?></span>
                                 </div>
-                                <span class="font-bold text-slate-700 dark:text-slate-350">Rs. <?php echo number_format($item['price'] * $item['quantity']); ?></span>
+                                <span class="font-bold text-slate-700">Rs. <?php echo number_format($item['price'] * $item['quantity']); ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>
 
-                    <hr class="border-slate-100 dark:border-slate-800/50">
+                    <hr class="border-slate-100">
 
                     <!-- Prices breakdown -->
                     <div class="space-y-3 text-xs">
-                        <div class="flex justify-between text-slate-550 dark:text-slate-400">
+                        <div class="flex justify-between text-slate-550">
                             <span>Cart Subtotal:</span>
                             <span>Rs. <?php echo number_format($subtotal); ?></span>
                         </div>
-                        <div id="checkout-discount-row" class="flex justify-between text-emerald-600 dark:text-emerald-400 hidden">
+                        <div id="checkout-discount-row" class="flex justify-between text-emerald-600 hidden">
                             <span>Discount (<span id="checkout-discount-percent">0</span>%):</span>
                             <span>-Rs. <span id="checkout-discount-amount">0</span></span>
                         </div>
-                        <div class="flex justify-between text-slate-550 dark:text-slate-400">
+                        <div class="flex justify-between text-slate-550">
                             <span>Federal VAT:</span>
                             <span>Included</span>
                         </div>
-                        <hr class="border-slate-100 dark:border-slate-800/30">
-                        <div class="flex justify-between items-center font-bold text-slate-900 dark:text-white text-sm">
+                        <hr class="border-slate-100">
+                        <div class="flex justify-between items-center font-bold text-slate-900 text-sm">
                             <span>Grand Total:</span>
-                            <span id="checkout-grand-total" class="font-heading text-base text-indigo-650 dark:text-violet-400">Rs. <?php echo number_format($subtotal); ?></span>
+                            <span id="checkout-grand-total" class="font-heading text-base text-indigo-650">Rs. <?php echo number_format($subtotal); ?></span>
                         </div>
                     </div>
                 </div>
@@ -608,8 +608,8 @@ function selectPaymentMethod(method) {
         radioBank.checked = true;
         radioGateway.checked = false;
         
-        labelBank.className = "flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 dark:bg-indigo-950/10 cursor-pointer transition-all";
-        labelGateway.className = "flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/30 cursor-pointer transition-all";
+        labelBank.className = "flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 cursor-pointer transition-all";
+        labelGateway.className = "flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all";
         
         bankDetails.classList.remove('hidden');
         
@@ -626,8 +626,8 @@ function selectPaymentMethod(method) {
         radioGateway.checked = true;
         radioBank.checked = false;
         
-        labelBank.className = "flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/30 cursor-pointer transition-all";
-        labelGateway.className = "flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 dark:bg-indigo-950/10 cursor-pointer transition-all";
+        labelBank.className = "flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all";
+        labelGateway.className = "flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 cursor-pointer transition-all";
         
         bankDetails.classList.add('hidden');
         
@@ -638,7 +638,7 @@ function selectPaymentMethod(method) {
         
         screenshotInput.required = false;
         submitBtn.disabled = true;
-        submitBtn.className = "w-full py-4 rounded-xl font-bold tracking-wider text-slate-400 bg-slate-100 dark:bg-slate-800/50 cursor-not-allowed flex items-center justify-center gap-2";
+        submitBtn.className = "w-full py-4 rounded-xl font-bold tracking-wider text-slate-400 bg-slate-100 cursor-not-allowed flex items-center justify-center gap-2";
         submitBtn.innerHTML = '<span class="iconify text-lg" data-icon="solar:lock-keyhole-bold"></span> Payment Gateway Disabled';
     }
 }

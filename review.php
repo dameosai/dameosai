@@ -85,37 +85,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $authorized) {
 ?>
 
 <!-- Title Banner (Parchment Tile) -->
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333] font-text">
+<section class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0] font-text">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Share Your Experience</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] dark:text-white tracking-apple-tight leading-tight mt-6">
+        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
             Write a Review
         </h1>
-        <p class="text-[#7a7a7a] dark:text-[#cccccc] text-xs sm:text-sm font-normal max-w-md mx-auto leading-relaxed">
+        <p class="text-[#7a7a7a] text-xs sm:text-sm font-normal max-w-md mx-auto leading-relaxed">
             Your feedback helps us continuously refine our code architectures and customer support layers.
         </p>
     </div>
 </section>
 
 <!-- Form Section -->
-<section class="py-20 bg-white dark:bg-[#1d1d1f] font-text">
+<section class="py-20 bg-white font-text">
     <div class="max-w-2xl mx-auto px-4">
-        <div class="bg-white dark:bg-[#272729]/50 border border-[#e0e0e0] dark:border-[#333333] rounded-[24px] p-8 sm:p-12 shadow-sm relative overflow-hidden">
+        <div class="bg-white border border-[#e0e0e0] rounded-[24px] p-8 sm:p-12 shadow-sm relative overflow-hidden">
             <!-- Decorative blur glow -->
             <div class="absolute -top-16 -left-16 w-32 h-32 bg-blue-600/5 rounded-full blur-2xl pointer-events-none"></div>
 
             <?php if (!empty($error_message)): ?>
-                <div class="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 p-4 rounded-xl text-sm mb-6 flex items-start gap-3">
+                <div class="bg-red-50 border border-red-100 text-red-600 p-4 rounded-xl text-sm mb-6 flex items-start gap-3">
                     <span class="iconify text-xl shrink-0 mt-0.5" data-icon="solar:danger-bold"></span>
                     <span><?php echo h($error_message); ?></span>
                 </div>
             <?php endif; ?>
 
             <?php if (!empty($success_message)): ?>
-                <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-450 p-6 rounded-xl text-sm mb-6 flex items-start gap-3">
+                <div class="bg-emerald-50 border border-emerald-100 text-emerald-600 p-6 rounded-xl text-sm mb-6 flex items-start gap-3">
                     <span class="iconify text-2xl shrink-0 mt-0.5" data-icon="solar:check-circle-bold"></span>
                     <div>
-                        <h4 class="font-semibold text-emerald-800 dark:text-emerald-400 mb-1">Submission Successful!</h4>
+                        <h4 class="font-semibold text-emerald-800 mb-1">Submission Successful!</h4>
                         <p><?php echo h($success_message); ?></p>
                     </div>
                 </div>
@@ -143,21 +143,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $authorized) {
                     <div class="space-y-2">
                         <label for="name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Full Name <span class="text-slate-400 lowercase">(optional)</span></label>
                         <input type="text" name="name" id="name" placeholder="e.g. Leave blank for Anonymous" value="<?php echo h($_POST['name'] ?? ''); ?>"
-                            class="w-full bg-[#fafafc] dark:bg-[#202022] border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                            class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
                     </div>
  
                     <!-- Designation -->
                     <div class="space-y-2">
                         <label for="designation" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Designation / Company Role <span class="text-slate-400 lowercase">(optional)</span></label>
                         <input type="text" name="designation" id="designation" placeholder="e.g. Verified Client" value="<?php echo h($_POST['designation'] ?? ''); ?>"
-                            class="w-full bg-[#fafafc] dark:bg-[#202022] border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white">
+                            class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0066cc] transition-colors">
                     </div>
  
                     <!-- Comment -->
                     <div class="space-y-2">
                         <label for="comment" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Review Comment</label>
                         <textarea name="comment" id="comment" rows="5" required placeholder="Write details about your experience working with Dameosai..."
-                            class="w-full bg-[#fafafc] dark:bg-[#202022] border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors dark:text-white leading-relaxed"><?php echo h($_POST['comment'] ?? ''); ?></textarea>
+                            class="w-full bg-[#fafafc] border border-[#e0e0e0] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#0066cc] transition-colors leading-relaxed"><?php echo h($_POST['comment'] ?? ''); ?></textarea>
                     </div>
  
                     <!-- Submit Button -->

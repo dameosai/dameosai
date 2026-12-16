@@ -111,17 +111,17 @@ include 'assets/php/header.php';
 ?>
 
 <!-- Form UI -->
-<section class="py-16 bg-white dark:bg-[#1d1d1f] font-text font-light text-slate-800 dark:text-slate-200">
+<section class="py-16 bg-white font-text font-light text-slate-800">
     <div class="max-w-2xl mx-auto px-4 sm:px-6">
         
         <?php if (!empty($error_message) && !$is_valid_token): ?>
             <!-- Error Banner for Invalid Token -->
-            <div class="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 p-6 rounded-2xl text-center space-y-4 shadow-sm">
+            <div class="bg-red-50 border border-red-100 text-red-600 p-6 rounded-2xl text-center space-y-4 shadow-sm">
                 <span class="iconify text-4xl mx-auto block" data-icon="solar:danger-bold"></span>
-                <h3 class="font-display font-semibold text-lg text-slate-900 dark:text-white">Verification Failed</h3>
+                <h3 class="font-display font-semibold text-lg text-slate-900">Verification Failed</h3>
                 <p class="text-xs max-w-sm mx-auto leading-relaxed"><?php echo h($error_message); ?></p>
                 <div class="pt-2">
-                    <a href="index" class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-350 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider">Return Home</a>
+                    <a href="index" class="bg-slate-100 text-slate-700 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider">Return Home</a>
                 </div>
             </div>
             
@@ -131,23 +131,23 @@ include 'assets/php/header.php';
                 <!-- Header Title -->
                 <div class="text-center space-y-3">
                     <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Academic Onboarding</span>
-                    <h2 class="font-display font-semibold text-2xl sm:text-3xl text-[#1d1d1f] dark:text-white tracking-apple-tight">Enrollment Credentials Form</h2>
+                    <h2 class="font-display font-semibold text-2xl sm:text-3xl text-[#1d1d1f] tracking-apple-tight">Enrollment Credentials Form</h2>
                     <p class="text-[#7a7a7a] text-xs sm:text-sm font-normal max-w-md mx-auto leading-relaxed">
-                        Please provide your coordinates below to finalize your registration for the program track: <strong class="text-[#0066cc] dark:text-[#2997ff]"><?php echo h($app['program_title']); ?></strong>.
+                        Please provide your coordinates below to finalize your registration for the program track: <strong class="text-[#0066cc]"><?php echo h($app['program_title']); ?></strong>.
                     </p>
                 </div>
 
                 <?php if (!empty($error_message)): ?>
-                    <div class="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 p-4 rounded-xl text-xs">
+                    <div class="bg-red-50 border border-red-100 text-red-600 p-4 rounded-xl text-xs">
                         <?php echo h($error_message); ?>
                     </div>
                 <?php endif; ?>
 
                 <?php if (!empty($success_message) || ($app && $app['details_submitted'] == 1)): ?>
                     <!-- Success Banner -->
-                    <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-455 p-6 rounded-2xl text-center space-y-4 shadow-sm animate-fade-in">
+                    <div class="bg-emerald-50 border border-emerald-100 text-emerald-600 p-6 rounded-2xl text-center space-y-4 shadow-sm animate-fade-in">
                         <span class="iconify text-4xl mx-auto block text-emerald-500" data-icon="solar:check-circle-bold"></span>
-                        <h3 class="font-display font-semibold text-lg text-slate-900 dark:text-white">Submission Complete</h3>
+                        <h3 class="font-display font-semibold text-lg text-slate-900">Submission Complete</h3>
                         <p class="text-xs max-w-sm mx-auto leading-relaxed">
                             <?php echo !empty($success_message) ? h($success_message) : "You have already submitted your personal credentials form. Your application is under final processing by our learning portal coordinators."; ?>
                         </p>
@@ -159,19 +159,19 @@ include 'assets/php/header.php';
                 <?php else: ?>
                     
                     <!-- Standard Form -->
-                    <form method="POST" action="" enctype="multipart/form-data" class="bg-[#fafafc] dark:bg-[#151D30] border border-[#e0e0e0] dark:border-slate-800 p-8 rounded-2xl shadow-sm space-y-5">
+                    <form method="POST" action="" enctype="multipart/form-data" class="bg-[#fafafc] border border-[#e0e0e0] p-8 rounded-2xl shadow-sm space-y-5">
                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-1">
                                 <label for="first-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">First Name</label>
                                 <input type="text" id="first-name" name="first_name" required placeholder="e.g. Ayesha" pattern="[A-Za-z\s]{1,15}" maxlength="15" title="First name must contain only characters and be at most 15 characters long"
-                                    class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" autocomplete="given-name">
+                                    class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" autocomplete="given-name">
                             </div>
                             <div class="space-y-1">
                                 <label for="last-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Name</label>
                                 <input type="text" id="last-name" name="last_name" required placeholder="e.g. Siddiqa" pattern="[A-Za-z\s]{1,15}" maxlength="15" title="Last name must contain only characters and be at most 15 characters long"
-                                    class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" autocomplete="family-name">
+                                    class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" autocomplete="family-name">
                             </div>
                         </div>
 
@@ -179,19 +179,19 @@ include 'assets/php/header.php';
                             <div class="space-y-1">
                                 <label for="dob" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Date of Birth</label>
                                 <input type="date" id="dob" name="dob" required
-                                    class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors" autocomplete="bday">
+                                    class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors" autocomplete="bday">
                             </div>
                             <div class="space-y-1">
                                 <label for="cnic" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">CNIC / Passport No (Numbers only)</label>
                                 <input type="text" id="cnic" name="cnic" required placeholder="e.g. 3740512345678" pattern="[0-9]{1,13}" maxlength="13" inputmode="numeric" title="CNIC must contain only numbers and be at most 13 digits long"
-                                    class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" autocomplete="off">
+                                    class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" autocomplete="off">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-1">
                                 <label for="gender" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Gender</label>
-                                <select id="gender" name="gender" required class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors font-semibold">
+                                <select id="gender" name="gender" required class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors font-semibold">
                                     <option value="" disabled selected>Select Gender</option>
                                     <option value="Male">Male</option>
                                     <option value="Female">Female</option>
@@ -200,7 +200,7 @@ include 'assets/php/header.php';
                             </div>
                             <div class="space-y-1">
                                 <label for="blood-group" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Blood Group</label>
-                                <select id="blood-group" name="blood_group" required class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors font-semibold">
+                                <select id="blood-group" name="blood_group" required class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors font-semibold">
                                     <option value="" disabled selected>Select Blood Group</option>
                                     <option value="A+">A+</option>
                                     <option value="A-">A-</option>
@@ -217,19 +217,19 @@ include 'assets/php/header.php';
                         <div class="space-y-1">
                             <label for="guardian-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Father / Guardian Name</label>
                             <input type="text" id="guardian-name" name="guardian_name" required placeholder="e.g. Muhammad Rasheed"
-                                class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" autocomplete="name">
+                                class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" autocomplete="name">
                         </div>
 
                         <div class="space-y-1">
                             <label for="residential-address" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Residential Address</label>
                             <textarea id="residential-address" name="residential_address" rows="3" required placeholder="Enter your current residential address details"
-                                class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a] leading-relaxed" autocomplete="street-address"></textarea>
+                                class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] leading-relaxed" autocomplete="street-address"></textarea>
                         </div>
 
                         <div class="space-y-1">
                             <label for="permanent-address" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Permanent Address</label>
                             <textarea id="permanent-address" name="permanent_address" rows="3" required placeholder="Enter your permanent address details (e.g. as on CNIC)"
-                                class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] dark:border-slate-800 bg-white dark:bg-[#1a2336] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a] leading-relaxed" autocomplete="street-address"></textarea>
+                                class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-white text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] leading-relaxed" autocomplete="street-address"></textarea>
                         </div>
 
                         <div class="space-y-2">
@@ -237,9 +237,9 @@ include 'assets/php/header.php';
                             <div class="flex items-center gap-6">
                                 <div class="flex-1">
                                     <input type="file" id="profile-image" name="profile_image" accept="image/png, image/jpeg, image/jpg" required
-                                        class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-slate-350 cursor-pointer">
+                                        class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
                                 </div>
-                                <div id="image-preview-container" class="w-[150px] h-[150px] border border-[#e0e0e0] dark:border-slate-800 rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-900 flex-shrink-0 flex items-center justify-center relative">
+                                <div id="image-preview-container" class="w-[150px] h-[150px] border border-[#e0e0e0] rounded-2xl overflow-hidden bg-slate-50 flex-shrink-0 flex items-center justify-center relative">
                                     <img id="image-preview" src="#" alt="Preview" class="hidden w-full h-full object-cover">
                                     <span id="preview-placeholder" class="text-[10px] text-slate-400 text-center px-2">150x150 Preview</span>
                                 </div>

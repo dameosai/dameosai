@@ -211,24 +211,24 @@ if ($current_user) {
 ?>
 
 <!-- Title Banner -->
-<section class="py-16 bg-slate-100 dark:bg-[#151D30]/20 border-b border-slate-200/50 dark:border-slate-800/50 text-center">
+<section class="py-16 bg-slate-100 border-b border-slate-200/50 text-center">
     <div class="max-w-4xl mx-auto px-4">
-        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400">Review Selections</span>
-        <h1 class="font-heading font-extrabold text-4xl text-slate-900 dark:text-white mt-1">Shopping Cart</h1>
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Review Selections</span>
+        <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">Shopping Cart</h1>
     </div>
 </section>
 
 <!-- Cart Layout Section -->
-<section class="py-16 bg-white dark:bg-[#0B0F19]">
+<section class="py-16 bg-white">
     <div class="max-w-6xl mx-auto px-4">
         
         <?php if ($current_user): ?>
             <?php if (count($cart_items) === 0): ?>
                 <!-- Empty Cart -->
-                <div class="text-center py-20 bg-slate-50 dark:bg-[#151D30]/30 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-6 max-w-lg mx-auto">
-                    <span class="iconify text-slate-300 dark:text-slate-650 text-7xl mx-auto block animate-pulse" data-icon="solar:bag-linear"></span>
-                    <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Your cart is empty.</h3>
-                    <p class="text-sm text-slate-450 dark:text-slate-400 max-w-xs mx-auto font-light">Browse our marketplace catalog to find software licenses or consultations.</p>
+                <div class="text-center py-20 bg-slate-50 rounded-3xl border border-slate-200/50 space-y-6 max-w-lg mx-auto">
+                    <span class="iconify text-slate-300 text-7xl mx-auto block animate-pulse" data-icon="solar:bag-linear"></span>
+                    <h3 class="font-heading font-extrabold text-xl text-slate-900">Your cart is empty.</h3>
+                    <p class="text-sm text-slate-450 max-w-xs mx-auto font-light">Browse our marketplace catalog to find software licenses or consultations.</p>
                     <a href="projects" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-8 py-3.5 rounded-xl transition-all shadow-md">Browse Marketplace</a>
                 </div>
             <?php else: ?>
@@ -237,10 +237,10 @@ if ($current_user) {
                     
                     <!-- Table List -->
                     <div class="lg:col-span-2 space-y-4">
-                        <div class="overflow-x-auto bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50">
+                        <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200/50">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200/50 dark:border-slate-800/50 text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-50/50 dark:bg-slate-900/10">
+                                    <tr class="border-b border-slate-200/50 text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-50/50">
                                         <th class="p-5">Service / Project</th>
                                         <th class="p-5">Price</th>
                                         <th class="p-5 text-center">Quantity</th>
@@ -250,25 +250,25 @@ if ($current_user) {
                                 </thead>
                                 <tbody>
                                     <?php foreach ($cart_items as $item): ?>
-                                        <tr class="border-b border-slate-100 dark:border-slate-800/30 last:border-0 hover:bg-slate-50/30 dark:hover:bg-slate-800/10 transition-colors">
+                                        <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/30 transition-colors">
                                             <td class="p-5 flex items-center gap-4">
-                                                <img src="<?php echo h($item['image']); ?>" class="w-12 h-12 object-cover rounded-lg border border-slate-200 dark:border-slate-800" alt="product">
+                                                <img src="<?php echo h($item['image']); ?>" class="w-12 h-12 object-cover rounded-lg border border-slate-200" alt="product">
                                                 <div class="min-w-0">
-                                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[200px]"><?php echo h($item['title']); ?></h4>
+                                                    <h4 class="text-sm font-bold text-slate-900 truncate max-w-[200px]"><?php echo h($item['title']); ?></h4>
                                                     <span class="text-[10px] text-slate-400 font-mono">ID: <?php echo $item['service_id']; ?></span>
                                                 </div>
                                             </td>
-                                            <td class="p-5 text-sm font-semibold text-slate-700 dark:text-slate-350">
+                                            <td class="p-5 text-sm font-semibold text-slate-700">
                                                 Rs. <?php echo number_format($item['price']); ?>
                                             </td>
                                             <td class="p-5">
-                                                <div class="flex items-center justify-center gap-2.5 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 w-fit bg-white dark:bg-[#151D30] mx-auto">
-                                                    <button class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold text-xs" onclick="updateCartQty('<?php echo $item['service_id']; ?>', -1)">-</button>
+                                                <div class="flex items-center justify-center gap-2.5 border border-slate-200 rounded-lg px-2.5 py-1 w-fit bg-white mx-auto">
+                                                    <button class="text-slate-400 hover:text-slate-700 font-bold text-xs" onclick="updateCartQty('<?php echo $item['service_id']; ?>', -1)">-</button>
                                                     <span class="text-xs font-bold"><?php echo $item['quantity']; ?></span>
-                                                    <button class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold text-xs" onclick="updateCartQty('<?php echo $item['service_id']; ?>', 1)">+</button>
+                                                    <button class="text-slate-400 hover:text-slate-700 font-bold text-xs" onclick="updateCartQty('<?php echo $item['service_id']; ?>', 1)">+</button>
                                                 </div>
                                             </td>
-                                            <td class="p-5 text-sm font-bold text-indigo-600 dark:text-violet-400">
+                                            <td class="p-5 text-sm font-bold text-indigo-600">
                                                 Rs. <?php echo number_format($item['price'] * $item['quantity']); ?>
                                             </td>
                                             <td class="p-5 text-right">
@@ -285,40 +285,40 @@ if ($current_user) {
                         <!-- Continue Shopping and Empty Cart row -->
                         <div class="flex justify-between items-center mt-6">
                             <a href="projects" class="btn-secondary px-6 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2"><span class="iconify" data-icon="solar:round-arrow-left-bold"></span> Continue Shopping</a>
-                            <button onclick="clearCart()" class="text-xs font-bold text-red-500 hover:text-red-650 flex items-center gap-2 px-4 py-2.5 border border-red-200/50 hover:bg-red-50/50 dark:border-red-950/30 dark:hover:bg-red-950/20 rounded-xl transition-all"><span class="iconify text-lg" data-icon="solar:cart-bold"></span> Empty Cart</button>
+                            <button onclick="clearCart()" class="text-xs font-bold text-red-500 hover:text-red-650 flex items-center gap-2 px-4 py-2.5 border border-red-200/50 hover:bg-red-50/50 rounded-xl transition-all"><span class="iconify text-lg" data-icon="solar:cart-bold"></span> Empty Cart</button>
                         </div>
                     </div>
                     
                     <!-- Summary Side Box -->
-                    <div class="bg-slate-50 dark:bg-[#151D30]/40 border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-6">
-                        <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Order Summary</h3>
+                    <div class="bg-slate-50 border border-slate-200/50 rounded-2xl p-6 space-y-6">
+                        <h3 class="font-heading font-bold text-lg text-slate-900">Order Summary</h3>
                         
                         <div class="space-y-3.5 text-sm">
-                            <div class="flex justify-between text-slate-550 dark:text-slate-400">
+                            <div class="flex justify-between text-slate-550">
                                 <span>Cart Subtotal:</span>
                                 <span id="summary-subtotal">Rs. <?php echo number_format($subtotal); ?></span>
                             </div>
-                            <div id="summary-discount-row" class="flex justify-between text-emerald-600 dark:text-emerald-400 hidden">
+                            <div id="summary-discount-row" class="flex justify-between text-emerald-600 hidden">
                                 <span>Discount (<span id="summary-discount-percent">0</span>%):</span>
                                 <span>-Rs. <span id="summary-discount-amount">0</span></span>
                             </div>
-                            <div class="flex justify-between text-slate-550 dark:text-slate-400">
+                            <div class="flex justify-between text-slate-550">
                                 <span>Federal VAT:</span>
                                 <span>Included</span>
                             </div>
-                            <hr class="border-slate-200 dark:border-slate-800">
-                            <div class="flex justify-between items-center font-bold text-slate-900 dark:text-white">
+                            <hr class="border-slate-200">
+                            <div class="flex justify-between items-center font-bold text-slate-900">
                                 <span>Grand Total:</span>
-                                <span id="summary-grand-total" class="font-heading text-lg text-indigo-600 dark:text-violet-400">Rs. <?php echo number_format($subtotal); ?></span>
+                                <span id="summary-grand-total" class="font-heading text-lg text-indigo-600">Rs. <?php echo number_format($subtotal); ?></span>
                             </div>
                         </div>
 
                         <!-- Promo / Discount Box -->
-                        <div class="border-t border-slate-200/40 dark:border-slate-800/40 pt-5 space-y-3">
+                        <div class="border-t border-slate-200/40 pt-5 space-y-3">
                             <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Have a Promo Code?</label>
                             <div class="flex gap-2">
-                                <input type="text" id="coupon-input" placeholder="e.g. DAMEOSAI20" class="flex-grow px-3 py-2 border-2 border-slate-200 dark:border-slate-800 rounded-xl bg-transparent text-xs outline-none text-slate-800 dark:text-white focus:border-indigo-500 dark:focus:border-violet-500 font-mono uppercase">
-                                <button id="coupon-btn" onclick="handleCouponAction()" class="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-white dark:text-indigo-300 font-bold px-4 py-2 rounded-xl text-xs transition-colors shrink-0 flex items-center justify-center min-w-[64px]">Apply</button>
+                                <input type="text" id="coupon-input" placeholder="e.g. DAMEOSAI20" class="flex-grow px-3 py-2 border-2 border-slate-200 rounded-xl bg-transparent text-xs outline-none text-slate-800 focus:border-indigo-500 font-mono uppercase">
+                                <button id="coupon-btn" onclick="handleCouponAction()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors shrink-0 flex items-center justify-center min-w-[64px]">Apply</button>
                             </div>
                             <div id="coupon-feedback" class="text-xs"></div>
                         </div>
@@ -337,7 +337,7 @@ if ($current_user) {
                 <span class="iconify text-indigo-500 text-5xl mx-auto block animate-spin" data-icon="solar:restart-bold"></span>
                 <p class="text-slate-500 font-light text-sm">Fetching and rendering your checkout cart...</p>
                 <div class="hidden" id="guest-cart-fallback-msg">
-                    <p class="text-sm font-bold text-slate-800 dark:text-white">No items found. Please register or log in to sync database records.</p>
+                    <p class="text-sm font-bold text-slate-800">No items found. Please register or log in to sync database records.</p>
                 </div>
             </div>
             <!-- Empty Guest Cart Box (Toggled by script.js) -->
@@ -380,10 +380,10 @@ if ($current_user) {
         
         if (localCart.length === 0) {
             loader.innerHTML = `
-                <div class="text-center py-20 bg-slate-50 dark:bg-[#151D30]/30 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-6 max-w-lg mx-auto">
-                    <span class="iconify text-slate-300 dark:text-slate-655 text-7xl mx-auto block" data-icon="solar:bag-linear"></span>
-                    <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Your cart is empty.</h3>
-                    <p class="text-sm text-slate-450 dark:text-slate-400 max-w-xs mx-auto font-light">Browse our marketplace catalog to find software licenses or consultations.</p>
+                <div class="text-center py-20 bg-slate-50 rounded-3xl border border-slate-200/50 space-y-6 max-w-lg mx-auto">
+                    <span class="iconify text-slate-300 text-7xl mx-auto block" data-icon="solar:bag-linear"></span>
+                    <h3 class="font-heading font-extrabold text-xl text-slate-900">Your cart is empty.</h3>
+                    <p class="text-sm text-slate-450 max-w-xs mx-auto font-light">Browse our marketplace catalog to find software licenses or consultations.</p>
                     <a href="projects" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-8 py-3.5 rounded-xl transition-all shadow-md">Browse Marketplace</a>
                 </div>
             `;
@@ -406,25 +406,25 @@ if ($current_user) {
                         const lineTotal = srv.price * localItem.quantity;
                         subtotal += lineTotal;
                         rowsHtml += `
-                            <tr class="border-b border-slate-100 dark:border-slate-800/30 last:border-0 hover:bg-slate-50/30 dark:hover:bg-slate-800/10 transition-colors">
+                            <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/30 transition-colors">
                                 <td class="p-5 flex items-center gap-4">
-                                    <img src="${window.baseUrl + srv.image}" class="w-12 h-12 object-cover rounded-lg border border-slate-200 dark:border-slate-800" alt="product">
+                                    <img src="${window.baseUrl + srv.image}" class="w-12 h-12 object-cover rounded-lg border border-slate-200" alt="product">
                                     <div class="min-w-0">
-                                        <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[200px]">${h(srv.title)}</h4>
+                                        <h4 class="text-sm font-bold text-slate-900 truncate max-w-[200px]">${h(srv.title)}</h4>
                                         <span class="text-[10px] text-slate-400 font-mono">ID: ${srv.id}</span>
                                     </div>
                                 </td>
-                                <td class="p-5 text-sm font-semibold text-slate-700 dark:text-slate-350">
+                                <td class="p-5 text-sm font-semibold text-slate-700">
                                     Rs. ${srv.price.toLocaleString()}
                                 </td>
                                 <td class="p-5">
-                                    <div class="flex items-center justify-center gap-2.5 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 w-fit bg-white dark:bg-[#151D30] mx-auto">
-                                        <button class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold text-xs" onclick="updateCartQty('${srv.id}', -1)">-</button>
+                                    <div class="flex items-center justify-center gap-2.5 border border-slate-200 rounded-lg px-2.5 py-1 w-fit bg-white mx-auto">
+                                        <button class="text-slate-400 hover:text-slate-700 font-bold text-xs" onclick="updateCartQty('${srv.id}', -1)">-</button>
                                         <span class="text-xs font-bold">${localItem.quantity}</span>
-                                        <button class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold text-xs" onclick="updateCartQty('${srv.id}', 1)">+</button>
+                                        <button class="text-slate-400 hover:text-slate-700 font-bold text-xs" onclick="updateCartQty('${srv.id}', 1)">+</button>
                                     </div>
                                 </td>
-                                <td class="p-5 text-sm font-bold text-indigo-600 dark:text-violet-400">
+                                <td class="p-5 text-sm font-bold text-indigo-600">
                                     Rs. ${lineTotal.toLocaleString()}
                                 </td>
                                 <td class="p-5 text-right">
@@ -440,10 +440,10 @@ if ($current_user) {
                 container.innerHTML = `
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                         <div class="lg:col-span-2 space-y-4">
-                            <div class="overflow-x-auto bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50">
+                            <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200/50">
                                 <table class="w-full text-left border-collapse">
                                     <thead>
-                                        <tr class="border-b border-slate-200/50 dark:border-slate-800/50 text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-50/50 dark:bg-slate-900/10">
+                                        <tr class="border-b border-slate-200/50 text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-50/50">
                                             <th class="p-5">Service / Project</th>
                                             <th class="p-5">Price</th>
                                             <th class="p-5 text-center">Quantity</th>
@@ -459,37 +459,37 @@ if ($current_user) {
                             <!-- Continue Shopping and Empty Cart row -->
                             <div class="flex justify-between items-center mt-6">
                                 <a href="projects" class="btn-secondary px-6 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2"><span class="iconify" data-icon="solar:round-arrow-left-bold"></span> Continue Shopping</a>
-                                <button onclick="clearCart()" class="text-xs font-bold text-red-500 hover:text-red-655 flex items-center gap-2 px-4 py-2.5 border border-red-200/50 hover:bg-red-50/50 dark:border-red-950/30 dark:hover:bg-red-950/20 rounded-xl transition-all"><span class="iconify text-lg" data-icon="solar:trash-can-bold"></span> Empty Cart</button>
+                                <button onclick="clearCart()" class="text-xs font-bold text-red-500 hover:text-red-655 flex items-center gap-2 px-4 py-2.5 border border-red-200/50 hover:bg-red-50/50 rounded-xl transition-all"><span class="iconify text-lg" data-icon="solar:trash-can-bold"></span> Empty Cart</button>
                             </div>
                         </div>
                         
-                        <div class="bg-slate-50 dark:bg-[#151D30]/40 border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-6">
-                            <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Order Summary</h3>
+                        <div class="bg-slate-50 border border-slate-200/50 rounded-2xl p-6 space-y-6">
+                            <h3 class="font-heading font-bold text-lg text-slate-900">Order Summary</h3>
                             <div class="space-y-3.5 text-sm">
-                                <div class="flex justify-between text-slate-550 dark:text-slate-400">
+                                <div class="flex justify-between text-slate-550">
                                     <span>Cart Subtotal:</span>
                                     <span id="summary-subtotal">Rs. 0</span>
                                 </div>
-                                <div id="summary-discount-row" class="flex justify-between text-emerald-600 dark:text-emerald-400 hidden">
+                                <div id="summary-discount-row" class="flex justify-between text-emerald-600 hidden">
                                     <span>Discount (<span id="summary-discount-percent">0</span>%):</span>
                                     <span>-Rs. <span id="summary-discount-amount">0</span></span>
                                 </div>
-                                <div class="flex justify-between text-slate-550 dark:text-slate-400">
+                                <div class="flex justify-between text-slate-550">
                                     <span>Federal VAT:</span>
                                     <span>Included</span>
                                 </div>
-                                <hr class="border-slate-200 dark:border-slate-800">
-                                <div class="flex justify-between items-center font-bold text-slate-900 dark:text-white">
+                                <hr class="border-slate-200">
+                                <div class="flex justify-between items-center font-bold text-slate-900">
                                     <span>Grand Total:</span>
-                                    <span id="summary-grand-total" class="font-heading text-lg text-indigo-600 dark:text-violet-400">Rs. 0</span>
+                                    <span id="summary-grand-total" class="font-heading text-lg text-indigo-600">Rs. 0</span>
                                 </div>
                             </div>
                             <!-- Promo / Discount Box -->
-                            <div class="border-t border-slate-200/40 dark:border-slate-800/40 pt-5 space-y-3">
+                            <div class="border-t border-slate-200/40 pt-5 space-y-3">
                                 <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Have a Promo Code?</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="coupon-input" placeholder="e.g. DAMEOSAI20" class="flex-grow px-3 py-2 border-2 border-slate-200 dark:border-slate-800 rounded-xl bg-transparent text-xs outline-none text-slate-800 dark:text-white focus:border-indigo-500 dark:focus:border-violet-500 font-mono uppercase">
-                                    <button id="coupon-btn" onclick="handleCouponAction()" class="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-white dark:text-indigo-300 font-bold px-4 py-2 rounded-xl text-xs transition-colors shrink-0 flex items-center justify-center min-w-[64px]">Apply</button>
+                                    <input type="text" id="coupon-input" placeholder="e.g. DAMEOSAI20" class="flex-grow px-3 py-2 border-2 border-slate-200 rounded-xl bg-transparent text-xs outline-none text-slate-800 focus:border-indigo-500 font-mono uppercase">
+                                    <button id="coupon-btn" onclick="handleCouponAction()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors shrink-0 flex items-center justify-center min-w-[64px]">Apply</button>
                                 </div>
                                 <div id="coupon-feedback" class="text-xs"></div>
                             </div>
@@ -510,21 +510,21 @@ if ($current_user) {
 
 <!-- Empty Cart Confirmation Modal -->
 <div id="empty-cart-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999] items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <!-- Close icon button -->
-        <button type="button" onclick="closeEmptyCartModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 cursor-pointer">
+        <button type="button" onclick="closeEmptyCartModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="material-symbols:close"></span>
         </button>
         
         <div class="space-y-4">
             <!-- Trash icon -->
-            <div class="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100 dark:border-red-900/50">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-100">
                 <span class="iconify" data-icon="solar:cart-bold"></span>
             </div>
             
             <div class="space-y-2">
-                <h3 class="font-heading font-extrabold text-xl text-slate-900 dark:text-white">Empty Shopping Cart?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
+                <h3 class="font-heading font-extrabold text-xl text-slate-900">Empty Shopping Cart?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
                     Are you sure you want to remove all items from your shopping cart? This action cannot be undone.
                 </p>
             </div>
@@ -532,7 +532,7 @@ if ($current_user) {
         
         <div class="flex gap-3 pt-2">
             <button type="button" onclick="closeEmptyCartModal()" class="btn-secondary py-3 rounded-xl flex-1 text-xs font-bold cursor-pointer">Cancel</button>
-            <button type="button" onclick="confirmClearCart()" class="bg-red-600 hover:bg-red-750 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-650/10 cursor-pointer transition-colors border border-red-200/50 dark:border-red-900/55">Yes, Empty Cart</button>
+            <button type="button" onclick="confirmClearCart()" class="bg-red-600 hover:bg-red-750 text-white font-bold py-3 rounded-xl flex-1 text-xs shadow-lg shadow-red-650/10 cursor-pointer transition-colors border border-red-200/50">Yes, Empty Cart</button>
         </div>
     </div>
 </div>

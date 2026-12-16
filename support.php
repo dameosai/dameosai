@@ -323,17 +323,17 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
 ?>
 
 <!-- Title Banner -->
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333]">
+<section class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Help & Diagnostics</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] dark:text-white tracking-apple-tight leading-tight mt-6">
+        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
             Customer Support Center
         </h1>
     </div>
 </section>
 
 <!-- Content split Section -->
-<section class="py-20 bg-white dark:bg-[#1d1d1f] font-text">
+<section class="py-20 bg-white font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
             
@@ -341,33 +341,33 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
             <div class="space-y-8">
                 <div class="space-y-6">
                     <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Troubleshooting</span>
-                    <h2 class="font-display font-semibold text-3xl text-[#1d1d1f] dark:text-white tracking-apple-tight">Diagnostic Support Portal</h2>
+                    <h2 class="font-display font-semibold text-3xl text-[#1d1d1f] tracking-apple-tight">Diagnostic Support Portal</h2>
                     <p class="text-[#7a7a7a] text-sm sm:text-base font-normal leading-relaxed">
                         Encountering licence verification errors, script package issues, or hosting bugs? File a support ticket or enter your tracker ID to inspect response diagnostics asynchronously.
                     </p>
                 </div>
                 
                 <div class="space-y-4 pt-2">
-                    <div class="flex items-center gap-3.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        <span class="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-950/20 text-[#0066cc] flex items-center justify-center text-sm shrink-0"><span class="iconify" data-icon="solar:shield-check-bold"></span></span>
+                    <div class="flex items-center gap-3.5 text-xs font-semibold text-slate-700">
+                        <span class="w-8 h-8 rounded-full bg-indigo-50 text-[#0066cc] flex items-center justify-center text-sm shrink-0"><span class="iconify" data-icon="solar:shield-check-bold"></span></span>
                         <span>Asynchronous Diagnostic Tracking</span>
                     </div>
-                    <div class="flex items-center gap-3.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        <span class="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-950/20 text-[#0066cc] flex items-center justify-center text-sm shrink-0"><span class="iconify" data-icon="solar:clock-circle-bold"></span></span>
+                    <div class="flex items-center gap-3.5 text-xs font-semibold text-slate-700">
+                        <span class="w-8 h-8 rounded-full bg-indigo-50 text-[#0066cc] flex items-center justify-center text-sm shrink-0"><span class="iconify" data-icon="solar:clock-circle-bold"></span></span>
                         <span>24-Hour SLA Diagnostics response</span>
                     </div>
                 </div>
             </div>
 
             <!-- Right: Support forms tab block -->
-            <div class="bg-white dark:bg-[#1d1d1f] border border-[#e0e0e0] dark:border-[#333333] p-8 sm:p-10 rounded-[18px] shadow-sm space-y-6 text-left">
+            <div class="bg-white border border-[#e0e0e0] p-8 sm:p-10 rounded-[18px] shadow-sm space-y-6 text-left">
                 
                 <!-- Tab Headers -->
-                <div class="flex border-b border-[#e0e0e0] dark:border-[#333333]">
-                    <a href="?tab=file" class="flex-1 text-center pb-3 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'file' ? 'border-b-2 border-[#0066cc] text-[#0066cc] dark:border-[#2997ff] dark:text-[#2997ff]' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'; ?>">
+                <div class="flex border-b border-[#e0e0e0]">
+                    <a href="?tab=file" class="flex-1 text-center pb-3 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'file' ? 'border-b-2 border-[#0066cc] text-[#0066cc]' : 'text-slate-400 hover:text-slate-600'; ?>">
                         File Support Ticket
                     </a>
-                    <a href="?tab=track" class="flex-1 text-center pb-3 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'track' ? 'border-b-2 border-[#0066cc] text-[#0066cc] dark:border-[#2997ff] dark:text-[#2997ff]' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'; ?>">
+                    <a href="?tab=track" class="flex-1 text-center pb-3 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'track' ? 'border-b-2 border-[#0066cc] text-[#0066cc]' : 'text-slate-400 hover:text-slate-600'; ?>">
                         Track Ticket Status
                     </a>
                 </div>
@@ -384,28 +384,28 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                     <?php if (!empty($success_ticket_id)): ?>
                         <!-- Success Ticket Card -->
                         <div class="text-center space-y-6 py-6 animate-fade-in">
-                            <div class="w-16 h-16 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-455 rounded-full flex items-center justify-center text-3xl mx-auto border border-emerald-100 dark:border-emerald-900/50">
+                            <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto border border-emerald-100">
                                 <span class="iconify" data-icon="solar:check-circle-bold"></span>
                             </div>
                             
                             <div class="space-y-2">
-                                <h3 class="font-display font-semibold text-2xl text-[#1d1d1f] dark:text-white">Ticket Filed Successfully!</h3>
+                                <h3 class="font-display font-semibold text-2xl text-[#1d1d1f]">Ticket Filed Successfully!</h3>
                                 <p class="text-xs text-[#7a7a7a] max-w-sm mx-auto leading-relaxed">
                                     Your support request has been catalogued. Please save your Support Ticket ID below to track queries:
                                 </p>
                             </div>
                             
                             <!-- Monospace Tracker Box -->
-                            <div class="bg-[#fafafc] dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl p-4 flex items-center justify-between gap-4 max-w-xs mx-auto">
-                                <span id="support-ticket-id" class="font-mono font-bold text-lg text-[#0066cc] dark:text-[#2997ff] select-all"><?php echo h($success_ticket_id); ?></span>
-                                <button onclick="copyTicketId()" type="button" class="text-slate-400 hover:text-slate-650 dark:hover:text-slate-200 transition-colors p-1 cursor-pointer" title="Copy Ticket ID">
+                            <div class="bg-[#fafafc] border border-[#e0e0e0] rounded-xl p-4 flex items-center justify-between gap-4 max-w-xs mx-auto">
+                                <span id="support-ticket-id" class="font-mono font-bold text-lg text-[#0066cc] select-all"><?php echo h($success_ticket_id); ?></span>
+                                <button onclick="copyTicketId()" type="button" class="text-slate-400 hover:text-slate-650 transition-colors p-1 cursor-pointer" title="Copy Ticket ID">
                                     <span id="copy-icon" class="iconify text-lg" data-icon="solar:copy-bold"></span>
                                 </button>
                             </div>
                             
                             <p class="text-[10px] text-slate-400">Our engineering representatives will review details and reply. Retrieve your status by clicking on the Track Status tab.</p>
                             <div class="flex gap-3 justify-center pt-2">
-                                <a href="support?tab=file" class="bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-750 dark:text-slate-300 font-bold px-4 py-2.5 rounded-full text-[10px] uppercase tracking-wider transition-all active-scale">File Another</a>
+                                <a href="support?tab=file" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-full text-[10px] uppercase tracking-wider transition-all active-scale">File Another</a>
                                 <a href="support?tab=track&search_id=<?php echo urlencode($success_ticket_id); ?>" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-bold px-4 py-2.5 rounded-full text-[10px] uppercase tracking-wider transition-all active-scale">Track Live Status</a>
                             </div>
                         </div>
@@ -429,7 +429,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                     <?php else: ?>
                         <!-- Ticket Submit form -->
                         <div class="text-left">
-                            <h3 class="font-display font-semibold text-lg text-[#1d1d1f] dark:text-white tracking-apple-tight">File Support Ticket</h3>
+                            <h3 class="font-display font-semibold text-lg text-[#1d1d1f] tracking-apple-tight">File Support Ticket</h3>
                             <p class="text-[#7a7a7a] text-xs font-normal mt-1">Please provide accurate description details for bug replication.</p>
                         </div>
 
@@ -439,28 +439,28 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                             
                             <div class="space-y-1">
                                 <label for="ticket-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name</label>
-                                <input type="text" id="ticket-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a] <?php echo $current_user ? 'bg-slate-100 dark:bg-slate-800/60 cursor-not-allowed' : ''; ?>" placeholder="Enter name" required value="<?php echo $current_user ? h($current_user['name']) : ''; ?>" <?php echo $current_user ? 'readonly' : ''; ?> autocomplete="name">
+                                <input type="text" id="ticket-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] <?php echo $current_user ? 'bg-slate-100 cursor-not-allowed' : ''; ?>" placeholder="Enter name" required value="<?php echo $current_user ? h($current_user['name']) : ''; ?>" <?php echo $current_user ? 'readonly' : ''; ?> autocomplete="name">
                             </div>
 
                             <div class="space-y-1">
                                 <label for="ticket-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                                <input type="email" id="ticket-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a] <?php echo $current_user ? 'bg-slate-100 dark:bg-slate-800/60 cursor-not-allowed' : ''; ?>" placeholder="Enter email" required value="<?php echo $current_user ? h($current_user['email']) : ''; ?>" <?php echo $current_user ? 'readonly' : ''; ?> autocomplete="email">
+                                <input type="email" id="ticket-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] <?php echo $current_user ? 'bg-slate-100 cursor-not-allowed' : ''; ?>" placeholder="Enter email" required value="<?php echo $current_user ? h($current_user['email']) : ''; ?>" <?php echo $current_user ? 'readonly' : ''; ?> autocomplete="email">
                             </div>
 
                             <div class="space-y-1">
                                 <label for="ticket-subject" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Subject Title</label>
-                                <input type="text" id="ticket-subject" name="subject" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. Licensing activation error" required autocomplete="off">
+                                <input type="text" id="ticket-subject" name="subject" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. Licensing activation error" required autocomplete="off">
                             </div>
 
                             <div class="space-y-1">
                                 <label for="ticket-body" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Diagnostic Message</label>
-                                <textarea id="ticket-body" name="message" rows="4" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Detail system errors, host setup, replication steps..." required></textarea>
+                                <textarea id="ticket-body" name="message" rows="4" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Detail system errors, host setup, replication steps..." required></textarea>
                             </div>
 
                             <!-- Multi-image Upload input -->
                             <div class="space-y-1">
                                 <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Upload Screenshots / Images (Max 5)</label>
-                                <input type="file" name="attachments[]" multiple accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-[#0066cc] dark:file:bg-indigo-950/20 dark:file:text-[#2997ff] hover:file:bg-indigo-100 cursor-pointer">
+                                <input type="file" name="attachments[]" multiple accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-[#0066cc] hover:file:bg-indigo-100 cursor-pointer">
                                 <p class="text-[9px] text-slate-400">JPG, JPEG, PNG (Max 2MB per image, up to 5 images total)</p>
                             </div>
 
@@ -475,7 +475,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                     <!-- Ticket Search & Tracking Status view -->
                     <div class="space-y-6">
                         <div class="text-left">
-                            <h3 class="font-display font-semibold text-lg text-[#1d1d1f] dark:text-white tracking-apple-tight">Track Ticket Response</h3>
+                            <h3 class="font-display font-semibold text-lg text-[#1d1d1f] tracking-apple-tight">Track Ticket Response</h3>
                             <p class="text-[#7a7a7a] text-xs font-normal mt-1">Enter your unique 9-character tracker ID to see replies.</p>
                         </div>
 
@@ -483,29 +483,29 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                         <form method="GET" action="" class="flex gap-2">
                             <input type="hidden" name="tab" value="track">
                             <input type="text" name="search_id" required placeholder="e.g. devA89K1L" value="<?php echo h($search_ticket_id); ?>"
-                                class="flex-grow px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] font-mono transition-colors placeholder:text-[#7a7a7a]">
+                                class="flex-grow px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] font-mono transition-colors placeholder:text-[#7a7a7a]">
                             <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all active-scale shadow-sm shrink-0">Search</button>
                         </form>
 
                         <?php if ($searched_ticket): ?>
                             <!-- Search Result Summary Card -->
-                            <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-6 bg-[#fafafc] dark:bg-[#1a2336]/30 space-y-5 animate-fade-in text-xs">
-                                <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800/40">
+                            <div class="border border-slate-200 rounded-2xl p-6 bg-[#fafafc] space-y-5 animate-fade-in text-xs">
+                                <div class="flex justify-between items-center pb-3 border-b border-slate-100">
                                     <div>
                                         <span class="text-[#7a7a7a] uppercase font-semibold text-[10px]">Support Ticket</span>
-                                        <div class="font-mono font-bold text-sm text-[#0066cc] dark:text-[#2997ff] mt-0.5"><?php echo h($searched_ticket['ticket_id']); ?></div>
+                                        <div class="font-mono font-bold text-sm text-[#0066cc] mt-0.5"><?php echo h($searched_ticket['ticket_id']); ?></div>
                                     </div>
                                     <div>
                                         <?php if ($searched_ticket['status'] === 'open'): ?>
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-50 text-amber-600 border border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/50">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-50 text-amber-600 border border-amber-200">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span> Open
                                             </span>
                                         <?php elseif ($searched_ticket['status'] === 'replied'): ?>
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/50">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-50 text-emerald-600 border border-emerald-200">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Replied
                                             </span>
                                         <?php else: ?>
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-slate-50 text-slate-500 border border-slate-250 dark:bg-slate-800/40 dark:border-slate-800">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-slate-50 text-slate-500 border border-slate-250">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span> Closed
                                             </span>
                                         <?php endif; ?>
@@ -515,17 +515,17 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                                 <div class="grid grid-cols-2 gap-4">
                                     <div>
                                         <span class="text-[#7a7a7a] uppercase font-semibold text-[9px]">Subject</span>
-                                        <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5"><?php echo h($searched_ticket['subject']); ?></div>
+                                        <div class="font-bold text-slate-800 mt-0.5"><?php echo h($searched_ticket['subject']); ?></div>
                                     </div>
                                     <div>
                                         <span class="text-[#7a7a7a] uppercase font-semibold text-[9px]">Submitted Date</span>
-                                        <div class="font-medium text-slate-800 dark:text-slate-200 mt-0.5 font-mono"><?php echo date('Y-m-d H:i', strtotime($searched_ticket['created_at'])); ?></div>
+                                        <div class="font-medium text-slate-800 mt-0.5 font-mono"><?php echo date('Y-m-d H:i', strtotime($searched_ticket['created_at'])); ?></div>
                                     </div>
                                 </div>
 
                                 <div class="space-y-1.5">
                                     <span class="text-[#7a7a7a] uppercase font-semibold text-[9px] block">Your Message</span>
-                                    <div class="text-slate-655 dark:text-slate-350 bg-white dark:bg-[#1a2336]/40 border border-slate-100 dark:border-slate-800 rounded-xl p-3 leading-relaxed max-h-32 overflow-y-auto whitespace-pre-wrap"><?php echo h($searched_ticket['message']); ?></div>
+                                    <div class="text-slate-655 bg-white border border-slate-100 rounded-xl p-3 leading-relaxed max-h-32 overflow-y-auto whitespace-pre-wrap"><?php echo h($searched_ticket['message']); ?></div>
                                     
                                     <!-- Render attachments if any -->
                                     <?php if (!empty($searched_ticket['attachments'])): ?>
@@ -535,7 +535,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                                                 <span class="text-[9px] text-slate-400 font-semibold block">Attached Screenshots:</span>
                                                 <div class="flex flex-wrap gap-2 pt-1">
                                                     <?php foreach ($files as $f): ?>
-                                                        <a href="<?php echo h($f); ?>" target="_blank" class="block w-12 h-12 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-[#0066cc] dark:hover:border-[#2997ff] transition-all shrink-0">
+                                                        <a href="<?php echo h($f); ?>" target="_blank" class="block w-12 h-12 rounded-lg border border-slate-200 overflow-hidden hover:border-[#0066cc] transition-all shrink-0">
                                                             <img src="<?php echo h($f); ?>" class="w-full h-full object-cover" alt="attachment">
                                                         </a>
                                                     <?php endforeach; ?>
@@ -546,8 +546,8 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                                 </div>
 
                                 <!-- Response Conversation Thread Bubble list -->
-                                <div class="pt-4 border-t border-slate-100 dark:border-slate-800/40 space-y-3">
-                                    <span class="text-indigo-650 dark:text-[#2997ff] uppercase font-bold text-[10px] tracking-wider block">Conversation Thread</span>
+                                <div class="pt-4 border-t border-slate-100 space-y-3">
+                                    <span class="text-indigo-650 uppercase font-bold text-[10px] tracking-wider block">Conversation Thread</span>
                                     
                                     <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
                                         <!-- Root Message -->
@@ -564,7 +564,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                                                 <?php if ($rep['sender'] === 'admin'): ?>
                                                     <!-- Admin bubble (aligned left) -->
                                                     <div class="flex flex-col items-start space-y-0.5 max-w-[85%] mr-auto animate-fade-in">
-                                                        <div class="bg-[#e2e8f0] dark:bg-[#1f293d] text-slate-900 dark:text-slate-100 rounded-2xl rounded-tl-none px-4 py-2.5 leading-relaxed text-xs shadow-sm whitespace-pre-wrap">
+                                                        <div class="bg-[#e2e8f0] text-slate-900 rounded-2xl rounded-tl-none px-4 py-2.5 leading-relaxed text-xs shadow-sm whitespace-pre-wrap">
                                                             <?php echo h($rep['message']); ?>
                                                         </div>
                                                         <span class="text-[9px] text-slate-450 pl-1"><?php echo date('M d H:i', strtotime($rep['created_at'])); ?> (Support Representative)</span>
@@ -580,7 +580,7 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                                                 <?php endif; ?>
                                             <?php endforeach; ?>
                                         <?php else: ?>
-                                            <div class="bg-slate-50 dark:bg-slate-800/20 border border-slate-150 dark:border-slate-800/50 text-[#7a7a7a] dark:text-slate-400 rounded-xl p-3 leading-relaxed italic text-xs">
+                                            <div class="bg-slate-50 border border-slate-150 text-[#7a7a7a] rounded-xl p-3 leading-relaxed italic text-xs">
                                                 Our support team has not responds to this ticket yet. You can append details using the form below.
                                             </div>
                                         <?php endif; ?>
@@ -588,18 +588,18 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
                                     
                                     <?php if ($searched_ticket['status'] !== 'closed'): ?>
                                         <!-- User Reply form -->
-                                        <form method="POST" action="" class="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800/40">
+                                        <form method="POST" action="" class="space-y-3 pt-3 border-t border-slate-100">
                                             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                             <input type="hidden" name="user_ticket_reply" value="1">
                                             <input type="hidden" name="search_id" value="<?php echo h($searched_ticket['ticket_id']); ?>">
                                             
                                             <textarea name="reply_message" rows="3" required placeholder="Type another response..." 
-                                                class="w-full bg-white dark:bg-[#202022]/40 border border-[#e0e0e0] dark:border-zinc-800 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#0066cc] dark:focus:border-[#2997ff] dark:text-white leading-relaxed"></textarea>
+                                                class="w-full bg-white border border-[#e0e0e0] rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#0066cc] leading-relaxed"></textarea>
                                             <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer">Submit Response</button>
                                         </form>
                                     <?php else: ?>
-                                        <div class="pt-4 border-t border-slate-100 dark:border-slate-800/40 space-y-3 text-center">
-                                            <p class="text-xs text-slate-500 dark:text-slate-400 italic font-light">This support ticket has been closed.</p>
+                                        <div class="pt-4 border-t border-slate-100 space-y-3 text-center">
+                                            <p class="text-xs text-slate-500 italic font-light">This support ticket has been closed.</p>
                                             <form method="POST" action="">
                                                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                                 <input type="hidden" name="reopen_ticket" value="1">
