@@ -9,7 +9,9 @@ $success_message = '';
 $simulated_link = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
-    if (!verify_recaptcha('forgot')) {
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error_message = "Security token validation failed. Please refresh and try again.";
+    } elseif (!verify_recaptcha('forgot')) {
         $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
         log_activity('auth', 'Password Reset Failed', "Email: " . ($_POST['email'] ?? '') . "\nReason: reCAPTCHA verification failed");
     } else {
@@ -100,8 +102,12 @@ if (!empty($token)) {
             $new_password = $_POST['new_password'] ?? '';
             $confirm_password = $_POST['confirm_password'] ?? '';
             
-            if (strlen($new_password) < 6) {
-                $error_message = "Password must be at least 6 characters long.";
+            if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+                $error_message = "Security token validation failed. Please refresh and try again.";
+            } elseif (strlen($new_password) < 8) {
+                $error_message = "Password must be at least 8 characters long.";
+            } elseif (strlen($new_password) > 72) {
+                $error_message = "Password must be no longer than 72 bytes.";
             } elseif ($new_password !== $confirm_password) {
                 $error_message = "Passwords do not match.";
             } else {
@@ -109,6 +115,9 @@ if (!empty($token)) {
                 $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
                 $stmt = $pdo->prepare("UPDATE users SET password = ?, failed_attempts = 0, locked_until = NULL WHERE email = ?");
                 $stmt->execute([$hashed_password, $email_to_reset]);
+
+                $stmt = $pdo->prepare("DELETE FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE email = ? LIMIT 1)");
+                $stmt->execute([$email_to_reset]);
                 
                 // Clear reset token
                 $stmt = $pdo->prepare("DELETE FROM password_resets WHERE email = ?");
@@ -185,9 +194,18 @@ try {
 </head>
 <body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
     
-    <div data-aos="fade-up" class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div data-aos="fade-up" class="auth-shell flex flex-col lg:flex-row justify-center items-stretch min-h-screen w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
+        <aside class="auth-showcase hidden lg:flex flex-col justify-between w-full max-w-xl min-h-[680px] p-12 text-white relative overflow-hidden">
+            <a href="../" class="relative z-10 font-semibold tracking-[.24em] text-sm">DAMEOSAI</a>
+            <div class="relative z-10 max-w-md">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white/80"><span class="w-2 h-2 rounded-full bg-cyan-300"></span> Account recovery</span>
+                <h2 class="mt-7 text-5xl xl:text-6xl leading-[1.05] font-semibold tracking-tight">A fresh start<br>is <span class="text-cyan-200">one step away.</span></h2>
+                <p class="mt-6 text-base leading-7 text-white/70">We’ll help you get back into your account securely.</p>
+            </div>
+            <div class="relative z-10 text-xs text-white/50">© <?php echo date('Y'); ?> Dameosai. All rights reserved.</div>
+        </aside>
         <!-- Forgot Password Card -->
-        <div class="w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
+        <div class="auth-card w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
             
             <!-- Home Icon -->
             <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] text-xl transition-colors">
@@ -228,6 +246,7 @@ try {
                 <!-- Reset Form (Token exists in URL) -->
                 <form id="reset-password-form" method="POST" action="" class="space-y-4">
                     <input type="hidden" name="reset_submit" value="1">
+                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     
                     <div class="space-y-1 relative">
                         <label for="reset-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">New Password</label>
@@ -250,6 +269,7 @@ try {
             <?php else: ?>
                 <!-- Request Reset Link Form -->
                 <form id="forgot-form" method="POST" action="" class="space-y-4">
+                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     <div class="space-y-1">
                         <label for="forgot-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
                         <input id="forgot-email" name="email" type="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email address" required autocomplete="email">

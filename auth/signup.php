@@ -20,7 +20,9 @@ $success_message = '';
 
 // Handle signup form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verify_recaptcha('signup')) {
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error_message = "Security token validation failed. Please refresh and try again.";
+    } elseif (!verify_recaptcha('signup')) {
         $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
         log_activity('auth', 'User Registration Failed', "Name: " . ($_POST['name'] ?? '') . "\nEmail: " . ($_POST['email'] ?? '') . "\nReason: reCAPTCHA verification failed");
     } else {
@@ -40,8 +42,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Company name is required if registering on behalf of a company.";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error_message = "Please enter a valid email address.";
-        } elseif (strlen($password) < 6) {
-            $error_message = "Password must be at least 6 characters long.";
+        } elseif (strlen($password) < 8) {
+            $error_message = "Password must be at least 8 characters long.";
+        } elseif (strlen($password) > 72) {
+            $error_message = "Password must be no longer than 72 bytes.";
         } elseif ($password !== $confirm_password) {
             $error_message = "Passwords do not match.";
         } else {
@@ -177,9 +181,18 @@ try {
 </head>
 <body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
     
-    <div data-aos="fade-up" class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div data-aos="fade-up" class="auth-shell flex flex-col lg:flex-row justify-center items-stretch min-h-screen w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
+        <aside class="auth-showcase hidden lg:flex flex-col justify-between w-full max-w-xl min-h-[760px] p-12 text-white relative overflow-hidden">
+            <a href="../" class="relative z-10 font-semibold tracking-[.24em] text-sm">DAMEOSAI</a>
+            <div class="relative z-10 max-w-md">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white/80"><span class="w-2 h-2 rounded-full bg-cyan-300"></span> Create your free account</span>
+                <h2 class="mt-7 text-5xl xl:text-6xl leading-[1.05] font-semibold tracking-tight">Make room<br>for <span class="text-cyan-200">what’s next.</span></h2>
+                <p class="mt-6 text-base leading-7 text-white/70">Join a community building, learning, and shipping better software.</p>
+            </div>
+            <div class="relative z-10 text-xs text-white/50">© <?php echo date('Y'); ?> Dameosai. All rights reserved.</div>
+        </aside>
         <!-- Signup Card -->
-        <div class="w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
+        <div class="auth-card w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
             
             <!-- Home Icon -->
             <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] text-xl transition-colors">
@@ -220,6 +233,7 @@ try {
 
             <!-- Registration Form -->
             <form id="signup-form" method="POST" action="signup" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                 
                 <!-- STEP 1: Personal Name -->
                 <div id="step-1" class="signup-step space-y-4 transition-all duration-300">

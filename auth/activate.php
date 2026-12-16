@@ -118,10 +118,20 @@ try {
     <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
     <style>html,body{font-family:'Sreda','Roboto Slab','Inter',sans-serif;}</style>
 </head>
-<body class="bg-gray-950 text-gray-100 font-sans min-h-screen flex items-center justify-center p-4">
+<body class="bg-[#f5f7fb] text-[#0a0a0a] font-sans min-h-screen flex items-center justify-center p-4">
 
     <!-- Activation Container Card -->
-    <div data-aos="fade-up" class="max-w-xl w-full mx-auto bg-gray-900 rounded-xl overflow-hidden shadow-2xl border border-gray-800 animate-fade-in">
+    <div data-aos="fade-up" class="auth-shell flex flex-col lg:flex-row items-stretch w-full max-w-6xl mx-auto">
+    <aside class="auth-showcase hidden lg:flex flex-col justify-between w-full max-w-xl min-h-[560px] p-12 text-white relative overflow-hidden">
+        <a href="../" class="relative z-10 font-semibold tracking-[.24em] text-sm">DAMEOSAI</a>
+        <div class="relative z-10 max-w-md">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white/80"><span class="w-2 h-2 rounded-full bg-cyan-300"></span> One last step</span>
+            <h2 class="mt-7 text-5xl leading-[1.05] font-semibold tracking-tight">Verify your<br><span class="text-cyan-200">new account.</span></h2>
+            <p class="mt-6 text-base leading-7 text-white/70">Confirm your email to secure your account and get started.</p>
+        </div>
+        <div class="relative z-10 text-xs text-white/50">© <?php echo date('Y'); ?> Dameosai. All rights reserved.</div>
+    </aside>
+    <div class="auth-card max-w-xl w-full mx-auto bg-white rounded-xl overflow-hidden shadow-2xl border border-gray-200 animate-fade-in">
         
         <!-- Header status alert -->
         <?php if (!empty($error_message)): ?>
@@ -215,6 +225,7 @@ try {
               >Confirm</button
             >
         </form>
+    </div>
     </div>
 
 <script>

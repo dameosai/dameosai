@@ -70,7 +70,9 @@ if (isset($_SESSION['toast_message'])) {
 
 // Handle POST Login Submit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_GET['mfa'])) {
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error_message = "Security token validation failed. Please refresh and try again.";
+    } elseif (isset($_GET['mfa'])) {
         if (!isset($_SESSION['mfa_user_id'])) {
             header("Location: login");
             exit;
@@ -195,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     $_SESSION['mfa_redirect_url'] = $redirect_url;
                                     
                                     if ($user['two_factor_method'] === 'email') {
-                                        $otp = rand(100000, 999999);
+                                        $otp = random_int(100000, 999999);
                                         $_SESSION['mfa_otp'] = $otp;
                                         $_SESSION['mfa_otp_exp'] = time() + 300; // 5 mins
                                         
@@ -306,9 +308,18 @@ try {
 </head>
 <body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
     
-    <div data-aos="fade-up" class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div data-aos="fade-up" class="auth-shell flex flex-col lg:flex-row justify-center items-stretch min-h-screen w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 gap-0">
+        <aside class="auth-showcase hidden lg:flex flex-col justify-between w-full max-w-xl min-h-[680px] p-12 text-white relative overflow-hidden">
+            <a href="../" class="relative z-10 font-semibold tracking-[.24em] text-sm">DAMEOSAI</a>
+            <div class="relative z-10 max-w-md">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white/80"><span class="w-2 h-2 rounded-full bg-cyan-300"></span> Your next chapter starts here</span>
+                <h2 class="mt-7 text-5xl xl:text-6xl leading-[1.05] font-semibold tracking-tight">Build boldly.<br><span class="text-cyan-200">Belong here.</span></h2>
+                <p class="mt-6 text-base leading-7 text-white/70">Sign in to your workspace and keep your ideas moving forward.</p>
+            </div>
+            <div class="relative z-10 text-xs text-white/50">© <?php echo date('Y'); ?> Dameosai. All rights reserved.</div>
+        </aside>
         <!-- Login Card -->
-        <div class="w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
+        <div class="auth-card w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
             
             <!-- Home Icon -->
             <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] text-xl transition-colors">
@@ -335,6 +346,7 @@ try {
             <?php if (isset($_GET['mfa']) && isset($_SESSION['mfa_user_id'])): ?>
                 <!-- MFA Verification Form -->
                 <form id="mfa-form" method="POST" action="login?mfa=1<?php echo !empty($_GET['redirect']) ? '&redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-5">
+                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     <div class="text-center pb-2">
                         <span class="iconify text-4xl text-[#0066cc] mx-auto block animate-pulse mb-3" data-icon="solar:shield-keyhole-bold-duotone"></span>
                         <h2 class="text-xl font-semibold text-[#1d1d1f] tracking-apple-tight font-display">Two-Step Verification</h2>
@@ -362,6 +374,7 @@ try {
             <?php else: ?>
                 <!-- Login Form -->
                 <form id="login-form" method="POST" action="login<?php echo !empty($_GET['redirect']) ? '?redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-4">
+                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     
                     <!-- Step 1: Username / Email -->
                     <div class="login-step space-y-4 transition-all duration-300" data-step="0">

@@ -623,6 +623,10 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
     global $pdo, $current_user, $jwt_cookie_name;
     $jwt_cookie_name = 'dameosai_jwt';
     $is_secure_conn = is_https_connection();
+
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
+    }
     
     // Register active user in global and session state
     $current_user = $user;

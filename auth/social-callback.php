@@ -25,6 +25,7 @@ if (empty($state) || empty($session_state) || !hash_equals($session_state, $stat
     header("Location: login");
     exit;
 }
+unset($_SESSION['oauth_state']);
 
 if (empty($code) || empty($provider) || !in_array($provider, ['google', 'github', 'facebook'])) {
     $_SESSION['toast_message'] = "Invalid authentication callback response.";
@@ -59,8 +60,8 @@ function oauth_curl($url, $method = 'GET', $data = [], $headers = []) {
     }
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
     if (!empty($headers)) {
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
     }
