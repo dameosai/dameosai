@@ -141,6 +141,9 @@ if (!isset($base_url)) {
             </div>
             <p>Owned by <a href="https://entracloud.net/" class="hover:text-[#0066cc] transition-colors">entracloud</a></p>
         </div>
+        <div class="mt-10 pt-6 overflow-hidden text-center">
+            <div class="mm-wordmark text-slate-900/90 dark:text-white/90 tracking-tighter">Dameosai</div>
+        </div>
     </div>
 </footer>
 
