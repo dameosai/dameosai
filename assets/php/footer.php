@@ -136,7 +136,9 @@ if (!isset($base_url)) {
                 <ul class="flex flex-wrap justify-center gap-x-4 gap-y-2">
                     <li><a href="<?php echo $base_url; ?>policies/privacy-policy" class="hover:text-[#0066cc] transition-colors">Privacy Policy</a></li>
                     <li><a href="<?php echo $base_url; ?>policies/term-and-condition" class="hover:text-[#0066cc] transition-colors">Terms of Service</a></li>
+                    <li><a href="<?php echo $base_url; ?>policies/refund-policy" class="hover:text-[#0066cc] transition-colors">Refund Policy</a></li>
                     <li><a href="<?php echo $base_url; ?>policies/cookies" class="hover:text-[#0066cc] transition-colors">Cookie Policy</a></li>
+                    <li><a href="<?php echo $base_url; ?>faq" class="hover:text-[#0066cc] transition-colors">FAQs</a></li>
                 </ul>
             </div>
             <p>Owned by <a href="https://entracloud.net/" class="hover:text-[#0066cc] transition-colors">entracloud</a></p>
