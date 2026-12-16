@@ -163,30 +163,61 @@ if (empty($testimonials_list)) {
 }
 ?>
 
-<!-- Hero Banner Section (Light) -->
-<section class="relative bg-white overflow-hidden py-12 border-b border-[#e0e0e0] text-center font-text dark:bg-[#1d1d1f] dark:border-zinc-800">
+<!-- Hero Banner Section (Reference SaaS Split + Mesh Gradient) -->
+<section class="relative bg-white dark:bg-[#09090b] mm-grid-bg overflow-hidden py-14 lg:py-20 border-b border-slate-200/70 dark:border-zinc-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] dark:text-slate-400 px-3 py-1 rounded-full bg-[#f5f5f7] dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-zinc-850">
-            <?php echo h($global_settings['hero_badge'] ?? 'IT Solutions & Software Development'); ?>
-        </span>
-        <h1 class="font-display font-semibold text-5xl md:text-[56px] text-[#1d1d1f] dark:text-white tracking-apple-hero leading-[1.07] mt-8 mb-4 max-w-4xl mx-auto">
-            <?php echo h($global_settings['hero_title'] ?? 'Experience the Science of Clean Code.'); ?>
-        </h1>
-        <p class="text-[21px] md:text-[24px] font-normal leading-[1.2] text-[#7a7a7a] dark:text-slate-300 max-w-2xl mx-auto mb-8 tracking-apple-tight">
-            <?php echo h($global_settings['hero_description'] ?? 'We craft high-performance SaaS applications, custom mobile platforms, and secure automation scripts engineered to scale.'); ?>
-        </p>
-        <div class="flex flex-wrap justify-center gap-3">
-            <a href="<?php echo h($global_settings['hero_btn_url'] ?? 'projects'); ?>" class="bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold px-6 py-2.5 rounded-full transition-all active-scale shadow-sm">
-                <?php echo h($global_settings['hero_btn_text'] ?? 'Browse Code Shop'); ?>
-            </a>
-            <a href="services" class="text-[#0066cc] dark:text-[#2997ff] hover:underline text-xs font-semibold px-6 py-2.5 rounded-full border border-[#0066cc] dark:border-[#2997ff] hover:bg-[#0066cc]/5 transition-all active-scale">
-                Explore Services &rarr;
-            </a>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Left Column -->
+            <div class="lg:col-span-6 text-left space-y-6">
+                <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-violet-400 px-3.5 py-1.5 rounded-full bg-indigo-50/80 dark:bg-violet-950/50 border border-indigo-200/60 dark:border-violet-800/40">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-violet-400"></span>
+                    <?php echo h($global_settings['hero_badge'] ?? 'IT Solutions & Software Development'); ?>
+                </span>
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[56px] text-slate-900 dark:text-white tracking-tight leading-[1.06]">
+                    <?php echo h($global_settings['hero_title'] ?? 'Experience the Science of Clean Code.'); ?>
+                </h1>
+                <p class="text-base sm:text-lg font-normal leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
+                    <?php echo h($global_settings['hero_description'] ?? 'We craft high-performance SaaS applications, custom mobile platforms, and secure automation scripts engineered to scale.'); ?>
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <a href="<?php echo h($global_settings['hero_btn_url'] ?? 'projects'); ?>" class="mm-pill-btn">
+                        <?php echo h($global_settings['hero_btn_text'] ?? 'Browse Code Shop'); ?>
+                    </a>
+                    <a href="services" class="mm-pill-outline">
+                        Explore Services &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Column (Luminous Mesh Gradient + Floating UI Card) -->
+            <div class="lg:col-span-6">
+                <div class="mm-gradient-hero rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                    <div class="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md rounded-2xl p-6 shadow-xl border border-white/60 dark:border-zinc-800 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Platform Architecture</p>
+                                <p class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">99.98% Uptime</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">+24.8% Speed</span>
+                        </div>
+                        <!-- Mini Bar Visualization -->
+                        <div class="grid grid-cols-7 gap-2 items-end h-28 pt-2">
+                            <div class="bg-slate-100 dark:bg-zinc-800 rounded-lg h-12"></div>
+                            <div class="bg-slate-100 dark:bg-zinc-800 rounded-lg h-16"></div>
+                            <div class="bg-indigo-100 dark:bg-indigo-950 rounded-lg h-20"></div>
+                            <div class="bg-gradient-to-t from-indigo-600 to-violet-500 rounded-lg h-28 shadow-md"></div>
+                            <div class="bg-indigo-100 dark:bg-indigo-950 rounded-lg h-22"></div>
+                            <div class="bg-orange-100 dark:bg-orange-950/50 rounded-lg h-18"></div>
+                            <div class="bg-slate-100 dark:bg-zinc-800 rounded-lg h-24"></div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-800 text-xs text-slate-500 dark:text-slate-400">
+                            <span>Clean Code &bull; Zero Bloat</span>
+                            <span class="font-semibold text-indigo-600 dark:text-violet-400">Production Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <!-- Hero Product Mockup -->
-        <!-- <div class="mt-16 max-w-4xl mx-auto relative rounded-2xl overflow-hidden shadow-apple-product border border-[#e0e0e0]">
-            <img src="assets/images/project_hero.png" alt="Dameosai Platform Mockup" class="w-full h-auto object-cover" onerror="this.src='https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'">
-        </div> -->
     </div>
 </section>
 
