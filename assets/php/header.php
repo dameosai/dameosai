@@ -332,39 +332,7 @@ try {
         </div>
     </div>
 
-    <!-- Frosted Sub Nav (Sticks at top-11 / 44px) -->
-    <div class="sticky top-11 z-40 bg-[#f5f5f7]/80 backdrop-blur-md border-b border-[#e0e0e0] h-[52px] flex items-center">
-        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-            <!-- Left: Current Category Name -->
-            <span class="font-display text-[21px] font-semibold text-[#1d1d1f] tracking-tight">
-                <?php
-                if ($current_page === 'index') echo 'Dameosai';
-                elseif ($current_page === 'about') echo 'About Us';
-                elseif ($current_page === 'services') echo 'Services';
-                elseif ($current_page === 'projects') echo 'Projects';
-                elseif ($current_page === 'internship') echo 'Internships';
-                elseif ($current_page === 'learning') echo 'Learning';
-                elseif ($current_page === 'contact') echo 'Contact';
-                else echo 'Dameosai';
-                ?>
-            </span>
-
-            <!-- Right: Sub-nav actions / CTA -->
-            <div class="flex items-center gap-4 text-slate-650 text-xs">
-                <?php if ($current_page === 'services'): ?>
-                    <button onclick="openQuoteModal()" class="bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-medium py-1.5 px-3 rounded-full transition-all active-scale">Get Quote</button>
-                <?php elseif ($current_page === 'learning'): ?>
-                    <button onclick="openApplyModal('Web Development')" class="bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-medium py-1.5 px-3 rounded-full transition-all active-scale">Apply Now</button>
-                <?php elseif ($current_page === 'internship'): ?>
-                    <a href="#positions" class="bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-medium py-1.5 px-3 rounded-full transition-all active-scale text-center">View Openings</a>
-                <?php else: ?>
-                    <a href="<?php echo $base_url; ?>contact" class="bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-medium py-1.5 px-3 rounded-full transition-all active-scale text-center">Connect</a>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-
-    <!-- Mobile Navigation Menu Dropdown (under frosted bar) -->
+    <!-- Mobile Navigation Menu Dropdown -->
     <div class="md:hidden nav-menu hidden border-b border-[#e0e0e0] bg-[#f5f5f7]/95 backdrop-blur-md px-4 py-3 space-y-2 z-30 sticky top-[96px]">
         <?php foreach ($header_menus as $menu): ?>
             <?php 
