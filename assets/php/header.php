@@ -243,7 +243,7 @@ try {
     </script>
 
     <!-- Global Nav (Clean Light-First SaaS Header) -->
-    <div class="sticky top-0 z-50 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md text-slate-700 dark:text-slate-300 h-16 flex items-center border-b border-slate-200/70 dark:border-zinc-800">
+    <div class="sticky top-0 z-50 text-slate-700 h-16 flex items-center">
         <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
             <!-- Left: Brand Logo -->
             <a href="<?php echo $base_url; ?>" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] dark:text-white tracking-tight active-scale">
