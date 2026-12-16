@@ -163,24 +163,25 @@ if (empty($testimonials_list)) {
 }
 ?>
 
-<!-- Hero Banner Section (Reference SaaS Split + Mesh Gradient) -->
-<section class="relative bg-white dark:bg-[#09090b] mm-grid-bg overflow-hidden py-14 lg:py-20 border-b border-slate-200/70 dark:border-zinc-800">
+<!-- Hero Banner Section (Sky-Blue SaaS Reference + AOS) -->
+<section class="relative sky-hero-bg overflow-hidden pt-14 pb-20 lg:pt-20 lg:pb-24 border-b border-slate-200/70 dark:border-zinc-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <!-- Left Column -->
-            <div class="lg:col-span-6 text-left space-y-6">
-                <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-violet-400 px-3.5 py-1.5 rounded-full bg-indigo-50/80 dark:bg-violet-950/50 border border-indigo-200/60 dark:border-violet-800/40">
-                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-violet-400"></span>
+            <div class="lg:col-span-6 text-left space-y-6" data-aos="fade-up">
+                <span class="inline-flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-blue-300 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-zinc-900/90 border border-blue-200/80 dark:border-blue-800/50 shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
                     <?php echo h($global_settings['hero_badge'] ?? 'IT Solutions & Software Development'); ?>
                 </span>
-                <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[56px] text-slate-900 dark:text-white tracking-tight leading-[1.06]">
-                    <?php echo h($global_settings['hero_title'] ?? 'Experience the Science of Clean Code.'); ?>
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] text-slate-900 dark:text-white tracking-tight leading-[1.08]">
+                    <?php echo h($global_settings['hero_title'] ?? 'Experience the Science of'); ?>
+                    <span class="inline-block bg-blue-600 text-white px-3.5 py-0.5 rounded-2xl shadow-sm mt-1">Clean Code</span>
                 </h1>
                 <p class="text-base sm:text-lg font-normal leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
                     <?php echo h($global_settings['hero_description'] ?? 'We craft high-performance SaaS applications, custom mobile platforms, and secure automation scripts engineered to scale.'); ?>
                 </p>
                 <div class="flex flex-wrap items-center gap-3 pt-2">
-                    <a href="<?php echo h($global_settings['hero_btn_url'] ?? 'projects'); ?>" class="mm-pill-btn">
+                    <a href="<?php echo h($global_settings['hero_btn_url'] ?? 'projects'); ?>" class="sky-pill-btn">
                         <?php echo h($global_settings['hero_btn_text'] ?? 'Browse Code Shop'); ?>
                     </a>
                     <a href="services" class="mm-pill-outline">
@@ -189,30 +190,29 @@ if (empty($testimonials_list)) {
                 </div>
             </div>
 
-            <!-- Right Column (Luminous Mesh Gradient + Floating UI Card) -->
-            <div class="lg:col-span-6">
-                <div class="mm-gradient-hero rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-                    <div class="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md rounded-2xl p-6 shadow-xl border border-white/60 dark:border-zinc-800 space-y-5">
+            <!-- Right Column (Floating SaaS Cards) -->
+            <div class="lg:col-span-6" data-aos="fade-left" data-aos-delay="100">
+                <div class="relative rounded-3xl p-4 sm:p-6 bg-white/25 dark:bg-zinc-900/40 backdrop-blur-md border border-white/50 dark:border-zinc-700/50 shadow-2xl">
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-xl border border-slate-100 dark:border-zinc-800 space-y-5">
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Platform Architecture</p>
                                 <p class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">99.98% Uptime</p>
                             </div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">+24.8% Speed</span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">Production Ready</span>
                         </div>
-                        <!-- Mini Bar Visualization -->
                         <div class="grid grid-cols-7 gap-2 items-end h-28 pt-2">
-                            <div class="bg-slate-100 dark:bg-zinc-800 rounded-lg h-12"></div>
-                            <div class="bg-slate-100 dark:bg-zinc-800 rounded-lg h-16"></div>
-                            <div class="bg-indigo-100 dark:bg-indigo-950 rounded-lg h-20"></div>
-                            <div class="bg-gradient-to-t from-indigo-600 to-violet-500 rounded-lg h-28 shadow-md"></div>
-                            <div class="bg-indigo-100 dark:bg-indigo-950 rounded-lg h-22"></div>
-                            <div class="bg-orange-100 dark:bg-orange-950/50 rounded-lg h-18"></div>
-                            <div class="bg-slate-100 dark:bg-zinc-800 rounded-lg h-24"></div>
+                            <div class="bg-blue-50 dark:bg-zinc-800 rounded-lg h-12"></div>
+                            <div class="bg-blue-100 dark:bg-zinc-800 rounded-lg h-16"></div>
+                            <div class="bg-blue-200 dark:bg-blue-950 rounded-lg h-20"></div>
+                            <div class="bg-gradient-to-t from-blue-600 to-sky-400 rounded-lg h-28 shadow-md"></div>
+                            <div class="bg-blue-200 dark:bg-blue-950 rounded-lg h-22"></div>
+                            <div class="bg-blue-100 dark:bg-zinc-800 rounded-lg h-18"></div>
+                            <div class="bg-blue-50 dark:bg-zinc-800 rounded-lg h-24"></div>
                         </div>
                         <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-800 text-xs text-slate-500 dark:text-slate-400">
                             <span>Clean Code &bull; Zero Bloat</span>
-                            <span class="font-semibold text-indigo-600 dark:text-violet-400">Production Ready</span>
+                            <span class="font-semibold text-blue-600 dark:text-blue-400">Instant Setup</span>
                         </div>
                     </div>
                 </div>

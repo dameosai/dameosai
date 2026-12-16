@@ -411,6 +411,12 @@ if (!isset($base_url)) {
     }
 })();
 </script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+  if (typeof AOS !== 'undefined') {
+    AOS.init({ duration: 700, once: true, offset: 60, easing: 'ease-out-cubic' });
+  }
+</script>
 </body>
 
 </html>

@@ -835,3 +835,43 @@
     line-height: 0.88;
     user-select: none;
 }
+
+/* --------------------------------------------------
+   Sky-Blue SaaS Reference Theme (Updated)
+   -------------------------------------------------- */
+.sky-hero-bg {
+    background-image:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0px, rgba(255, 255, 255, 0.25) 1px, transparent 1px, transparent 44px),
+        linear-gradient(120deg, #f8fbff 0%, #e0edff 42%, #60a5fa 78%, #2563eb 100%);
+}
+[data-theme="dark"] .sky-hero-bg {
+    background-image:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 44px),
+        linear-gradient(120deg, #09090b 0%, #0f172a 55%, #1e3a8a 100%);
+}
+
+.sky-blue-banner {
+    background-image:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 1px, transparent 1px, transparent 44px),
+        linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #60a5fa 100%);
+}
+
+.sky-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: 9999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.45);
+}
+.sky-pill-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.55);
+}

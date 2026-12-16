@@ -179,16 +179,42 @@ try {
       gtag('config', '<?php echo h($google_analytics_id); ?>');
     </script>
     <?php endif; ?>
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
 </head>
 <body class="bg-white text-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
 
-    <!-- Preloader -->
-    <div id="preloader" class="fixed inset-0 z-[9999] flex flex-col gap-4 items-center justify-center bg-white dark:bg-[#1d1d1f] transition-opacity duration-300">
-      <div class="flex-col gap-4 w-full flex items-center justify-center">
-        <div class="w-28 h-28 border-8 text-blue-400 text-4xl animate-spin border-gray-300 flex items-center justify-center border-t-blue-400 rounded-full">
-          <svg viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="animate-ping">
-            <path d="M12.001 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C13.666 10.618 15.027 12 18.001 12c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C16.337 6.182 14.976 4.8 12.001 4.8zm-6 7.2c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624 1.177 1.194 2.538 2.576 5.512 2.576 3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C10.337 13.382 8.976 12 6.001 12z"></path>
-          </svg>
+    <!-- Skeleton Loading Overlay -->
+    <div id="preloader" class="fixed inset-0 z-[9999] bg-white dark:bg-zinc-950 transition-opacity duration-300 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-10 animate-pulse">
+        <!-- Skeleton Header -->
+        <div class="flex items-center justify-between h-12">
+          <div class="h-7 w-28 bg-slate-200 dark:bg-zinc-800 rounded-lg"></div>
+          <div class="hidden md:flex items-center gap-6 bg-slate-100 dark:bg-zinc-900 px-6 py-2.5 rounded-full">
+            <div class="h-3 w-12 bg-slate-200 dark:bg-zinc-800 rounded-full"></div>
+            <div class="h-3 w-14 bg-slate-200 dark:bg-zinc-800 rounded-full"></div>
+            <div class="h-3 w-14 bg-slate-200 dark:bg-zinc-800 rounded-full"></div>
+            <div class="h-3 w-12 bg-slate-200 dark:bg-zinc-800 rounded-full"></div>
+          </div>
+          <div class="h-9 w-28 bg-blue-100 dark:bg-zinc-800 rounded-full"></div>
+        </div>
+        <!-- Skeleton Hero -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-6">
+          <div class="lg:col-span-6 space-y-5">
+            <div class="h-6 w-44 bg-blue-50 dark:bg-zinc-800 rounded-full"></div>
+            <div class="h-12 w-full bg-slate-200 dark:bg-zinc-800 rounded-2xl"></div>
+            <div class="h-12 w-4/5 bg-slate-200 dark:bg-zinc-800 rounded-2xl"></div>
+            <div class="h-4 w-3/4 bg-slate-100 dark:bg-zinc-900 rounded-full"></div>
+            <div class="h-12 w-72 bg-slate-200 dark:bg-zinc-800 rounded-full mt-4"></div>
+          </div>
+          <div class="lg:col-span-6">
+            <div class="h-80 w-full bg-blue-50/80 dark:bg-zinc-900 rounded-3xl"></div>
+          </div>
+        </div>
+        <!-- Skeleton Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+          <div class="h-44 bg-slate-100 dark:bg-zinc-900 rounded-3xl"></div>
+          <div class="h-44 bg-slate-100 dark:bg-zinc-900 rounded-3xl"></div>
+          <div class="h-44 bg-slate-100 dark:bg-zinc-900 rounded-3xl"></div>
         </div>
       </div>
     </div>
@@ -213,8 +239,8 @@ try {
                 <span>Dameosai</span>
             </a>
 
-            <!-- Center: Links (Desktop) -->
-            <nav class="hidden md:flex items-center space-x-7 text-[13px] font-medium text-slate-600 dark:text-slate-300">
+            <!-- Center: Pill Nav (Desktop) -->
+            <nav class="hidden md:flex items-center space-x-6 text-[13px] font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-full px-6 py-2 shadow-sm">
                 <?php foreach ($header_menus as $menu): ?>
                     <?php 
                     $target_url = $base_url . $menu['url'];
