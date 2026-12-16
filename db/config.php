@@ -8,7 +8,8 @@
 @header_remove('Server');
 
 // 1. Load Environment Variables from .env
-$env_path = dirname(__DIR__) . '/.env';
+$prod_env_path = '/home/sites/31a/f/ff536b85a5/.env';
+$env_path = file_exists($prod_env_path) ? $prod_env_path : dirname(__DIR__) . '/.env';
 if (file_exists($env_path)) {
     $lines = file($env_path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
@@ -359,56 +360,6 @@ try {
                 CONSTRAINT `fk_pivot_post` FOREIGN KEY (`post_id`) REFERENCES `blog_posts`(`id`) ON DELETE CASCADE,
                 CONSTRAINT `fk_pivot_tag` FOREIGN KEY (`tag_id`) REFERENCES `blog_tags`(`id`) ON DELETE CASCADE
             ) ENGINE=InnoDB");
-
-            // Seed default blog categories, tags, and posts if empty
-            $blog_count = $pdo->query("SELECT COUNT(*) FROM `blog_posts`")->fetchColumn();
-            if ($blog_count == 0) {
-                // Categories
-                $pdo->exec("INSERT INTO `blog_categories` (id, name, slug) VALUES 
-                    (1, 'Web Development', 'web-development'),
-                    (2, 'Cybersecurity', 'cybersecurity'),
-                    (3, 'SaaS Architecture', 'saas-architecture')
-                ");
-
-                // Tags
-                $pdo->exec("INSERT INTO `blog_tags` (id, name, slug) VALUES 
-                    (1, 'PHP', 'php'),
-                    (2, 'Laravel', 'laravel'),
-                    (3, 'OWASP', 'owasp'),
-                    (4, 'Tailwind', 'tailwind')
-                ");
-
-                // Posts
-                $insert_post = $pdo->prepare("INSERT INTO `blog_posts` (title, slug, summary, content, image, category_id, status) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                
-                $insert_post->execute([
-                    'Building Resilient PHP SaaS Templates',
-                    'building-resilient-php-saas-templates',
-                    'Discover how to design scalable PHP codebases, decouple API routing modules, and implement robust SQLite/MySQL transactional boundaries.',
-                    '<p>Designing a software product as a reusable template requires strict separation of concerns. In this article, we outline best practices for database routing, lazy connection pooling in PDO, and structure formatting to make onboarding for clients frictionless.</p><h3>1. Decoupled Architecture</h3><p>Avoid placing layout templates directly in logic execution scripts. Instead, modularize common blocks such as standard header navigations, sidebar panels, and custom alert systems.</p>',
-                    'assets/images/project_saas.png',
-                    1,
-                    'published'
-                ]);
-                $post1_id = $pdo->lastInsertId();
-
-                $insert_post->execute([
-                    'Defending Web Applications Against Common Exploits',
-                    'defending-web-applications-against-common-exploits',
-                    'An in-depth review of OWASP Top 10 recommendations, focusing on parameters sanitization, CSRF token verifications, and SameSite cookies setup.',
-                    '<p>Web application security is not a luxury; it is a fundamental architectural requirement. Implementing secure cookies, blocking open redirections, and locking script execution inside upload folders are primary shields against malicious actors.</p>',
-                    'assets/images/project_backend.png',
-                    2,
-                    'published'
-                ]);
-                $post2_id = $pdo->lastInsertId();
-
-                // Link tags to posts
-                $pdo->exec("INSERT INTO `blog_post_tags` (post_id, tag_id) VALUES 
-                    ({$post1_id}, 1), ({$post1_id}, 2), ({$post1_id}, 4),
-                    ({$post2_id}, 1), ({$post2_id}, 3)
-                ");
-            }
 
             // Seed new settings if not exist
             $new_settings = [
