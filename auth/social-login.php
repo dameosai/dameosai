@@ -17,21 +17,21 @@ if (empty($provider) || !in_array($provider, ['google', 'github', 'facebook'])) 
 $sp = get_social_provider($provider);
 
 if (!$sp || empty($sp['client_id']) || empty($sp['client_secret'])) {
-    $_SESSION['toast_message'] = ucfirst($provider) . " authentication is not configured yet. Please contact the administrator.";
+    $_SESSION['toast_message'] = ucfirst($provider) . " sign-in isn’t available right now. Please contact the administrator.";
     $_SESSION['toast_type'] = "error";
     header("Location: " . ($action === 'signup' ? 'signup' : 'login'));
     exit;
 }
 
 if ($action === 'signup' && empty($sp['enabled_signup'])) {
-    $_SESSION['toast_message'] = "Registration using " . ucfirst($provider) . " is currently disabled.";
+    $_SESSION['toast_message'] = "Sign-up with " . ucfirst($provider) . " is currently unavailable. Please use another sign-up method.";
     $_SESSION['toast_type'] = "error";
     header("Location: signup");
     exit;
 }
 
 if ($action === 'login' && empty($sp['enabled_login'])) {
-    $_SESSION['toast_message'] = "Sign in using " . ucfirst($provider) . " is currently disabled.";
+    $_SESSION['toast_message'] = "Sign-in with " . ucfirst($provider) . " is currently unavailable. Please use another sign-in method.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
     exit;

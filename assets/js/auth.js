@@ -278,9 +278,18 @@ function initMultiStepSignup() {
         if (!alertBox) {
             alertBox = document.createElement("div");
             alertBox.id = "signup-step-alert";
-            alertBox.className = "alert alert-error text-xs mb-4 p-3 rounded-[12px] border border-red-200 bg-red-50 text-red-600";
+            alertBox.className = "auth-notice auth-notice-error";
+            alertBox.setAttribute('role', 'alert');
+            alertBox.setAttribute('aria-live', 'assertive');
+            const icon = document.createElement('span');
+            icon.className = 'iconify auth-notice-icon';
+            icon.dataset.icon = 'solar:danger-triangle-bold';
+            icon.setAttribute('aria-hidden', 'true');
+            const message = document.createElement('p');
+            alertBox.append(icon, message);
+            alertBox.dataset.messageTarget = 'true';
         }
-        alertBox.textContent = msg;
+        alertBox.querySelector('[data-message-target="true"]').textContent = msg;
         signupForm.parentNode.insertBefore(alertBox, signupForm);
         alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }

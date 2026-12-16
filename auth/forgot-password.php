@@ -3,10 +3,12 @@
  * Dameosai - Recover Password Portal
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once __DIR__ . '/notice.php';
 
 $error_message = '';
 $success_message = '';
 $simulated_link = '';
+$flash_notice = consume_auth_notice();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
@@ -40,11 +42,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
             $stmt = $pdo->prepare("INSERT INTO password_resets (email, token, expires_at) VALUES (?, ?, ?)");
             $stmt->execute([$email, $token, $expires]);
             
-            $success_message = "Instructions to reset your password have been generated.";
             $reset_link = ($_ENV['SITE_URL'] ?? 'https://dameosai.com/') . "auth/forgot-password?token=" . $token;
             // Generate a simulated link ONLY for local testing on XAMPP (not production)
             if (strpos($_ENV['SITE_URL'] ?? '', 'localhost') !== false) {
                 $simulated_link = $reset_link;
+                $success_message = "Your password reset link is ready. Use the secure link below to continue.";
             } else {
                 // Send actual email in production
                 try {
@@ -67,14 +69,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
                     $debug = '';
                     send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Security', $debug);
                     log_activity('email', 'Sent Password Reset Email', "To: $email");
+                    $success_message = "We’ve sent password reset instructions to your email address.";
                 } catch (Exception $e) {
                     log_activity('system', 'Failed to Send Password Reset Email', "To: $email\nError: " . $e->getMessage());
+                    $pdo->prepare("DELETE FROM password_resets WHERE email = ?")->execute([$email]);
+                    $error_message = "We couldn’t send the reset email right now. Please try again shortly.";
                 }
             }
             log_activity('auth', 'Password Reset Requested', "Email: $email");
         } else {
-            // Secure response to prevent user enumeration
-            $success_message = "If this email is registered, instructions to reset your password have been sent.";
+            $error_message = "We couldn’t find an account with that email address. Check the address or create an account.";
             log_activity('auth', 'Password Reset Requested', "Email: $email (Not Registered)");
         }
     }
@@ -218,11 +222,12 @@ try {
 
             <!-- Server Toast Alerts -->
             <?php if (!empty($error_message)): ?>
-                <div class="alert alert-error text-xs mb-4 p-3 rounded-[12px] border border-red-200 bg-red-50 text-red-600"><?php echo h($error_message); ?></div>
+                <?php render_auth_notice($error_message, 'error'); ?>
             <?php endif; ?>
             <?php if (!empty($success_message)): ?>
-                <div class="alert alert-success text-xs mb-4 p-3 rounded-[12px] border border-emerald-200 bg-emerald-50 text-emerald-600"><?php echo h($success_message); ?></div>
+                <?php render_auth_notice($success_message, 'success'); ?>
             <?php endif; ?>
+            <?php if ($flash_notice['message'] !== ''): render_auth_notice($flash_notice['message'], $flash_notice['type']); endif; ?>
 
             <?php if (!empty($simulated_link)): ?>
                 <!-- Localhost testing assistance box -->

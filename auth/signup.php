@@ -3,6 +3,7 @@
  * Dameosai - Secure Account Signup
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once __DIR__ . '/notice.php';
 
 // Redirect if already logged in
 if ($current_user) {
@@ -17,6 +18,7 @@ if ($current_user) {
 
 $error_message = '';
 $success_message = '';
+$flash_notice = consume_auth_notice();
 
 // Handle signup form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -109,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug);
                         
                         // Store toast message and redirect
-                        $_SESSION['toast_message'] = "Registration successful! An activation link has been sent to " . h($email) . ". Please check your inbox.";
+                        $_SESSION['toast_message'] = "Registration successful. An activation link has been sent to " . $email . ". Please check your inbox.";
                         $_SESSION['toast_type'] = "success";
                         
                         log_activity('auth', 'User Registration Success', "Name: $name\nEmail: $email");
@@ -219,8 +221,9 @@ try {
 
             <!-- Error Alerts -->
             <?php if (!empty($error_message)): ?>
-                <div class="alert alert-error text-xs mb-4 p-3 rounded-[12px] border border-red-200 bg-red-50 text-red-600"><?php echo h($error_message); ?></div>
+                <?php render_auth_notice($error_message, 'error'); ?>
             <?php endif; ?>
+            <?php if ($flash_notice['message'] !== ''): render_auth_notice($flash_notice['message'], $flash_notice['type']); endif; ?>
 
             <!-- Registration Form -->
             <form id="signup-form" method="POST" action="signup" class="space-y-4">

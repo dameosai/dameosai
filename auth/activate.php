@@ -3,6 +3,7 @@
  * Dameosai - Account Activation Page
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once __DIR__ . '/notice.php';
 
 $token = trim($_GET['token'] ?? '');
 
@@ -46,6 +47,7 @@ if (!$current_user || (int)$current_user['id'] !== (int)$user_row['id']) {
 }
 
 $error_message = '';
+$flash_notice = consume_auth_notice();
 
 // Handle activation confirmation
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_activation'])) {
@@ -135,10 +137,11 @@ try {
         
         <!-- Header status alert -->
         <?php if (!empty($error_message)): ?>
-            <div class="p-4 bg-red-950/40 border-b border-red-900/50 text-red-400 text-xs font-semibold text-center leading-relaxed">
-                <?php echo htmlspecialchars($error_message); ?>
+            <div class="px-5 pt-5">
+                <?php render_auth_notice($error_message, 'error'); ?>
             </div>
         <?php endif; ?>
+        <?php if ($flash_notice['message'] !== ''): ?><div class="px-5 pt-5"><?php render_auth_notice($flash_notice['message'], $flash_notice['type']); ?></div><?php endif; ?>
 
         <div class="max-w-md mx-auto pt-12 pb-14 px-5 text-center">
             <div class="inline-flex items-center justify-center w-12 h-12 mb-5 rounded-full">

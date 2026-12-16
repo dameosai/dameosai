@@ -3,6 +3,7 @@
  * Dameosai - Secure Login Portal
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once __DIR__ . '/notice.php';
 
 // Handle Logout
 if (isset($_GET['logout'])) {
@@ -34,6 +35,7 @@ if (isset($_GET['logout'])) {
     
     // Re-start fresh session for notifications
     session_start();
+    $current_user = null;
     $_SESSION['toast_message'] = "Logged out successfully.";
     $_SESSION['toast_type'] = "success";
 }
@@ -57,16 +59,7 @@ if ($current_user) {
 $error_message = '';
 $success_message = '';
 
-// Retrieve session toasts if any
-if (isset($_SESSION['toast_message'])) {
-    if ($_SESSION['toast_type'] === 'success') {
-        $success_message = $_SESSION['toast_message'];
-    } else {
-        $error_message = $_SESSION['toast_message'];
-    }
-    unset($_SESSION['toast_message']);
-    unset($_SESSION['toast_type']);
-}
+$flash_notice = consume_auth_notice();
 
 // Handle POST Login Submit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -328,11 +321,12 @@ try {
 
             <!-- Server Toast Feedback Alerts -->
             <?php if (!empty($error_message)): ?>
-                <div class="alert alert-error text-xs mb-4 p-3 rounded-[12px] border border-red-200 bg-red-50 text-red-600"><?php echo h($error_message); ?></div>
+                <?php render_auth_notice($error_message, 'error'); ?>
             <?php endif; ?>
             <?php if (!empty($success_message)): ?>
-                <div class="alert alert-success text-xs mb-4 p-3 rounded-[12px] border border-emerald-200 bg-emerald-50 text-emerald-600"><?php echo h($success_message); ?></div>
+                <?php render_auth_notice($success_message, 'success'); ?>
             <?php endif; ?>
+            <?php if ($flash_notice['message'] !== ''): render_auth_notice($flash_notice['message'], $flash_notice['type']); endif; ?>
 
             <?php if (isset($_GET['mfa']) && isset($_SESSION['mfa_user_id'])): ?>
                 <!-- MFA Verification Form -->

@@ -20,7 +20,7 @@ if (!empty($error)) {
 // Anti-CSRF State Token Validation
 $session_state = $_SESSION['oauth_state'] ?? '';
 if (empty($state) || empty($session_state) || !hash_equals($session_state, $state)) {
-    $_SESSION['toast_message'] = "Authentication failed: CSRF state token verification failed. Please try again.";
+    $_SESSION['toast_message'] = "We couldn’t verify your sign-in request. Please try again.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
     exit;
@@ -28,7 +28,7 @@ if (empty($state) || empty($session_state) || !hash_equals($session_state, $stat
 unset($_SESSION['oauth_state']);
 
 if (empty($code) || empty($provider) || !in_array($provider, ['google', 'github', 'facebook'])) {
-    $_SESSION['toast_message'] = "Invalid authentication callback response.";
+    $_SESSION['toast_message'] = "The sign-in response was incomplete. Please try again.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
     exit;
@@ -36,7 +36,7 @@ if (empty($code) || empty($provider) || !in_array($provider, ['google', 'github'
 
 $sp = get_social_provider($provider);
 if (!$sp || empty($sp['client_id']) || empty($sp['client_secret'])) {
-    $_SESSION['toast_message'] = ucfirst($provider) . " authentication is not configured properly.";
+    $_SESSION['toast_message'] = ucfirst($provider) . " sign-in isn’t configured correctly. Please contact the administrator.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
     exit;
@@ -92,7 +92,7 @@ if ($provider === 'google') {
     $access_token = $token_json['access_token'] ?? '';
 
     if (empty($access_token)) {
-        $_SESSION['toast_message'] = "Failed to retrieve access token from Google.";
+        $_SESSION['toast_message'] = "Google sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
         header("Location: login");
         exit;
@@ -127,7 +127,7 @@ if ($provider === 'google') {
     $access_token = $token_json['access_token'] ?? '';
 
     if (empty($access_token)) {
-        $_SESSION['toast_message'] = "Failed to retrieve access token from GitHub.";
+        $_SESSION['toast_message'] = "GitHub sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
         header("Location: login");
         exit;
@@ -174,7 +174,7 @@ if ($provider === 'google') {
     $access_token = $token_json['access_token'] ?? '';
 
     if (empty($access_token)) {
-        $_SESSION['toast_message'] = "Failed to retrieve access token from Facebook.";
+        $_SESSION['toast_message'] = "Facebook sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
         header("Location: login");
         exit;
@@ -196,7 +196,7 @@ if ($provider === 'google') {
 }
 
 if (empty($provider_uid) || empty($user_email)) {
-    $_SESSION['toast_message'] = "Could not retrieve your verified email address from " . ucfirst($provider) . ". Please register manually.";
+    $_SESSION['toast_message'] = "We couldn’t retrieve a verified email from " . ucfirst($provider) . ". Please try another sign-in method.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
     exit;
@@ -265,7 +265,7 @@ try {
     unset($_SESSION['oauth_state'], $_SESSION['oauth_provider'], $_SESSION['oauth_action']);
 
     // Log user in
-    $_SESSION['toast_message'] = "Welcome back, " . h($user['name']) . "!";
+    $_SESSION['toast_message'] = "Welcome back, " . ($user['name'] ?? 'there') . "!";
     $_SESSION['toast_type'] = "success";
     log_activity('auth', 'User Logged In Via Social OAuth', "Provider: $provider\nEmail: $user_email");
 
@@ -273,7 +273,8 @@ try {
     login_user_session($user, 86400, $redirect);
 
 } catch (PDOException $e) {
-    $_SESSION['toast_message'] = "A database error occurred during social login: " . $e->getMessage();
+    $_SESSION['toast_message'] = "We couldn’t complete social sign-in right now. Please try again.";
+    log_activity('system', 'Social Login Database Error', $e->getMessage());
     $_SESSION['toast_type'] = "error";
     header("Location: login");
     exit;
