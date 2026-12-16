@@ -685,14 +685,15 @@ try {
         // Fail silently to prevent disrupting connection flow
     }
 } catch (PDOException $e) {
-    // Premium Error Screen for Database Failures (UX Enhancer for Shared Hosting)
+    error_log('Database connection error: ' . $e->getMessage());
+    http_response_code(503);
     ?>
     <!DOCTYPE html>
     <html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Database Setup Required - Dameosai</title>
+        <title>Service Unavailable - Dameosai</title>
         <script src="https://cdn.tailwindcss.com"></script>
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
         <style>
@@ -701,27 +702,12 @@ try {
     </head>
     <body class="bg-slate-50 flex items-center justify-center min-h-screen p-4">
         <div class="max-w-md w-full bg-white border border-slate-200/60 p-8 rounded-3xl shadow-xl text-center space-y-6">
-            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto text-3xl">
+            <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto text-3xl">
                 ⚠️
             </div>
             <div class="space-y-2">
-                <h1 class="font-extrabold text-2xl text-slate-900">Database Connection Required</h1>
-                <p class="text-xs text-slate-500 leading-relaxed">We were unable to connect to the database. This usually means the database credentials in your server's <code>.env</code> file are incorrect or missing.</p>
-            </div>
-            
-            <div class="bg-slate-50 p-4 rounded-xl text-left border border-slate-100 space-y-2">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Connection Error Details</span>
-                <code class="text-xs text-red-650 block break-all font-mono"><?php echo htmlspecialchars($e->getMessage()); ?></code>
-            </div>
-
-            <div class="text-left text-xs text-slate-600 space-y-2 leading-relaxed">
-                <strong class="text-slate-800">How to Fix:</strong>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-500">
-                    <li>Log into your hosting control panel (cPanel).</li>
-                    <li>Create a database, user, and assign full privileges.</li>
-                    <li>Ensure you have checked <strong>"Show Hidden Files (dotfiles)"</strong> in cPanel File Manager settings to view the <code>.env</code> file.</li>
-                    <li>Edit the <strong><code>.env</code></strong> file in your website root and enter your live database credentials (<code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASS</code>).</li>
-                </ol>
+                <h1 class="font-extrabold text-2xl text-slate-900">Server Temporarily Unavailable</h1>
+                <p class="text-xs text-slate-500 leading-relaxed">We are currently experiencing technical difficulties. Our team is working to restore service shortly. Please try again in a few minutes.</p>
             </div>
         </div>
     </body>
