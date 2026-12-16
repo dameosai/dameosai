@@ -255,7 +255,7 @@ try {
             <!-- Right: Actions -->
             <div class="flex items-center gap-4 text-slate-500 dark:text-slate-400 text-[14px]">
                 <!-- Favorites button -->
-                <button class="hover:text-slate-900 dark:hover:text-white transition-colors relative active-scale" id="wishlist-open-btn" aria-label="Favorites list">
+                <button class="hover:text-[#0066ff] dark:hover:text-[#3b82f6] transition-colors relative active-scale" id="wishlist-open-btn" aria-label="Favorites list">
                     <span class="iconify text-lg" data-icon="solar:heart-bold"></span>
                     <span class="wishlist-count absolute -top-1.5 -right-1.5 bg-indigo-600 text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white dark:border-zinc-950" style="display: none;">0</span>
                 </button>

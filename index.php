@@ -322,7 +322,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- About Preview Section (Dark - Tile 1) -->
-<section data-aos="fade-up" class="py-12 bg-[#272729] text-white">
+<section data-aos="fade-up" class="py-12 bg-[#f8fafc] text-[#0a0a0a] border-b border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <!-- Left Side: Visual Story representation -->
@@ -427,7 +427,7 @@ if (empty($testimonials_list)) {
 </section>
 
 <!-- Why Choose Us Section (Dark - Tile 2) -->
-<section data-aos="fade-up" class="py-24 bg-[#2a2a2c] text-white border-b border-zinc-800">
+<section data-aos="fade-up" class="py-24 bg-white text-[#0a0a0a] border-b border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center font-text">
         <div class="max-w-2xl mx-auto mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#2997ff]">Dameosai Standards</span>
