@@ -280,8 +280,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 (function () {
                     function revealArticle() {
                         document.querySelectorAll('[data-detail-skeleton]').forEach(function (skeleton) {
-                            skeleton.hidden = true;
-                            skeleton.setAttribute('aria-hidden', 'true');
+                            skeleton.remove();
                         });
                     }
                     if (document.readyState === 'loading') {
@@ -289,7 +288,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     } else {
                         revealArticle();
                     }
-                    window.setTimeout(revealArticle, 1500);
+                    window.setTimeout(revealArticle, 500);
                 })();
             function copyPostLink() {
                 const url = window.location.href;
