@@ -409,19 +409,6 @@ if (isset($pdo)) {
     </div>
 </section>
 
-<!-- Ad Banner Space (Store Utility Style) -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 mt-12 font-text">
-    <div class="bg-[#fafafc] dark:bg-[#2a2a2c]/40 border border-[#e0e0e0] dark:border-[#333333] rounded-[18px] p-6 flex flex-col sm:flex-row items-center justify-between text-center sm:text-left min-h-[90px] relative overflow-hidden group">
-        <div class="space-y-1">
-            <span class="text-[10px] text-[#7a7a7a] uppercase tracking-widest font-semibold block">Sponsored Advertisement</span>
-            <div class="text-[#1d1d1f] dark:text-[#f5f5f7] text-sm font-normal">
-                <span class="text-[#0066cc] dark:text-[#2997ff] font-semibold">Host Cloud:</span> Get optimized fast SSD servers starting from Rs. 450/month.
-            </div>
-        </div>
-        <a href="contact" class="mt-4 sm:mt-0 text-[#0066cc] dark:text-[#2997ff] hover:underline font-semibold text-sm transition-all flex items-center gap-1 active-scale">Request Setup &rarr;</a>
-    </div>
-</section>
-
 <!-- QuickView modal container -->
 <div id="quickview-modal" class="drawer fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl bg-white dark:bg-[#272729] shadow-apple-product z-50 rounded-[18px] border border-[#e0e0e0] dark:border-[#333333] hidden flex flex-col max-h-[90vh]"></div>
 
