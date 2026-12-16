@@ -19,6 +19,11 @@ try {
 if (!isset($base_url)) {
     $base_url = app_base_url();
 }
+$profile_avatar_value = trim((string)($current_user['profile_image'] ?? ''));
+$profile_avatar_is_remote = filter_var($profile_avatar_value, FILTER_VALIDATE_URL) && strtolower((string)parse_url($profile_avatar_value, PHP_URL_SCHEME)) === 'https';
+$profile_avatar_src = $profile_avatar_is_remote
+    ? $profile_avatar_value
+    : $base_url . implode('/', array_map('rawurlencode', explode('/', ltrim(str_replace('\\', '/', $profile_avatar_value), '/'))));
 
 // Fetch header navigation links from database
 $header_menus = [];
@@ -222,7 +227,8 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                     <?php if ($current_user): ?>
                         <button type="button" aria-label="Account menu" aria-expanded="false" aria-controls="account-dropdown-menu" class="account-avatar-btn flex items-center justify-center rounded-full hover:ring-1 hover:ring-[#0066cc] transition-all" id="account-dropdown-btn">
                             <?php if (!empty($current_user['profile_image'])): ?>
-                                <img src="<?php echo $base_url . h($current_user['profile_image']); ?>" class="w-6 h-6 rounded-full object-cover" alt="Profile">
+                                <img src="<?php echo h($profile_avatar_src); ?>" class="w-6 h-6 rounded-full object-cover" alt="Profile" onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden')">
+                                <span class="hidden iconify text-xl text-[#0066ff]" data-icon="solar:user-circle-bold" aria-hidden="true"></span>
                             <?php else: ?>
                                 <span class="iconify text-xl text-[#0066ff]" data-icon="solar:user-circle-bold"></span>
             <?php endif; ?>

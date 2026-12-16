@@ -12,7 +12,7 @@ if (!$current_user) {
 
 // Fetch database cart summary
 function get_db_cart_summary($pdo, $user_id) {
-    $stmt = $pdo->prepare("SELECT c.service_id, c.quantity, s.title, s.price, s.image FROM cart c JOIN services s ON c.service_id = s.id WHERE c.user_id = ?");
+    $stmt = $pdo->prepare("SELECT c.service_id, c.quantity, s.title, s.price, s.image FROM cart c JOIN services s ON c.service_id = s.id WHERE c.user_id = ? ORDER BY c.id DESC LIMIT 100");
     $stmt->execute([$user_id]);
     $items = $stmt->fetchAll();
     
@@ -39,7 +39,7 @@ $b_stmt->execute();
 $company_bank = $b_stmt->fetchColumn() ?: "Bank Details are not configured currently.";
 
 // Fetch user's existing addresses
-$addr_stmt = $pdo->prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY id DESC");
+$addr_stmt = $pdo->prepare("SELECT id, address_type, name, street, city, state, phone FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT 20");
 $addr_stmt->execute([$current_user['id']]);
 $user_addresses = $addr_stmt->fetchAll();
 
@@ -239,13 +239,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($invoice_attachment && file_exists($invoice_attachment)) {
                             $attachments[] = $invoice_attachment;
                         }
-                        send_smtp_email($current_user['email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug, $attachments);
-                        
-                        log_activity('email', 'Sent Order Confirmation Email', "Order Number: $order_no\nTo: " . $current_user['email'] . ($attachments ? "\nAttached: " . basename($invoice_attachment) : ''));
+                        try {
+                            send_smtp_email($current_user['email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug, $attachments);
+                            log_activity('email', 'Sent Order Confirmation Email', "Order Number: $order_no\nTo: " . $current_user['email'] . ($attachments ? "\nAttached: " . basename($invoice_attachment) : ''));
+                        } catch (Throwable $mail_error) {
+                            // The order is committed; mail transport errors must not make refresh create another order.
+                            error_log('Order confirmation email failed: ' . $mail_error->getMessage());
+                        }
                         
                         // Set success parameters and redirect
-                        $success_message = "Order placed successfully! Order No: " . $order_no;
-                        $order_number = $order_no;
+                        $_SESSION['flash_checkout_order'] = $order_no;
+                        header('Location: ' . app_base_url() . 'checkout', true, 303);
+                        exit;
                         
                     } catch (Exception $tx_ex) {
                         if ($pdo->inTransaction()) {
@@ -266,6 +271,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $page_title = "Checkout";
+$order_number = (string)($_SESSION['flash_checkout_order'] ?? '');
+unset($_SESSION['flash_checkout_order']);
+$success_message = $order_number !== '' ? "Order placed successfully! Order No: " . $order_number : '';
 include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 

@@ -674,29 +674,18 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
     
     // Generate new session token
     $session_token = bin2hex(random_bytes(32));
+    $_SESSION['user_session_token'] = $session_token;
     
     // IP and User Agent (Cloudflare-aware)
     $user_ip = get_client_ip();
     $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
     $login_time = date('Y-m-d H:i:s');
     
-    // Location lookup (fast 1s timeout with Cloudflare country fallback)
-    $location = !empty($_SERVER['HTTP_CF_IPCOUNTRY']) ? ('Country: ' . $_SERVER['HTTP_CF_IPCOUNTRY']) : 'Unknown Location';
-    $url = "http://ip-api.com/json/";
-    if ($user_ip !== '127.0.0.1' && $user_ip !== '::1' && !empty($user_ip) && !preg_match('/^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/', $user_ip)) {
-        $url .= urlencode($user_ip);
-    }
-    
-    try {
-        $ctx = stream_context_create(['http' => ['timeout' => 1.0]]);
-        $geo_json = @file_get_contents($url, false, $ctx);
-        if ($geo_json) {
-            $geo_data = json_decode($geo_json, true);
-            if ($geo_data && ($geo_data['status'] ?? '') === 'success') {
-                $location = ($geo_data['city'] ?? '') . ', ' . ($geo_data['regionName'] ?? '') . ', ' . ($geo_data['country'] ?? '');
-            }
-        }
-    } catch (Exception $e) {}
+    // Record available edge country metadata without blocking sign-in on a third-party GeoIP request.
+    $country_code = strtoupper(trim($_SERVER['HTTP_CF_IPCOUNTRY'] ?? ''));
+    $location = preg_match('/^[A-Z]{2}$/', $country_code) && $country_code !== 'XX'
+        ? 'Country: ' . $country_code
+        : 'Location unavailable';
     
     // Device parsing
     $device = 'Unknown Device / Browser';
@@ -722,6 +711,7 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
     try {
         $sess_stmt = $pdo->prepare("INSERT INTO user_sessions (user_id, session_token, ip_address, user_agent, device_info, location) VALUES (?, ?, ?, ?, ?, ?)");
         $sess_stmt->execute([$user['id'], $session_token, $user_ip, $user_agent, $device, $location]);
+        $_SESSION['user_session_id'] = (int)$pdo->lastInsertId();
     } catch (PDOException $e) {}
     
     // Generate JWT containing session_token

@@ -70,28 +70,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             if ($ticket_info) {
                 $tracker_id = $ticket_info['ticket_id'];
-                
-                // Update manual status in support_tickets table and explicitly set updated_at
+                $allowed_statuses = ['open', 'replied', 'closed'];
+                if (!in_array($manual_status, $allowed_statuses, true)) {
+                    $manual_status = 'open';
+                }
+                $final_status = !empty($reply_message) && $manual_status === 'open' ? 'replied' : $manual_status;
+                $pdo->beginTransaction();
                 $stmt = $pdo->prepare("UPDATE support_tickets SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?");
-                $stmt->execute([$manual_status, $ticket_id]);
-                
-                if (!empty($reply_message)) {
-                    // Insert into replies table
+                $stmt->execute([$final_status, $ticket_id]);
+                if ($reply_message !== '') {
                     $stmt = $pdo->prepare("INSERT INTO support_ticket_replies (ticket_id, sender, message) VALUES (?, 'admin', ?)");
                     $stmt->execute([$tracker_id, $reply_message]);
-                    
-                    // Automatically override status to 'replied' if it was closed or open, unless manual status was manually changed specifically
-                    if ($manual_status === 'open') {
-                        $manual_status = 'replied';
-                        $stmt = $pdo->prepare("UPDATE support_tickets SET status = 'replied', updated_at = CURRENT_TIMESTAMP WHERE id = ?");
-                        $stmt->execute([$ticket_id]);
-                    }
                 }
+                $pdo->commit();
+                $manual_status = $final_status;
                 
-                // Send email notification to user
+                $notification_message = '';
+                // Send email notification only when a reply was added.
+                if ($reply_message !== '') {
                 $user_email = $ticket_info['email'];
                 $user_name = $ticket_info['name'];
-                $support_email = $_ENV['SMTP_USER_SUPPORT'] ?? 'support@dameosai.com';
+                $support_email = $_ENV['SMTP_USER_SUPPORT'] ?? '';
                 $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
                 
                 $subject_email = "Support Ticket Update - " . $tracker_id;
@@ -132,22 +131,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>';
                 
                 $debug_out = '';
-                send_smtp_email($user_email, $subject_email, $message_body, $support_email, 'Dameosai Support', $debug_out);
+                try {
+                    if ($support_email === '') {
+                        throw new RuntimeException('Support sender address is not configured.');
+                    }
+                    send_smtp_email($user_email, $subject_email, $message_body, $support_email, 'Dameosai Support', $debug_out);
+                } catch (Throwable $mail_error) {
+                    error_log('Support reply notification failed: ' . $mail_error->getMessage());
+                    $notification_message = ' The reply was saved, but its email notification could not be sent.';
+                }
+                }
                 
-                $success_message = "Ticket updated successfully and notification email sent to user.";
+                $success_message = ($reply_message !== '' ? "Ticket reply saved successfully." : "Ticket status updated successfully.") . $notification_message;
                 log_activity('system', 'Updated Support Ticket', "ID: $ticket_id\nStatus set to: $manual_status");
+                $_SESSION['flash_admin_support_success'] = $success_message;
+                header('Location: ' . app_base_url() . 'admin/support?tickets_page=' . max(1, (int)($_GET['tickets_page'] ?? 1)), true, 303);
+                exit;
             } else {
                 $error_message = "Ticket record not found.";
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             $error_message = "Failed to update ticket: " . $e->getMessage();
         }
     }
 }
+$success_message = $_SESSION['flash_admin_support_success'] ?? $success_message;
+unset($_SESSION['flash_admin_support_success']);
 
 // Fetch all support tickets
 try {
-    $tickets = $pdo->query("SELECT * FROM support_tickets ORDER BY id DESC")->fetchAll();
+                $tickets = $pdo->query("SELECT * FROM support_tickets ORDER BY id DESC")->fetchAll();
 } catch (PDOException $e) {
     $tickets = [];
 }

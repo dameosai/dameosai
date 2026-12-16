@@ -6,7 +6,6 @@ require_once dirname(__DIR__) . '/db/config.php';
 require_login(); // Force route guard
 
 $page_title = "Track Orders";
-include dirname(__DIR__) . '/assets/php/header.php';
 
 $ord_no = trim($_GET['ord'] ?? '');
 $order = null;
@@ -27,7 +26,7 @@ if (!empty($ord_no)) {
                 $order = null;
             } else {
                 // Fetch items inside this order
-                $item_stmt = $pdo->prepare("SELECT oi.*, s.title, s.image, s.category, s.file_path FROM order_items oi JOIN services s ON oi.service_id = s.id WHERE oi.order_id = ?");
+                $item_stmt = $pdo->prepare("SELECT oi.id, oi.service_id, oi.quantity, oi.price, s.title, s.image, s.category, s.file_path FROM order_items oi JOIN services s ON oi.service_id = s.id WHERE oi.order_id = ? LIMIT 100");
                 $item_stmt->execute([$order['id']]);
                 $order_items = $item_stmt->fetchAll();
             }
@@ -39,15 +38,28 @@ if (!empty($ord_no)) {
     }
 }
 
-// Fetch all order records of the user for list view
+$orders_requested_page = filter_var($_GET['orders_page'] ?? 1, FILTER_VALIDATE_INT);
+$orders_page = max(1, $orders_requested_page === false ? 1 : (int)$orders_requested_page);
+$orders_per_page = 5;
+$orders_offset = ($orders_page - 1) * $orders_per_page;
+// Fetch only the current user's visible order page.
 $my_orders = [];
 try {
-    $my_stmt = $pdo->prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC");
+    $orders_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE user_id = ?");
+    $orders_count_stmt->execute([$current_user['id']]);
+    $orders_total = (int)$orders_count_stmt->fetchColumn();
+    $orders_pages = max(1, (int)ceil($orders_total / $orders_per_page));
+    $orders_page = min($orders_page, $orders_pages);
+    $orders_offset = ($orders_page - 1) * $orders_per_page;
+    $my_stmt = $pdo->prepare("SELECT id, order_no, status, grand_total, created_at FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT $orders_per_page OFFSET $orders_offset");
     $my_stmt->execute([$current_user['id']]);
     $my_orders = $my_stmt->fetchAll();
 } catch (PDOException $e) {
     // Fail silently
+    $orders_total = 0;
+    $orders_pages = 1;
 }
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <!-- Title Banner -->
@@ -141,6 +153,7 @@ try {
                                 <!-- Connecting Horizontal Lines -->
                                 <div class="absolute top-5 left-[16.6%] right-[16.6%] h-0.5 bg-slate-200 -z-10"></div>
                             </div>
+
                         </div>
 
                         <!-- Products Summary -->
@@ -316,12 +329,13 @@ try {
                                 </tbody>
                             </table>
                         </div>
+                        <?php if ($orders_pages > 1): ?><nav aria-label="Order history pagination" class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs"><span class="text-slate-500">Showing <?php echo $orders_offset + 1; ?>–<?php echo min($orders_total, $orders_offset + count($my_orders)); ?> of <?php echo $orders_total; ?> orders</span><span class="flex gap-3"><?php if ($orders_page > 1): ?><a class="text-[#0066ff]" href="?orders_page=<?php echo $orders_page - 1; ?>">Previous</a><?php endif; ?><?php if ($orders_page < $orders_pages): ?><a class="text-[#0066ff]" href="?orders_page=<?php echo $orders_page + 1; ?>">Next</a><?php endif; ?></span></nav><?php endif; ?>
                     </div>
                 <?php endif; ?>
             </div>
             
-        </div>
-    </div>
+                        </div>
+                    </div>
 </section>
 
 

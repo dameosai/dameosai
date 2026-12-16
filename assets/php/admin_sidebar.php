@@ -8,6 +8,11 @@ if (!isset($base_url)) {
 if (!isset($current_page)) {
     $current_page = basename($_SERVER['SCRIPT_NAME'], '.php');
 }
+$admin_avatar_value = trim((string)($current_user['profile_image'] ?? ''));
+$admin_avatar_is_remote = filter_var($admin_avatar_value, FILTER_VALIDATE_URL) && strtolower((string)parse_url($admin_avatar_value, PHP_URL_SCHEME)) === 'https';
+$admin_avatar_src = $admin_avatar_is_remote
+    ? $admin_avatar_value
+    : $base_url . implode('/', array_map('rawurlencode', explode('/', ltrim(str_replace('\\', '/', $admin_avatar_value), '/'))));
 
 // Fallback helper if admin_header wasn't included
 if (!function_exists('is_admin_active')) {
@@ -214,7 +219,8 @@ if (!function_exists('is_admin_active')) {
             <!-- User Status Info -->
             <div class="flex items-center gap-3">
                 <?php if (!empty($current_user['profile_image'])): ?>
-                    <img src="<?php echo $base_url . h($current_user['profile_image']); ?>" class="w-9 h-9 rounded-full object-cover border-2 border-[#0066ff]/20" alt="Admin avatar">
+                    <img src="<?php echo h($admin_avatar_src); ?>" class="w-9 h-9 rounded-full object-cover border-2 border-[#0066ff]/20" alt="Admin avatar" onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden')">
+                    <div class="hidden w-9 h-9 rounded-full bg-[#eff6ff] text-[#0066ff] items-center justify-center border border-[#0066ff]/20"><span class="iconify text-xl" data-icon="solar:user-circle-bold"></span></div>
                 <?php else: ?>
                     <div class="w-9 h-9 rounded-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center border border-[#0066ff]/20">
                         <span class="iconify text-xl" data-icon="solar:user-circle-bold"></span>

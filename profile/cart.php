@@ -6,7 +6,7 @@ require_once dirname(__DIR__) . '/db/config.php';
 
 // Helper: Calculate database cart subtotal
 function get_db_cart_summary($pdo, $user_id) {
-    $stmt = $pdo->prepare("SELECT c.service_id, c.quantity, s.title, s.price, s.image FROM cart c JOIN services s ON c.service_id = s.id WHERE c.user_id = ?");
+    $stmt = $pdo->prepare("SELECT c.service_id, c.quantity, s.title, s.price, s.image FROM cart c JOIN services s ON c.service_id = s.id WHERE c.user_id = ? ORDER BY c.id DESC LIMIT 100");
     $stmt->execute([$user_id]);
     $items = $stmt->fetchAll();
     

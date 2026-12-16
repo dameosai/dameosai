@@ -6,10 +6,36 @@ require_once dirname(__DIR__) . '/db/config.php';
 require_login(); // Route guard: enforce user login
 
 $page_title = "My Profile";
-include dirname(__DIR__) . '/assets/php/header.php';
-
 $error_message = '';
-$success_message = '';
+$success_message = $_SESSION['flash_profile_success'] ?? '';
+unset($_SESSION['flash_profile_success']);
+$base_url = app_base_url();
+$profile_image_value = trim((string)($current_user['profile_image'] ?? ''));
+$is_remote_profile_image = preg_match('#^https://#i', $profile_image_value) === 1;
+$profile_image_path = $is_remote_profile_image ? '' : ltrim(str_replace('\\', '/', $profile_image_value), '/');
+$profile_image_url = $is_remote_profile_image
+    ? $profile_image_value
+    : $base_url . implode('/', array_map('rawurlencode', explode('/', $profile_image_path)));
+$address_page_value = filter_var($_GET['addresses_page'] ?? 1, FILTER_VALIDATE_INT);
+$addresses_page = max(1, $address_page_value === false ? 1 : (int)$address_page_value);
+$address_page_size = 5;
+$address_offset = ($addresses_page - 1) * $address_page_size;
+
+try {
+    $address_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM addresses WHERE user_id = ?");
+    $address_count_stmt->execute([$current_user['id']]);
+    $addresses_total = (int)$address_count_stmt->fetchColumn();
+    $address_pages = max(1, (int)ceil($addresses_total / $address_page_size));
+    $addresses_page = min($addresses_page, $address_pages);
+    $address_offset = ($addresses_page - 1) * $address_page_size;
+    $address_stmt = $pdo->prepare("SELECT id, address_type, name, street, city, state, phone, created_at FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT $address_page_size OFFSET $address_offset");
+    $address_stmt->execute([$current_user['id']]);
+    $saved_addresses = $address_stmt->fetchAll();
+} catch (PDOException $e) {
+    $saved_addresses = [];
+    $addresses_total = 0;
+    $address_pages = 1;
+}
 
 // Handle Profile Updates
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -49,6 +75,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $current_user['company_name'] = $company_name;
                     
                     log_activity('auth', 'Profile Details Updated', "User ID: {$current_user['id']}");
+                    $_SESSION['flash_profile_success'] = $success_message;
+                    header('Location: ' . app_base_url() . 'profile', true, 303);
+                    exit;
                 } catch (PDOException $e) {
                     $error_message = "Failed to update profile details.";
                 }
@@ -72,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mime_type = finfo_file($finfo, $file['tmp_name']);
             finfo_close($finfo);
             
-            $allowed_mimes = ['image/jpeg', 'image/png', 'image/jpg'];
+            $allowed_mimes = ['image/jpeg', 'image/png'];
             
             if ($file['size'] > $max_size) {
                 $error_message = "Avatar image size must be less than 2MB.";
@@ -86,7 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 
                 // Create unique filename
-                $new_filename = 'avatar_' . $current_user['id'] . '_' . time() . '.' . $file_ext;
+                $file_ext = $mime_type === 'image/png' ? 'png' : 'jpg';
+                $new_filename = 'avatar_' . $current_user['id'] . '_' . bin2hex(random_bytes(8)) . '.' . $file_ext;
                 $dest_path = $upload_dir . $new_filename;
                 
                 // Move file
@@ -94,20 +124,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $db_path = 'uploads/avatars/' . $new_filename;
                     
                     // Delete old profile picture if exists on disk
-                    if ($current_user['profile_image'] && strpos($current_user['profile_image'], 'default') === false) {
-                        $old_file = dirname(__DIR__) . '/' . $current_user['profile_image'];
-                        if (file_exists($old_file)) {
-                            unlink($old_file);
-                        }
-                    }
-                    
                     // Save to database
                     $stmt = $pdo->prepare("UPDATE users SET profile_image = ? WHERE id = ?");
                     $stmt->execute([$db_path, $current_user['id']]);
+
+                    if ($current_user['profile_image'] && strpos($current_user['profile_image'], 'default') === false) {
+                        $old_relative_path = ltrim(str_replace('\\', '/', $current_user['profile_image']), '/');
+                        $old_file = dirname(__DIR__) . '/' . $old_relative_path;
+                        $avatar_root = realpath(dirname(__DIR__) . '/uploads/avatars');
+                        $old_file_real = realpath($old_file);
+                        if ($avatar_root && $old_file_real && strpos($old_file_real, $avatar_root . DIRECTORY_SEPARATOR) === 0 && is_file($old_file_real)) {
+                            unlink($old_file_real);
+                        }
+                    }
                     
                     $current_user['profile_image'] = $db_path;
                     $success_message = "Avatar picture uploaded successfully.";
                     log_activity('auth', 'Avatar Picture Updated', "Path: $db_path");
+                    $_SESSION['dameosai_user']['profile_image'] = $db_path;
+                    $_SESSION['flash_profile_success'] = $success_message;
+                    header('Location: ' . app_base_url() . 'profile', true, 303);
+                    exit;
                 } else {
                     $error_message = "Failed to save the avatar file.";
                 }
@@ -115,6 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <!-- Title Banner -->
@@ -159,7 +197,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl text-center space-y-4">
                     <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-500/20 shadow-inner">
                         <?php if (!empty($current_user['profile_image'])): ?>
-                            <img src="<?php echo h($current_user['profile_image']); ?>" class="w-full h-full object-cover" alt="Avatar">
+                            <img src="<?php echo h($profile_image_url); ?><?php echo $is_remote_profile_image ? '' : '?v=' . rawurlencode((string)(@filemtime(dirname(__DIR__) . '/' . $profile_image_path) ?: time())); ?>" class="w-full h-full object-cover" alt="Avatar" onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden')">
+                            <div class="hidden w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl"><span class="iconify" data-icon="solar:user-circle-bold"></span></div>
                         <?php else: ?>
                             <div class="w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl">
                                 <span class="iconify" data-icon="solar:user-circle-bold"></span>
@@ -182,6 +221,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </label>
                         <p class="text-[10px] text-slate-400">JPG, PNG (Max 2MB)</p>
                     </form>
+                </div>
+
+                <div data-aos="fade-up" class="md:col-span-3 bg-white border border-slate-200/70 p-6 rounded-2xl space-y-4">
+                    <div class="flex items-center justify-between gap-3"><div><h3 class="font-heading font-bold text-lg text-slate-900">Saved Addresses</h3><p class="mt-1 text-xs text-slate-500">Shipping and billing addresses saved during checkout.</p></div><a href="checkout" class="text-xs font-semibold text-[#0066ff] hover:underline">Manage at checkout</a></div>
+                    <?php if ($saved_addresses): ?>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <?php foreach ($saved_addresses as $address): ?>
+                                <article class="rounded-xl border border-slate-200 bg-slate-50/60 p-4"><div class="flex justify-between gap-3"><strong class="text-xs text-slate-900"><?php echo h($address['name']); ?></strong><span class="rounded-full bg-[#0066ff]/5 px-2.5 py-1 text-[9px] font-semibold uppercase text-[#0066ff]"><?php echo h($address['address_type']); ?></span></div><p class="mt-2 text-xs leading-relaxed text-slate-600"><?php echo h($address['street']); ?><br><?php echo h($address['city']); ?><?php echo $address['state'] ? ', ' . h($address['state']) : ''; ?><br><?php echo h($address['phone']); ?></p></article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?><p class="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500">No saved addresses yet. Address details are saved after checkout.</p><?php endif; ?>
+                    <?php if ($address_pages > 1): ?><nav aria-label="Saved address pagination" class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs"><span class="text-slate-500">Showing <?php echo $address_offset + 1; ?>–<?php echo min($addresses_total, $address_offset + count($saved_addresses)); ?> of <?php echo $addresses_total; ?></span><span class="flex gap-2"><?php if ($addresses_page > 1): ?><a class="text-[#0066ff]" href="?addresses_page=<?php echo $addresses_page - 1; ?>">Previous</a><?php endif; ?><?php if ($addresses_page < $address_pages): ?><a class="text-[#0066ff]" href="?addresses_page=<?php echo $addresses_page + 1; ?>">Next</a><?php endif; ?></span></nav><?php endif; ?>
                 </div>
 
                 <!-- Right Panel: Profile Forms -->

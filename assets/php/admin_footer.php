@@ -180,11 +180,13 @@ document.getElementById('global-mail-form').addEventListener('submit', function(
         credentials: 'same-origin'
     })
     .then(async res => {
-        const contentType = res.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) {
-            throw new Error(`Email service returned an unexpected response (HTTP ${res.status}). Refresh the admin page and try again.`);
+        const responseText = await res.text();
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch (error) {
+            throw new Error(`Email service returned an incomplete response (HTTP ${res.status}). No success was confirmed; check the email log before retrying.`);
         }
-        const data = await res.json();
         if (!res.ok && !data.message) {
             throw new Error(`Email service request failed (HTTP ${res.status}).`);
         }

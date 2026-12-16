@@ -12,16 +12,14 @@ try {
 }
 
 $page_title = "Customer Support Portal";
-include dirname(__DIR__) . '/assets/php/header.php';
-?>
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
-<?php
 
 $error_message = '';
-$success_message = '';
-$success_ticket_id = '';
+$success_message = $_SESSION['flash_support_success'] ?? '';
+unset($_SESSION['flash_support_success']);
+$success_ticket_id = (string)($_SESSION['flash_support_ticket_id'] ?? '');
+unset($_SESSION['flash_support_ticket_id']);
 $searched_ticket = null;
-$search_ticket_id = trim($_REQUEST['search_id'] ?? '');
+$search_ticket_id = trim($_GET['search_id'] ?? '');
 
 $tab = $_GET['tab'] ?? 'file';
 if (!empty($search_ticket_id)) {
@@ -134,15 +132,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         try {
                             $ticket_id = generate_unique_ticket_id($pdo);
                             $attachments_json = !empty($attachments) ? json_encode($attachments) : null;
-                            
+
+                            $pdo->beginTransaction();
                             $stmt = $pdo->prepare("INSERT INTO support_tickets (ticket_id, name, email, subject, message, attachments, status) VALUES (?, ?, ?, ?, ?, ?, 'open')");
                             $stmt->execute([$ticket_id, $name, $email, $subject, $message, $attachments_json]);
+                            $pdo->commit();
                             
                             $success_ticket_id = $ticket_id;
                             log_activity('system', 'Created Support Ticket', "Ticket ID: $ticket_id\nFrom: $name ($email)\nSubject: $subject");
                             
                             // Send confirmation email to user
-                            $support_email = $_ENV['SMTP_USER_SUPPORT'] ?? 'support@dameosai.com';
+                            $support_email = $_ENV['SMTP_USER_SUPPORT'] ?? '';
                             $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
                             $subject_email = "Support Ticket Created - " . $ticket_id;
                             $message_body = '
@@ -176,9 +176,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>';
                             
                             $debug_out = '';
-                            send_smtp_email($email, $subject_email, $message_body, $support_email, 'Dameosai Support', $debug_out);
-                        } catch (Exception $ex_email) {
-                            $success_ticket_id = $ticket_id;
+                            if ($support_email !== '') {
+                                try {
+                                    send_smtp_email($email, $subject_email, $message_body, $support_email, 'Dameosai Support', $debug_out);
+                                } catch (Throwable $mail_error) {
+                                    error_log('Support ticket confirmation email failed: ' . $mail_error->getMessage());
+                                }
+                            }
+                        } catch (Throwable $ex_email) {
+                            if ($pdo->inTransaction()) {
+                                $pdo->rollBack();
+                            }
+                            error_log('Support ticket processing failed: ' . $ex_email->getMessage());
+                        }
+                        if (empty($error_message) && !empty($ticket_id)) {
+                            $_SESSION['flash_support_ticket_id'] = $ticket_id;
+                            $_SESSION['flash_support_success'] = 'Your support ticket was filed successfully.';
+                            header('Location: ' . app_base_url() . 'support?tab=file', true, 303);
+                            exit;
                         }
                     }
                 }
@@ -210,6 +225,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     $success_message = "Your reply has been added successfully.";
                     log_activity('system', 'User Replied to Support Ticket', "Ticket Tracker: $ticket_id");
+                    $_SESSION['flash_support_success'] = $success_message;
+                    header('Location: ' . app_base_url() . 'support?tab=track&search_id=' . rawurlencode($ticket_id), true, 303);
+                    exit;
                 } else {
                     $error_message = "Invalid ticket reference.";
                 }
@@ -291,6 +309,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $searched_ticket = null;
                 $replies = [];
                 $success_message = "Ticket reopened successfully as new ticket tracker #" . $new_id;
+                $_SESSION['flash_support_success'] = $success_message;
+                header('Location: ' . app_base_url() . 'support?tab=track&search_id=' . rawurlencode($new_id), true, 303);
+                exit;
             } else {
                 $error_message = "Closed ticket not found.";
             }
@@ -320,7 +341,10 @@ if ($tab === 'track' && !empty($search_ticket_id)) {
         $error_message = "Database query error. Try again.";
     }
 }
+
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
+<?php if (is_recaptcha_enabled('support')): ?><script src="https://www.google.com/recaptcha/api.js" async defer></script><?php endif; ?>
 
 <!-- Title Banner -->
 <section class="relative sky-hero-bg px-4 pb-16 pt-24 text-center sm:pb-20 lg:pt-28 lg:pb-24" data-aos="fade-up">

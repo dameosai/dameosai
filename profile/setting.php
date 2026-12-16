@@ -11,6 +11,9 @@ $tab = $_GET['tab'] ?? 'notifications';
 if (!in_array($tab, ['notifications', 'password', 'devices', 'twofactor'])) {
     $tab = 'notifications';
 }
+$requested_device_page = filter_var($_GET['devices_page'] ?? 1, FILTER_VALIDATE_INT);
+$device_page = max(1, $requested_device_page === false ? 1 : (int)$requested_device_page);
+$device_page_size = 5;
 
 if ($tab === 'twofactor' && !isset($_SESSION['temp_2fa_secret'])) {
     $_SESSION['temp_2fa_secret'] = generate_totp_secret();
@@ -18,16 +21,24 @@ if ($tab === 'twofactor' && !isset($_SESSION['temp_2fa_secret'])) {
 
 $current_session_token = '';
 $jwt_cookie_name = 'dameosai_jwt';
-if (isset($_COOKIE[$jwt_cookie_name])) {
-    $decoded = verify_jwt($_COOKIE[$jwt_cookie_name]);
+$active_session_cookie = $_COOKIE[$jwt_cookie_name] ?? null;
+if ($active_session_cookie) {
+    $decoded = verify_jwt($active_session_cookie);
     if ($decoded && isset($decoded['session_token'])) {
         $current_session_token = $decoded['session_token'];
     }
 }
+$current_session_id = $_SESSION['user_session_id'] ?? null;
+if (!$current_session_id && $current_session_token !== '') {
+    try {
+        $current_session_stmt = $pdo->prepare("SELECT id FROM user_sessions WHERE session_token = ? AND user_id = ? LIMIT 1");
+        $current_session_stmt->execute([$current_session_token, $current_user['id']]);
+        $current_session_id = $current_session_stmt->fetchColumn() ?: null;
+    } catch (PDOException $e) {}
+}
 
-include dirname(__DIR__) . '/assets/php/header.php';
-
-$success_message = '';
+$success_message = $_SESSION['flash_setting_success'] ?? '';
+unset($_SESSION['flash_setting_success']);
 $error_message = '';
 
 // Load preferences from DB for user notifications preferences
@@ -52,42 +63,28 @@ try {
 
 // Load active sessions
 $sessions = [];
+$devices_total = 0;
+$devices_pages = 1;
 try {
-    $sess_stmt = $pdo->prepare("SELECT id, session_token, ip_address, device_info, location, last_active, created_at FROM user_sessions WHERE user_id = ? ORDER BY last_active DESC");
+    if ($tab === 'devices') {
+        $device_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM user_sessions WHERE user_id = ?");
+        $device_count_stmt->execute([$current_user['id']]);
+        $devices_total = (int)$device_count_stmt->fetchColumn();
+        $devices_pages = max(1, (int)ceil($devices_total / $device_page_size));
+        $device_page = min($device_page, $devices_pages);
+    }
+    $session_fetch_limit = $tab === 'devices' ? $device_page_size + 1 : 0;
+    $session_offset = ($device_page - 1) * $device_page_size;
+    $session_sql = "SELECT id, session_token, ip_address, device_info, location, last_active, created_at FROM user_sessions WHERE user_id = ? ORDER BY last_active DESC";
+    if ($tab === 'devices') {
+        $session_sql .= " LIMIT $session_fetch_limit OFFSET $session_offset";
+    } else {
+        $session_sql .= " LIMIT 1";
+    }
+    $sess_stmt = $pdo->prepare($session_sql);
     $sess_stmt->execute([$current_user['id']]);
     $sessions = $sess_stmt->fetchAll();
     
-    // Dynamically update any missing or local-fallback locations for current sessions
-    foreach ($sessions as &$sess) {
-        if (empty($sess['location']) || $sess['location'] === 'Unknown Location' || strpos($sess['location'], 'Private IP') !== false) {
-            $user_ip = $sess['ip_address'];
-            if ($user_ip === '::1') {
-                $user_ip = '127.0.0.1';
-            }
-            
-            $url = "http://ip-api.com/json/";
-            if ($user_ip !== '127.0.0.1' && !empty($user_ip) && !preg_match('/^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/', $user_ip)) {
-                $url .= urlencode($user_ip);
-            }
-            
-            try {
-                $ctx = stream_context_create(['http' => ['timeout' => 1.5]]);
-                $geo_json = @file_get_contents($url, false, $ctx);
-                if ($geo_json) {
-                    $geo_data = json_decode($geo_json, true);
-                    if ($geo_data && ($geo_data['status'] ?? '') === 'success') {
-                        $new_loc = ($geo_data['city'] ?? '') . ', ' . ($geo_data['regionName'] ?? '') . ', ' . ($geo_data['country'] ?? '');
-                        
-                        // Update DB
-                        $upd_loc = $pdo->prepare("UPDATE user_sessions SET location = ? WHERE id = ?");
-                        $upd_loc->execute([$new_loc, $sess['id']]);
-                        $sess['location'] = $new_loc;
-                    }
-                }
-            } catch (Exception $e) {}
-        }
-    }
-    unset($sess);
 } catch (PDOException $e) {}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -124,6 +121,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             
             $success_message = "Your preferences have been saved successfully.";
+            $_SESSION['flash_setting_success'] = $success_message;
+            header('Location: ' . app_base_url() . 'setting?tab=notifications', true, 303);
+            exit;
         } catch (PDOException $e) {
             $error_message = "Failed to update preferences: " . $e->getMessage();
         }
@@ -154,6 +154,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $success_message = "Password updated successfully.";
                 log_activity('auth', 'Password Changed', "User ID: " . $current_user['id']);
+                $_SESSION['flash_setting_success'] = $success_message;
+                header('Location: ' . app_base_url() . 'setting?tab=password', true, 303);
+                exit;
             } else {
                 $error_message = "Incorrect current password entered.";
             }
@@ -166,12 +169,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $del_stmt = $pdo->prepare("DELETE FROM user_sessions WHERE id = ? AND user_id = ?");
                 $del_stmt->execute([$session_id, $current_user['id']]);
+                if ((string)$session_id === (string)$current_session_id) {
+                    unset($_SESSION['user_session_id'], $_SESSION['user_session_token']);
+                    clear_jwt_cookie();
+                    unset($_SESSION['user_id'], $_SESSION['dameosai_user']);
+                }
                 $success_message = "Active session revoked successfully.";
-                
-                // Refresh sessions array
-                $sess_stmt = $pdo->prepare("SELECT id, session_token, ip_address, device_info, location, last_active, created_at FROM user_sessions WHERE user_id = ? ORDER BY last_active DESC");
-                $sess_stmt->execute([$current_user['id']]);
-                $sessions = $sess_stmt->fetchAll();
+                $_SESSION['flash_setting_success'] = $success_message;
+                header('Location: ' . app_base_url() . 'setting?tab=devices&devices_page=' . $device_page, true, 303);
+                exit;
             } catch (PDOException $e) {
                 $error_message = "Failed to revoke session: " . $e->getMessage();
             }
@@ -186,6 +192,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $upd_stmt->execute([$method, $current_user['id']]);
             $success_message = $enable ? "Two-step verification via Email enabled successfully." : "Two-step verification disabled.";
             $tfa_method = $method;
+            $_SESSION['flash_setting_success'] = $success_message;
+            header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+            exit;
         } catch (PDOException $e) {
             $error_message = "Failed to update Two-step verification: " . $e->getMessage();
         }
@@ -205,6 +214,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $success_message = "Authenticator App configured and enabled successfully!";
                 $tfa_method = 'authenticator';
                 $tfa_secret = $temp_secret;
+                $_SESSION['flash_setting_success'] = $success_message;
+                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+                exit;
             } catch (PDOException $e) {
                 $error_message = "Failed to save Authenticator settings: " . $e->getMessage();
             }
@@ -220,11 +232,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $success_message = "Two-step verification disabled successfully.";
             $tfa_method = null;
             $tfa_secret = null;
+            $_SESSION['flash_setting_success'] = $success_message;
+            header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+            exit;
         } catch (PDOException $e) {
             $error_message = "Failed to disable Two-step verification: " . $e->getMessage();
         }
     }
 }
+$devices_has_next = count($sessions) > $device_page_size;
+if ($devices_has_next) {
+    array_pop($sessions);
+}
+$devices_has_previous = $device_page > 1;
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <!-- Title Banner -->
@@ -345,7 +366,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
                     <div>
                         <h3 class="font-heading font-bold text-lg text-slate-900">Active Sessions</h3>
-                        <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Here is a list of browsers and devices that have logged in to your account. You can log out / revoke individual active sessions.</p>
+                        <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Location is based on the network IP recorded at sign-in. Your device’s GPS location is not accessed.</p>
                     </div>
 
                     <div class="space-y-4">
@@ -354,7 +375,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <?php else: ?>
                             <?php foreach ($sessions as $sess): ?>
                                 <?php 
-                                    $is_current = ($sess['session_token'] === $current_session_token);
+                                    $is_current = ($sess['session_token'] === $current_session_token || (string)$sess['id'] === (string)$current_session_id);
                                     $device_label = $sess['device_info'] ?: 'Unknown Browser / OS';
                                     $ip_label = $sess['ip_address'] ?: 'Unknown IP';
                                     $loc_label = $sess['location'] ?: 'Unknown Location';
@@ -388,6 +409,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </div>
+                    <?php if ($devices_has_next || $devices_has_previous): ?>
+                    <nav aria-label="Device sessions pagination" class="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                        <p class="text-xs text-slate-500">Showing <?php echo min($devices_total, (($device_page - 1) * $device_page_size) + 1); ?>–<?php echo min($devices_total, ($device_page - 1) * $device_page_size + count($sessions)); ?> of <?php echo $devices_total; ?> devices</p>
+                        <div class="flex items-center gap-1">
+                            <?php if ($devices_has_previous): ?><a class="rounded-full border border-[#0066ff]/20 px-3 py-2 text-xs font-semibold text-[#0066ff]" href="?tab=devices&amp;devices_page=<?php echo $device_page - 1; ?>">Previous</a><?php endif; ?>
+                            <?php if ($devices_has_next): ?><a class="rounded-full border border-[#0066ff]/20 px-3 py-2 text-xs font-semibold text-[#0066ff]" href="?tab=devices&amp;devices_page=<?php echo $device_page + 1; ?>">Next</a><?php endif; ?>
+                        </div>
+                    </nav>
+                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
 

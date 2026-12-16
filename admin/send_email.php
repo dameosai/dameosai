@@ -2,10 +2,35 @@
 /**
  * Dameosai - AJAX Outbox Email Dispatcher
  */
-require_once dirname(__DIR__) . '/db/config.php';
-require_admin();
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+ob_start();
+register_shutdown_function(static function (): void {
+    $response_body = ob_get_clean();
+    json_decode(trim((string)$response_body), true);
+    if (json_last_error() === JSON_ERROR_NONE) {
+        echo $response_body;
+        return;
+    }
 
-header('Content-Type: application/json');
+    $last_error = error_get_last();
+    $fatal_types = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR];
+    if ($last_error && in_array($last_error['type'], $fatal_types, true)) {
+        http_response_code(500);
+        error_log('Fatal error in admin email endpoint: ' . $last_error['message']);
+    } elseif (http_response_code() < 400) {
+        http_response_code(503);
+    }
+    echo json_encode(['success' => false, 'message' => 'Email service could not complete the request. Check server logs before retrying.']);
+});
+require_once dirname(__DIR__) . '/db/config.php';
+try {
+    require_admin();
+} catch (Throwable $e) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Your admin session has expired. Sign in again and retry.']);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['success' => false, 'message' => 'Invalid request method.']);
@@ -88,7 +113,7 @@ try {
             : 'Failed to dispatch email. Check the server email logs and SMTP configuration.';
         echo json_encode(['success' => false, 'message' => $message]);
     }
-} catch (Exception $e) {
+} catch (Throwable $e) {
     // Save failed email status
     try {
         $db_stmt = $pdo->prepare("INSERT INTO sent_emails (from_email, to_email, subject, message, status) VALUES (?, ?, ?, ?, 'failed')");
@@ -101,6 +126,8 @@ try {
     $details = "Sender: $from_email\nDisplay Name: $from_name\nSubject: $subject\nStatus: Failed\nError: " . $e->getMessage() . "\nDebug Log:\n$debug_log";
     log_activity('email', "Email send failure to $to", $details);
     
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    error_log('Admin email dispatch failed: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'The email could not be sent. Check SMTP configuration and server logs.']);
 }
 exit;
