@@ -206,17 +206,8 @@ try {
         </aside>
         <!-- Forgot Password Card -->
         <div class="auth-card w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
-            
-            <!-- Home Icon -->
-            <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] text-xl transition-colors">
-                <span class="iconify" data-icon="solar:home-bold"></span>
-            </a>
-
             <!-- Logo -->
             <div class="text-center font-text">
-                <a href="../" class="font-display font-semibold text-2xl tracking-apple-tight text-[#1d1d1f] inline-block">
-                    <span>DAMEOSAI</span>
-                </a>
                 <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] font-display tracking-apple-tight">
                     <?php echo $token_valid ? 'Reset Password' : 'Reset Password'; ?>
                 </h1>
