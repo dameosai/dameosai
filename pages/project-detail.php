@@ -5,28 +5,34 @@
 require_once dirname(__DIR__) . '/db/config.php';
 $base_url = app_base_url();
 
-$slug = $_GET['slug'] ?? '';
-if (empty($slug)) {
-    header("Location: " . $_ENV['SITE_URL'] . "projects");
+$slug = trim((string)($_GET['slug'] ?? ''));
+if ($slug === '') {
+    header('Location: ' . $base_url . 'projects', true, 302);
     exit;
 }
 
-// Fetch all services to find the one matching the slug
+// Match the normalized route slug against active project titles.
 try {
-    $stmt = $pdo->query("SELECT * FROM services");
+    $stmt = $pdo->query("SELECT * FROM services ORDER BY id DESC");
     $project = null;
+    $requested_slug = strtolower(rawurldecode($slug));
     while ($row = $stmt->fetch()) {
-        if (slugify($row['title']) === $slug) {
+        if (strtolower(slugify((string)$row['title'])) === $requested_slug) {
             $project = $row;
             break;
         }
     }
 } catch (PDOException $e) {
+    error_log('Project detail lookup failed: ' . $e->getMessage());
     $project = null;
 }
 
 if (!$project) {
-    header("Location: " . $_ENV['SITE_URL'] . "projects");
+    http_response_code(404);
+    $page_title = 'Project Not Found - Dameosai';
+    include dirname(__DIR__) . '/assets/php/header.php';
+    echo '<main class="mx-auto max-w-3xl px-4 py-20 text-center"><h1 class="text-3xl font-bold text-slate-900">Project not found</h1><p class="mt-3 text-slate-600">This project may have been removed or its link has changed.</p><a class="mt-6 inline-flex rounded-full bg-[#0066ff] px-6 py-3 font-semibold text-white" href="' . h($base_url . 'projects') . '">Browse projects</a></main>';
+    include dirname(__DIR__) . '/assets/php/footer.php';
     exit;
 }
 
@@ -296,7 +302,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
         </div>
 
         <!-- Technology Stack & Full Detailed Description (Full Width) -->
-        <div class="mt-12 pt-10 border-t border-slate-200/80 grid grid-cols-1 gap-10">
+        <div class="mt-12 pt-10 border-t border-slate-200/80 grid grid-cols-1 gap-10 max-w-6xl m-auto">
             <!-- Technologies tag list -->
             <div class="space-y-3">
                 <h4 class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] border-b border-slate-200/80/50 pb-2">Technology Stack</h4>
