@@ -109,18 +109,18 @@ try {
 ?>
 
 <!-- Title Banner (Parchment Tile) -->
-<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
-    <div class="max-w-4xl mx-auto px-4 space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Careers at Dameosai</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">Dameosai Internship Programs</h1>
-        <p class="text-sm sm:text-base text-[#7a7a7a] max-w-2xl mx-auto leading-relaxed font-normal">
+<section class="relative sky-hero-bg px-4 pb-16 pt-24 text-center sm:pb-20 lg:pt-28 lg:pb-24" data-aos="fade-up">
+    <div class="max-w-4xl mx-auto space-y-4">
+        <span class="home-eyebrow">Careers at Dameosai</span>
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl text-[#0a0a0a] tracking-apple-tight leading-tight home-hero-title">Dameosai Internship Programs</h1>
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
             Accelerate your professional engineering credentials. Apply to our intensive, project-driven internship tracks designed by industry specialists.
         </p>
     </div>
 </section>
 
 <!-- Main Programs Catalog Grid -->
-<section data-aos="fade-up" class="py-16 bg-white font-text">
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Alerts Feedback -->
@@ -132,19 +132,24 @@ try {
         <?php endif; ?>
 
         <?php if (count($internships_list) > 0): ?>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="site-card-skeleton md:col-span-2 lg:col-span-3" data-card-skeleton aria-hidden="true" hidden>
+                    <?php for ($skeleton_card = 0; $skeleton_card < 3; $skeleton_card++): ?>
+                        <div class="site-card-skeleton-card"><span class="site-skeleton-block site-skeleton-image h-56"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-medium"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span></div>
+                    <?php endfor; ?>
+                </div>
                 <?php foreach ($internships_list as $internship): ?>
-                    <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] rounded-[18px] overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between group shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between group shadow-sm">
                         
                         <!-- Program Image Banner -->
-                        <div class="relative h-56 bg-[#f5f5f7] overflow-hidden border-b border-[#e0e0e0]">
+                        <div class="relative h-56 bg-[#f8fafc] overflow-hidden border-b border-slate-200/80">
                             <?php if (!empty($internship['image']) && file_exists(dirname(__DIR__) . '/' . ltrim($internship['image'], '/'))): ?>
                                 <img src="<?php echo h($base_url . ltrim($internship['image'], '/')); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($internship['title']); ?>">
                             <?php else: ?>
                                 <!-- Premium fallback -->
-                                <div class="w-full h-full bg-[#f5f5f7] flex items-center justify-center p-6 relative">
+                                <div class="w-full h-full bg-[#f8fafc] flex items-center justify-center p-6 relative">
                                     <div class="text-center space-y-2 z-10">
-                                        <span class="iconify text-[#0066cc] text-5xl mx-auto" data-icon="solar:notebook-bold"></span>
+                                        <span class="iconify text-[#0066ff] text-5xl mx-auto" data-icon="solar:notebook-bold"></span>
                                         <div class="text-[#7a7a7a] text-[10px] font-mono tracking-widest uppercase">Internship Track</div>
                                     </div>
                                 </div>
@@ -154,16 +159,16 @@ try {
                         <!-- Card Info Contents -->
                         <div class="p-6 flex-grow space-y-4 flex flex-col justify-between font-text">
                             <div class="space-y-2">
-                                <h3 class="font-display font-semibold text-xl text-[#1d1d1f] tracking-apple-tight leading-snug group-hover:text-[#0066cc] transition-colors"><?php echo h($internship['title']); ?></h3>
+                                <h3 class="font-display font-semibold text-xl text-[#1d1d1f] tracking-apple-tight leading-snug group-hover:text-[#0066ff] transition-colors"><?php echo h($internship['title']); ?></h3>
                                 <p class="text-[#7a7a7a] text-xs sm:text-sm font-normal leading-relaxed">
                                     <?php echo h($internship['description']); ?>
                                 </p>
                             </div>
 
-                            <div class="pt-4 border-t border-[#e0e0e0] flex justify-between items-start gap-4">
+                            <div class="pt-4 border-t border-slate-200/80 flex justify-between items-start gap-4">
                                 <div class="space-y-1.5">
                                     <div class="flex items-center gap-1.5 text-xs text-[#7a7a7a]">
-                                        <span class="iconify text-base text-[#0066cc]" data-icon="solar:clock-circle-bold"></span>
+                                        <span class="iconify text-base text-[#0066ff]" data-icon="solar:clock-circle-bold"></span>
                                         <span>Duration: <strong class="font-semibold text-[#1d1d1f]"><?php echo h($internship['duration']); ?></strong></span>
                                     </div>
                                     <div class="flex items-center gap-1.5 text-xs text-[#7a7a7a]">
@@ -192,9 +197,9 @@ try {
                                 }
                                 if ($is_expired):
                                 ?>
-                                    <button disabled class="bg-[#f5f5f7] text-[#7a7a7a] font-semibold px-4 py-1.5 rounded-full text-xs cursor-not-allowed border border-[#e0e0e0] shrink-0">Closed</button>
+                                    <button disabled class="bg-[#f8fafc] text-[#7a7a7a] font-semibold px-4 py-1.5 rounded-full text-xs cursor-not-allowed border border-slate-200/80 shrink-0">Closed</button>
                                 <?php else: ?>
-                                    <button onclick="openApplyModal('<?php echo h($internship['title']); ?>')" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale cursor-pointer shrink-0">Apply</button>
+                                    <button onclick="openApplyModal('<?php echo h($internship['title']); ?>')" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale cursor-pointer shrink-0">Apply</button>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -203,7 +208,7 @@ try {
                 <?php endforeach; ?>
             </div>
         <?php else: ?>
-            <div class="max-w-md mx-auto text-center py-16 px-6 space-y-4 bg-white border border-[#e0e0e0] rounded-[24px] shadow-sm">
+            <div class="max-w-md mx-auto text-center py-16 px-6 space-y-4 bg-white border border-slate-200/80 rounded-[24px] shadow-sm">
                 <span class="text-5xl block animate-bounce">💼</span>
                 <h3 class="font-display font-semibold text-lg text-[#1d1d1f] tracking-apple-tight">No Active Positions Available</h3>
                 <p class="text-xs sm:text-sm text-[#7a7a7a] leading-relaxed">
@@ -217,7 +222,7 @@ try {
 
 <!-- Application submission Popup modal dialog -->
 <div id="apply-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 font-text">
-    <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] p-8 rounded-[18px] max-w-lg w-full relative shadow-apple-product flex flex-col max-h-[90vh]">
+    <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-8 rounded-[18px] max-w-lg w-full relative shadow-apple-product flex flex-col max-h-[90vh]">
         
         <!-- Close button icon -->
         <button onclick="closeApplyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#7a7a7a] cursor-pointer z-10">
@@ -237,25 +242,25 @@ try {
             <!-- Full Name field -->
             <div class="space-y-1">
                 <label for="apply-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name</label>
-                <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
             </div>
             
             <!-- Email field -->
             <div class="space-y-1">
                 <label for="apply-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
             </div>
 
             <!-- Contact Number field -->
             <div class="space-y-1">
                 <label for="apply-phone" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Contact Number</label>
-                <input type="text" id="apply-phone" name="phone" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter phone number" required value="<?php echo isset($_POST['phone']) ? h($_POST['phone']) : ''; ?>">
+                <input type="text" id="apply-phone" name="phone" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter phone number" required value="<?php echo isset($_POST['phone']) ? h($_POST['phone']) : ''; ?>">
             </div>
 
             <!-- Position Selector dropdown -->
             <div class="space-y-1">
                 <label for="apply-position-select" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Selected Position Track</label>
-                <select id="apply-position-select" name="position" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors h-[46px]" required>
+                <select id="apply-position-select" name="position" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors h-[46px]" required>
                     <option value="" disabled selected class="dark:bg-[#1d1d1f]">Select Position</option>
                     <?php foreach ($internships_list as $internship): ?>
                         <option value="<?php echo h($internship['title']); ?>" class="dark:bg-[#1d1d1f]"><?php echo h($internship['title']); ?></option>
@@ -266,13 +271,13 @@ try {
             <!-- Resume File Upload -->
             <div class="space-y-1 font-text">
                 <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Upload Resume (PDF, DOC, DOCX - Max 5MB)</label>
-                <input type="file" id="applicant-resume" name="resume" class="w-full px-4 py-2.5 rounded-xl border border-dashed border-[#e0e0e0] bg-[#fafafc] text-xs cursor-pointer focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-white file:text-[#0066cc] hover:file:bg-slate-100" required>
+                <input type="file" id="applicant-resume" name="resume" class="w-full px-4 py-2.5 rounded-xl border border-dashed border-slate-200/80 bg-[#fafafc] text-xs cursor-pointer focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-white file:text-[#0066ff] hover:file:bg-slate-100" required>
             </div>
 
             <!-- Cover Letter text box -->
             <div class="space-y-1">
                 <label for="apply-cover" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Cover Letter / Note (Optional)</label>
-                <textarea id="apply-cover" name="cover_letter" rows="3" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Introduce yourself or paste cover letter..."><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
+                <textarea id="apply-cover" name="cover_letter" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Introduce yourself or paste cover letter..."><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
             </div>
 
             <?php if (is_recaptcha_enabled('internship')): ?>
@@ -282,7 +287,7 @@ try {
             </div>
             <?php endif; ?>
 
-            <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold w-full py-3.5 rounded-full transition-all active-scale mt-2 text-sm cursor-pointer shadow-sm">Submit Application</button>
+            <button type="submit" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold w-full py-3.5 rounded-full transition-all active-scale mt-2 text-sm cursor-pointer shadow-sm">Submit Application</button>
         </form>
     </div>
 </div>

@@ -731,6 +731,7 @@
         radial-gradient(ellipse at 55% 110%, rgba(0, 82, 204, 0.12), transparent 46%),
         linear-gradient(180deg, #fff 55%, #eff6ff 100%);
 }
+.sky-blue-section { background-color: #f8fafc; background-image: radial-gradient(ellipse at 85% 0%, rgba(0,102,255,.07), transparent 42%); }
 
 .site-header-shell {
     min-height: 4.5rem;
@@ -749,33 +750,37 @@
 .site-loading-skeleton {
     position: fixed;
     z-index: 9998;
-    inset: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: 4.5rem minmax(9rem, 1fr) 1.25rem;
-    gap: 1rem;
-    padding: 1rem max(1rem, calc((100vw - 74rem) / 2));
-    background: #fff;
-    transition: opacity .16s ease, visibility .16s ease;
+    inset: 0 0 auto;
+    height: 3px;
+    overflow: hidden;
+    background: #dbeafe;
     pointer-events: none;
 }
 .site-loading-skeleton span {
-    border-radius: 1rem;
-    background: linear-gradient(100deg, #f1f5f9 25%, #e8f1ff 42%, #f1f5f9 60%);
-    background-size: 220% 100%;
-    animation: site-skeleton-shimmer 1.2s linear infinite;
+    display: block;
+    width: 42%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb, #60a5fa, #2563eb);
+    animation: site-loading-progress 1.1s ease-in-out infinite;
 }
-.site-loading-skeleton span:first-child { grid-column: 1 / -1; border-radius: 999px; }
-.site-loading-skeleton span:nth-child(2) { grid-row: 2; }
-.site-loading-skeleton span:nth-child(3) { grid-row: 2; }
-.site-loading-skeleton span:last-child { grid-column: 1 / -1; height: 1.25rem; }
-.site-loading-skeleton-hidden { opacity: 0; visibility: hidden; }
+@keyframes site-loading-progress { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+.site-loading-skeleton-hidden { opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility .18s ease; }
+.site-card-skeleton { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem; }
+.site-card-skeleton[hidden] { display: none !important; }
+.site-card-skeleton-card { overflow: hidden; padding: 1.25rem; border: 1px solid #e2e8f0; border-radius: 18px; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
+.site-skeleton-block { display: block; border-radius: .65rem; background: linear-gradient(100deg,#f1f5f9 25%,#e8f1ff 42%,#f1f5f9 60%); background-size: 220% 100%; animation: site-skeleton-shimmer 1.2s linear infinite; }
+.site-skeleton-image { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; }
+.site-skeleton-line { height: .7rem; margin-top: .9rem; }
+.site-skeleton-line-short { width: 42%; }
+.site-skeleton-line-medium { width: 68%; }
+.site-skeleton-line-long { width: 92%; }
+.aos-unavailable [data-aos] { opacity: 1 !important; transform: none !important; }
 @keyframes site-skeleton-shimmer { to { background-position-x: -220%; } }
 @media (max-width: 640px) {
     .site-global-header-home { inset-block-start: .5rem; padding-inline: .75rem; }
     .site-header-shell { min-height: 3.75rem; padding-inline: .9rem; }
-    .site-loading-skeleton { grid-template-columns: 1fr; grid-template-rows: 3.75rem minmax(12rem, 38vh) 1rem; gap: .75rem; padding: .75rem; }
-    .site-loading-skeleton span:nth-child(3) { display: none; }
+    .site-card-skeleton { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 }
 html, body { overflow-x: clip; }
 img, video, iframe { max-width: 100%; }
@@ -783,6 +788,7 @@ input, select, textarea { max-width: 100%; }
 pre { max-width: 100%; overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) {
     .site-loading-skeleton span { animation: none; }
+    .site-skeleton-block { animation: none; }
 }
 
 .home-code-art {
@@ -874,10 +880,11 @@ pre { max-width: 100%; overflow-x: auto; }
 }
 
 .home-hero-title {
-    max-inline-size: 12ch;
-    font-size: clamp(2.75rem, 5.2vw, 4.6rem);
-    line-height: 1.04;
-    letter-spacing: -.055em;
+    max-inline-size: 100%;
+    margin-inline: auto;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -.045em;
 }
 
 .home-blue-highlight {

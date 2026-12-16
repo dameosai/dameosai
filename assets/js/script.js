@@ -1105,6 +1105,8 @@ function renderCatalog(items) {
         grid.appendChild(card);
     });
 
+    if (window.AOS) window.AOS.refreshHard();
+
     if (window.Iconify && typeof window.Iconify.scan === 'function') {
         window.Iconify.scan(grid);
     }

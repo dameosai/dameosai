@@ -171,10 +171,11 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script defer src="<?php echo $base_url; ?>assets/js/page-motion.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/js/page-motion.js'); ?>"></script>
     <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body class="bg-white text-[#0a0a0a] font-sans min-h-screen flex flex-col">
-    <div class="site-loading-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="site-loading-skeleton" aria-hidden="true"><span></span></div>
     <a class="site-skip-link" href="#main-content">Skip to content</a>
 
     <!-- Global Nav (Clean Light-First SaaS Header) -->

@@ -237,18 +237,18 @@ include dirname(__DIR__) . '/assets/php/header.php';
 <?php endif; ?>
 
 <!-- Title Banner -->
-<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
-    <div class="max-w-4xl mx-auto px-4 space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Academy of Code</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">Dameosai Learning Programs</h1>
-        <p class="text-sm sm:text-base text-[#7a7a7a] max-w-2xl mx-auto leading-relaxed font-normal">
+<section class="relative sky-hero-bg px-4 pb-16 pt-24 text-center sm:pb-20 lg:pt-28 lg:pb-24" data-aos="fade-up">
+    <div class="max-w-4xl mx-auto space-y-4">
+        <span class="home-eyebrow">Academy of Code</span>
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl text-[#0a0a0a] tracking-apple-tight leading-tight home-hero-title">Dameosai Learning Programs</h1>
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
             Accelerate your professional engineering credentials. Enroll in our intensive, project-driven learning tracks designed by industry specialists.
         </p>
     </div>
 </section>
 
 <!-- Main Programs Catalog Grid -->
-<section data-aos="fade-up" class="py-16 bg-white font-text">
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Alerts Feedback -->
@@ -260,26 +260,31 @@ include dirname(__DIR__) . '/assets/php/header.php';
         <?php endif; ?>
 
         <?php if (empty($programs)): ?>
-            <div class="max-w-md mx-auto text-center py-16 px-6 space-y-4 bg-white border border-[#e0e0e0] rounded-[24px] shadow-sm">
+            <div class="max-w-md mx-auto text-center py-16 px-6 space-y-4 bg-white border border-slate-200/80 rounded-[24px] shadow-sm">
                 <span class="text-5xl block animate-bounce">📚</span>
                 <h3 class="font-display font-semibold text-lg text-[#1d1d1f] tracking-apple-tight">No Active Learning Tracks Available</h3>
                 <p class="text-xs sm:text-sm text-[#7a7a7a] leading-relaxed">
                     We don't have any open learning programs at the moment. Please check back later or subscribe to our newsletter for academy updates!
                 </p>
             </div>
-        <?php else: ?>              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <?php else: ?>              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="site-card-skeleton md:col-span-2 lg:col-span-3" data-card-skeleton aria-hidden="true" hidden>
+                    <?php for ($skeleton_card = 0; $skeleton_card < 3; $skeleton_card++): ?>
+                        <div class="site-card-skeleton-card"><span class="site-skeleton-block site-skeleton-image h-56"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-medium"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span></div>
+                    <?php endfor; ?>
+                </div>
                 <?php foreach ($programs as $program): ?>
-                    <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] rounded-[18px] overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between group shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between group shadow-sm">
                         
                         <!-- Program Image Banner -->
-                        <div class="relative h-56 bg-[#f5f5f7] overflow-hidden border-b border-[#e0e0e0]">
+                        <div class="relative h-56 bg-[#f8fafc] overflow-hidden border-b border-slate-200/80">
                             <?php if (!empty($program['image']) && file_exists(dirname(__DIR__) . '/' . ltrim($program['image'], '/'))): ?>
                                 <img src="<?php echo h($base_url . ltrim($program['image'], '/')); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($program['title']); ?>">
                             <?php else: ?>
                                 <!-- Premium fallback -->
-                                <div class="w-full h-full bg-[#f5f5f7] flex items-center justify-center p-6 relative">
+                                <div class="w-full h-full bg-[#f8fafc] flex items-center justify-center p-6 relative">
                                     <div class="text-center space-y-2 z-10">
-                                        <span class="iconify text-[#0066cc] text-5xl mx-auto" data-icon="solar:notebook-bold"></span>
+                                        <span class="iconify text-[#0066ff] text-5xl mx-auto" data-icon="solar:notebook-bold"></span>
                                         <div class="text-[#7a7a7a] text-[10px] font-mono tracking-widest uppercase">Academy Track</div>
                                     </div>
                                 </div>
@@ -334,16 +339,16 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <!-- Card Info Contents -->
                         <div class="p-6 flex-grow space-y-4 flex flex-col justify-between font-text">
                             <div class="space-y-2">
-                                <h3 class="font-display font-semibold text-xl text-[#1d1d1f] tracking-apple-tight leading-snug group-hover:text-[#0066cc] transition-colors"><?php echo h($program['title']); ?></h3>
+                                <h3 class="font-display font-semibold text-xl text-[#1d1d1f] tracking-apple-tight leading-snug group-hover:text-[#0066ff] transition-colors"><?php echo h($program['title']); ?></h3>
                                 <p class="text-[#7a7a7a] text-xs sm:text-sm font-normal leading-relaxed">
                                     <?php echo h($program['description']); ?>
                                 </p>
                             </div>
 
-                            <div class="pt-4 border-t border-[#e0e0e0] flex flex-wrap gap-y-2 justify-between items-center">
+                            <div class="pt-4 border-t border-slate-200/80 flex flex-wrap gap-y-2 justify-between items-center">
                                 <div class="flex flex-col gap-1">
                                     <div class="flex items-center gap-1.5 text-xs text-[#7a7a7a]">
-                                        <span class="iconify text-sm text-[#0066cc]" data-icon="solar:clock-circle-bold"></span>
+                                        <span class="iconify text-sm text-[#0066ff]" data-icon="solar:clock-circle-bold"></span>
                                         <span>Duration: <strong class="font-semibold text-[#1d1d1f]"><?php echo h($program['duration']); ?></strong></span>
                                     </div>
                                     <div class="flex items-center gap-1.5 text-xs text-[#7a7a7a]">
@@ -359,7 +364,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                     </div>
                                     <?php if ($program['last_date']): ?>
                                         <div class="flex items-center gap-1.5 text-[10px] text-slate-450 mt-0.5">
-                                            <span class="iconify text-xs text-[#0066cc]" data-icon="solar:calendar-bold"></span>
+                                            <span class="iconify text-xs text-[#0066ff]" data-icon="solar:calendar-bold"></span>
                                             <span>Apply by: <strong class="font-semibold"><?php echo date('Y-m-d', strtotime($program['last_date'])); ?></strong></span>
                                         </div>
                                     <?php endif; ?>
@@ -368,7 +373,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                 <?php if ($is_closed): ?>
                                     <button disabled class="bg-slate-100 text-slate-400 font-semibold px-4 py-1.5 rounded-full text-xs cursor-not-allowed shadow-none">Closed</button>
                                 <?php else: ?>
-                                    <button onclick="openApplyModal(<?php echo $program['id']; ?>, '<?php echo h($program['title']); ?>')" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale cursor-pointer">Apply Now</button>
+                                    <button onclick="openApplyModal(<?php echo $program['id']; ?>, '<?php echo h($program['title']); ?>')" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale cursor-pointer">Apply Now</button>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -383,7 +388,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
 <!-- Application submission Popup modal dialog (2-Step verification) -->
 <div id="apply-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 font-text">
-    <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] p-8 rounded-[18px] max-w-lg w-full relative shadow-apple-product flex flex-col max-h-[90vh]">
+    <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-8 rounded-[18px] max-w-lg w-full relative shadow-apple-product flex flex-col max-h-[90vh]">
         
         <!-- Close button icon -->
         <button onclick="closeApplyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#7a7a7a] cursor-pointer z-10">
@@ -408,19 +413,19 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <!-- Full Name field -->
                 <div class="space-y-1">
                     <label for="apply-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name</label>
-                    <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                    <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
                 </div>
                 
                 <!-- Email field -->
                 <div class="space-y-1">
                     <label for="apply-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                    <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                    <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
                 </div>
 
                 <!-- Program Selector dropdown -->
                 <div class="space-y-1">
                     <label for="apply-program-select" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Selected Learning Track</label>
-                    <select id="apply-program-select" name="program_id" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors h-[46px]" required>
+                    <select id="apply-program-select" name="program_id" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors h-[46px]" required>
                         <option value="" disabled selected class="dark:bg-[#1d1d1f]">Select Track</option>
                         <?php foreach ($programs as $prog): 
                             $active_price = $prog['original_price'];
@@ -436,7 +441,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <!-- Statement / Cover Letter text box -->
                 <div class="space-y-1">
                     <label for="apply-cover" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Statement of Purpose / Cover Letter</label>
-                    <textarea id="apply-cover" name="cover_letter" rows="4" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Describe why you want to join this program..." required><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
+                    <textarea id="apply-cover" name="cover_letter" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Describe why you want to join this program..." required><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
                 </div>
 
                 <?php if (is_recaptcha_enabled('learning')): ?>
@@ -446,7 +451,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 </div>
                 <?php endif; ?>
 
-                <button type="button" id="next-btn" onclick="goToStep2()" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold w-full py-3.5 rounded-full transition-all active-scale mt-2 text-sm cursor-pointer shadow-sm flex items-center justify-center gap-2">
+                <button type="button" id="next-btn" onclick="goToStep2()" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold w-full py-3.5 rounded-full transition-all active-scale mt-2 text-sm cursor-pointer shadow-sm flex items-center justify-center gap-2">
                     <span>Next: Email Verification & Payment</span>
                     <span class="iconify" data-icon="solar:arrow-right-bold"></span>
                 </button>
@@ -459,7 +464,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <!-- Code input -->
                 <div class="space-y-1">
                     <label for="verification_code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">6-Digit Verification Code</label>
-                    <input type="text" id="verification_code" name="verification_code" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] text-center tracking-[4px] font-bold" placeholder="123456" maxlength="6">
+                    <input type="text" id="verification_code" name="verification_code" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] text-center tracking-[4px] font-bold" placeholder="123456" maxlength="6">
                     <p class="text-[9px] text-[#7a7a7a] mt-1 text-center">We sent a 6-digit confirmation code to your email. Enter it above to continue.</p>
                 </div>
 
@@ -468,7 +473,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <span class="iconify" data-icon="solar:arrow-left-bold"></span>
                         <span>Back</span>
                     </button>
-                    <button type="button" id="step-2-next-btn" onclick="verifyAndGoToStep3()" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3.5 px-4 rounded-full transition-all active-scale text-sm cursor-pointer flex-1 flex items-center justify-center gap-1">
+                    <button type="button" id="step-2-next-btn" onclick="verifyAndGoToStep3()" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold py-3.5 px-4 rounded-full transition-all active-scale text-sm cursor-pointer flex-1 flex items-center justify-center gap-1">
                         <span>Next: Select Payment</span>
                         <span class="iconify" data-icon="solar:arrow-right-bold"></span>
                     </button>
@@ -496,15 +501,15 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Select Payment Method</label>
                     <div class="grid grid-cols-1 gap-2">
                         <!-- Bank Transfer Radio Option -->
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-[#0066cc] bg-[#0066cc]/5 cursor-pointer transition-all">
-                            <input type="radio" name="payment_method" value="bank" checked class="w-4 h-4 text-[#0066cc] focus:ring-[#0066cc] accent-[#0066cc]">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-[#0066cc] bg-[#0066ff]/5 cursor-pointer transition-all">
+                            <input type="radio" name="payment_method" value="bank" checked class="w-4 h-4 text-[#0066ff] focus:ring-[#0066cc] accent-[#0066cc]">
                             <div class="text-left">
                                 <span class="block text-xs font-bold text-[#1d1d1f]">Bank Account Transfer / Deposit</span>
                                 <span class="block text-[10px] text-[#7a7a7a] mt-0.5">Upload bank receipt screenshot or deposit slip proof.</span>
                             </div>
                         </label>
                         <!-- Gateway Radio Option (Disabled) -->
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-dashed border-[#e0e0e0] opacity-60 cursor-not-allowed transition-all">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-dashed border-slate-200/80 opacity-60 cursor-not-allowed transition-all">
                             <input type="radio" name="payment_method" value="gateway" disabled class="w-4 h-4 text-slate-400 accent-slate-400">
                             <div class="text-left">
                                 <span class="block text-xs font-bold text-[#7a7a7a]">Online Card Payment (Visa, Mastercard, Stripe)</span>
@@ -515,7 +520,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 </div>
 
                 <!-- Bank Transfer Account Details Info Box -->
-                <div id="bank-transfer-details-box" class="bg-[#fafafc] p-4 rounded-xl border border-[#e0e0e0] space-y-2 text-left">
+                <div id="bank-transfer-details-box" class="bg-[#fafafc] p-4 rounded-xl border border-slate-200/80 space-y-2 text-left">
                     <span class="text-[9px] font-bold text-[#7a7a7a] uppercase tracking-wider block">Company Bank Account Details</span>
                     <div id="step-3-bank-details" class="text-xs text-[#1d1d1f] font-mono whitespace-pre-wrap leading-relaxed"></div>
                 </div>
@@ -523,7 +528,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <!-- Payment Receipt Upload Screenshot Field -->
                 <div id="payment-screenshot-box" class="space-y-1">
                     <label for="screenshot" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Upload Payment Screenshot / Proof</label>
-                    <input type="file" id="screenshot" name="screenshot" accept="image/*,.pdf" class="w-full px-4 py-2.5 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#7a7a7a] focus:border-[#0066cc] transition-colors">
+                    <input type="file" id="screenshot" name="screenshot" accept="image/*,.pdf" class="w-full px-4 py-2.5 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#7a7a7a] focus:border-[#0066cc] transition-colors">
                     <p class="text-[9px] text-[#7a7a7a] mt-1">Upload a screenshot of your digital transaction receipt or paper deposit slip.</p>
                 </div>
 

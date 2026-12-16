@@ -210,20 +210,20 @@ if (isset($pdo)) {
 <div id="main-content" class="site-page-content">
 
 <!-- Catalog Title Banner (Parchment Tile) -->
-<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0]">
-    <div class="max-w-4xl mx-auto px-4 space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Premium Code Shop</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
+<section class="relative sky-hero-bg px-4 pb-16 pt-24 text-center sm:pb-20 lg:pt-28 lg:pb-24" data-aos="fade-up">
+    <div class="max-w-4xl mx-auto space-y-4">
+        <span class="home-eyebrow">Premium Code Shop</span>
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl text-[#0a0a0a] tracking-apple-tight leading-tight home-hero-title">
             Source Code Marketplace
         </h1>
-        <p class="text-sm sm:text-base text-[#7a7a7a] max-w-2xl mx-auto leading-relaxed font-normal">
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
             Acquire developer licenses for premium SaaS templates, backend integrations, and mobile app code. Filter by category or stack to kickstart your next application.
         </p>
     </div>
 </section>
 
 <!-- Main Catalog Layout Section -->
-<section data-aos="fade-up" class="py-16 bg-white font-text">
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Search and Sort controls bar -->
@@ -231,15 +231,15 @@ if (isset($pdo)) {
             <!-- Search input -->
             <div class="relative flex-grow max-w-md">
                 <span class="iconify text-[#7a7a7a] text-lg absolute left-4 top-3.5" data-icon="solar:magnifer-linear"></span>
-                <input type="text" id="search-product" class="w-full pl-11 pr-4 py-3 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none focus:border-[#0066cc] transition-colors" placeholder="Search templates, features, stack...">
+                <input type="text" id="search-product" class="w-full pl-11 pr-4 py-3 rounded-full border border-slate-200/80 bg-[#f8fafc] text-sm outline-none focus:border-[#0066ff] transition-colors" placeholder="Search templates, features, stack...">
             </div>
 
             <!-- Sort dropdown and mobile filters trigger -->
             <div class="flex gap-3 justify-end">
-                <button class="md:hidden flex items-center justify-center gap-2 border border-[#e0e0e0] bg-[#fafafc] px-5 py-3 rounded-full text-sm font-medium hover:bg-[#fafafc] text-[#1d1d1f] transition-all shrink-0 active-scale" onclick="toggleMobileFilters()">
+                <button class="md:hidden flex items-center justify-center gap-2 border border-slate-200/80 bg-[#f8fafc] px-5 py-3 rounded-full text-sm font-medium hover:bg-[#fafafc] text-[#1d1d1f] transition-all shrink-0 active-scale" onclick="toggleMobileFilters()">
                     <span class="iconify" data-icon="solar:filter-linear"></span> Filters
                 </button>
-                <select id="sort-products" class="px-5 py-3 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-[#1d1d1f] text-sm outline-none focus:border-[#0066cc] transition-colors cursor-pointer w-48 sm:w-56 active-scale">
+                <select id="sort-products" class="px-5 py-3 rounded-full border border-slate-200/80 bg-[#f8fafc] text-[#1d1d1f] text-sm outline-none focus:border-[#0066ff] transition-colors cursor-pointer w-48 sm:w-56 active-scale">
                     <option value="best-selling">Best Selling</option>
                     <option value="price-low">Price: Low to High</option>
                     <option value="price-high">Price: High to Low</option>
@@ -252,7 +252,7 @@ if (isset($pdo)) {
         <div class="flex flex-col lg:flex-row gap-8">
             
             <!-- Side Panel Filter Options -->
-            <aside data-aos="fade-up" class="w-full lg:w-64 bg-[#fafafc] border border-[#e0e0e0] p-6 rounded-[18px] h-fit space-y-6 hidden md:block shrink-0" id="catalog-sidebar">
+            <aside data-aos="fade-up" class="w-full lg:w-64 bg-[#fafafc] border border-slate-200/80 p-6 rounded-[18px] h-fit space-y-6 hidden md:block shrink-0" id="catalog-sidebar">
                 <!-- Close Button (for Mobile screen floaters) -->
                 <div class="flex justify-between items-center md:hidden mb-4">
                     <h3 class="font-display font-semibold text-base text-[#1d1d1f]">Filters</h3>
@@ -260,60 +260,60 @@ if (isset($pdo)) {
                 </div>
 
                 <!-- Categories filter -->
-                <div class="border-b border-[#e0e0e0] pb-5 space-y-3">
+                <div class="border-b border-slate-200/80 pb-5 space-y-3">
                     <h4 class="font-display font-semibold text-xs uppercase tracking-wider text-[#7a7a7a] mb-2">Project Types</h4>
                     <?php if (!empty($db_categories)): ?>
                         <?php foreach ($db_categories as $cat): ?>
                             <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                                <input type="checkbox" value="<?php echo h($cat['slug']); ?>" class="filter-category-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                                <input type="checkbox" value="<?php echo h($cat['slug']); ?>" class="filter-category-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                                 <?php echo h($cat['name']); ?>
                             </label>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                            <input type="checkbox" value="fullstack" class="filter-category-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                            <input type="checkbox" value="fullstack" class="filter-category-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                             Full-Stack SaaS
                         </label>
                         <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                            <input type="checkbox" value="web-templates" class="filter-category-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                            <input type="checkbox" value="web-templates" class="filter-category-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                             Web Templates
                         </label>
                         <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                            <input type="checkbox" value="mobile" class="filter-category-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                            <input type="checkbox" value="mobile" class="filter-category-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                             Mobile Apps
                         </label>
                         <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                            <input type="checkbox" value="scripts" class="filter-category-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                            <input type="checkbox" value="scripts" class="filter-category-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                             Backend Scripts
                         </label>
                     <?php endif; ?>
                 </div>
 
                 <!-- Stacks filter -->
-                <div class="border-b border-[#e0e0e0] pb-5 space-y-3">
+                <div class="border-b border-slate-200/80 pb-5 space-y-3">
                     <h4 class="font-display font-semibold text-xs uppercase tracking-wider text-[#7a7a7a] mb-2">Tech Stack</h4>
                     <?php if (!empty($db_stacks)): ?>
                         <?php foreach ($db_stacks as $stk): ?>
                             <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                                <input type="checkbox" value="<?php echo h($stk['slug']); ?>" data-name="<?php echo h($stk['name']); ?>" class="filter-stack-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                                <input type="checkbox" value="<?php echo h($stk['slug']); ?>" data-name="<?php echo h($stk['name']); ?>" class="filter-stack-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                                 <?php echo h($stk['name']); ?>
                             </label>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                            <input type="checkbox" value="laravel" class="filter-stack-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                            <input type="checkbox" value="laravel" class="filter-stack-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                             PHP / Laravel
                         </label>
                         <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                            <input type="checkbox" value="nextjs" class="filter-stack-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                            <input type="checkbox" value="nextjs" class="filter-stack-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                             Next.js / Node
                         </label>
                         <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                            <input type="checkbox" value="flutter" class="filter-stack-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                            <input type="checkbox" value="flutter" class="filter-stack-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                             Flutter Mobile
                         </label>
                         <label class="flex items-center gap-3 text-sm text-[#1d1d1f] cursor-pointer select-none">
-                            <input type="checkbox" value="react-html" class="filter-stack-chk w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0]">
+                            <input type="checkbox" value="react-html" class="filter-stack-chk w-4 h-4 rounded text-[#0066ff] accent-[#0066ff] border-slate-200/80">
                             React / HTML
                         </label>
                     <?php endif; ?>
@@ -322,7 +322,7 @@ if (isset($pdo)) {
                 <!-- Price slider -->
                 <div class="pb-2 space-y-3">
                     <h4 class="font-display font-semibold text-xs uppercase tracking-wider text-[#7a7a7a] mb-2">Max License Budget</h4>
-                    <input type="range" id="filter-price-slider" min="2000" max="10000" value="10000" class="w-full h-1 bg-[#e0e0e0] rounded-lg appearance-none cursor-pointer accent-[#0066cc]">
+                    <input type="range" id="filter-price-slider" min="2000" max="10000" value="10000" class="w-full h-1 bg-[#e0e0e0] rounded-lg appearance-none cursor-pointer accent-[#0066ff]">
                     <div class="flex justify-between items-center text-xs text-[#7a7a7a]">
                         <span>Rs. 2,000</span>
                         <strong class="font-semibold text-[#1d1d1f] text-sm" id="filter-price-value">Rs. 10,000</strong>
@@ -332,6 +332,11 @@ if (isset($pdo)) {
 
             <!-- Catalogue grid loader -->
             <main class="flex-grow grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 h-fit" id="product-catalog-grid">
+                <div class="site-card-skeleton sm:col-span-2 lg:col-span-3" data-card-skeleton aria-hidden="true" hidden>
+                    <?php for ($skeleton_card = 0; $skeleton_card < 6; $skeleton_card++): ?>
+                        <div class="site-card-skeleton-card"><span class="site-skeleton-block w-full aspect-square rounded-xl"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-short"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-medium"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span></div>
+                    <?php endfor; ?>
+                </div>
                 <?php if (!empty($server_catalog)): ?>
                     <?php foreach ($server_catalog as $item):
                         $is_free = (($item['pricing_type'] ?? '') === 'free') || ((float)($item['original_price'] ?? 0) <= 0 && (float)($item['price'] ?? 0) <= 0);
@@ -343,15 +348,15 @@ if (isset($pdo)) {
                             }
                         }
                     ?>
-                        <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 transition-all duration-300 shadow-sm" data-id="<?php echo $item['id']; ?>">
-                            <div class="relative aspect-square bg-[#f5f5f7] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'">
+                        <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 transition-all duration-300 shadow-sm" data-id="<?php echo $item['id']; ?>">
+                            <div class="relative aspect-square bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'">
                                 <img src="<?php echo $base_url . h($item['image']); ?>" alt="<?php echo h($item['title']); ?>" class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-500 shadow-apple-product rounded-[12px]">
                                 <div class="absolute top-2 left-2 flex flex-col gap-1">
                                     <?php if (!empty($item['featured'])): ?>
-                                        <span class="bg-[#0066cc] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Featured</span>
+                                        <span class="bg-[#0066ff] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Featured</span>
                                     <?php endif; ?>
                                     <?php if (!empty($item['best_seller'])): ?>
-                                        <span class="bg-[#f5f5f7] text-[#1d1d1f] border border-[#e0e0e0] text-[9px] font-bold px-2 py-0.5 rounded-full">Best Seller</span>
+                                        <span class="bg-[#f8fafc] text-[#1d1d1f] border border-slate-200/80 text-[9px] font-bold px-2 py-0.5 rounded-full">Best Seller</span>
                                     <?php endif; ?>
                                 </div>
                                 <?php if ($is_discounted): ?>
@@ -360,22 +365,22 @@ if (isset($pdo)) {
                                         <span class="font-mono countdown-timer text-yellow-250 font-bold" data-endtime="<?php echo date('Y-m-d\TH:i:s', strtotime($item['discount_end_time'])); ?>">Loading...</span>
                                     </div>
                                 <?php endif; ?>
-                                <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white border border-[#e0e0e0] hover:text-[#0066cc] transition-colors flex items-center justify-center text-[#7a7a7a] shadow-sm product-wishlist-btn z-10" data-id="<?php echo $item['id']; ?>" onclick="toggleWishlist('<?php echo $item['id']; ?>'); event.stopPropagation();">
+                                <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white border border-slate-200/80 hover:text-[#0066ff] transition-colors flex items-center justify-center text-[#7a7a7a] shadow-sm product-wishlist-btn z-10" data-id="<?php echo $item['id']; ?>" onclick="toggleWishlist('<?php echo $item['id']; ?>'); event.stopPropagation();">
                                     <span class="iconify text-sm" data-icon="ph:heart-bold"></span>
                                 </button>
                             </div>
                             <div class="flex flex-col flex-grow pt-4 font-text">
                                 <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1"><?php echo h($item['category']); ?></span>
-                                <h4 class="font-display font-semibold text-[17px] text-[#1d1d1f] leading-snug hover:text-[#0066cc] cursor-pointer flex-grow" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'"><?php echo h($item['title']); ?></h4>
+                                <h4 class="font-display font-semibold text-[17px] text-[#1d1d1f] leading-snug hover:text-[#0066ff] cursor-pointer flex-grow" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'"><?php echo h($item['title']); ?></h4>
                                 <p class="text-xs text-[#7a7a7a] line-clamp-2 mt-2 leading-relaxed font-normal"><?php echo h($item['short_description']); ?></p>
                                 <?php if (!empty($item['tech_stack'])): ?>
                                     <div class="flex flex-wrap gap-1 mt-2.5 overflow-hidden">
                                         <?php foreach (explode(',', $item['tech_stack']) as $t): $t = trim($t); if ($t): ?>
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#f5f5f7] text-[10px] font-medium text-[#333333] border border-[#e0e0e0]/70 shrink-0"><?php echo h($t); ?></span>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#f8fafc] text-[10px] font-medium text-[#333333] border border-slate-200/80/70 shrink-0"><?php echo h($t); ?></span>
                                         <?php endif; endforeach; ?>
                                     </div>
                                 <?php endif; ?>
-                                <div class="flex justify-between items-center mt-5 pt-3 border-t border-[#e0e0e0] shrink-0">
+                                <div class="flex justify-between items-center mt-5 pt-3 border-t border-slate-200/80 shrink-0">
                                     <?php if ($is_free): ?>
                                         <span class="text-[15px] font-bold text-emerald-600">Free Download</span>
                                         <a href="<?php echo $base_url; ?>download?id=<?php echo $item['id']; ?>" download="<?php echo slugify($item['title']); ?>.zip" class="h-8 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all flex items-center gap-1.5 active-scale shadow-sm" title="Free Download" onclick="return handleFreeDownloadClick(event, '<?php echo $item['id']; ?>', '<?php echo $base_url; ?>download?id=<?php echo $item['id']; ?>');">
@@ -387,12 +392,12 @@ if (isset($pdo)) {
                                             <span class="text-[16px] font-bold text-emerald-600">Rs. <?php echo number_format($item['discounted_price']); ?></span>
                                             <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($item['original_price']); ?></span>
                                         </div>
-                                        <button class="w-8 h-8 rounded-full bg-[#0066cc]/10 hover:bg-[#0066cc] text-[#0066cc] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $item['id']; ?>'); event.stopPropagation();">
+                                        <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] text-[#0066ff] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $item['id']; ?>'); event.stopPropagation();">
                                             <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                         </button>
                                     <?php else: ?>
                                         <span class="text-[17px] font-normal text-[#1d1d1f]">Rs. <?php echo number_format($item['price']); ?></span>
-                                        <button class="w-8 h-8 rounded-full bg-[#0066cc]/10 hover:bg-[#0066cc] text-[#0066cc] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $item['id']; ?>'); event.stopPropagation();">
+                                        <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] text-[#0066ff] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $item['id']; ?>'); event.stopPropagation();">
                                             <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                         </button>
                                     <?php endif; ?>
@@ -411,7 +416,7 @@ if (isset($pdo)) {
 </section>
 
 <!-- QuickView modal container -->
-<div id="quickview-modal" class="drawer fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl bg-white shadow-apple-product z-50 rounded-[18px] border border-[#e0e0e0] hidden flex flex-col max-h-[90vh]"></div>
+<div id="quickview-modal" class="drawer fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl bg-white shadow-apple-product z-50 rounded-[18px] border border-slate-200/80 hidden flex flex-col max-h-[90vh]"></div>
 
 <script>
     document.addEventListener("DOMContentLoaded", () => {
@@ -435,9 +440,9 @@ if (isset($pdo)) {
         if (sidebar) {
             sidebar.classList.toggle("hidden");
             if (!sidebar.classList.contains("hidden")) {
-                sidebar.className = "w-full fixed top-20 left-4 right-4 z-40 bg-white border border-[#e0e0e0] p-6 rounded-[18px] max-h-[80vh] overflow-y-auto shadow-apple-product space-y-6 md:relative md:top-0 md:left-0 md:right-0 md:bg-transparent md:border-none md:p-0 md:shadow-none md:max-h-none md:overflow-visible shrink-0";
+                sidebar.className = "w-full fixed top-20 left-4 right-4 z-40 bg-white border border-slate-200/80 p-6 rounded-[18px] max-h-[80vh] overflow-y-auto shadow-apple-product space-y-6 md:relative md:top-0 md:left-0 md:right-0 md:bg-transparent md:border-none md:p-0 md:shadow-none md:max-h-none md:overflow-visible shrink-0";
             } else {
-                sidebar.className = "w-full lg:w-64 bg-[#fafafc] border border-[#e0e0e0] p-6 rounded-[18px] h-fit space-y-6 hidden md:block shrink-0";
+                sidebar.className = "w-full lg:w-64 bg-[#fafafc] border border-slate-200/80 p-6 rounded-[18px] h-fit space-y-6 hidden md:block shrink-0";
             }
         }
     }

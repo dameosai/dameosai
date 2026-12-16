@@ -53,13 +53,13 @@ include dirname(__DIR__) . '/assets/php/header.php';
 <?php endif; ?>
 
 <!-- Services Hero Banner (Light) -->
-<section data-aos="fade-up" class="py-24 bg-white text-center border-b border-[#e0e0e0] relative overflow-hidden font-text">
-    <div class="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Our Expertise</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
+<section data-aos="fade-up" class="relative sky-hero-bg px-4 pb-16 pt-24 text-center sm:pb-20 lg:pt-28 lg:pb-24 font-text">
+    <div class="max-w-4xl mx-auto relative z-10 space-y-4">
+        <span class="home-eyebrow">Our Expertise</span>
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl text-[#0a0a0a] tracking-apple-tight leading-tight home-hero-title">
             Custom Software Engineering
         </h1>
-        <p class="text-sm sm:text-base text-[#7a7a7a] max-w-2xl mx-auto leading-relaxed font-normal">
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
             We turn complex business specifications into secure, high-scale, and responsive digital products. Browse our core development services or contact our team for custom scopes.
         </p>
     </div>
@@ -76,14 +76,19 @@ include dirname(__DIR__) . '/assets/php/header.php';
 </div>
 
 <!-- Custom Services Grid -->
-<section data-aos="fade-up" class="py-20 bg-white">
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] border-y border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 font-text">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="site-card-skeleton md:col-span-2 lg:col-span-3" data-card-skeleton aria-hidden="true" hidden>
+                <?php for ($skeleton_card = 0; $skeleton_card < 3; $skeleton_card++): ?>
+                    <div class="site-card-skeleton-card"><span class="site-skeleton-block h-12 w-12 rounded-full"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-medium"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-short"></span></div>
+                <?php endfor; ?>
+            </div>
             
             <?php foreach ($custom_services_list as $service): ?>
-                <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] p-8 rounded-lg space-y-6 flex flex-col justify-between transition-all duration-300 group shadow-sm hover:shadow-md">
+                <article data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] space-y-6 flex flex-col justify-between transition-all duration-300 group shadow-sm hover:shadow-md">
                     <div class="space-y-4">
-                        <span class="w-12 h-12 rounded-full bg-[#fafafc] border border-[#f0f0f0] text-[#0066cc] flex items-center justify-center text-xl shrink-0 group-hover:bg-[#0066cc] group-hover:text-white transition-colors">
+                        <span class="w-12 h-12 rounded-full bg-[#fafafc] border border-[#f0f0f0] text-[#0066ff] flex items-center justify-center text-xl shrink-0 group-hover:bg-[#0066ff] group-hover:text-white transition-colors">
                             <span class="iconify" data-icon="<?php echo h($service['icon']); ?>"></span>
                         </span>
                         <h3 class="font-display font-semibold text-xl text-[#1d1d1f] tracking-apple-tight"><?php echo h($service['title']); ?></h3>
@@ -93,7 +98,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <ul class="space-y-2 pt-2">
                             <?php foreach (explode("\n", $service['features']) as $feat): ?>
                                 <?php if (!empty(trim($feat))): ?>
-                                    <li class="flex items-center gap-2 text-xs text-[#333333]"><span class="iconify text-[#0066cc]" data-icon="solar:check-circle-bold"></span> <?php echo h(trim($feat)); ?></li>
+                                    <li class="flex items-center gap-2 text-xs text-[#333333]"><span class="iconify text-[#0066ff]" data-icon="solar:check-circle-bold"></span> <?php echo h(trim($feat)); ?></li>
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         </ul>
@@ -103,9 +108,9 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             <span class="text-[10px] text-[#7a7a7a] uppercase font-semibold">Starting from</span>
                             <div class="text-sm font-semibold text-[#1d1d1f] font-display">Rs. <?php echo number_format($service['starting_price']); ?></div>
                         </div>
-                        <button onclick="openQuoteModal('<?php echo h(addslashes($service['title'])); ?>')" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale">Request Quote</button>
+                        <button onclick="openQuoteModal('<?php echo h(addslashes($service['title'])); ?>')" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale">Request Quote</button>
                     </div>
-                </div>
+                </article>
             <?php endforeach; ?>
 
         </div>
@@ -114,7 +119,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
 <!-- Quote Request Modal -->
 <div id="quote-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div data-aos="fade-up" class="bg-white border border-[#e0e0e0] p-6 sm:p-8 rounded-lg max-w-lg w-full relative shadow-2xl flex flex-col max-h-[90vh] font-text">
+    <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-lg max-w-lg w-full relative shadow-2xl flex flex-col max-h-[90vh] font-text">
         <button onclick="closeQuoteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer z-10">
             <span class="iconify text-xl" data-icon="material-symbols:close"></span>
         </button>
@@ -131,17 +136,17 @@ include dirname(__DIR__) . '/assets/php/header.php';
             
             <div class="space-y-1">
                 <label for="quote-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Your Name</label>
-                <input type="text" id="quote-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter name" required>
+                <input type="text" id="quote-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter name" required>
             </div>
             
             <div class="space-y-1">
                 <label for="quote-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Email Address</label>
-                <input type="email" id="quote-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter email" required>
+                <input type="email" id="quote-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Enter email" required>
             </div>
 
             <div class="space-y-1">
                 <label for="quote-service-select" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Select Service Track</label>
-                <select id="quote-service-select" name="service" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] bg-white focus:border-[#0066cc]" required>
+                <select id="quote-service-select" name="service" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 text-sm outline-none text-[#1d1d1f] bg-white focus:border-[#0066cc]" required>
                     <?php foreach ($custom_services_list as $service): ?>
                         <option value="<?php echo h($service['title']); ?>"><?php echo h($service['title']); ?></option>
                     <?php endforeach; ?>
@@ -150,7 +155,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
             <div class="space-y-1">
                 <label for="quote-details" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Project Details & Requirements</label>
-                <textarea id="quote-details" name="details" rows="4" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Provide system details, integrations, and target timeline..." required></textarea>
+                <textarea id="quote-details" name="details" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] placeholder:text-[#7a7a7a]" placeholder="Provide system details, integrations, and target timeline..." required></textarea>
             </div>
 
             <?php if (is_recaptcha_enabled('services')): ?>
@@ -160,7 +165,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
             </div>
             <?php endif; ?>
 
-            <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3.5 rounded-full text-xs transition-colors active-scale">Submit Quote Request</button>
+            <button type="submit" class="w-full bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold py-3.5 rounded-full text-xs transition-colors active-scale">Submit Quote Request</button>
         </form>
     </div>
 </div>

@@ -30,43 +30,43 @@ try {
 ?>
 
 <!-- Title Banner -->
-<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] text-center border-b border-[#e0e0e0] font-text">
-    <div class="max-w-4xl mx-auto px-4 space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Corporate Group</span>
-        <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
+<section class="relative sky-hero-bg px-4 pb-16 pt-24 text-center sm:pb-20 lg:pt-28 lg:pb-24 font-text" data-aos="fade-up">
+    <div class="max-w-4xl mx-auto space-y-4">
+        <span class="home-eyebrow">Corporate Group</span>
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl text-[#0a0a0a] tracking-apple-tight leading-tight home-hero-title">
             Parent & Sister Companies
         </h1>
-        <p class="text-sm sm:text-base text-[#7a7a7a] max-w-xl mx-auto font-normal leading-relaxed">
+        <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto font-normal leading-relaxed">
             Explore our organizational structure spanning cloud infrastructure, enterprise software development, open-source libraries, and technology academies.
         </p>
     </div>
 </section>
 
 <!-- Main Directory Content -->
-<section data-aos="fade-up" class="py-20 bg-white font-text">
+<section data-aos="fade-up" class="home-section bg-white font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
 
         <!-- 1. Parent Company Section -->
         <?php if (count($parent_companies) > 0): ?>
             <div class="space-y-8 animate-fade-in">
-                <div class="border-b border-[#e0e0e0] pb-4 flex items-center justify-between">
+                <div class="border-b border-slate-200/80 pb-4 flex items-center justify-between">
                     <h2 class="font-display font-semibold text-2xl sm:text-3xl text-[#1d1d1f] tracking-apple-tight">Parent Organization</h2>
                     <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-mono">Structure Tier 1</span>
                 </div>
                 
                 <?php foreach ($parent_companies as $parent): ?>
-                    <div class="bg-gradient-to-br from-[#fafafc] to-[#f5f5f7] rounded-3xl border border-[#e0e0e0] p-8 md:p-12 shadow-sm hover:shadow-apple-product transition-shadow duration-300 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="bg-gradient-to-br from-[#fafafc] to-[#f5f5f7] rounded-[18px] border border-slate-200/80 p-8 md:p-12 shadow-sm hover:shadow-apple-product transition-shadow duration-300 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                         <!-- Left: Brand / Logo -->
                         <div class="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
-                            <div class="w-24 h-24 bg-white border border-[#e0e0e0] rounded-2xl flex items-center justify-center p-3 shadow-sm overflow-hidden">
+                            <div class="w-24 h-24 bg-white border border-slate-200/80 rounded-2xl flex items-center justify-center p-3 shadow-sm overflow-hidden">
                                 <img src="<?php echo h($base_url . $parent['logo']); ?>" alt="<?php echo h($parent['name']); ?>" class="max-w-full max-h-full object-contain">
                             </div>
                             <div>
                                 <h3 class="font-display font-bold text-2xl text-[#1d1d1f]"><?php echo h($parent['name']); ?></h3>
-                                <div class="text-xs font-semibold uppercase tracking-widest text-[#0066cc] mt-1"><?php echo h($parent['role']); ?></div>
+                                <div class="text-xs font-semibold uppercase tracking-widest text-[#0066ff] mt-1"><?php echo h($parent['role']); ?></div>
                             </div>
                             <?php if (!empty($parent['website_link'])): ?>
-                                <a href="<?php echo h($parent['website_link']); ?>" target="_blank" class="bg-[#0066cc] hover:bg-[#0071e3] text-white px-6 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all active-scale inline-flex items-center gap-1.5">
+                                <a href="<?php echo h($parent['website_link']); ?>" target="_blank" class="bg-[#0066ff] hover:bg-[#0052cc] text-white px-6 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all active-scale inline-flex items-center gap-1.5">
                                     Corporate Website <span class="iconify text-sm" data-icon="solar:arrow-to-top-right-linear"></span>
                                 </a>
                             <?php endif; ?>
@@ -80,7 +80,7 @@ try {
                             
                             <!-- Highlights Grid -->
                             <?php if (!empty($parent['highlights'])): ?>
-                                <div data-aos="fade-up" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#e0e0e0]">
+                                <div data-aos="fade-up" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200/80">
                                     <?php 
                                     $highlights_arr = explode(',', $parent['highlights']);
                                     foreach ($highlights_arr as $hl): 
@@ -103,7 +103,7 @@ try {
                                     foreach ($tech_arr as $tech): 
                                         if (empty(trim($tech))) continue;
                                     ?>
-                                        <span class="text-[10px] font-semibold px-2.5 py-1 bg-white border border-[#e0e0e0] rounded-full text-[#333333]">
+                                        <span class="text-[10px] font-semibold px-2.5 py-1 bg-white border border-slate-200/80 rounded-full text-[#333333]">
                                             <?php echo h(trim($tech)); ?>
                                         </span>
                                     <?php endforeach; ?>
@@ -118,29 +118,29 @@ try {
         <!-- 2. Sister Companies Section -->
         <?php if (count($sister_companies) > 0): ?>
             <div class="space-y-8 animate-fade-in">
-                <div class="border-b border-[#e0e0e0] pb-4 flex items-center justify-between">
+                <div class="border-b border-slate-200/80 pb-4 flex items-center justify-between">
                     <h2 class="font-display font-semibold text-2xl sm:text-3xl text-[#1d1d1f] tracking-apple-tight">Sister Companies</h2>
                     <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-mono">Structure Tier 2</span>
                 </div>
                 
                 <div data-aos="fade-up" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <?php foreach ($sister_companies as $sister): ?>
-                        <div data-aos="fade-up" class="bg-white rounded-[24px] border border-[#e0e0e0] p-6 sm:p-8 flex flex-col justify-between shadow-sm hover:shadow-apple-product hover:-translate-y-0.5 transition-all duration-300">
+                        <div data-aos="fade-up" class="bg-white rounded-[18px] border border-slate-200/80 p-6 sm:p-8 flex flex-col justify-between shadow-sm hover:shadow-apple-product hover:-translate-y-0.5 transition-all duration-300">
                             <div class="space-y-5">
                                 <!-- Top branding row -->
                                 <div class="flex justify-between items-start gap-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-14 h-14 bg-[#fafafc] border border-[#e0e0e0] rounded-xl flex items-center justify-center p-2 overflow-hidden shadow-inner shrink-0">
+                                        <div class="w-14 h-14 bg-[#fafafc] border border-slate-200/80 rounded-xl flex items-center justify-center p-2 overflow-hidden shadow-inner shrink-0">
                                             <img src="<?php echo h($base_url . $sister['logo']); ?>" alt="<?php echo h($sister['name']); ?>" class="max-w-full max-h-full object-contain">
                                         </div>
                                         <div>
                                             <h3 class="font-display font-bold text-lg text-[#1d1d1f]"><?php echo h($sister['name']); ?></h3>
-                                            <div class="text-[10px] font-semibold uppercase tracking-widest text-[#0066cc] mt-0.5"><?php echo h($sister['role']); ?></div>
+                                            <div class="text-[10px] font-semibold uppercase tracking-widest text-[#0066ff] mt-0.5"><?php echo h($sister['role']); ?></div>
                                         </div>
                                     </div>
                                     
                                     <?php if (!empty($sister['website_link'])): ?>
-                                        <a href="<?php echo h($sister['website_link']); ?>" target="_blank" class="w-8 h-8 rounded-full border border-[#e0e0e0] hover:border-[#0066cc] flex items-center justify-center text-[#7a7a7a] hover:text-[#0066cc] transition-all duration-300" aria-label="Visit Web">
+                                        <a href="<?php echo h($sister['website_link']); ?>" target="_blank" class="w-8 h-8 rounded-full border border-slate-200/80 hover:border-[#0066cc] flex items-center justify-center text-[#7a7a7a] hover:text-[#0066ff] transition-all duration-300" aria-label="Visit Web">
                                             <span class="iconify text-lg" data-icon="solar:arrow-to-top-right-linear"></span>
                                         </a>
                                     <?php endif; ?>
@@ -153,14 +153,14 @@ try {
                                 
                                 <!-- Highlights -->
                                 <?php if (!empty($sister['highlights'])): ?>
-                                    <ul class="space-y-1.5 pt-2 border-t border-[#e0e0e0]">
+                                    <ul class="space-y-1.5 pt-2 border-t border-slate-200/80">
                                         <?php 
                                         $hl_arr = explode(',', $sister['highlights']);
                                         foreach ($hl_arr as $hl): 
                                             if (empty(trim($hl))) continue;
                                         ?>
                                             <li class="flex items-center gap-2 text-[11px] text-[#515154] font-normal">
-                                                <span class="h-1.5 w-1.5 rounded-full bg-[#0066cc]"></span>
+                                                <span class="h-1.5 w-1.5 rounded-full bg-[#0066ff]"></span>
                                                 <span><?php echo h(trim($hl)); ?></span>
                                             </li>
                                         <?php endforeach; ?>
@@ -170,13 +170,13 @@ try {
                             
                             <!-- Tech Stack list -->
                             <?php if (!empty($sister['tech_stack'])): ?>
-                                <div class="pt-4 mt-5 border-t border-[#e0e0e0] flex flex-wrap gap-1.5">
+                                <div class="pt-4 mt-5 border-t border-slate-200/80 flex flex-wrap gap-1.5">
                                     <?php 
                                     $t_arr = explode(',', $sister['tech_stack']);
                                     foreach ($t_arr as $tech): 
                                         if (empty(trim($tech))) continue;
                                     ?>
-                                        <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#f5f5f7] text-[#7a7a7a] rounded border border-[#e0e0e0]">
+                                        <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#f8fafc] text-[#7a7a7a] rounded border border-slate-200/80">
                                             <?php echo h(trim($tech)); ?>
                                         </span>
                                     <?php endforeach; ?>
@@ -191,17 +191,17 @@ try {
         <!-- 3. Child Subsidiaries Section -->
         <?php if (count($child_companies) > 0): ?>
             <div class="space-y-8 animate-fade-in">
-                <div class="border-b border-[#e0e0e0] pb-4 flex items-center justify-between">
+                <div class="border-b border-slate-200/80 pb-4 flex items-center justify-between">
                     <h2 class="font-display font-semibold text-2xl sm:text-3xl text-[#1d1d1f] tracking-apple-tight">Child Subsidiaries</h2>
                     <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-mono">Structure Tier 3</span>
                 </div>
                 
                 <div data-aos="fade-up" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     <?php foreach ($child_companies as $child): ?>
-                        <div data-aos="fade-up" class="bg-[#fafafc] rounded-[20px] border border-[#e0e0e0] p-6 flex flex-col justify-between shadow-sm hover:shadow-apple-product transition-all duration-300">
+                        <div data-aos="fade-up" class="bg-white rounded-[18px] border border-slate-200/80 p-6 flex flex-col justify-between shadow-sm hover:shadow-apple-product transition-all duration-300">
                             <div class="space-y-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 bg-white border border-[#e0e0e0] rounded-lg flex items-center justify-center p-1.5 overflow-hidden shrink-0 shadow-sm">
+                                    <div class="w-12 h-12 bg-white border border-slate-200/80 rounded-lg flex items-center justify-center p-1.5 overflow-hidden shrink-0 shadow-sm">
                                         <img src="<?php echo h($base_url . $child['logo']); ?>" alt="<?php echo h($child['name']); ?>" class="max-w-full max-h-full object-contain">
                                     </div>
                                     <div>
@@ -214,7 +214,7 @@ try {
                                 </p>
                             </div>
                             
-                            <div class="pt-4 mt-4 border-t border-[#e0e0e0] flex justify-between items-center">
+                            <div class="pt-4 mt-4 border-t border-slate-200/80 flex justify-between items-center">
                                 <div class="flex flex-wrap gap-1">
                                     <?php 
                                     if (!empty($child['tech_stack'])):
@@ -222,7 +222,7 @@ try {
                                         foreach ($ct_arr as $ct): 
                                             if (empty(trim($ct))) continue;
                                     ?>
-                                            <span class="text-[8px] font-bold px-1.5 py-0.2 bg-white text-[#7a7a7a] border border-[#e0e0e0] rounded">
+                                            <span class="text-[8px] font-bold px-1.5 py-0.2 bg-white text-[#7a7a7a] border border-slate-200/80 rounded">
                                                 <?php echo h(trim($ct)); ?>
                                             </span>
                                     <?php 
@@ -231,7 +231,7 @@ try {
                                     ?>
                                 </div>
                                 <?php if (!empty($child['website_link'])): ?>
-                                    <a href="<?php echo h($child['website_link']); ?>" target="_blank" class="text-[10px] text-[#0066cc] hover:underline font-bold inline-flex items-center gap-0.5">
+                                    <a href="<?php echo h($child['website_link']); ?>" target="_blank" class="text-[10px] text-[#0066ff] hover:underline font-bold inline-flex items-center gap-0.5">
                                         Visit <span class="iconify" data-icon="solar:arrow-to-top-right-linear"></span>
                                     </a>
                                 <?php endif; ?>

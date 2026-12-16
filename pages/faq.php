@@ -6,12 +6,12 @@ $page_title = "FAQs - Help Center";
 include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
-<section data-aos="fade-up" class="py-16 lg:py-20 bg-white font-text min-h-[75vh]">
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text min-h-[75vh]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
             <!-- Left Sidebar: Categories -->
-            <aside class="faq-sidebar-panel lg:col-span-4 lg:border-r lg:border-slate-200/80 lg:pr-8 space-y-4" data-aos="fade-up">
+            <aside class="faq-sidebar-panel lg:col-span-4 lg:border-r lg:border-slate-200/80 lg:pr-8 space-y-4 bg-white border border-slate-200/80 rounded-[18px] p-5 sm:p-6 shadow-sm" data-aos="fade-up">
                 <h2 class="font-display font-semibold text-base text-slate-900">Help Topics</h2>
                 <nav class="faq-sidebar-nav text-sm" id="faq-sidebar" aria-label="FAQ topics">
                     <a href="#general" aria-current="location" class="faq-sidebar-link is-active flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#0066ff] hover:bg-slate-50 transition-colors">
@@ -38,7 +38,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
             </aside>
 
             <!-- Right Content: Breadcrumb + Title + Accordion -->
-            <div class="lg:col-span-8 space-y-8" data-aos="fade-up" data-aos-delay="100">
+            <div class="lg:col-span-8 space-y-8 bg-white border border-slate-200/80 rounded-[18px] p-5 sm:p-8 shadow-sm" data-aos="fade-up" data-aos-delay="100">
                 <div class="space-y-2">
                     <nav class="text-xs text-slate-400 flex items-center gap-2">
                         <a href="<?php echo $base_url; ?>" class="hover:text-[#0066ff] transition-colors">Resources</a>

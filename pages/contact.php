@@ -67,14 +67,15 @@ try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_o
 ?>
 
 <!-- Contact Split Section (Reference Layout + Dameosai Logo Colors) -->
-<section data-aos="fade-up" class="py-16 lg:py-20 bg-white font-text">
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
 
             <!-- Left Column: Get in touch Form -->
-            <div class="lg:col-span-7 flex flex-col justify-center" data-aos="fade-up">
+            <div class="lg:col-span-7 flex flex-col justify-center bg-white border border-slate-200/80 rounded-[18px] p-6 sm:p-8 shadow-sm" data-aos="fade-up">
                 <div class="mb-8">
-                    <h1 class="font-display font-bold text-3xl sm:text-4xl text-[#0a0a0a] tracking-tight">Get in touch</h1>
+                    <span class="home-eyebrow">Contact Dameosai</span>
+                    <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-[#0a0a0a] tracking-tight home-hero-title mt-3">Get in touch</h1>
                     <p class="text-slate-500 text-sm mt-2">Have a question or need help? We're here for you.</p>
                 </div>
 
@@ -119,8 +120,8 @@ try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_o
             </div>
 
             <!-- Right Column: Dark Info Card (Dameosai Black + Electric Blue Accent) -->
-            <div class="lg:col-span-5" data-aos="fade-left" data-aos-delay="100">
-                <div class="h-full bg-[#0a0f1c] text-white rounded-3xl p-8 sm:p-10 flex flex-col justify-between space-y-8 border border-[#0066ff]/20 shadow-xl">
+            <div class="lg:col-span-5 bg-white border border-slate-200/80 rounded-[18px] p-6 sm:p-8 shadow-sm" data-aos="fade-left" data-aos-delay="100">
+                <div class="h-full bg-[#0a0f1c] text-white rounded-[18px] p-8 sm:p-10 flex flex-col justify-between space-y-8 border border-[#0066ff]/20 shadow-xl">
                     <div class="space-y-8">
                         <div>
                             <h3 class="font-display font-semibold text-xl text-white mb-2">Address</h3>
