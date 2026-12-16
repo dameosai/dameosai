@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Action 1: Save Global Site Configuration
     elseif (isset($_POST['save_global_config'])) {
         $site_name = trim($_POST['site_name'] ?? '');
+        $site_url = trim($_POST['site_url'] ?? '');
         $contact_email = trim($_POST['contact_email'] ?? '');
         $contact_phone = trim($_POST['contact_phone'] ?? '');
         $contact_address = trim($_POST['contact_address'] ?? '');
@@ -29,12 +30,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         if (empty($site_name) || empty($contact_email)) {
             $error_message = "Site name and contact email are required fields.";
+        } elseif ($site_url !== '' && (!filter_var($site_url, FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($site_url, PHP_URL_SCHEME)), ['https', 'http'], true))) {
+            $error_message = "Enter a valid website URL beginning with https:// or http://.";
         } else {
             try {
                 $pdo->beginTransaction();
+                $saved_site_url = $site_url !== '' ? $site_url : trim((string)get_setting('site_url', ''));
+                if ($saved_site_url === '') {
+                    $saved_site_url = trim((string)($_ENV['SITE_URL'] ?? ''));
+                }
                 
                 $configs = [
                     'site_name' => $site_name,
+                    'site_url' => $saved_site_url !== '' ? rtrim($saved_site_url, '/') . '/' : '',
                     'contact_email' => $contact_email,
                     'contact_phone' => $contact_phone,
                     'contact_address' => $contact_address,
@@ -135,7 +143,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     // Action 3: Generate sitemap.xml
     elseif (isset($_POST['generate_sitemap'])) {
-        $site_url = rtrim($_ENV['SITE_URL'] ?? 'https://dameosai.com/', '/') . '/';
+        $site_url = trim((string)get_setting('site_url', ''));
+        if ($site_url === '') {
+            $site_url = trim((string)($_ENV['SITE_URL'] ?? ''));
+        }
+        if ($site_url === '') {
+            $error_message = "Set the canonical Website URL in Global Configuration before generating the sitemap.";
+        } else {
+        $site_url = rtrim($site_url, '/') . '/';
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         
@@ -263,6 +278,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             log_activity('system', 'Generated XML Sitemap', "Root Path: sitemap.xml");
         } else {
             $error_message = "Failed to write sitemap.xml file to root directory. Check write permissions.";
+        }
         }
     }
     // Action 4: Add Dynamic Social Media Link
@@ -445,7 +461,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     // Action 14: Auto-Generate Default robots.txt
     elseif (isset($_POST['generate_robots'])) {
-        $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
+        $site_url = trim((string)get_setting('site_url', ''));
+        if ($site_url === '') {
+            $site_url = trim((string)($_ENV['SITE_URL'] ?? ''));
+        }
+        if ($site_url === '') {
+            $error_message = "Set the canonical Website URL in Global Configuration before generating robots.txt.";
+        } else {
         $sitemap_url = rtrim($site_url, '/') . '/sitemap.xml';
         
         $robots_content = "User-agent: *\n";
@@ -481,6 +503,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } catch (PDOException $e) {
             $error_message = "Failed to auto-generate robots.txt: " . $e->getMessage();
+        }
         }
     }
     // Action 15: Save consent countries configuration
@@ -570,6 +593,10 @@ try {
 }
 
 $site_name = $settings['site_name'] ?? '';
+$site_url = trim((string)($settings['site_url'] ?? ''));
+if ($site_url === '') {
+    $site_url = trim((string)($_ENV['SITE_URL'] ?? ''));
+}
 $contact_email = $settings['contact_email'] ?? '';
 $contact_phone = $settings['contact_phone'] ?? '';
 $contact_address = $settings['contact_address'] ?? '';
@@ -578,13 +605,10 @@ $favicon_path = $settings['favicon_path'] ?? '';
 $logo_path = $settings['logo_path'] ?? '';
 $map_embed_link = $settings['map_embed_link'] ?? '';
 
-// Robots.txt default setup and loading
-$site_url_for_robots = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
-$default_robots_txt = "User-agent: *\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /db/\nDisallow: /uploads/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /profile\nDisallow: /review\nDisallow: /setting\nDisallow: /track-order\nDisallow: /subscribe\nDisallow: /download\nDisallow: /learning-details\nDisallow: /system/\nDisallow: /pages/\nDisallow: /verify.php\n\nSitemap: " . rtrim($site_url_for_robots, '/') . '/sitemap.xml';
-$robots_txt_val = $settings['robots_txt'] ?? $default_robots_txt;
+$robots_txt_val = $settings['robots_txt'] ?? '';
 
 // Consent target countries setup and loading
-$consent_countries_val = $settings['consent_countries'] ?? 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,GB,CH,NO,IS,LI';
+$consent_countries_val = $settings['consent_countries'] ?? '';
 
 // Hero banner and footer descriptions configurations
 $hero_badge = $settings['hero_badge'] ?? '';
@@ -634,38 +658,21 @@ try {
     // Fail silently
 }
 
-// Helper function for readable page labels
+// Use saved SEO titles for page labels, with a readable page key for unconfigured pages.
+try {
+    $page_titles_stmt = $pdo->query("SELECT page_name, title FROM page_meta");
+    $page_titles = $page_titles_stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+} catch (PDOException $e) {
+    $page_titles = [];
+}
+
 if (!function_exists('get_readable_page_label')) {
-    function get_readable_page_label($name) {
-        $custom_labels = [
-            'index' => 'Home Page (index)',
-            'about' => 'About Us (about)',
-            'services' => 'Services (services)',
-            'projects' => 'Projects Catalog (projects)',
-            'internship' => 'Internships (internship)',
-            'learning' => 'Learning Programs (learning)',
-            'contact' => 'Contact Us (contact)',
-            'checkout' => 'Checkout Portal (checkout)',
-            'track-order' => 'Track Order Status (track-order)',
-            'login' => 'Sign In (login)',
-            'signup' => 'Sign Up (signup)',
-            'forgot-password' => 'Forgot Password (forgot-password)',
-            'activate' => 'Account Activation (activate)',
-            'cart' => 'Shopping Cart (cart)',
-            'profile' => 'User Profile (profile)',
-            'setting' => 'User Settings (setting)',
-            'companies' => 'Group Companies (companies)',
-            'project-detail' => 'Project Details (project-detail)',
-            'support' => 'Help & Support (support)',
-            'cookies' => 'Cookie Policy (cookies)',
-            'privacy-policy' => 'Privacy Policy (privacy-policy)',
-            'term-and-condition' => 'Terms & Conditions (term-and-condition)',
-        ];
-        if (isset($custom_labels[$name])) {
-            return $custom_labels[$name];
+    function get_readable_page_label($name, array $page_titles = []) {
+        if (!empty($page_titles[$name])) {
+            return $page_titles[$name];
         }
         $formatted = str_replace(['-', '_'], ' ', $name);
-        return ucwords($formatted) . ' (' . $name . ')';
+        return ucwords($formatted);
     }
 }
 
@@ -693,7 +700,7 @@ foreach ($scan_directories as $dir) {
                     continue;
                 }
                 $page_name = basename($file, '.php');
-                $main_pages[$page_name] = get_readable_page_label($page_name);
+                $main_pages[$page_name] = get_readable_page_label($page_name, $page_titles);
             }
         }
     }
@@ -705,14 +712,14 @@ try {
     $db_pages = $db_pages_stmt->fetchAll(PDO::FETCH_COLUMN);
     foreach ($db_pages as $db_page) {
         if (!empty($db_page) && strpos($db_page, 'blog/') !== 0 && !in_array($db_page, ['login', 'signup', 'forgot-password', 'activate']) && !array_key_exists($db_page, $main_pages)) {
-            $main_pages[$db_page] = get_readable_page_label($db_page);
+            $main_pages[$db_page] = get_readable_page_label($db_page, $page_titles);
         }
     }
 } catch (PDOException $e) {}
 
 // If a custom page is selected, make sure it is added to the list
 if ($selected_page !== 'custom_page_input' && !in_array($selected_page, ['login', 'signup', 'forgot-password', 'activate']) && !array_key_exists($selected_page, $main_pages)) {
-    $main_pages[$selected_page] = get_readable_page_label($selected_page);
+    $main_pages[$selected_page] = get_readable_page_label($selected_page, $page_titles);
 }
 
 $page_title = "System Settings & SEO";
@@ -759,6 +766,12 @@ include '../assets/php/admin_sidebar.php';
                     <div class="space-y-1.5 col-span-1">
                         <label for="site_name" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Website Name *</label>
                         <input type="text" id="site_name" name="site_name" required value="<?php echo h($site_name); ?>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-2">
+                        <label for="site_url" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Canonical Website URL</label>
+                        <input type="url" id="site_url" name="site_url" value="<?php echo h($site_url); ?>" placeholder="https://your-domain.com/" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#fafafc] text-slate-800 outline-none focus:border-indigo-500">
+                        <p class="text-[10px] text-slate-450">Saved in database and used for sitemap and OAuth callback URLs. Leave empty to retain the current environment setting.</p>
                     </div>
 
                     <!-- Header Logo upload -->
@@ -944,63 +957,27 @@ include '../assets/php/admin_sidebar.php';
                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="save_social_config" value="1">
 
-                <?php 
-                $provider_meta = [
-                    'google' => [
-                        'label' => 'Google Account',
-                        'icon' => 'logos:google-icon',
-                        'badge' => 'Google Cloud Console',
-                        'doc' => 'https://console.cloud.google.com/apis/credentials',
-                        'desc' => 'Allows one-click sign in and registration using verified Google accounts.'
-                    ],
-                    'github' => [
-                        'label' => 'GitHub Developer',
-                        'icon' => 'logos:github-icon',
-                        'badge' => 'GitHub OAuth Apps',
-                        'doc' => 'https://github.com/settings/developers',
-                        'desc' => 'Ideal for developers and tech teams accessing code shops and repositories.'
-                    ],
-                    'facebook' => [
-                        'label' => 'Facebook / Meta',
-                        'icon' => 'logos:facebook',
-                        'badge' => 'Meta for Developers',
-                        'doc' => 'https://developers.facebook.com/apps/',
-                        'desc' => 'Allows standard Meta login for retail and enterprise consumer accounts.'
-                    ]
-                ];
-
-                $sp_map = [];
-                foreach ($social_logins_list as $sp) {
-                    $sp_map[$sp['provider']] = $sp;
-                }
-
-                $site_root = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
-                foreach ($provider_meta as $prov_key => $p_meta):
-                    $current_p = $sp_map[$prov_key] ?? [
-                        'client_id' => '',
-                        'client_secret' => '',
-                        'redirect_url' => rtrim($site_root, '/') . '/auth/social-callback?provider=' . $prov_key,
-                        'enabled_login' => 0,
-                        'enabled_signup' => 0
-                    ];
-                    $default_redirect = rtrim($site_root, '/') . '/auth/social-callback?provider=' . $prov_key;
+                <?php
+                $site_root = rtrim($site_url, '/');
+                foreach ($social_logins_list as $current_p):
+                    $prov_key = strtolower(trim($current_p['provider'] ?? ''));
+                    if (!preg_match('/^[a-z0-9_-]+$/', $prov_key)) {
+                        continue;
+                    }
+                    $provider_label = ucwords(str_replace(['-', '_'], ' ', $prov_key));
+                    $default_redirect = $site_root !== '' ? $site_root . '/auth/social-callback?provider=' . rawurlencode($prov_key) : '';
                     $redirect_val = !empty($current_p['redirect_url']) ? $current_p['redirect_url'] : $default_redirect;
                 ?>
                     <div class="border border-slate-200/80 rounded-2xl p-5 bg-slate-50/50 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/60">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-xs border border-slate-200/50 shrink-0">
-                                    <span class="iconify text-2xl" data-icon="<?php echo $p_meta['icon']; ?>"></span>
+                                    <span class="iconify text-2xl" data-icon="solar:shield-user-bold" aria-hidden="true"></span>
                                 </div>
                                 <div>
-                                    <h5 class="font-bold text-slate-800 text-sm"><?php echo h($p_meta['label']); ?></h5>
-                                    <p class="text-[10px] text-slate-450"><?php echo h($p_meta['desc']); ?></p>
+                                    <h5 class="font-bold text-slate-800 text-sm"><?php echo h($provider_label); ?></h5>
+                                    <p class="text-[10px] text-slate-450">OAuth settings loaded from the configured provider record.</p>
                                 </div>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <a href="<?php echo $p_meta['doc']; ?>" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-indigo-600 hover:underline flex items-center gap-1">
-                                    <span class="iconify text-xs" data-icon="solar:link-bold"></span> <?php echo h($p_meta['badge']); ?>
-                                </a>
                             </div>
                         </div>
 
@@ -1020,7 +997,7 @@ include '../assets/php/admin_sidebar.php';
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                             <div class="space-y-1">
                                 <label class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Client ID / App ID</label>
-                                <input type="text" name="providers[<?php echo $prov_key; ?>][client_id]" value="<?php echo h($current_p['client_id']); ?>" placeholder="e.g. 1234567890-xxx.apps.googleusercontent.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 font-mono text-xs outline-none focus:border-indigo-500">
+                                <input type="text" name="providers[<?php echo $prov_key; ?>][client_id]" value="<?php echo h($current_p['client_id']); ?>" placeholder="OAuth client ID from provider" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 font-mono text-xs outline-none focus:border-indigo-500">
                             </div>
                             <div class="space-y-1">
                                 <label class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Client Secret / App Secret</label>
@@ -1040,9 +1017,16 @@ include '../assets/php/admin_sidebar.php';
                     </div>
                 <?php endforeach; ?>
 
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl w-full shadow-md transition-all cursor-pointer">
+                <?php if (empty($social_logins_list)): ?>
+                    <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500">No social login providers are configured in the database.</div>
+                <?php endif; ?>
+                <?php if (!empty($social_logins_list) && $site_root === ''): ?>
+                    <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">Set a canonical Website URL in Global Configuration to populate OAuth callback URLs.</p>
+                <?php endif; ?>
+
+                <?php if (!empty($social_logins_list)): ?><button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl w-full shadow-md transition-all cursor-pointer">
                     Save Social Media Authentication Settings
-                </button>
+                </button><?php endif; ?>
             </form>
         </div>
     <?php endif; ?>
@@ -1414,7 +1398,7 @@ include '../assets/php/admin_sidebar.php';
                 <div class="space-y-1.5">
                     <label for="consent_countries" class="block font-bold text-slate-455 uppercase tracking-widest text-[9px]">Target Country Codes (Comma Separated ISO alpha-2) *</label>
                     <textarea id="consent_countries" name="consent_countries" rows="3" class="w-full px-4 py-3 border border-slate-200 bg-[#fafafc] text-slate-800 outline-none rounded-xl focus:border-indigo-500 font-mono text-xs leading-relaxed" placeholder="e.g. FR, DE, GB"><?php echo h($consent_countries_val); ?></textarea>
-                    <p class="text-[10px] text-slate-450 mt-1 font-light">Enter the ISO 3166-1 country codes where you want the bottom cookie consent banner to load. Default includes all EEA countries, United Kingdom, and Switzerland.</p>
+                    <p class="text-[10px] text-slate-450 mt-1 font-light">Enter the ISO 3166-1 country codes where you want the bottom cookie consent banner to load. The current list is loaded from saved database settings.</p>
                 </div>
 
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl w-full shadow-md transition-all cursor-pointer">Save Consent Countries</button>
