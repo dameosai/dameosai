@@ -119,14 +119,18 @@ include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
 <!-- Main Content Area -->
-<section data-aos="fade-up" class="py-16 bg-white font-text min-h-screen">
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <?php if ($post): ?>
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+                <div class="detail-content-skeleton" data-detail-skeleton aria-hidden="true">
+                    <div class="detail-skeleton-copy"><span class="site-skeleton-block site-skeleton-line site-skeleton-line-short"></span><span class="site-skeleton-block detail-skeleton-heading"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-medium"></span><span class="site-skeleton-block detail-skeleton-media"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span></div>
+                    <div class="detail-skeleton-sidebar"><span class="site-skeleton-block detail-skeleton-panel"></span><span class="site-skeleton-block detail-skeleton-panel"></span></div>
+                </div>
                 
                 <!-- Left: Post Content -->
-                <article data-aos="fade-up" class="lg:col-span-8 space-y-8">
+                <article data-aos="fade-up" class="lg:col-span-8 space-y-8 bg-white border border-slate-200/80 rounded-[18px] p-5 sm:p-8 shadow-sm">
                     
                     <!-- Back navigation link -->
                     <a href="<?php echo $base_url; ?>blog" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0066ff] transition-colors uppercase tracking-wider">
@@ -141,7 +145,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             </a>
                         <?php endif; ?>
                         
-                        <h1 class="font-display font-semibold text-3xl sm:text-4xl text-[#0a0a0a] tracking-tight leading-tight">
+                        <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-[#0a0a0a] tracking-tight leading-tight">
                             <?php echo h($post['title']); ?>
                         </h1>
                         
@@ -154,7 +158,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                     <!-- Post Featured Image -->
                     <?php if (!empty($post['image'])): ?>
-                        <div class="rounded-3xl overflow-hidden shadow-lg border border-slate-200 aspect-video w-full bg-slate-50">
+                        <div class="rounded-[18px] overflow-hidden shadow-sm border border-slate-200/80 aspect-video w-full bg-[#f8fafc]">
                             <img src="<?php echo h($base_url . $post['image']); ?>" alt="<?php echo h($post['title']); ?>" class="w-full h-full object-cover" onerror="this.style.display='none'">
                         </div>
                     <?php endif; ?>
@@ -179,7 +183,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <?php endif; ?>
                     
                     <!-- Sharing block -->
-                    <div class="p-6 bg-[#f8fafc] border border-slate-200 rounded-3xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="p-5 sm:p-6 bg-[#f8fafc] border border-slate-200/80 rounded-[18px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div class="space-y-1">
                             <h4 class="font-bold text-[#0a0a0a] text-sm">Did you find this helpful?</h4>
                             <p class="text-xs text-slate-500 font-light">Share this architect guide with your developer circles.</p>
@@ -219,10 +223,10 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 </article>
                 
                 <!-- Right: Sidebar -->
-                <aside data-aos="fade-up" class="lg:col-span-4 space-y-10">
+                <aside data-aos="fade-up" class="lg:col-span-4 space-y-6">
                     
                     <!-- Categories Widget -->
-                    <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] p-6 shadow-sm space-y-4">
                         <h3 class="font-display font-bold text-[#0a0a0a] text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Categories</h3>
                         <ul class="space-y-2.5">
                             <?php foreach ($categories as $cat): ?>
@@ -238,7 +242,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     
                     <!-- Recent Publications -->
                     <?php if (count($recent_posts) > 0): ?>
-                        <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                        <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] p-6 shadow-sm space-y-4">
                             <h3 class="font-display font-bold text-[#0a0a0a] text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Recent Posts</h3>
                             <ul class="space-y-3.5">
                                 <?php foreach ($recent_posts as $recent): ?>
@@ -255,7 +259,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                     <!-- Follow Us dynamic widget -->
                     <?php if (!empty($social_links)): ?>
-                        <div data-aos="fade-up" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                        <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] p-6 shadow-sm space-y-4">
                             <h3 class="font-display font-bold text-[#0a0a0a] text-sm uppercase tracking-wider pb-2 border-b border-slate-100">Follow Dameosai</h3>
                             <div class="flex flex-wrap gap-3">
                                 <?php foreach ($social_links as $s): ?>
