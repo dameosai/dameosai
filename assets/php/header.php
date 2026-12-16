@@ -204,17 +204,17 @@ try {
       });
     </script>
 
-    <!-- Global Nav (Slim 44px pure black top navigation bar) -->
-    <div class="sticky top-0 z-50 bg-[#000000] text-[#cccccc] h-11 flex items-center border-b border-zinc-800">
+    <!-- Global Nav (Clean Light-First SaaS Header) -->
+    <div class="sticky top-0 z-50 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md text-slate-700 dark:text-slate-300 h-16 flex items-center border-b border-slate-200/70 dark:border-zinc-800">
         <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
             <!-- Left: Brand Logo -->
-            <a href="<?php echo $base_url; ?>" class="flex items-center gap-1.5 font-display text-[14px] font-semibold text-white tracking-tight tracking-apple-tight active-scale">
-                <span class="bg-gradient-to-r from-[#0066cc] to-[#2997ff] text-transparent bg-clip-text">DAMEOSAI</span>
-                <span class="text-[9px] font-bold px-1.5 py-0.2 bg-zinc-800 text-zinc-300 rounded-md border border-zinc-700">DEV</span>
+            <a href="<?php echo $base_url; ?>" class="flex items-center gap-2 font-display text-base font-extrabold text-slate-900 dark:text-white tracking-tight active-scale">
+                <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xs font-black shadow-sm">D</span>
+                <span>Dameosai</span>
             </a>
 
             <!-- Center: Links (Desktop) -->
-            <nav class="hidden md:flex items-center space-x-7 text-[12px] font-normal tracking-[-0.12px] text-[#cccccc]">
+            <nav class="hidden md:flex items-center space-x-7 text-[13px] font-medium text-slate-600 dark:text-slate-300">
                 <?php foreach ($header_menus as $menu): ?>
                     <?php 
                     $target_url = $base_url . $menu['url'];
@@ -222,16 +222,16 @@ try {
                         $target_url = $menu['url'];
                     }
                     ?>
-                    <a href="<?php echo h($target_url); ?>" class="hover:text-white transition-colors <?php echo $current_page === $menu['url'] ? 'text-white font-semibold' : ''; ?>"><?php echo h($menu['label']); ?></a>
+                    <a href="<?php echo h($target_url); ?>" class="hover:text-slate-900 dark:hover:text-white transition-colors <?php echo $current_page === $menu['url'] ? 'text-slate-900 dark:text-white font-semibold' : ''; ?>"><?php echo h($menu['label']); ?></a>
                 <?php endforeach; ?>
             </nav>
 
             <!-- Right: Actions -->
-            <div class="flex items-center gap-4 text-zinc-400 text-[14px]">
+            <div class="flex items-center gap-4 text-slate-500 dark:text-slate-400 text-[14px]">
                 <!-- Favorites button -->
-                <button class="hover:text-white transition-colors relative active-scale" id="wishlist-open-btn" aria-label="Favorites list">
+                <button class="hover:text-slate-900 dark:hover:text-white transition-colors relative active-scale" id="wishlist-open-btn" aria-label="Favorites list">
                     <span class="iconify text-lg" data-icon="solar:heart-bold"></span>
-                    <span class="wishlist-count absolute -top-1.5 -right-1.5 bg-[#0066cc] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-black" style="display: none;">0</span>
+                    <span class="wishlist-count absolute -top-1.5 -right-1.5 bg-indigo-600 text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white dark:border-zinc-950" style="display: none;">0</span>
                 </button>
 
                 <!-- Cart button -->
