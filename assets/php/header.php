@@ -195,7 +195,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
             </a>
 
             <!-- Center: Pill Nav (Desktop) -->
-            <nav class="desktop-site-nav hidden md:flex items-center space-x-6 text-[13px] font-medium text-slate-600 px-6 py-2 shadow-sm" aria-label="Main navigation">
+            <nav class="desktop-site-nav hidden md:flex items-center space-x-6 text-[13px] font-medium text-slate-600 px-6 py-2" aria-label="Main navigation">
                 <?php foreach ($header_menus as $menu): ?>
                     <?php 
                     $target_url = $base_url . $menu['url'];
