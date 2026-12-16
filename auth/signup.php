@@ -1,0 +1,348 @@
+<?php
+/**
+ * Dameosai - Secure Account Signup
+ */
+require_once dirname(__DIR__) . '/db/config.php';
+
+// Redirect if already logged in
+if ($current_user) {
+    $user_role = strtolower(trim($current_user['role'] ?? 'user'));
+    if ($user_role === 'admin') {
+        header("Location: ../admin/dashboard");
+    } else {
+        header("Location: ../index");
+    }
+    exit;
+}
+
+$error_message = '';
+$success_message = '';
+
+// Handle signup form submission
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!verify_recaptcha('signup')) {
+        $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
+        log_activity('auth', 'User Registration Failed', "Name: " . ($_POST['name'] ?? '') . "\nEmail: " . ($_POST['email'] ?? '') . "\nReason: reCAPTCHA verification failed");
+    } else {
+        $first_name = trim($_POST['first_name'] ?? '');
+        $last_name = trim($_POST['last_name'] ?? '');
+        $name = trim($_POST['name'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $is_company = isset($_POST['is_company']) ? 1 : 0;
+        $company_name = $is_company ? trim($_POST['company_name'] ?? '') : null;
+        $password = $_POST['password'] ?? '';
+        $confirm_password = $_POST['confirm_password'] ?? '';
+        
+        // Server-side validation
+        if (empty($first_name) || empty($last_name) || empty($name) || empty($email) || empty($password) || empty($confirm_password)) {
+            $error_message = "All fields are required.";
+        } elseif ($is_company && empty($company_name)) {
+            $error_message = "Company name is required if registering on behalf of a company.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error_message = "Please enter a valid email address.";
+        } elseif (strlen($password) < 6) {
+            $error_message = "Password must be at least 6 characters long.";
+        } elseif ($password !== $confirm_password) {
+            $error_message = "Passwords do not match.";
+        } else {
+            // Check if email already exists
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+            $stmt->execute([$email]);
+            if ($stmt->fetch()) {
+                $error_message = "An account with this email address already exists.";
+                log_activity('auth', 'User Registration Failed', "Name: $name\nEmail: $email\nReason: Email exists");
+            } else {
+                // Check if name/username is taken
+                $stmt = $pdo->prepare("SELECT id FROM users WHERE name = ?");
+                $stmt->execute([$name]);
+                if ($stmt->fetch()) {
+                    $error_message = "This username is already taken. Please choose another one.";
+                    log_activity('auth', 'User Registration Failed', "Name: $name\nEmail: $email\nReason: Username taken");
+                } else {
+                    // Securely hash password using bcrypt
+                    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+                    $activation_token = bin2hex(random_bytes(32));
+                    
+                    // Insert into DB
+                    try {
+                        $user_id = generate_user_id($pdo);
+                        $stmt = $pdo->prepare("INSERT INTO users (id, name, email, password, role, first_name, last_name, company_name, status, activation_token) VALUES (?, ?, ?, ?, 'user', ?, ?, ?, 'inactive', ?)");
+                        $stmt->execute([$user_id, $name, $email, $hashed_password, $first_name, $last_name, $company_name, $activation_token]);
+                        
+                        // Send activation email
+                        $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
+                        $activation_link = $site_url . "auth/activate?token=" . $activation_token;
+                        
+                        $subject = "Activate Your Dameosai Account";
+                        $message_body = '
+                        <div style="font-family: \'Outfit\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; border: 1px solid #e0e0e0; border-radius: 18px; background-color: #ffffff;">
+                            <div style="text-align: center; margin-bottom: 25px;">
+                                <h2 style="color: #0066cc; margin: 0; font-size: 24px; font-weight: bold; tracking-tight: -0.5px;">DAMEOSAI</h2>
+                                <p style="color: #7a7a7a; font-size: 12px; margin: 5px 0 0 0; text-transform: uppercase; tracking-widest: 1px;">Account Verification</p>
+                            </div>
+                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                            <div style="margin: 25px 0;">
+                                <p style="font-size: 16px; color: #1d1d1f; font-weight: 600;">Welcome ' . h($name) . ',</p>
+                                <p style="font-size: 14px; color: #333333; line-height: 1.6;">
+                                    Thank you for registering at Dameosai. To complete your registration and activate your developer account, please click the button below:
+                                </p>
+                                <div style="margin: 30px 0; text-align: center;">
+                                    <a href="' . $activation_link . '" style="background-color: #10e36c; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; display: inline-block;">Activate Account</a>
+                                </div>
+                                <p style="font-size: 12px; color: #7a7a7a; line-height: 1.6;">
+                                    If the button above does not work, copy and paste this URL into your browser:<br>
+                                    <a href="' . $activation_link . '" style="color: #0066cc;">' . $activation_link . '</a>
+                                </p>
+                            </div>
+                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                            <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
+                                <p>Thank you for choosing Dameosai!</p>
+                                <p style="font-size: 10px; margin-top: 5px;">This is an automated email from an unmonitored mailbox. Please do not reply directly.</p>
+                            </div>
+                        </div>';
+                        
+                        $debug = '';
+                        send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug);
+                        
+                        // Store toast message and redirect
+                        $_SESSION['toast_message'] = "Registration successful! An activation link has been sent to " . h($email) . ". Please check your inbox.";
+                        $_SESSION['toast_type'] = "success";
+                        
+                        log_activity('auth', 'User Registration Success', "Name: $name\nEmail: $email");
+                        
+                        header("Location: login");
+                        exit;
+                    } catch (PDOException $e) {
+                        $error_message = "An error occurred during registration. Please try again later.";
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Fetch favicon from settings
+$favicon_path = 'assets/logo/favicon.png';
+try {
+    $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
+    $fav_stmt->execute();
+    $favicon_path = $fav_stmt->fetchColumn() ?: 'assets/logo/favicon.png';
+} catch (PDOException $e) {
+    // Fail silently
+}
+?>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dameosai - Create Account to Code Marketplace">
+    <link rel="icon" type="image/png" href="../<?php echo h($favicon_path); ?>" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: ['class', '[data-theme="dark"]'],
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                primary: '#0066cc', // Action Blue
+                brandsec: '#0071e3', // Focus Blue
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              heading: ['SF Pro Display', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <?php if (is_recaptcha_enabled('signup')): ?>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <?php endif; ?>
+    <title>Create Account - Dameosai</title>
+</head>
+<body class="bg-[#f5f5f7] dark:bg-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
+    
+    <div class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <!-- Signup Card -->
+        <div class="w-full max-w-md bg-white dark:bg-[#272729] rounded-[18px] border border-[#e0e0e0] dark:border-[#333333] shadow-apple-product p-8 relative animate-fade-in">
+            
+            <!-- Home Icon -->
+            <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] dark:hover:text-[#2997ff] text-xl transition-colors">
+                <span class="iconify" data-icon="solar:home-bold"></span>
+            </a>
+
+            <!-- Logo -->
+            <div class="text-center font-text">
+                <a href="../" class="font-display font-semibold text-2xl tracking-apple-tight text-[#1d1d1f] dark:text-white inline-block">
+                    <span>DAMEOSAI</span>
+                </a>
+                <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] dark:text-white font-display tracking-apple-tight">Sign Up</h1>
+                <p class="text-center text-[#7a7a7a] mb-6 text-sm font-normal">Create a free developer account today.</p>
+            </div>
+
+            <!-- Progress Bar / Step Indicators -->
+            <div class="flex items-center justify-between mb-8 px-2 select-none">
+                <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-1">
+                    <span class="w-6 h-6 rounded-full bg-[#0066cc] text-white flex items-center justify-center text-xs font-semibold shadow-sm transition-all duration-300">1</span>
+                    <span class="text-[9px] font-semibold uppercase tracking-widest text-[#0066cc] transition-all duration-300">Name</span>
+                </div>
+                <div class="h-0.5 bg-[#e0e0e0] dark:bg-[#333333] flex-1 -mt-5 transition-all duration-300" id="line-step-1"></div>
+                <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-2">
+                    <span class="w-6 h-6 rounded-full bg-[#fafafc] dark:bg-[#2a2a2c] text-[#7a7a7a] border border-[#e0e0e0] dark:border-[#333333] flex items-center justify-center text-xs font-semibold transition-all duration-300">2</span>
+                    <span class="text-[9px] font-semibold uppercase tracking-widest text-[#7a7a7a] transition-all duration-300">Account</span>
+                </div>
+                <div class="h-0.5 bg-[#e0e0e0] dark:bg-[#333333] flex-1 -mt-5 transition-all duration-300" id="line-step-2"></div>
+                <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-3">
+                    <span class="w-6 h-6 rounded-full bg-[#fafafc] dark:bg-[#2a2a2c] text-[#7a7a7a] border border-[#e0e0e0] dark:border-[#333333] flex items-center justify-center text-xs font-semibold transition-all duration-300">3</span>
+                    <span class="text-[9px] font-semibold uppercase tracking-widest text-[#7a7a7a] transition-all duration-300">Security</span>
+                </div>
+            </div>
+
+            <!-- Error Alerts -->
+            <?php if (!empty($error_message)): ?>
+                <div class="alert alert-error text-xs mb-4 p-3 rounded-[12px] border border-red-200 bg-red-50 text-red-600"><?php echo h($error_message); ?></div>
+            <?php endif; ?>
+
+            <!-- Registration Form -->
+            <form id="signup-form" method="POST" action="signup" class="space-y-4">
+                
+                <!-- STEP 1: Personal Name -->
+                <div id="step-1" class="signup-step space-y-4 transition-all duration-300">
+                    <div class="space-y-1">
+                        <label for="signup-firstname" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">First Name</label>
+                        <input id="signup-firstname" name="first_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter first name" 
+                               autocomplete="given-name" value="<?php echo isset($_POST['first_name']) ? h($_POST['first_name']) : ''; ?>">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="signup-lastname" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Name</label>
+                        <input id="signup-lastname" name="last_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter last name" 
+                               autocomplete="family-name" value="<?php echo isset($_POST['last_name']) ? h($_POST['last_name']) : ''; ?>">
+                    </div>
+                    <button type="button" onclick="goToStep(2)" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale mt-2 flex items-center justify-center gap-1">Next Step &rarr;</button>
+                </div>
+
+                <!-- STEP 2: Account Details & Optional Company info -->
+                <div id="step-2" class="signup-step space-y-4 hidden transition-all duration-300">
+                    <div class="space-y-1">
+                        <label for="signup-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Username</label>
+                        <input id="signup-name" name="name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Choose username" 
+                               autocomplete="username" value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="signup-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
+                        <input id="signup-email" name="email" type="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" 
+                               autocomplete="email" value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                    </div>
+                    
+                    <div class="flex items-center gap-2.5 py-1">
+                        <input type="checkbox" id="is_company" name="is_company" value="1" class="w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0] dark:border-[#333333] cursor-pointer" <?php echo isset($_POST['is_company']) ? 'checked' : ''; ?>>
+                        <label for="is_company" class="text-xs text-[#7a7a7a] dark:text-[#f5f5f7] cursor-pointer select-none font-medium">I am registering on behalf of a company</label>
+                    </div>
+
+                    <!-- Company Name form field -->
+                    <div id="company-name-container" class="<?php echo isset($_POST['is_company']) ? '' : 'hidden'; ?> space-y-1 transition-all duration-300">
+                        <label for="signup-company" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Company Name</label>
+                        <input id="signup-company" name="company_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter company name" 
+                               autocomplete="organization" value="<?php echo isset($_POST['company_name']) ? h($_POST['company_name']) : ''; ?>">
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="goToStep(1)" class="w-1/3 border border-[#e0e0e0] dark:border-[#333333] text-[#1d1d1f] dark:text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">&larr; Back</button>
+                        <button type="button" onclick="goToStep(3)" class="w-2/3 bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">Next Step &rarr;</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Security & Verification -->
+                <div id="step-3" class="signup-step space-y-4 hidden transition-all duration-300">
+                    <div class="space-y-1 relative">
+                        <label for="signup-password" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Password</label>
+                        <input id="signup-password" name="password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter password" 
+                               autocomplete="new-password">
+                        <span class="password-toggle" title="Show/Hide Password">
+                            <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
+                        </span>
+                    </div>
+                    <div class="space-y-1 relative">
+                        <label for="signup-confirm" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Confirm Password</label>
+                        <input id="signup-confirm" name="confirm_password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm password" 
+                               autocomplete="new-password">
+                        <span class="password-toggle" title="Show/Hide Password">
+                            <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
+                        </span>
+                    </div>
+
+                    <?php if (is_recaptcha_enabled('signup')): ?>
+                    <!-- Google reCAPTCHA widget -->
+                    <div class="py-2 flex justify-center">
+                        <div id="signup-recaptcha-box" class="recaptcha-holder" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="goToStep(2)" class="w-1/3 border border-[#e0e0e0] dark:border-[#333333] text-[#1d1d1f] dark:text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">&larr; Back</button>
+                        <button type="submit" class="w-2/3 bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">Sign Up</button>
+                    </div>
+                </div>
+            </form>
+
+            <?php 
+            $social_providers = get_social_providers();
+            $enabled_social_signups = array_filter($social_providers, function($sp) {
+                return !empty($sp['enabled_signup']) && !empty($sp['client_id']);
+            });
+            if (!empty($enabled_social_signups)):
+            ?>
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-[#e0e0e0] dark:border-[#333333]"></div>
+                    </div>
+                    <div class="relative flex justify-center text-[10px] uppercase tracking-wider font-semibold">
+                        <span class="bg-white dark:bg-[#272729] px-3 text-[#7a7a7a]">Or register with</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-<?php echo count($enabled_social_signups) > 1 ? '2' : '1'; ?> gap-2.5">
+                    <?php foreach ($enabled_social_signups as $esp): 
+                        $p_name = $esp['provider'];
+                        $icon = 'logos:' . ($p_name === 'google' ? 'google-icon' : ($p_name === 'github' ? 'github-icon' : 'facebook'));
+                        $lbl = ucfirst($p_name);
+                    ?>
+                        <a href="social-login?provider=<?php echo $p_name; ?>&action=signup" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:bg-slate-50 dark:hover:bg-[#333335] text-slate-800 dark:text-white font-medium text-xs transition-all active-scale">
+                            <span class="iconify text-base shrink-0" data-icon="<?php echo $icon; ?>"></span>
+                            <span class="truncate font-text font-medium"><?php echo $lbl; ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <div class="text-center mt-6 text-xs text-[#7a7a7a]">
+                Already have an account? 
+                <a href="login" class="text-[#0066cc] dark:text-[#2997ff] font-semibold hover:underline font-text">Sign In Here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set local storage theme
+        const theme = localStorage.getItem("dameosai_theme") || "light";
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+            document.documentElement.classList.add("dark");
+        } else {
+            document.documentElement.classList.remove("dark");
+        }
+    </script>
+    <script src="../assets/js/auth.js"></script>
+</body>
+</html>

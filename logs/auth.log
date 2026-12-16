@@ -1,0 +1,959 @@
+[2026-06-26 14:05:53] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: User Logout
+DETAILS:
+User ID: 1
+Name: Talha Abdullah Bangyal
+Email: admin@dameosai.com
+--------------------------------------------------------------------------------
+[2026-06-26 14:34:25] [IP: ::1] [Session: anonymous] (System) ACTION: Password Reset Requested
+DETAILS:
+Email: admin@dameoai.com (Not Registered)
+--------------------------------------------------------------------------------
+[2026-06-26 15:11:37] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-06-26 15:12:04] [IP: ::1] [Session: anonymous] (System) ACTION: Password Reset Requested
+DETAILS:
+Email: f223194@cfd.nu.edu.pk (Not Registered)
+--------------------------------------------------------------------------------
+[2026-06-27 12:18:42] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 12:49:09] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 13:01:27] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: User Logout
+DETAILS:
+User ID: 1
+Name: Talha Abdullah Bangyal
+Email: admin@dameosai.com
+--------------------------------------------------------------------------------
+[2026-06-27 13:02:13] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 16:41:57] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 17:13:28] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: admin@dameosia.com
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-06-27 17:13:37] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 18:17:29] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 18:20:55] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Profile Details Updated
+DETAILS:
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 18:22:55] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Profile Details Updated
+DETAILS:
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 18:24:19] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Profile Details Updated
+DETAILS:
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 18:24:43] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Profile Details Updated
+DETAILS:
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 18:54:08] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: admin@dameoai.com
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-06-27 18:54:21] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 19:15:32] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: 1
+Name: talhabangyal
+Email: admin@dameosai.com
+--------------------------------------------------------------------------------
+[2026-06-27 19:30:05] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 10:14:38] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: admin@dameosai.com
+Reason: Incorrect password
+--------------------------------------------------------------------------------
+[2026-06-28 10:14:57] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 10:14:57] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: 1
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-06-28 10:15:17] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 12:01:50] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: admin@dameoai.com
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-06-28 12:01:59] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 12:01:59] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: 1
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-06-28 12:07:21] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: admin@dameoai.com
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-06-28 12:07:44] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 12:17:09] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: 1
+Name: talhabangyal
+Email: admin@dameosai.com
+--------------------------------------------------------------------------------
+[2026-06-28 12:22:35] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 12:36:09] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: 1
+Name: talhabangyal
+Email: admin@dameosai.com
+--------------------------------------------------------------------------------
+[2026-06-28 12:37:21] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 13:27:17] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 13:27:18] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: 1
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-06-28 13:27:40] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 13:58:07] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: admin@dameosai.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 14:03:06] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 14:31:26] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-06-28 19:54:49] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: admin@dameosai.com
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-06-28 19:54:56] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: admin@dameosai.com
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-06-28 19:55:09] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: admin@dameosai.com
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-06-28 19:55:37] [IP: ::1] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-05 21:57:34] [IP: 111.119.187.47] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-05 21:57:34] [IP: 111.119.187.47] [User ID: 1] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: 1
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-07-05 21:58:04] [IP: 111.119.187.47] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-05 22:03:10] [IP: 111.119.187.47] [User ID: 1] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: 1
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-06 13:22:54] [IP: 39.37.249.241] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-07-06 13:23:18] [IP: 39.37.249.241] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+Reason: Incorrect password
+--------------------------------------------------------------------------------
+[2026-07-06 13:23:59] [IP: 39.37.249.241] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-06 13:25:04] [IP: 39.37.249.241] [User ID: 1] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: 1
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-08 18:33:22] [IP: 2400:adc5:10c:8100:1813:55b0:f711:811b] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-08 18:36:54] [IP: 2400:adc5:10c:8100:1813:55b0:f711:811b] [User ID: 1] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: 1
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-10 13:19:53] [IP: 2400:adc5:10c:8100:7432:2bf5:91da:15b] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-10 16:28:14] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-11 10:33:31] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: muhammadakashrasheed2@gmail.com
+User ID: 2
+--------------------------------------------------------------------------------
+[2026-07-11 10:34:27] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [User ID: 2] (akashrasheed) ACTION: User Logout
+DETAILS:
+User ID: 2
+Name: akashrasheed
+Email: muhammadakashrasheed2@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-11 10:35:57] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [Session: anonymous] (System) ACTION: User Registration Success
+DETAILS:
+Name: asimbangyal
+Email: yousafas283@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-11 10:36:44] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [Session: anonymous] (System) ACTION: User Login Blocked
+DETAILS:
+Username/Email: yousafas283@gmail.com
+Reason: Account inactive
+--------------------------------------------------------------------------------
+[2026-07-11 10:37:02] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: muhammadakashrasheed2@gmail.com
+User ID: 2
+--------------------------------------------------------------------------------
+[2026-07-11 10:37:34] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [User ID: 2] (akashrasheed) ACTION: User Logout
+DETAILS:
+User ID: 2
+Name: akashrasheed
+Email: muhammadakashrasheed2@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-11 10:37:57] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-14 20:05:07] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Registration Success
+DETAILS:
+Name: italha
+Email: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-07-14 20:05:40] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Blocked
+DETAILS:
+Username/Email: italha
+Reason: Account inactive
+--------------------------------------------------------------------------------
+[2026-07-14 20:06:04] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Blocked
+DETAILS:
+Username/Email: italha
+Reason: Account inactive
+--------------------------------------------------------------------------------
+[2026-07-14 20:07:42] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: reCAPTCHA Verification Failed
+DETAILS:
+{
+    "hostname": "dameosai.com",
+    "ip": "137.59.228.46",
+    "error_codes": "timeout-or-duplicate",
+    "google_response": {
+        "success": false,
+        "error-codes": [
+            "timeout-or-duplicate"
+        ]
+    }
+}
+--------------------------------------------------------------------------------
+[2026-07-14 20:07:42] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: italha
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-07-14 20:07:50] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Blocked
+DETAILS:
+Username/Email: italha
+Reason: Account inactive
+--------------------------------------------------------------------------------
+[2026-07-14 20:08:06] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: italha
+User ID: 4
+--------------------------------------------------------------------------------
+[2026-07-14 20:11:50] [IP: 137.59.228.46] [User ID: 4] (italha) ACTION: User Account Activated
+DETAILS:
+User ID: 4
+Name: italha
+Email: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-07-14 20:12:06] [IP: 137.59.228.46] [User ID: 4] (italha) ACTION: Avatar Picture Updated
+DETAILS:
+Path: uploads/avatars/avatar_4_1784056326.jpeg
+--------------------------------------------------------------------------------
+[2026-07-14 20:14:28] [IP: 137.59.228.46] [User ID: 4] (italha) ACTION: User Logout
+DETAILS:
+User ID: 4
+Name: italha
+Email: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-07-14 20:14:39] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-14 20:49:15] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-14 21:19:47] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: 1
+--------------------------------------------------------------------------------
+[2026-07-14 21:58:52] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-14 22:35:57] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 00:10:36] [IP: 2400:adc5:10c:8100:44d1:a3a:9092:672a] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 00:10:36] [IP: 2400:adc5:10c:8100:44d1:a3a:9092:672a] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-07-15 00:10:47] [IP: 2400:adc5:10c:8100:44d1:a3a:9092:672a] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 00:41:39] [IP: 2400:adc5:10c:8100:44d1:a3a:9092:672a] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 09:38:58] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 09:38:58] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-07-15 09:39:12] [IP: 137.59.228.46] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 10:06:54] [IP: 2402:ad80:132:e548:d035:96cd:d789:15ee] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 10:08:27] [IP: 2402:ad80:132:e548:d035:96cd:d789:15ee] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-15 10:10:31] [IP: 2402:ad80:132:e548:1:0:d7e3:c938] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhabangyal
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 10:13:27] [IP: 2402:ad80:132:e548:d035:96cd:d789:15ee] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 10:44:30] [IP: 2402:ad80:132:e548:d035:96cd:d789:15ee] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 11:53:12] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 11:53:13] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-07-15 11:53:33] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 14:03:02] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 14:36:01] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 14:45:28] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-15 15:18:28] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 06:58:24] [IP: 39.36.95.157] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 16:08:58] [IP: 39.36.20.240] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 16:08:59] [IP: 39.36.20.240] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-07-18 16:09:08] [IP: 39.36.20.240] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 16:12:20] [IP: 39.36.20.240] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-18 16:14:11] [IP: 39.36.20.240] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 17:01:06] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 17:01:09] [IP: 39.36.16.64] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-18 17:03:20] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: reCAPTCHA Verification Failed
+DETAILS:
+{
+    "hostname": "dameosai.com",
+    "ip": "39.36.16.64",
+    "error_codes": "timeout-or-duplicate",
+    "google_response": {
+        "success": false,
+        "error-codes": [
+            "timeout-or-duplicate"
+        ]
+    }
+}
+--------------------------------------------------------------------------------
+[2026-07-18 17:03:20] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Registration Failed
+DETAILS:
+Name: talha
+Email: talhabangyal@entracloud.net
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-07-18 17:03:43] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Registration Failed
+DETAILS:
+Name: talha
+Email: talhabangyal@entracloud.net
+Reason: Email exists
+--------------------------------------------------------------------------------
+[2026-07-18 17:05:35] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: reCAPTCHA Verification Failed
+DETAILS:
+{
+    "hostname": "dameosai.com",
+    "ip": "39.36.16.64",
+    "error_codes": "timeout-or-duplicate",
+    "google_response": {
+        "success": false,
+        "error-codes": [
+            "timeout-or-duplicate"
+        ]
+    }
+}
+--------------------------------------------------------------------------------
+[2026-07-18 17:05:35] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Registration Failed
+DETAILS:
+Name: talha
+Email: talhabangyal@entracloud.net
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-07-18 17:05:49] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Registration Failed
+DETAILS:
+Name: talha
+Email: talhabangyal@entracloud.net
+Reason: Email exists
+--------------------------------------------------------------------------------
+[2026-07-18 17:06:15] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: reCAPTCHA Verification Failed
+DETAILS:
+{
+    "hostname": "dameosai.com",
+    "ip": "39.36.16.64",
+    "error_codes": "timeout-or-duplicate",
+    "google_response": {
+        "success": false,
+        "error-codes": [
+            "timeout-or-duplicate"
+        ]
+    }
+}
+--------------------------------------------------------------------------------
+[2026-07-18 17:06:15] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Registration Failed
+DETAILS:
+Name: talha
+Email: talhabangyal@entracloud.net
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-07-18 17:06:34] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Registration Failed
+DETAILS:
+Name: talha
+Email: talhabangyal@entracloud.net
+Reason: Email exists
+--------------------------------------------------------------------------------
+[2026-07-18 17:07:10] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Registration Failed
+DETAILS:
+Name: talha
+Email: dameosai@gmail.com
+Reason: Username taken
+--------------------------------------------------------------------------------
+[2026-07-18 17:08:14] [IP: 39.36.16.64] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 18:57:51] [IP: 39.36.116.19] [Session: anonymous] (System) ACTION: User Registration Success
+DETAILS:
+Name: talha
+Email: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-07-18 18:58:34] [IP: 39.36.116.19] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talha
+User ID: dai5nuc
+--------------------------------------------------------------------------------
+[2026-07-18 18:58:40] [IP: 39.36.116.19] [User ID: dai5nuc] (talha) ACTION: User Account Activated
+DETAILS:
+User ID: dai5nuc
+Name: talha
+Email: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-07-18 19:01:50] [IP: 39.36.116.19] [User ID: dai5nuc] (talha) ACTION: Avatar Picture Updated
+DETAILS:
+Path: uploads/avatars/avatar_dai5nuc_1784397710.jpeg
+--------------------------------------------------------------------------------
+[2026-07-18 19:02:21] [IP: 39.36.116.19] [User ID: dai5nuc] (talha) ACTION: User Logout
+DETAILS:
+User ID: dai5nuc
+Name: talha
+Email: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-07-18 19:03:20] [IP: 39.36.116.19] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 19:35:24] [IP: 39.36.116.19] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 20:09:31] [IP: 39.36.116.19] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 20:41:20] [IP: 39.36.116.19] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 20:58:28] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-18 20:58:53] [IP: 39.36.116.19] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 21:04:54] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-18 21:05:12] [IP: 39.36.116.19] [Session: anonymous] (System) ACTION: User Login Success
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+User ID: dai0001
+--------------------------------------------------------------------------------
+[2026-07-18 21:32:00] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-18 21:38:25] [IP: 2402:ad80:139:73e6:bca3:4d64:317:38c3] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-18 22:01:59] [IP: 2402:ad80:139:73e6:bca3:4d64:317:38c3] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-19 13:52:13] [IP: 39.36.3.156] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: dameosai@gmail.com
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-07-19 13:52:30] [IP: 39.36.3.156] [Session: anonymous] (System) ACTION: reCAPTCHA Verification Failed
+DETAILS:
+{
+    "hostname": "dameosai.com",
+    "ip": "39.36.3.156",
+    "error_codes": "timeout-or-duplicate",
+    "google_response": {
+        "success": false,
+        "error-codes": [
+            "timeout-or-duplicate"
+        ]
+    }
+}
+--------------------------------------------------------------------------------
+[2026-07-19 13:52:30] [IP: 39.36.3.156] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: dameosai@gmail.com
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-07-19 14:47:59] [IP: 39.36.97.32] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-07-21 12:04:54] [IP: 39.36.46.219] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-22 19:31:27] [IP: 39.36.11.198] [User ID: dai5nuc] (talha) ACTION: User Logout
+DETAILS:
+User ID: dai5nuc
+Name: talha
+Email: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-07-24 17:52:01] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-07-24 18:24:34] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-27 10:37:14] [IP: 39.36.35.9] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-08-05 21:12:27] [IP: 2400:adc5:10c:8100:ace2:52e9:6a4a:34e3] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-08-06 08:58:44] [IP: 2400:adc5:10c:8100:ace2:52e9:6a4a:34e3] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-08-09 23:47:44] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-08-09 23:48:51] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-08-10 00:51:36] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhabangyal
+Reason: Incorrect password
+--------------------------------------------------------------------------------
+[2026-08-10 00:51:50] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhabangyal
+Reason: Incorrect password
+--------------------------------------------------------------------------------
+[2026-08-10 00:52:00] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhabangyal
+Reason: Incorrect password
+--------------------------------------------------------------------------------
+[2026-08-10 00:52:13] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhabangyal
+Reason: Incorrect password
+--------------------------------------------------------------------------------
+[2026-08-10 00:52:26] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [Session: anonymous] (System) ACTION: Account Locked Out
+DETAILS:
+Username/Email: talhabangyal
+--------------------------------------------------------------------------------
+[2026-08-10 00:52:26] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhabangyal
+Reason: Incorrect password
+--------------------------------------------------------------------------------
+[2026-08-10 00:53:26] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhabangyal12
+Reason: User not found
+--------------------------------------------------------------------------------
+[2026-09-10 21:18:59] [IP: 39.37.245.53] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-11 12:07:42] [IP: 39.37.245.53] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhabangyal
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-09-11 12:14:53] [IP: 39.37.245.53] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-11 12:16:44] [IP: 39.37.245.53] [Session: anonymous] (System) ACTION: User Registered Via Social OAuth
+DETAILS:
+Provider: google
+Email: medxanalysis@gmail.com
+ID: daii1fg
+--------------------------------------------------------------------------------
+[2026-09-11 12:16:44] [IP: 39.37.245.53] [Session: anonymous] (System) ACTION: User Logged In Via Social OAuth
+DETAILS:
+Provider: google
+Email: medxanalysis@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-11 12:18:30] [IP: 39.37.245.53] [User ID: dai0001] (talhabangyal) ACTION: Avatar Picture Updated
+DETAILS:
+Path: uploads/avatars/avatar_dai0001_1789125510.jpg
+--------------------------------------------------------------------------------
+[2026-09-11 12:21:59] [IP: 39.37.245.53] [User ID: daii1fg] (MedX) ACTION: User Logout
+DETAILS:
+User ID: daii1fg
+Name: MedX
+Email: medxanalysis@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-11 12:22:14] [IP: 39.37.245.53] [Session: anonymous] (System) ACTION: User Logged In Via Social OAuth
+DETAILS:
+Provider: google
+Email: medxanalysis@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-11 15:57:07] [IP: 223.123.11.158] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-09-11 15:57:15] [IP: 223.123.11.158] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-09-11 15:58:21] [IP: 223.123.11.158] [Session: anonymous] (System) ACTION: Password Reset Failed
+DETAILS:
+Email: talhabangyal@entracloud.net
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-09-12 04:30:48] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-12 05:11:20] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-12 05:11:48] [IP: 39.37.227.24] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-09-12 07:20:55] [IP: 39.37.227.24] [Session: anonymous] (System) ACTION: User Login Failed
+DETAILS:
+Username/Email: talhaabdullahbangyal@gmail.com
+Reason: reCAPTCHA verification failed
+--------------------------------------------------------------------------------
+[2026-09-12 08:02:06] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-12 09:20:01] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-12 10:30:03] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-12 12:21:02] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-12 13:51:55] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-09-15 03:05:15] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-09-22 14:41:40] [IP: 223.123.9.237] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------
+[2026-12-11 14:42:18] [IP: 39.49.152.192] [User ID: dai0001] (talhabangyal) ACTION: User Logout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-12-11 16:36:54] [IP: 39.49.152.192] [User ID: dai0001] (talhabangyal) ACTION: Admin Session Timeout
+DETAILS:
+User ID: dai0001
+Name: talhabangyal has been logged out due to 30-minute inactivity.
+--------------------------------------------------------------------------------

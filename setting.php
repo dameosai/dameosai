@@ -1,0 +1,569 @@
+<?php
+/**
+ * Dameosai - Account Preferences & Settings Panel
+ */
+require_once 'db/config.php';
+require_login(); // Route guard: enforce user login
+
+$page_title = "Account Settings";
+
+$tab = $_GET['tab'] ?? 'notifications';
+if (!in_array($tab, ['notifications', 'password', 'devices', 'twofactor'])) {
+    $tab = 'notifications';
+}
+
+if ($tab === 'twofactor' && !isset($_SESSION['temp_2fa_secret'])) {
+    $_SESSION['temp_2fa_secret'] = generate_totp_secret();
+}
+
+$current_session_token = '';
+$jwt_cookie_name = 'dameosai_jwt';
+if (isset($_COOKIE[$jwt_cookie_name])) {
+    $decoded = verify_jwt($_COOKIE[$jwt_cookie_name]);
+    if ($decoded && isset($decoded['session_token'])) {
+        $current_session_token = $decoded['session_token'];
+    }
+}
+
+include 'assets/php/header.php';
+
+$success_message = '';
+$error_message = '';
+
+// Load preferences from DB for user notifications preferences
+$newsletter_pref = 1;
+$alerts_pref = 1;
+$user_email = $current_user['email'];
+$tfa_method = null;
+$tfa_secret = null;
+
+try {
+    $pref_stmt = $pdo->prepare("SELECT newsletter_enabled, security_alerts_enabled, email, two_factor_method, two_factor_secret FROM users WHERE id = ?");
+    $pref_stmt->execute([$current_user['id']]);
+    $user_prefs = $pref_stmt->fetch();
+    if ($user_prefs) {
+        $newsletter_pref = (int)$user_prefs['newsletter_enabled'];
+        $alerts_pref = (int)$user_prefs['security_alerts_enabled'];
+        $user_email = $user_prefs['email'];
+        $tfa_method = $user_prefs['two_factor_method'];
+        $tfa_secret = $user_prefs['two_factor_secret'];
+    }
+} catch (PDOException $e) {}
+
+// Load active sessions
+$sessions = [];
+try {
+    $sess_stmt = $pdo->prepare("SELECT id, session_token, ip_address, device_info, location, last_active, created_at FROM user_sessions WHERE user_id = ? ORDER BY last_active DESC");
+    $sess_stmt->execute([$current_user['id']]);
+    $sessions = $sess_stmt->fetchAll();
+    
+    // Dynamically update any missing or local-fallback locations for current sessions
+    foreach ($sessions as &$sess) {
+        if (empty($sess['location']) || $sess['location'] === 'Unknown Location' || strpos($sess['location'], 'Private IP') !== false) {
+            $user_ip = $sess['ip_address'];
+            if ($user_ip === '::1') {
+                $user_ip = '127.0.0.1';
+            }
+            
+            $url = "http://ip-api.com/json/";
+            if ($user_ip !== '127.0.0.1' && !empty($user_ip) && !preg_match('/^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/', $user_ip)) {
+                $url .= urlencode($user_ip);
+            }
+            
+            try {
+                $ctx = stream_context_create(['http' => ['timeout' => 1.5]]);
+                $geo_json = @file_get_contents($url, false, $ctx);
+                if ($geo_json) {
+                    $geo_data = json_decode($geo_json, true);
+                    if ($geo_data && ($geo_data['status'] ?? '') === 'success') {
+                        $new_loc = ($geo_data['city'] ?? '') . ', ' . ($geo_data['regionName'] ?? '') . ', ' . ($geo_data['country'] ?? '');
+                        
+                        // Update DB
+                        $upd_loc = $pdo->prepare("UPDATE user_sessions SET location = ? WHERE id = ?");
+                        $upd_loc->execute([$new_loc, $sess['id']]);
+                        $sess['location'] = $new_loc;
+                    }
+                }
+            } catch (Exception $e) {}
+        }
+    }
+    unset($sess);
+} catch (PDOException $e) {}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // CSRF verification
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error_message = "Security token validation failed. Please refresh.";
+    } 
+    // Action 1: Update preferences
+    elseif (isset($_POST['update_prefs'])) {
+        $newsletter_pref = isset($_POST['newsletter']) ? 1 : 0;
+        $alerts_pref = isset($_POST['security_alerts']) ? 1 : 0;
+        
+        try {
+            // Save to Database
+            $upd_stmt = $pdo->prepare("UPDATE users SET newsletter_enabled = ?, security_alerts_enabled = ? WHERE id = ?");
+            $upd_stmt->execute([$newsletter_pref, $alerts_pref, $current_user['id']]);
+            
+            $_SESSION['newsletter_enabled'] = $newsletter_pref;
+            $_SESSION['security_alerts_enabled'] = $alerts_pref;
+            
+            // Newsletter database sync
+            if ($newsletter_pref === 1) {
+                $sub_stmt = $pdo->prepare("SELECT id FROM subscribers WHERE email = ?");
+                $sub_stmt->execute([$user_email]);
+                if (!$sub_stmt->fetch()) {
+                    $ins_stmt = $pdo->prepare("INSERT INTO subscribers (email) VALUES (?)");
+                    $ins_stmt->execute([$user_email]);
+                    log_activity('system', 'Newsletter Subscription (Settings)', "Email: $user_email");
+                }
+            } else {
+                $del_stmt = $pdo->prepare("DELETE FROM subscribers WHERE email = ?");
+                $del_stmt->execute([$user_email]);
+                log_activity('system', 'Newsletter Unsubscription (Settings)', "Email: $user_email");
+            }
+            
+            $success_message = "Your preferences have been saved successfully.";
+        } catch (PDOException $e) {
+            $error_message = "Failed to update preferences: " . $e->getMessage();
+        }
+    }
+    // Action 2: Change Password
+    elseif (isset($_POST['change_password'])) {
+        $old_pass = $_POST['old_password'] ?? '';
+        $new_pass = $_POST['new_password'] ?? '';
+        $confirm_pass = $_POST['confirm_password'] ?? '';
+        
+        if (empty($old_pass) || empty($new_pass) || empty($confirm_pass)) {
+            $error_message = "All password fields are required.";
+        } elseif (strlen($new_pass) < 6) {
+            $error_message = "New password must be at least 6 characters long.";
+        } elseif ($new_pass !== $confirm_pass) {
+            $error_message = "Confirm password does not match new password.";
+        } else {
+            // Verify old password against database hash
+            $stmt = $pdo->prepare("SELECT password FROM users WHERE id = ?");
+            $stmt->execute([$current_user['id']]);
+            $user_db = $stmt->fetch();
+            
+            if ($user_db && password_verify($old_pass, $user_db['password'])) {
+                // Hash and save new password
+                $new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
+                $stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
+                $stmt->execute([$new_hash, $current_user['id']]);
+                
+                $success_message = "Password updated successfully.";
+                log_activity('auth', 'Password Changed', "User ID: " . $current_user['id']);
+            } else {
+                $error_message = "Incorrect current password entered.";
+            }
+        }
+    }
+    // Action 3: Revoke Device Session
+    elseif (isset($_POST['revoke_session'])) {
+        $session_id = (int)($_POST['session_id'] ?? 0);
+        if ($session_id > 0) {
+            try {
+                $del_stmt = $pdo->prepare("DELETE FROM user_sessions WHERE id = ? AND user_id = ?");
+                $del_stmt->execute([$session_id, $current_user['id']]);
+                $success_message = "Active session revoked successfully.";
+                
+                // Refresh sessions array
+                $sess_stmt = $pdo->prepare("SELECT id, session_token, ip_address, device_info, location, last_active, created_at FROM user_sessions WHERE user_id = ? ORDER BY last_active DESC");
+                $sess_stmt->execute([$current_user['id']]);
+                $sessions = $sess_stmt->fetchAll();
+            } catch (PDOException $e) {
+                $error_message = "Failed to revoke session: " . $e->getMessage();
+            }
+        }
+    }
+    // Action 4: Toggle/Enable Email 2FA
+    elseif (isset($_POST['toggle_email_2fa'])) {
+        $enable = isset($_POST['enable_email_2fa']) && $_POST['enable_email_2fa'] === '1';
+        $method = $enable ? 'email' : null;
+        try {
+            $upd_stmt = $pdo->prepare("UPDATE users SET two_factor_method = ?, two_factor_secret = NULL WHERE id = ?");
+            $upd_stmt->execute([$method, $current_user['id']]);
+            $success_message = $enable ? "Two-step verification via Email enabled successfully." : "Two-step verification disabled.";
+            $tfa_method = $method;
+        } catch (PDOException $e) {
+            $error_message = "Failed to update Two-step verification: " . $e->getMessage();
+        }
+    }
+    // Action 5: Verify & Enable Authenticator App
+    elseif (isset($_POST['verify_authenticator'])) {
+        $code = trim($_POST['code'] ?? '');
+        $temp_secret = $_SESSION['temp_2fa_secret'] ?? '';
+        
+        if (empty($temp_secret)) {
+            $error_message = "Setup session expired. Please refresh the page and try again.";
+        } elseif (verify_totp_code($temp_secret, $code)) {
+            try {
+                $upd_stmt = $pdo->prepare("UPDATE users SET two_factor_method = 'authenticator', two_factor_secret = ? WHERE id = ?");
+                $upd_stmt->execute([$temp_secret, $current_user['id']]);
+                unset($_SESSION['temp_2fa_secret']);
+                $success_message = "Authenticator App configured and enabled successfully!";
+                $tfa_method = 'authenticator';
+                $tfa_secret = $temp_secret;
+            } catch (PDOException $e) {
+                $error_message = "Failed to save Authenticator settings: " . $e->getMessage();
+            }
+        } else {
+            $error_message = "Invalid 6-digit confirmation code. Please scan the QR code again and verify your app output.";
+        }
+    }
+    // Action 6: Disable Two-Step Authentication
+    elseif (isset($_POST['disable_2fa'])) {
+        try {
+            $upd_stmt = $pdo->prepare("UPDATE users SET two_factor_method = NULL, two_factor_secret = NULL WHERE id = ?");
+            $upd_stmt->execute([$current_user['id']]);
+            $success_message = "Two-step verification disabled successfully.";
+            $tfa_method = null;
+            $tfa_secret = null;
+        } catch (PDOException $e) {
+            $error_message = "Failed to disable Two-step verification: " . $e->getMessage();
+        }
+    }
+}
+?>
+
+<!-- Title Banner -->
+<section class="py-16 bg-slate-100 dark:bg-[#151D30]/20 text-center border-b border-slate-200/50 dark:border-slate-800/50">
+    <div class="max-w-4xl mx-auto px-4">
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400">Control Panel</span>
+        <h1 class="font-heading font-extrabold text-4xl text-slate-900 dark:text-white mt-1">Account Settings</h1>
+    </div>
+</section>
+
+<!-- Settings content section -->
+<section class="py-16 bg-white dark:bg-[#0B0F19]">
+    <div class="max-w-5xl mx-auto px-4">
+        
+        <!-- Alerts Feedback -->
+        <?php if (!empty($error_message)): ?>
+            <div class="alert alert-error text-xs mb-6"><?php echo h($error_message); ?></div>
+        <?php endif; ?>
+        <?php if (!empty($success_message)): ?>
+            <div class="alert alert-success text-xs mb-6"><?php echo h($success_message); ?></div>
+        <?php endif; ?>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+            
+            <!-- Sidebar Navigation Links for Profile/Settings -->
+            <div class="bg-slate-50 dark:bg-[#151D30]/40 border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-2">
+                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
+                </a>
+                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-600/10">
+                    <span class="iconify text-lg" data-icon="solar:settings-bold"></span> Preferences Settings
+                </a>
+                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    <span class="iconify text-lg" data-icon="solar:clipboard-list-bold"></span> Track Order
+                </a>
+            </div>
+
+            <!-- Settings fields panels -->
+            <div class="md:col-span-2 space-y-6">
+                <!-- Tabs Navigation -->
+                <div class="flex border-b border-slate-200 dark:border-slate-800 pb-px mb-6 overflow-x-auto gap-4">
+                    <a href="setting?tab=notifications" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'notifications' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Notifications</a>
+                    <a href="setting?tab=password" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'password' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Change Password</a>
+                    <a href="setting?tab=devices" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'devices' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Active Devices</a>
+                    <a href="setting?tab=twofactor" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'twofactor' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Two-Step Verification</a>
+                </div>
+
+                <!-- Notifications Toggles -->
+                <?php if ($tab === 'notifications'): ?>
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-4 animate-fade-in">
+                    <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Notification Preferences</h3>
+                    <form method="POST" action="" class="space-y-4">
+                        <input type="hidden" name="update_prefs" value="1">
+                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                        
+                        <!-- Toggle 1: Newsletter -->
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/40 pb-4">
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Email Newsletter</h4>
+                                <p class="text-xs text-slate-450 font-light mt-0.5">Receive notifications of new code drops, templates, and script packages.</p>
+                            </div>
+                            <input type="checkbox" name="newsletter" value="1" <?php echo $newsletter_pref ? 'checked' : ''; ?> class="w-5 h-5 rounded cursor-pointer accent-indigo-600">
+                        </div>
+
+                        <!-- Toggle 2: Security Alerts -->
+                        <div class="flex items-center justify-between pb-2">
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Security & Login Alerts</h4>
+                                <p class="text-xs text-slate-450 font-light mt-0.5">Get notified immediately upon logins from new browsers or password lockout attempts.</p>
+                            </div>
+                            <input type="checkbox" name="security_alerts" value="1" <?php echo $alerts_pref ? 'checked' : ''; ?> class="w-5 h-5 rounded cursor-pointer accent-indigo-600">
+                        </div>
+                        
+                        <button type="submit" class="btn-primary py-2.5 rounded-xl text-xs font-semibold mt-2 cursor-pointer">Save Preferences</button>
+                    </form>
+                </div>
+                <?php endif; ?>
+
+                <!-- Form 2: Password Changer -->
+                <?php if ($tab === 'password'): ?>
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-4 animate-fade-in">
+                    <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Change Password</h3>
+                    <form method="POST" action="" class="space-y-4">
+                        <input type="hidden" name="change_password" value="1">
+                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                        
+                        <div class="space-y-1 relative">
+                            <label for="old-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Current Password</label>
+                            <input type="password" id="old-pass" name="old_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter current password" required>
+                            <span class="password-toggle absolute right-4 top-9 text-slate-400 cursor-pointer" title="Show/Hide">
+                                <iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon>
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-1 relative">
+                            <label for="new-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">New Password</label>
+                            <input type="password" id="new-pass" name="new_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter new password" required minlength="6">
+                            <span class="password-toggle absolute right-4 top-9 text-slate-400 cursor-pointer" title="Show/Hide">
+                                <iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon>
+                            </span>
+                        </div>
+
+                        <div class="space-y-1 relative">
+                            <label for="confirm-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Confirm New Password</label>
+                            <input type="password" id="confirm-pass" name="confirm_password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm new password" required minlength="6">
+                            <span class="password-toggle absolute right-4 top-9 text-slate-400 cursor-pointer" title="Show/Hide">
+                                <iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon>
+                            </span>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Update Password</button>
+                    </form>
+                </div>
+                <?php endif; ?>
+
+                <!-- Active Devices Tab Panel -->
+                <?php if ($tab === 'devices'): ?>
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-6 animate-fade-in">
+                    <div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Active Sessions</h3>
+                        <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Here is a list of browsers and devices that have logged in to your account. You can log out / revoke individual active sessions.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <?php if (empty($sessions)): ?>
+                            <p class="text-xs text-slate-400 font-light py-2">No active sessions tracked.</p>
+                        <?php else: ?>
+                            <?php foreach ($sessions as $sess): ?>
+                                <?php 
+                                    $is_current = ($sess['session_token'] === $current_session_token);
+                                    $device_label = $sess['device_info'] ?: 'Unknown Browser / OS';
+                                    $ip_label = $sess['ip_address'] ?: 'Unknown IP';
+                                    $loc_label = $sess['location'] ?: 'Unknown Location';
+                                    $last_active_time = date('M d, Y H:i', strtotime($sess['last_active']));
+                                ?>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border <?php echo $is_current ? 'border-indigo-500/30 bg-indigo-50/5 dark:bg-indigo-950/10' : 'border-slate-100 dark:border-slate-800/60 bg-slate-50/30 dark:bg-slate-900/10' ?> gap-4 transition-colors">
+                                    <div class="flex items-start gap-3">
+                                        <span class="iconify text-2xl mt-0.5 <?php echo $is_current ? 'text-indigo-600 dark:text-violet-400' : 'text-slate-400' ?>" data-icon="<?php echo strpos(strtolower($device_label), 'windows') !== false || strpos(strtolower($device_label), 'mac') !== false || strpos(strtolower($device_label), 'linux') !== false ? 'solar:laptop-bold' : 'solar:smartphone-bold' ?>"></span>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <h4 class="text-xs font-bold text-slate-900 dark:text-white"><?php echo h($device_label); ?></h4>
+                                                <?php if ($is_current): ?>
+                                                    <span class="text-[9px] font-semibold text-emerald-600 bg-emerald-100 dark:bg-emerald-950/20 px-2 py-0.5 rounded-full">Current Device</span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="text-[11px] text-slate-450 mt-1 font-light space-y-0.5">
+                                                <div>IP: <span class="font-mono"><?php echo h($ip_label); ?></span> &bull; Location: <span><?php echo h($loc_label); ?></span></div>
+                                                <div>Last active: <span><?php echo h($last_active_time); ?></span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <form method="POST" action="" class="flex items-center">
+                                        <input type="hidden" name="revoke_session" value="1">
+                                        <input type="hidden" name="session_id" value="<?php echo $sess['id']; ?>">
+                                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                                        <button type="submit" class="px-3.5 py-1.5 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer <?php echo $is_current ? 'border-red-500/30 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20' : 'border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 dark:hover:bg-slate-800/40' ?>">
+                                            <?php echo $is_current ? 'Log out' : 'Revoke Session' ?>
+                                        </button>
+                                    </form>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <!-- Two-Step Verification Tab Panel -->
+                <?php if ($tab === 'twofactor'): ?>
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl space-y-6 animate-fade-in">
+                    <div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Two-Step Verification (MFA)</h3>
+                        <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Protect your account from unauthorized entry by adding an additional layer of verification on login.</p>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Option 1: Email Code -->
+                        <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/10">
+                            <form method="POST" action="">
+                                <input type="hidden" name="toggle_email_2fa" value="1">
+                                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                                <div class="flex items-center justify-between gap-4">
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                            <span class="iconify text-base text-indigo-500" data-icon="solar:letter-bold"></span> Email Code Verification
+                                        </h4>
+                                        <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Sends a secure 6-digit login verification passcode to your email.</p>
+                                    </div>
+                                    <input type="checkbox" name="enable_email_2fa" value="1" onchange="this.form.submit()" <?php echo $tfa_method === 'email' ? 'checked' : ''; ?> class="w-5 h-5 rounded cursor-pointer accent-indigo-600">
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Option 2: SMS/WhatsApp -->
+                        <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/10 opacity-55 cursor-not-allowed">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                        <span class="iconify text-base text-slate-450" data-icon="solar:phone-bold"></span> SMS / WhatsApp OTP <span class="text-[9px] bg-slate-200 dark:bg-slate-800 text-slate-500 px-2 py-0.5 rounded-full ml-1 font-semibold uppercase">Coming Soon</span>
+                                    </h4>
+                                    <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Receive validation codes directly on your mobile device via SMS text messages.</p>
+                                </div>
+                                <input type="checkbox" disabled class="w-5 h-5 rounded cursor-not-allowed">
+                            </div>
+                        </div>
+
+                        <!-- Option 3: Authenticator App -->
+                        <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/10">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                        <span class="iconify text-base text-indigo-500" data-icon="solar:shield-keyhole-bold"></span> Authenticator App
+                                    </h4>
+                                    <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Generate verification codes using any TOTP application (e.g. Google Authenticator, Microsoft Authenticator).</p>
+                                </div>
+                                
+                                <?php if ($tfa_method === 'authenticator'): ?>
+                                    <form method="POST" action="" class="flex items-center">
+                                        <input type="hidden" name="disable_2fa" value="1">
+                                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                                        <button type="submit" class="px-4 py-2 rounded-xl text-[10px] font-bold border border-red-200 text-red-650 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer">
+                                            Disable Authenticator
+                                        </button>
+                                    </form>
+                                <?php else: ?>
+                                    <button onclick="openAuthModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-bold shadow-md shadow-indigo-600/10 transition-all cursor-pointer">
+                                        Setup Authenticator
+                                    </button>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <?php endif; ?>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Authenticator Setup Modal -->
+<?php if ($tab === 'twofactor' && $tfa_method !== 'authenticator'): ?>
+    <?php
+    $email_encoded = rawurlencode($current_user['email']);
+    $secret_encoded = rawurlencode($_SESSION['temp_2fa_secret']);
+    $qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" . urlencode("otpauth://totp/Dameosai:{$email_encoded}?secret={$secret_encoded}&issuer=Dameosai");
+    ?>
+    <div id="authenticatorModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <!-- Backdrop -->
+        <div onclick="closeAuthModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+        <!-- Card Container -->
+        <div class="relative bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 w-full max-w-md p-6 rounded-2xl shadow-xl animate-fade-in space-y-4 mx-4">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer">
+                <span class="iconify text-xl" data-icon="solar:close-square-bold"></span>
+            </button>
+            <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="iconify text-xl text-indigo-600 dark:text-violet-400" data-icon="solar:shield-keyhole-bold"></span> Setup Authenticator
+            </h3>
+            
+            <form method="POST" action="" class="space-y-4">
+                <input type="hidden" name="verify_authenticator" value="1">
+                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                
+                <div class="space-y-1">
+                    <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">1. Select Authenticator App</label>
+                    <select name="app_type" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-xs outline-none text-slate-850 dark:text-white">
+                        <option value="google">Google Authenticator</option>
+                        <option value="microsoft">Microsoft Authenticator</option>
+                    </select>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">2. Scan QR Code or Enter Key</label>
+                    <div class="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+                        <img src="<?php echo $qr_url; ?>" alt="Scan QR Code" class="w-40 h-40 rounded-lg bg-white p-2 border border-slate-100 mb-2">
+                        <div class="text-center">
+                            <span class="text-[9px] text-slate-400 block uppercase font-semibold">Manual Secret Key</span>
+                            <code class="text-xs font-bold font-mono tracking-wider select-all text-indigo-700 dark:text-violet-450 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded mt-1 inline-block"><?php echo implode(' ', str_split($_SESSION['temp_2fa_secret'], 4)); ?></code>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-1">
+                    <label for="verification-code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">3. Confirm Code from App</label>
+                    <input id="verification-code" name="code" type="text" required placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="off"
+                        class="w-full px-4 py-2.5 rounded-full border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white text-center font-bold tracking-widest focus:border-indigo-600">
+                </div>
+                
+                <button type="submit" class="w-full btn-primary py-2.5 rounded-full text-xs font-semibold cursor-pointer">Verify & Enable</button>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>
+
+<script>
+    function openAuthModal() {
+        const modal = document.getElementById('authenticatorModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+    
+    function closeAuthModal() {
+        const modal = document.getElementById('authenticatorModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        highlightActiveThemeCard();
+    });
+
+    function setThemePreference(mode) {
+        localStorage.setItem("dameosai_theme", mode);
+        document.documentElement.setAttribute("data-theme", mode);
+        if (mode === "dark") {
+            document.documentElement.classList.add("dark");
+        } else {
+            document.documentElement.classList.remove("dark");
+        }
+        highlightActiveThemeCard();
+        // Update header icon if script.js loader is active
+        if (typeof updateThemeIcon === "function") {
+            updateThemeIcon(mode);
+        }
+        showToast(`Theme changed to ${mode} mode`, "success");
+    }
+
+    function highlightActiveThemeCard() {
+        const currentTheme = localStorage.getItem("dameosai_theme") || "light";
+        const lightCard = document.getElementById("theme-card-light");
+        const darkCard = document.getElementById("theme-card-dark");
+        
+        if (lightCard && darkCard) {
+            if (currentTheme === "dark") {
+                darkCard.className = "border-2 border-indigo-600 bg-indigo-50/5 dark:bg-indigo-950/10 rounded-xl p-4 cursor-pointer text-center space-y-2";
+                lightCard.className = "border-2 border-slate-200 dark:border-slate-800 rounded-xl p-4 cursor-pointer hover:border-indigo-500 transition-colors text-center space-y-2";
+            } else {
+                lightCard.className = "border-2 border-indigo-600 bg-indigo-50/5 dark:bg-indigo-950/10 rounded-xl p-4 cursor-pointer text-center space-y-2";
+                darkCard.className = "border-2 border-slate-200 dark:border-slate-800 rounded-xl p-4 cursor-pointer hover:border-indigo-500 transition-colors text-center space-y-2";
+            }
+        }
+    }
+</script>
+
+<?php include 'assets/php/footer.php'; ?>

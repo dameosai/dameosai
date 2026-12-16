@@ -1,0 +1,279 @@
+<?php
+/**
+ * Dameosai - Social Media OAuth 2.0 Callback Handler
+ */
+require_once dirname(__DIR__) . '/db/config.php';
+
+$provider = strtolower(trim($_GET['provider'] ?? ($_SESSION['oauth_provider'] ?? '')));
+$state = $_GET['state'] ?? '';
+$code = $_GET['code'] ?? '';
+$error = $_GET['error'] ?? '';
+
+// Error from provider (e.g. user cancelled)
+if (!empty($error)) {
+    $_SESSION['toast_message'] = "Social sign-in was cancelled or denied.";
+    $_SESSION['toast_type'] = "info";
+    header("Location: login");
+    exit;
+}
+
+// Anti-CSRF State Token Validation
+$session_state = $_SESSION['oauth_state'] ?? '';
+if (empty($state) || empty($session_state) || !hash_equals($session_state, $state)) {
+    $_SESSION['toast_message'] = "Authentication failed: CSRF state token verification failed. Please try again.";
+    $_SESSION['toast_type'] = "error";
+    header("Location: login");
+    exit;
+}
+
+if (empty($code) || empty($provider) || !in_array($provider, ['google', 'github', 'facebook'])) {
+    $_SESSION['toast_message'] = "Invalid authentication callback response.";
+    $_SESSION['toast_type'] = "error";
+    header("Location: login");
+    exit;
+}
+
+$sp = get_social_provider($provider);
+if (!$sp || empty($sp['client_id']) || empty($sp['client_secret'])) {
+    $_SESSION['toast_message'] = ucfirst($provider) . " authentication is not configured properly.";
+    $_SESSION['toast_type'] = "error";
+    header("Location: login");
+    exit;
+}
+
+$site_root = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
+$redirect_uri = !empty($sp['redirect_url']) ? $sp['redirect_url'] : rtrim($site_root, '/') . '/auth/social-callback?provider=' . $provider;
+
+// Helper: HTTP request with cURL
+function oauth_curl($url, $method = 'GET', $data = [], $headers = []) {
+    $ch = curl_init();
+    if ($method === 'POST') {
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, is_array($data) ? http_build_query($data) : $data);
+    } else {
+        if (!empty($data)) {
+            $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($data);
+        }
+        curl_setopt($ch, CURLOPT_URL, $url);
+    }
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+    if (!empty($headers)) {
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+    }
+    $res = curl_exec($ch);
+    curl_close($ch);
+    return $res;
+}
+
+$user_email = '';
+$user_name = '';
+$first_name = '';
+$last_name = '';
+$provider_uid = '';
+$profile_img = null;
+
+if ($provider === 'google') {
+    // 1. Exchange code for access token
+    $token_url = 'https://oauth2.googleapis.com/token';
+    $token_data = [
+        'code'          => $code,
+        'client_id'     => $sp['client_id'],
+        'client_secret' => $sp['client_secret'],
+        'redirect_uri'  => $redirect_uri,
+        'grant_type'    => 'authorization_code'
+    ];
+    $token_res = oauth_curl($token_url, 'POST', $token_data);
+    $token_json = json_decode($token_res, true);
+    $access_token = $token_json['access_token'] ?? '';
+
+    if (empty($access_token)) {
+        $_SESSION['toast_message'] = "Failed to retrieve access token from Google.";
+        $_SESSION['toast_type'] = "error";
+        header("Location: login");
+        exit;
+    }
+
+    // 2. Fetch User Profile
+    $userinfo_res = oauth_curl('https://www.googleapis.com/oauth2/v3/userinfo', 'GET', [], [
+        'Authorization: Bearer ' . $access_token
+    ]);
+    $userinfo = json_decode($userinfo_res, true);
+
+    $provider_uid = $userinfo['sub'] ?? '';
+    $user_email = strtolower(trim($userinfo['email'] ?? ''));
+    $user_name = trim($userinfo['name'] ?? '');
+    $first_name = trim($userinfo['given_name'] ?? '');
+    $last_name = trim($userinfo['family_name'] ?? '');
+    $profile_img = $userinfo['picture'] ?? null;
+
+} elseif ($provider === 'github') {
+    // 1. Exchange code for access token
+    $token_url = 'https://github.com/login/oauth/access_token';
+    $token_data = [
+        'code'          => $code,
+        'client_id'     => $sp['client_id'],
+        'client_secret' => $sp['client_secret'],
+        'redirect_uri'  => $redirect_uri
+    ];
+    $token_res = oauth_curl($token_url, 'POST', $token_data, [
+        'Accept: application/json'
+    ]);
+    $token_json = json_decode($token_res, true);
+    $access_token = $token_json['access_token'] ?? '';
+
+    if (empty($access_token)) {
+        $_SESSION['toast_message'] = "Failed to retrieve access token from GitHub.";
+        $_SESSION['toast_type'] = "error";
+        header("Location: login");
+        exit;
+    }
+
+    // 2. Fetch User Profile
+    $headers = [
+        'Authorization: Bearer ' . $access_token,
+        'User-Agent: Dameosai-Platform-OAuth'
+    ];
+    $user_res = oauth_curl('https://api.github.com/user', 'GET', [], $headers);
+    $userinfo = json_decode($user_res, true);
+
+    $provider_uid = (string)($userinfo['id'] ?? '');
+    $user_email = strtolower(trim($userinfo['email'] ?? ''));
+    $user_name = trim($userinfo['name'] ?? ($userinfo['login'] ?? ''));
+    $profile_img = $userinfo['avatar_url'] ?? null;
+
+    // If public email is not set, fetch private emails
+    if (empty($user_email)) {
+        $emails_res = oauth_curl('https://api.github.com/user/emails', 'GET', [], $headers);
+        $emails = json_decode($emails_res, true);
+        if (is_array($emails)) {
+            foreach ($emails as $em) {
+                if (!empty($em['primary']) && !empty($em['verified'])) {
+                    $user_email = strtolower(trim($em['email']));
+                    break;
+                }
+            }
+        }
+    }
+
+} elseif ($provider === 'facebook') {
+    // 1. Exchange code for access token
+    $token_url = 'https://graph.facebook.com/v18.0/oauth/access_token';
+    $token_data = [
+        'code'          => $code,
+        'client_id'     => $sp['client_id'],
+        'client_secret' => $sp['client_secret'],
+        'redirect_uri'  => $redirect_uri
+    ];
+    $token_res = oauth_curl($token_url, 'GET', $token_data);
+    $token_json = json_decode($token_res, true);
+    $access_token = $token_json['access_token'] ?? '';
+
+    if (empty($access_token)) {
+        $_SESSION['toast_message'] = "Failed to retrieve access token from Facebook.";
+        $_SESSION['toast_type'] = "error";
+        header("Location: login");
+        exit;
+    }
+
+    // 2. Fetch User Profile
+    $userinfo_res = oauth_curl('https://graph.facebook.com/me', 'GET', [
+        'fields'       => 'id,name,first_name,last_name,email,picture.type(large)',
+        'access_token' => $access_token
+    ]);
+    $userinfo = json_decode($userinfo_res, true);
+
+    $provider_uid = (string)($userinfo['id'] ?? '');
+    $user_email = strtolower(trim($userinfo['email'] ?? ''));
+    $user_name = trim($userinfo['name'] ?? '');
+    $first_name = trim($userinfo['first_name'] ?? '');
+    $last_name = trim($userinfo['last_name'] ?? '');
+    $profile_img = $userinfo['picture']['data']['url'] ?? null;
+}
+
+if (empty($provider_uid) || empty($user_email)) {
+    $_SESSION['toast_message'] = "Could not retrieve your verified email address from " . ucfirst($provider) . ". Please register manually.";
+    $_SESSION['toast_type'] = "error";
+    header("Location: login");
+    exit;
+}
+
+// 3. User Matching and Registration
+try {
+    // A. Check by provider and provider UID
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE oauth_provider = ? AND oauth_uid = ? LIMIT 1");
+    $stmt->execute([$provider, $provider_uid]);
+    $user = $stmt->fetch();
+
+    // B. Check by email if not found by provider UID
+    if (!$user) {
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? LIMIT 1");
+        $stmt->execute([$user_email]);
+        $user = $stmt->fetch();
+
+        if ($user) {
+            // Link this existing account with the social provider
+            $update_stmt = $pdo->prepare("UPDATE users SET oauth_provider = ?, oauth_uid = ? WHERE id = ?");
+            $update_stmt->execute([$provider, $provider_uid, $user['id']]);
+            $user['oauth_provider'] = $provider;
+            $user['oauth_uid'] = $provider_uid;
+        }
+    }
+
+    // C. If user does NOT exist, handle registration
+    if (!$user) {
+        if (empty($sp['enabled_signup'])) {
+            $_SESSION['toast_message'] = "Account not found. Registration with " . ucfirst($provider) . " is currently disabled. Please sign up with an email and password.";
+            $_SESSION['toast_type'] = "error";
+            header("Location: login");
+            exit;
+        }
+
+        // Generate user ID and random placeholder password
+        $user_id = generate_user_id($pdo);
+        $random_password = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+        
+        if (empty($first_name) && !empty($user_name)) {
+            $parts = explode(' ', $user_name, 2);
+            $first_name = $parts[0];
+            $last_name = $parts[1] ?? '';
+        }
+
+        $insert_stmt = $pdo->prepare("INSERT INTO users (id, name, email, password, role, oauth_provider, oauth_uid, first_name, last_name, profile_image, status) VALUES (?, ?, ?, ?, 'user', ?, ?, ?, ?, ?, 'active')");
+        $insert_stmt->execute([$user_id, $user_name, $user_email, $random_password, $provider, $provider_uid, $first_name, $last_name, $profile_img]);
+
+        // Retrieve created user
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ? LIMIT 1");
+        $stmt->execute([$user_id]);
+        $user = $stmt->fetch();
+
+        log_activity('auth', 'User Registered Via Social OAuth', "Provider: $provider\nEmail: $user_email\nID: $user_id");
+    }
+
+    // Check if account is active or locked
+    if (($user['status'] ?? 'active') === 'inactive') {
+        // Activate if verified by Google/OAuth
+        $pdo->prepare("UPDATE users SET status = 'active', activation_token = NULL WHERE id = ?")->execute([$user['id']]);
+        $user['status'] = 'active';
+    }
+
+    // Clear temporary OAuth session keys
+    unset($_SESSION['oauth_state'], $_SESSION['oauth_provider'], $_SESSION['oauth_action']);
+
+    // Log user in
+    $_SESSION['toast_message'] = "Welcome back, " . h($user['name']) . "!";
+    $_SESSION['toast_type'] = "success";
+    log_activity('auth', 'User Logged In Via Social OAuth', "Provider: $provider\nEmail: $user_email");
+
+    $redirect = ($user['role'] === 'admin') ? '../admin/dashboard' : '../index';
+    login_user_session($user, 86400, $redirect);
+
+} catch (PDOException $e) {
+    $_SESSION['toast_message'] = "A database error occurred during social login: " . $e->getMessage();
+    $_SESSION['toast_type'] = "error";
+    header("Location: login");
+    exit;
+}

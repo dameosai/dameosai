@@ -1,0 +1,18 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /assets/
+Disallow: /db/
+Disallow: /uploads/
+Disallow: /cart.php
+Disallow: /checkout.php
+Disallow: /profile.php
+Disallow: /setting.php
+Disallow: /track-order.php
+Disallow: /verify.php
+Disallow: /review.php
+Disallow: /subscribe.php
+Disallow: /project-detail.php
+Disallow: /learning-details.php
+
+Sitemap: https://dameosai.com/sitemap.xml

@@ -1,0 +1,452 @@
+<?php
+/**
+ * Dameosai - Secure Login Portal
+ */
+require_once dirname(__DIR__) . '/db/config.php';
+
+// Handle Logout
+if (isset($_GET['logout'])) {
+    if ($current_user) {
+        log_activity('auth', 'User Logout', "User ID: {$current_user['id']}\nName: {$current_user['name']}\nEmail: {$current_user['email']}");
+    }
+    // Clear JWT Cookie
+    setcookie($jwt_cookie_name, '', time() - 3600, '/', '', $is_secure_conn, true);
+    
+    // Destroy Session
+    $_SESSION = [];
+    if (ini_get("session.use_cookies")) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000,
+            $params["path"], $params["domain"],
+            $params["secure"], $params["httponly"]
+        );
+    }
+    session_destroy();
+    
+    // Re-start fresh session for notifications
+    session_start();
+    $_SESSION['toast_message'] = "Logged out successfully.";
+    $_SESSION['toast_type'] = "success";
+}
+
+// Redirect if already logged in
+if ($current_user) {
+    $user_role = strtolower(trim($current_user['role'] ?? 'user'));
+    $redirect_url = ($user_role === 'admin') ? '../admin/dashboard' : '../index';
+    if (!empty($_GET['redirect'])) {
+        $parsed = parse_url($_GET['redirect']);
+        if (!isset($parsed['host']) && !isset($parsed['scheme'])) {
+            if (substr($_GET['redirect'], 0, 2) !== '//' && substr($_GET['redirect'], 0, 2) !== '\\\\') {
+                $redirect_url = $_GET['redirect'];
+            }
+        }
+    }
+    header("Location: " . $redirect_url);
+    exit;
+}
+
+$error_message = '';
+$success_message = '';
+
+// Retrieve session toasts if any
+if (isset($_SESSION['toast_message'])) {
+    if ($_SESSION['toast_type'] === 'success') {
+        $success_message = $_SESSION['toast_message'];
+    } else {
+        $error_message = $_SESSION['toast_message'];
+    }
+    unset($_SESSION['toast_message']);
+    unset($_SESSION['toast_type']);
+}
+
+// Handle POST Login Submit
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_GET['mfa'])) {
+        if (!isset($_SESSION['mfa_user_id'])) {
+            header("Location: login");
+            exit;
+        }
+        $mfa_code = trim($_POST['mfa_code'] ?? '');
+        
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
+        $stmt->execute([$_SESSION['mfa_user_id']]);
+        $user = $stmt->fetch();
+        
+        if (!$user) {
+            header("Location: login");
+            exit;
+        }
+        
+        $mfa_valid = false;
+        if ($_SESSION['mfa_method'] === 'email') {
+            if (!empty($_SESSION['mfa_otp']) && time() < $_SESSION['mfa_otp_exp'] && $mfa_code === (string)$_SESSION['mfa_otp']) {
+                $mfa_valid = true;
+            }
+        } elseif ($_SESSION['mfa_method'] === 'authenticator') {
+            if (!empty($user['two_factor_secret']) && verify_totp_code($user['two_factor_secret'], $mfa_code)) {
+                $mfa_valid = true;
+            }
+        }
+        
+        if ($mfa_valid) {
+            $exp_duration = $_SESSION['mfa_exp_duration'];
+            $redirect_url = $_SESSION['mfa_redirect_url'];
+            
+            // Clear MFA
+            unset($_SESSION['mfa_user_id']);
+            unset($_SESSION['mfa_method']);
+            unset($_SESSION['mfa_exp_duration']);
+            unset($_SESSION['mfa_redirect_url']);
+            unset($_SESSION['mfa_otp']);
+            unset($_SESSION['mfa_otp_exp']);
+            
+            login_user_session($user, $exp_duration, $redirect_url);
+        } else {
+            $error_message = "Invalid or expired verification code.";
+        }
+    } else {
+        if (!verify_recaptcha('login')) {
+            $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
+            log_activity('auth', 'User Login Failed', "Username/Email: " . ($_POST['username'] ?? '') . "\nReason: reCAPTCHA verification failed");
+        } else {
+            $username = trim($_POST['username'] ?? '');
+            $password = $_POST['password'] ?? '';
+            
+            if (empty($username) || empty($password)) {
+                $error_message = "Please enter both username/email and password.";
+            } else {
+                // Query user by email or name
+                $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? OR name = ?");
+                $stmt->execute([$username, $username]);
+                $user = $stmt->fetch();
+                
+                if ($user) {
+                    $now = date('Y-m-d H:i:s');
+                    
+                    // Check Lockout Status
+                    if ($user['locked_until'] && $user['locked_until'] > $now) {
+                        $locked_seconds = strtotime($user['locked_until']) - time();
+                        $locked_minutes = ceil($locked_seconds / 60);
+                        $error_message = "This account is temporarily locked. Please try again in {$locked_minutes} minutes.";
+                    } else {
+                        // Verify Password
+                        if (password_verify($password, $user['password'])) {
+                            // Check if active
+                            $allow_login = true;
+                            if (isset($user['status']) && $user['status'] === 'inactive') {
+                                $allow_inactive_login = false;
+                                if (!empty($_GET['redirect']) && (strpos($_GET['redirect'], 'activate') !== false || strpos($_GET['redirect'], 'auth/activate') !== false)) {
+                                    $parsed_redirect = parse_url($_GET['redirect']);
+                                    if (isset($parsed_redirect['query'])) {
+                                        parse_str($parsed_redirect['query'], $query_params);
+                                        if (isset($query_params['token']) && $query_params['token'] === $user['activation_token']) {
+                                            $allow_inactive_login = true;
+                                        }
+                                    }
+                                }
+                                if (!$allow_inactive_login) {
+                                    $allow_login = false;
+                                    $error_message = "Your account is not activated yet. Please check your email for the activation link.";
+                                    log_activity('auth', 'User Login Blocked', "Username/Email: $username\nReason: Account inactive");
+                                }
+                            }
+                            
+                            if ($allow_login) {
+                                // Reset failed attempts
+                                $stmt = $pdo->prepare("UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?");
+                                $stmt->execute([$user['id']]);
+                                
+                                // Expiration calculation (remember me checkbox)
+                                $is_remember = isset($_POST['remember']) && $_POST['remember'] === '1';
+                                $exp_duration = $is_remember ? (30 * 86400) : 86400; // 30 days or 1 day
+                                
+                                // Limit the admin login session to 30 minutes (1800 seconds) to protect the admin panel
+                                if ($user['role'] === 'admin') {
+                                    $exp_duration = 1800;
+                                }
+                                
+                                // Redirect based on user role with open redirection defense
+                                $user_role = strtolower(trim($user['role'] ?? 'user'));
+                                $redirect_url = ($user_role === 'admin') ? '../admin/dashboard' : '../index';
+                                if (!empty($_GET['redirect'])) {
+                                    $parsed = parse_url($_GET['redirect']);
+                                    if (!isset($parsed['host']) && !isset($parsed['scheme'])) {
+                                        // Block protocol-relative redirection (e.g. //attacker.com)
+                                        if (substr($_GET['redirect'], 0, 2) !== '//' && substr($_GET['redirect'], 0, 2) !== '\\\\') {
+                                            $redirect_url = $_GET['redirect'];
+                                        }
+                                    }
+                                }
+
+                                // Check if 2FA is active
+                                if (!empty($user['two_factor_method'])) {
+                                    $_SESSION['mfa_user_id'] = $user['id'];
+                                    $_SESSION['mfa_method'] = $user['two_factor_method'];
+                                    $_SESSION['mfa_exp_duration'] = $exp_duration;
+                                    $_SESSION['mfa_redirect_url'] = $redirect_url;
+                                    
+                                    if ($user['two_factor_method'] === 'email') {
+                                        $otp = rand(100000, 999999);
+                                        $_SESSION['mfa_otp'] = $otp;
+                                        $_SESSION['mfa_otp_exp'] = time() + 300; // 5 mins
+                                        
+                                        $subject = "Dameosai Two-Step Verification Code";
+                                        $body_html = "
+                                            <div style='font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;'>
+                                                <h2>Two-Step Verification</h2>
+                                                <p>Hello,</p>
+                                                <p>Please use the following verification code to complete your login request:</p>
+                                                <div style='font-size: 24px; font-weight: bold; background-color: #f8fafc; padding: 12px; text-align: center; border-radius: 6px; letter-spacing: 4px; margin: 16px 0;'>" . $otp . "</div>
+                                                <p>This code is valid for 5 minutes. If you did not initiate this request, please secure your account.</p>
+                                            </div>
+                                        ";
+                                        send_smtp_email($user['email'], $subject, $body_html, 'no-reply@dameosai.com', 'Dameosai Security');
+                                    }
+                                    
+                                    header("Location: login?mfa=1" . (!empty($_GET['redirect']) ? '&redirect=' . urlencode($_GET['redirect']) : ''));
+                                    exit;
+                                } else {
+                                    login_user_session($user, $exp_duration, $redirect_url);
+                                }
+                            }
+                        } else {
+                            // Password incorrect: Increment failed attempts
+                            $failed_attempts = $user['failed_attempts'] + 1;
+                            $locked_until = null;
+                            
+                            if ($failed_attempts >= 5) {
+                                // Lock for 30 minutes
+                                $locked_until = date('Y-m-d H:i:s', time() + 1800);
+                                $error_message = "Too many failed attempts. Account locked for 30 minutes.";
+                                log_activity('auth', 'Account Locked Out', "Username/Email: $username");
+                            } else {
+                                $attempts_left = 5 - $failed_attempts;
+                                $error_message = "Invalid password. {$attempts_left} attempts remaining before lockout.";
+                            }
+                            
+                            // Save to DB
+                            $stmt = $pdo->prepare("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?");
+                            $stmt->execute([$failed_attempts, $locked_until, $user['id']]);
+                            
+                            log_activity('auth', 'User Login Failed', "Username/Email: $username\nReason: Incorrect password");
+                        }
+                    }
+                } else {
+                    // User not found
+                    $error_message = "Invalid username or email address.";
+                    log_activity('auth', 'User Login Failed', "Username/Email: $username\nReason: User not found");
+                }
+            }
+        }
+    }
+}
+
+// Fetch favicon from settings
+$favicon_path = 'assets/logo/favicon.png';
+try {
+    $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
+    $fav_stmt->execute();
+    $favicon_path = $fav_stmt->fetchColumn() ?: 'assets/logo/favicon.png';
+} catch (PDOException $e) {
+    // Fail silently
+}
+?>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dameosai - Sign In to Code Marketplace">
+    <link rel="icon" type="image/png" href="../<?php echo h($favicon_path); ?>" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: ['class', '[data-theme="dark"]'],
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                primary: '#0066cc', // Action Blue
+                brandsec: '#0071e3', // Focus Blue
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              heading: ['SF Pro Display', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <?php if (is_recaptcha_enabled('login')): ?>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <?php endif; ?>
+    <title>Sign In - Dameosai</title>
+</head>
+<body class="bg-[#f5f5f7] dark:bg-[#1d1d1f] font-sans min-h-screen flex flex-col transition-colors duration-300">
+    
+    <div class="flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <!-- Login Card -->
+        <div class="w-full max-w-md bg-white dark:bg-[#272729] rounded-[18px] border border-[#e0e0e0] dark:border-[#333333] shadow-apple-product p-8 relative animate-fade-in">
+            
+            <!-- Home Icon -->
+            <a href="../" class="absolute top-6 right-6 text-[#7a7a7a] hover:text-[#0066cc] dark:hover:text-[#2997ff] text-xl transition-colors">
+                <span class="iconify" data-icon="solar:home-bold"></span>
+            </a>
+
+            <!-- Logo -->
+            <div class="text-center font-text">
+                <a href="../" class="font-display font-semibold text-2xl tracking-apple-tight text-[#1d1d1f] dark:text-white inline-block">
+                    <span>DAMEOSAI</span>
+                </a>
+                <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] dark:text-white font-display tracking-apple-tight">Sign In</h1>
+                <p class="text-center text-[#7a7a7a] mb-6 text-sm font-normal">Welcome back! Please enter your details.</p>
+            </div>
+
+            <!-- Server Toast Feedback Alerts -->
+            <?php if (!empty($error_message)): ?>
+                <div class="alert alert-error text-xs mb-4 p-3 rounded-[12px] border border-red-200 bg-red-50 text-red-600"><?php echo h($error_message); ?></div>
+            <?php endif; ?>
+            <?php if (!empty($success_message)): ?>
+                <div class="alert alert-success text-xs mb-4 p-3 rounded-[12px] border border-emerald-200 bg-emerald-50 text-emerald-600"><?php echo h($success_message); ?></div>
+            <?php endif; ?>
+
+            <?php if (isset($_GET['mfa']) && isset($_SESSION['mfa_user_id'])): ?>
+                <!-- MFA Verification Form -->
+                <form id="mfa-form" method="POST" action="login?mfa=1<?php echo !empty($_GET['redirect']) ? '&redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-5">
+                    <div class="text-center pb-2">
+                        <span class="iconify text-4xl text-[#0066cc] dark:text-[#2997ff] mx-auto block animate-pulse mb-3" data-icon="solar:shield-keyhole-bold-duotone"></span>
+                        <h2 class="text-xl font-semibold text-[#1d1d1f] dark:text-white tracking-apple-tight font-display">Two-Step Verification</h2>
+                        <p class="text-xs text-[#7a7a7a] mt-2 font-normal leading-relaxed">
+                            <?php if ($_SESSION['mfa_method'] === 'email'): ?>
+                                We have sent a 6-digit code to your registered email address. Enter it below to proceed.
+                            <?php else: ?>
+                                Enter the 6-digit verification code from your Authenticator app (Google or Microsoft Authenticator).
+                            <?php endif; ?>
+                        </p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="mfa-code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Verification Code</label>
+                        <input id="mfa-code" name="mfa_code" type="text" required placeholder="••••••" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" autofocus
+                            class="w-full px-4 py-3 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] outline-none text-center font-bold tracking-[8px] text-lg transition-colors placeholder:text-[#7a7a7a] placeholder:tracking-normal placeholder:font-normal">
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3.5 rounded-full text-sm transition-all active-scale cursor-pointer">Verify Code</button>
+                    
+                    <div class="text-center pt-2">
+                        <a href="login" class="text-xs text-[#7a7a7a] hover:text-[#0066cc] dark:hover:text-[#2997ff] hover:underline font-semibold font-text">Cancel & Sign In again</a>
+                    </div>
+                </form>
+            <?php else: ?>
+                <!-- Login Form -->
+                <form id="login-form" method="POST" action="login<?php echo !empty($_GET['redirect']) ? '?redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-4">
+                    
+                    <!-- Step 1: Username / Email -->
+                    <div class="login-step space-y-4 transition-all duration-300" data-step="0">
+                        <div class="space-y-1">
+                            <label for="login-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Username or Email</label>
+                            <input id="login-email" name="username" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter username or email" 
+                                   required maxlength="100" autocomplete="username" value="<?php echo isset($_POST['username']) ? h($_POST['username']) : ''; ?>">
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Password + Remember -->
+                    <div class="login-step hidden space-y-4 transition-all duration-300" data-step="1">
+                        <div class="space-y-1 relative">
+                            <label for="login-password" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Password</label>
+                            <input id="login-password" name="password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] dark:border-[#333333] bg-[#fafafc] dark:bg-[#2a2a2c] text-sm outline-none text-[#1d1d1f] dark:text-white focus:border-[#0066cc] dark:focus:border-[#2997ff] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter password" 
+                                   required minlength="6" autocomplete="current-password">
+                            <span class="password-toggle" title="Show/Hide Password">
+                                <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
+                            </span>
+                        </div>
+
+                        <div class="text-right mb-2 font-text">
+                            <a href="forgot-password" class="text-sm text-[#0066cc] dark:text-[#2997ff] font-semibold hover:underline">
+                                Forgot password?
+                            </a>
+                        </div>
+
+                        <div class="flex items-center gap-2 mt-2 text-[#7a7a7a] text-sm font-text">
+                            <input id="remember" name="remember" type="checkbox" value="1" 
+                                   class="w-4 h-4 rounded cursor-pointer accent-[#0066cc]">
+                            <label for="remember" class="cursor-pointer select-none">Remember me</label>
+                        </div>
+
+                        <?php if (is_recaptcha_enabled('login')): ?>
+                        <!-- Google reCAPTCHA widget -->
+                        <div class="py-2 flex justify-center">
+                            <div id="login-recaptcha-box" class="recaptcha-holder" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Navigation Controls -->
+                    <div class="flex justify-between gap-3 mt-6">
+                        <button type="button" id="prevBtn" class="w-1/2 border border-[#e0e0e0] dark:border-[#333333] bg-transparent text-[#0066cc] dark:text-[#2997ff] font-semibold py-3 rounded-full text-sm transition-all active-scale hidden">Back</button>
+                        <button type="button" id="nextBtn" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">Next</button>
+                        <button type="submit" id="submitBtn" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale hidden">Sign In</button>
+                    </div>
+                </form>
+
+                <?php 
+                $social_providers = get_social_providers();
+                $enabled_social_logins = array_filter($social_providers, function($sp) {
+                    return !empty($sp['enabled_login']) && !empty($sp['client_id']);
+                });
+                if (!empty($enabled_social_logins)):
+                ?>
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-[#e0e0e0] dark:border-[#333333]"></div>
+                        </div>
+                        <div class="relative flex justify-center text-[10px] uppercase tracking-wider font-semibold">
+                            <span class="bg-white dark:bg-[#272729] px-3 text-[#7a7a7a]">Or continue with</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-<?php echo count($enabled_social_logins) > 1 ? '2' : '1'; ?> gap-2.5">
+                        <?php foreach ($enabled_social_logins as $esp): 
+                            $p_name = $esp['provider'];
+                            $icon = 'logos:' . ($p_name === 'google' ? 'google-icon' : ($p_name === 'github' ? 'github-icon' : 'facebook'));
+                            $lbl = ucfirst($p_name);
+                        ?>
+                            <a href="social-login?provider=<?php echo $p_name; ?>&action=login" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-[#e0e0e0] dark:border-[#333333] hover:bg-slate-50 dark:hover:bg-[#333335] text-slate-800 dark:text-white font-medium text-xs transition-all active-scale">
+                                <span class="iconify text-base shrink-0" data-icon="<?php echo $icon; ?>"></span>
+                                <span class="truncate font-text font-medium"><?php echo $lbl; ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
+                <div class="text-center mt-6 text-xs text-[#7a7a7a] font-text">
+                    Don't have an account? 
+                    <a href="signup" class="text-[#0066cc] dark:text-[#2997ff] font-semibold hover:underline font-text">Register Here</a>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/auth.js"></script>
+    <script>
+        // Set local storage theme on body load
+        const theme = localStorage.getItem("dameosai_theme") || "light";
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+            document.documentElement.classList.add("dark");
+        } else {
+            document.documentElement.classList.remove("dark");
+        }
+    </script>
+</body>
+</html>

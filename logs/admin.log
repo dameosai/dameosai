@@ -1,0 +1,1671 @@
+[2026-06-26 13:06:52] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Newsletter Subscription Success
+DETAILS:
+Email: f223194@cfd.nu.edu.pk
+--------------------------------------------------------------------------------
+[2026-06-27 12:19:26] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 9
+Title: Car Detailing System
+Category: web-templates
+Price: 3500
+--------------------------------------------------------------------------------
+[2026-06-27 13:00:19] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Updated Portal Settings
+DETAILS:
+{
+    "site_name": "Dameosai Dev",
+    "contact_email": "info@dameosai.com",
+    "contact_phone": "+92 300 1234567",
+    "contact_address": "Al Kabir Town, Phase 2, Lahore, Pakistan",
+    "maintenance_mode": "1"
+}
+--------------------------------------------------------------------------------
+[2026-06-27 13:02:19] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Updated Portal Settings
+DETAILS:
+{
+    "site_name": "Dameosai Dev",
+    "contact_email": "info@dameosai.com",
+    "contact_phone": "+92 300 1234567",
+    "contact_address": "Al Kabir Town, Phase 2, Lahore, Pakistan",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-06-27 16:46:36] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Disapproved Customer Review
+DETAILS:
+ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 16:46:45] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Approved Customer Review
+DETAILS:
+ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 16:47:07] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Approved Customer Review
+DETAILS:
+ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 16:47:15] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Approved Customer Review
+DETAILS:
+ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 16:52:29] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Internship Position
+DETAILS:
+Position ID: 4
+--------------------------------------------------------------------------------
+[2026-06-27 16:53:02] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Internship Position
+DETAILS:
+Position ID: 4
+--------------------------------------------------------------------------------
+[2026-06-27 16:53:11] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Learning Application
+DETAILS:
+Application ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 16:53:20] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Learning Program
+DETAILS:
+Program ID: 4
+--------------------------------------------------------------------------------
+[2026-06-27 16:54:02] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Internship Application
+DETAILS:
+Application ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 16:54:06] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Internship Position
+DETAILS:
+Position ID: 3
+--------------------------------------------------------------------------------
+[2026-06-27 16:54:09] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Internship Position
+DETAILS:
+Position ID: 2
+--------------------------------------------------------------------------------
+[2026-06-27 16:54:12] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Internship Position
+DETAILS:
+Position ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 16:56:10] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Learning Program
+DETAILS:
+Program ID: 3
+--------------------------------------------------------------------------------
+[2026-06-27 16:57:35] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Learning Program
+DETAILS:
+Program ID: 2
+--------------------------------------------------------------------------------
+[2026-06-27 16:57:38] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Learning Program
+DETAILS:
+Program ID: 1
+--------------------------------------------------------------------------------
+[2026-06-27 17:11:06] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Deleted Service Quote Request
+DETAILS:
+Quote ID: 2
+From: talha (demo@dameosai.com)
+Service: Mobile Application Dev
+--------------------------------------------------------------------------------
+[2026-06-27 17:25:01] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Updated User Profile
+DETAILS:
+User ID: 1
+Name: Talha Abdullah Bangyal
+Email: admin@dameosai.com
+Role: admin
+--------------------------------------------------------------------------------
+[2026-06-27 17:25:19] [IP: ::1] [User ID: 1] (Talha Abdullah Bangyal) ACTION: Updated User Profile
+DETAILS:
+User ID: 1
+Name: Talha Abdullah Bangyal
+Email: admin@dameosai.com
+Role: admin
+--------------------------------------------------------------------------------
+[2026-06-27 18:46:56] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Replied to Support Ticket
+DETAILS:
+Ticket Tracker: devREPL88
+--------------------------------------------------------------------------------
+[2026-06-27 18:55:14] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 2
+Status set to: closed
+--------------------------------------------------------------------------------
+[2026-06-27 18:55:27] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 2
+Status set to: closed
+--------------------------------------------------------------------------------
+[2026-06-27 18:55:42] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 2
+Status set to: closed
+--------------------------------------------------------------------------------
+[2026-06-27 18:56:31] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 2
+Status set to: closed
+--------------------------------------------------------------------------------
+[2026-06-28 13:28:36] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated User Profile
+DETAILS:
+User ID: 2
+Name: Akash Rasheed
+Email: akash@dameosai.com
+Role: admin
+--------------------------------------------------------------------------------
+[2026-06-28 13:58:26] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Bank Details
+DETAILS:
+Bank Name: HBL Bank Ltd
+Account Title: Dameosai Digital Solutions
+Account Number: 1234-5678-9012-3456
+IBAN: PK64HABB0012345678901234
+Swift Code: HABBPKKAXXX
+----------------------------------------------------------------
+--------------------------------------------------------------------------------
+[2026-06-28 14:00:53] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated User Profile
+DETAILS:
+User ID: 1
+Name: talhabangyal
+Email: talhaabdullahbangyal@gmail.com
+Role: admin
+--------------------------------------------------------------------------------
+[2026-06-28 14:01:39] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevINB8M2
+To: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-06-28 14:03:42] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 1
+Order No: orddevINB8M2
+Old Status: Pending
+New Status: Rejected
+--------------------------------------------------------------------------------
+[2026-06-28 14:09:40] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 1
+Order No: orddevINB8M2
+Old Status: Rejected
+New Status: Approved
+--------------------------------------------------------------------------------
+[2026-06-28 19:56:35] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: track-order
+Title: Track Order - Dameosai
+Robots: noindex, nofollow
+--------------------------------------------------------------------------------
+[2026-06-28 19:57:11] [IP: ::1] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: index
+Title: Dameosai - Software House & Premium Code Shop
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-05 21:05:49] [IP: 2400:adc5:10c:8100:e0a6:4c64:f858:fa45] [User ID: 1] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "info@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "facebook_link": "https://facebook.com/dameosai",
+    "twitter_link": "https://twitter.com/dameosai",
+    "linkedin_link": "https://linkedin.com/company/dameosai",
+    "instagram_link": "https://instagram.com/dameosai",
+    "maintenance_mode": "1"
+}
+--------------------------------------------------------------------------------
+[2026-07-05 21:07:52] [IP: 2400:adc5:10c:8100:e0a6:4c64:f858:fa45] [User ID: 1] (talhabangyal) ACTION: Updated Social Link
+DETAILS:
+ID: 4
+Platform: Facebook
+URL: https://facebook.com/dameosai
+--------------------------------------------------------------------------------
+[2026-07-05 21:08:00] [IP: 2400:adc5:10c:8100:e0a6:4c64:f858:fa45] [User ID: 1] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "info@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "facebook_link": "https://facebook.com/dameosai",
+    "twitter_link": "https://twitter.com/dameosai",
+    "linkedin_link": "https://linkedin.com/company/dameosai",
+    "instagram_link": "https://instagram.com/dameosai",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-07-05 21:09:45] [IP: 2400:adc5:10c:8100:e0a6:4c64:f858:fa45] [User ID: 1] (talhabangyal) ACTION: Received Verified Learning Program Application
+DETAILS:
+Applicant: Talha (talhabangyal@outlook.com)
+Program ID: 6
+--------------------------------------------------------------------------------
+[2026-07-05 22:02:17] [IP: 111.119.187.47] [User ID: 1] (talhabangyal) ACTION: Updated Team Member Item
+DETAILS:
+ID: 1
+Name: Talha Abdullah Bangyal
+--------------------------------------------------------------------------------
+[2026-07-08 18:34:53] [IP: 2400:adc5:10c:8100:1813:55b0:f711:811b] [User ID: 1] (talhabangyal) ACTION: Updated Social Link
+DETAILS:
+ID: 6
+Platform: YouTube
+URL: https://youtube.com/dameosai
+--------------------------------------------------------------------------------
+[2026-07-08 18:35:20] [IP: 2400:adc5:10c:8100:1813:55b0:f711:811b] [User ID: 1] (talhabangyal) ACTION: Updated Social Link
+DETAILS:
+ID: 2
+Platform: LinkedIn
+URL: https://linkedin.com/company/dameosai
+--------------------------------------------------------------------------------
+[2026-07-08 18:35:41] [IP: 2400:adc5:10c:8100:1813:55b0:f711:811b] [User ID: 1] (talhabangyal) ACTION: Updated Social Link
+DETAILS:
+ID: 5
+Platform: Instagram
+URL: https://instagram.com/dameosai
+--------------------------------------------------------------------------------
+[2026-07-08 18:35:57] [IP: 2400:adc5:10c:8100:1813:55b0:f711:811b] [User ID: 1] (talhabangyal) ACTION: Updated Social Link
+DETAILS:
+ID: 3
+Platform: Twitter / X
+URL: https://twitter.com/dameosai
+--------------------------------------------------------------------------------
+[2026-07-10 13:20:14] [IP: 2400:adc5:10c:8100:7432:2bf5:91da:15b] [User ID: 1] (talhabangyal) ACTION: Updated Social Link
+DETAILS:
+ID: 1
+Platform: Github
+URL: https://github.com/dameosai
+--------------------------------------------------------------------------------
+[2026-07-10 16:37:51] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [User ID: 1] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "info@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "facebook_link": "https://facebook.com/dameosai",
+    "twitter_link": "https://twitter.com/dameosai",
+    "linkedin_link": "https://linkedin.com/company/dameosai",
+    "instagram_link": "https://instagram.com/dameosai",
+    "maintenance_mode": "0",
+    "favicon_path": "uploads/logo/favicon_1783697871.png"
+}
+--------------------------------------------------------------------------------
+[2026-07-10 16:37:58] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [User ID: 1] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "info@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "facebook_link": "https://facebook.com/dameosai",
+    "twitter_link": "https://twitter.com/dameosai",
+    "linkedin_link": "https://linkedin.com/company/dameosai",
+    "instagram_link": "https://instagram.com/dameosai",
+    "maintenance_mode": "0",
+    "favicon_path": "uploads/logo/favicon_1783697878.png"
+}
+--------------------------------------------------------------------------------
+[2026-07-10 16:39:18] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [User ID: 1] (talhabangyal) ACTION: Deleted Service
+DETAILS:
+Service ID: 15
+--------------------------------------------------------------------------------
+[2026-07-10 16:45:53] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [User ID: 1] (talhabangyal) ACTION: Generated XML Sitemap
+DETAILS:
+Root Path: sitemap.xml
+--------------------------------------------------------------------------------
+[2026-07-10 16:47:57] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: projects
+Title: Projects Catalog - Dameosai
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-11 10:39:54] [IP: 2400:adc5:10c:8100:ad4d:f59c:dd90:b274] [User ID: 1] (talhabangyal) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevWCJRQS
+To: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-14 20:17:15] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: index
+Title: Dameosai - Software House & Premium Code Shop
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:18:09] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Social Link
+DETAILS:
+ID: 6
+Platform: YouTube
+URL: https://youtube.com/@dameosai
+--------------------------------------------------------------------------------
+[2026-07-14 20:19:54] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Deleted Service
+DETAILS:
+Service ID: 14
+--------------------------------------------------------------------------------
+[2026-07-14 20:26:43] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: cookies
+Title: Cookie - DameosAI
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:35:12] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: cookies
+Title: Cookie - DameosAI
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:36:37] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Generated XML Sitemap
+DETAILS:
+Root Path: sitemap.xml
+--------------------------------------------------------------------------------
+[2026-07-14 20:38:18] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: companies
+Title: Group Companies - Dameosai
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:38:48] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: companies
+Title: Group Companies - Dameosai
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:38:54] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: companies
+Title: Group Companies - Dameosai
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:42:10] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Generated XML Sitemap
+DETAILS:
+Root Path: sitemap.xml
+--------------------------------------------------------------------------------
+[2026-07-14 20:49:34] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Deleted User Profile
+DETAILS:
+User ID: 3
+Name: asimbangyal
+Email: yousafas283@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-14 20:50:49] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Deleted User Profile
+DETAILS:
+User ID: 3
+Unknown User
+--------------------------------------------------------------------------------
+[2026-07-14 20:53:43] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: support
+Title: Support - DameosAI
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:54:09] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: support
+Title: Support - Dameosai
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:54:36] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: support
+Title: Support - Dameosai
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-14 20:58:22] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Bank Details
+DETAILS:
+Bank Name: Meezan Bank
+Account Title: TALHA ABDULLAH BANGYAL
+Account Number: 12670112441956
+IBAN: PK26MEZN0012670112441956
+Swift Code:
+--------------------------------------------------------------------------------
+[2026-07-14 21:09:00] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "info@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-07-14 21:20:52] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Learning Program
+DETAILS:
+Program ID: 6
+Title: AI Development
+--------------------------------------------------------------------------------
+[2026-07-14 21:29:24] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Received Verified Learning Program Application
+DETAILS:
+Applicant: italha (talhabangyal@entracloud.net)
+Program ID: 6
+--------------------------------------------------------------------------------
+[2026-07-14 21:29:53] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 3
+Status: accepted
+--------------------------------------------------------------------------------
+[2026-07-14 21:30:13] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 3
+Status: reviewed
+--------------------------------------------------------------------------------
+[2026-07-14 21:31:21] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Learning Program
+DETAILS:
+Program ID: 6
+Title: AI Development
+--------------------------------------------------------------------------------
+[2026-07-14 21:31:54] [IP: 137.59.228.46] [User ID: 1] (talhabangyal) ACTION: Updated Learning Program
+DETAILS:
+Program ID: 5
+Title: Data Science
+--------------------------------------------------------------------------------
+[2026-07-14 22:10:30] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Created Support Ticket
+DETAILS:
+Ticket ID: dev8XKWA8
+From: talhabangyal (talhaabdullahbangyal@gmail.com)
+Subject: check
+--------------------------------------------------------------------------------
+[2026-07-14 22:11:08] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 1
+Status set to: replied
+--------------------------------------------------------------------------------
+[2026-07-14 22:11:47] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: User Replied to Support Ticket
+DETAILS:
+Ticket Tracker: dev8XKWA8
+--------------------------------------------------------------------------------
+[2026-07-14 22:12:15] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 1
+Status set to: closed
+--------------------------------------------------------------------------------
+[2026-07-14 22:12:21] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: User Replied to Support Ticket
+DETAILS:
+Ticket Tracker: dev8XKWA8
+--------------------------------------------------------------------------------
+[2026-07-14 22:12:47] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 1
+Status set to: closed
+--------------------------------------------------------------------------------
+[2026-07-14 22:13:04] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 1
+Status set to: closed
+--------------------------------------------------------------------------------
+[2026-07-14 22:25:39] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Reopened Support Ticket
+DETAILS:
+Old Ticket: dev8XKWA8
+New Ticket: devDS2BPH
+--------------------------------------------------------------------------------
+[2026-07-14 22:26:34] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 2
+Status set to: replied
+--------------------------------------------------------------------------------
+[2026-07-14 22:26:53] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Updated Support Ticket
+DETAILS:
+ID: 2
+Status set to: closed
+--------------------------------------------------------------------------------
+[2026-07-14 22:36:57] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Deleted Learning Application
+DETAILS:
+Application ID: 3
+--------------------------------------------------------------------------------
+[2026-07-14 22:37:01] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Deleted Learning Application
+DETAILS:
+Application ID: 2
+--------------------------------------------------------------------------------
+[2026-07-14 23:01:19] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Received Verified Learning Program Application
+DETAILS:
+Applicant: talhabangyal (talhabangyal@entracloud.net)
+Program ID: 6
+--------------------------------------------------------------------------------
+[2026-07-14 23:01:47] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 4
+Status: reviewed
+--------------------------------------------------------------------------------
+[2026-07-14 23:03:07] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Student Submitted Learning Details
+DETAILS:
+Application ID: 4
+Name: Talha Bangyal
+CNIC: 3810226779941
+--------------------------------------------------------------------------------
+[2026-07-14 23:03:32] [IP: 137.59.228.46] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 4
+Status: accepted
+--------------------------------------------------------------------------------
+[2026-07-15 00:16:45] [IP: 2400:adc5:10c:8100:44d1:a3a:9092:672a] [User ID: dai0001] (talhabangyal) ACTION: Received Contact Inquiry
+DETAILS:
+From: talhabangyal (talhabangyal@entracloud.net)
+Subject: check
+--------------------------------------------------------------------------------
+[2026-07-15 00:17:20] [IP: 2400:adc5:10c:8100:44d1:a3a:9092:672a] [User ID: dai0001] (talhabangyal) ACTION: Sent email to talhabangyal@entracloud.net
+DETAILS:
+Sender: message@dameosai.com
+Display Name: Dameosai Support
+Subject: Dameosai Support - Re: check
+Status: Success
+Debug Log:
+--- SMTP Dispatcher Log ---
+Connecting to host: smtp.dameosai.com on port: 465 (Security: ssl)
+Authenticating as: support@dameosai.com
+S: 220 smtp1.lhr.stackcp.net ESMTP Wed, 15 Jul 2026 00:17:20 +0100
+C: EHLO dameosai.com
+S: 250-smtp1.lhr.stackcp.net Hello shared-external-lhr1.stackcp.com [45.8.227.175]
+250-SIZE 52428800
+250-LIMITS MAILMAX=1000 RCPTMAX=100
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN CRAM-MD5 PLAINMVPS
+250-CHUNKING
+250-STARTTLS
+250 HELP
+C: AUTH LOGIN
+S: 334 VXNlcm5hbWU6
+C: c3VwcG9ydEBkYW1lb3NhaS5jb20=
+S: 334 UGFzc3dvcmQ6
+C: QW5zd2VyQDc4OTA=
+S: 235 Authentication succeeded
+C: MAIL FROM:<support@dameosai.com>
+S: 250 OK
+C: RCPT TO:<talhabangyal@entracloud.net>
+S: 250 Accepted
+C: DATA
+S: 354 Enter message, ending with "." on a line by itself
+S: 250 OK id=1wjmNM-00000008jah-23ZO
+C: QUIT
+
+--------------------------------------------------------------------------------
+[2026-07-15 10:17:31] [IP: 2402:ad80:132:e548:d035:96cd:d789:15ee] [User ID: dai0001] (talhabangyal) ACTION: Updated Blog Post
+DETAILS:
+ID: 1
+Title: Building Resilient PHP SaaS Templates
+--------------------------------------------------------------------------------
+[2026-07-15 10:17:51] [IP: 2402:ad80:132:e548:d035:96cd:d789:15ee] [User ID: dai0001] (talhabangyal) ACTION: Updated Blog Post
+DETAILS:
+ID: 2
+Title: Defending Web Applications Against Common Exploits
+--------------------------------------------------------------------------------
+[2026-07-15 10:45:05] [IP: 2402:ad80:132:e548:d035:96cd:d789:15ee] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 13
+Title: Salon Booking System
+--------------------------------------------------------------------------------
+[2026-07-15 11:53:56] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 13
+Title: Salon Booking System
+--------------------------------------------------------------------------------
+[2026-07-15 14:03:30] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevNDZ879
+To: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-15 14:05:50] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 3
+Order No: orddevWCJRQS
+Old Status: Pending
+New Status: Approved
+--------------------------------------------------------------------------------
+[2026-07-15 14:05:51] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Sent Digital Delivery Email
+DETAILS:
+{
+    "order_no": "orddevWCJRQS",
+    "to": "talhaabdullahbangyal@gmail.com",
+    "attached_file": "",
+    "has_key": false
+}
+--------------------------------------------------------------------------------
+[2026-07-15 14:06:22] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 4
+Order No: orddevNDZ879
+Old Status: Pending
+New Status: Approved
+--------------------------------------------------------------------------------
+[2026-07-15 14:06:23] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Sent Digital Delivery Email
+DETAILS:
+{
+    "order_no": "orddevNDZ879",
+    "to": "talhaabdullahbangyal@gmail.com",
+    "attached_file": "",
+    "has_key": false
+}
+--------------------------------------------------------------------------------
+[2026-07-15 14:08:16] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 13
+Title: Salon Booking System
+--------------------------------------------------------------------------------
+[2026-07-15 14:14:26] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 4
+Order No: orddevNDZ879
+Old Status: Approved
+New Status: Rejected
+--------------------------------------------------------------------------------
+[2026-07-15 14:18:41] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 4
+Order No: orddevNDZ879
+Old Status: Rejected
+New Status: Rejected
+--------------------------------------------------------------------------------
+[2026-07-15 14:24:35] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 4
+Order No: orddevNDZ879
+Old Status: Rejected
+New Status: Approved
+--------------------------------------------------------------------------------
+[2026-07-15 14:24:36] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Sent Digital Delivery Email
+DETAILS:
+{
+    "order_no": "orddevNDZ879",
+    "to": "talhaabdullahbangyal@gmail.com",
+    "attached_file": "",
+    "has_key": false
+}
+--------------------------------------------------------------------------------
+[2026-07-15 14:30:15] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 3
+--------------------------------------------------------------------------------
+[2026-07-15 14:30:19] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 2
+--------------------------------------------------------------------------------
+[2026-07-15 14:30:22] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 1
+--------------------------------------------------------------------------------
+[2026-07-15 14:47:28] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 12
+Title: Hostel Management System
+--------------------------------------------------------------------------------
+[2026-07-15 14:49:56] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevLX1YSP
+To: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-15 14:50:25] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 5
+--------------------------------------------------------------------------------
+[2026-07-15 15:07:42] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevMQO2D0
+To: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-15 15:18:47] [IP: 2400:adc5:10c:8100:6088:d36:e052:4e3b] [User ID: dai0001] (talhabangyal) ACTION: Bulk Added Product Keys
+DETAILS:
+Service ID: 12
+Count: 50
+--------------------------------------------------------------------------------
+[2026-07-18 16:09:19] [IP: 39.36.20.240] [User ID: dai0001] (talhabangyal) ACTION: Updated Google Analytics ID
+DETAILS:
+G-PZLL82WJQG
+--------------------------------------------------------------------------------
+[2026-07-18 19:04:54] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 1
+Status: rejected
+--------------------------------------------------------------------------------
+[2026-07-18 19:05:51] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevGPDK4W
+To: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-18 19:24:01] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: learning-details
+Title: Learning Details - DameosAI
+Robots: noindex, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:24:27] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: term-and-condition
+Title: Term and Conditions - DameosAI
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:24:50] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: privacy-policy
+Title: Privacy Policy - DameosAI
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:25:03] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: cookies
+Title: Cookie Policy - DameosAI
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:25:44] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: setting
+Title: Setting - DameosAI
+Robots: noindex, nofollow
+--------------------------------------------------------------------------------
+[2026-07-18 19:26:18] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: track-order
+Title: Track Order - Dameosai
+Robots: noindex, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:26:28] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: setting
+Title: Setting - DameosAI
+Robots: noindex, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:26:55] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: review
+Title: Review - DameosAI
+Robots: noindex, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:27:36] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: project-detail
+Title: Project Details - DameosAI
+Robots: noindex, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:28:06] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: profile
+Title: Profile - DameosAI
+Robots: noindex, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:29:09] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: cart
+Title: Shopping Cart - DameosAI
+Robots: noindex, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:30:01] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: blog
+Title: Blog - DameosAI
+Robots: index, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:30:25] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Page SEO Metadata
+DETAILS:
+Page: blog-detail
+Title: Blog Details - DameosAI
+Robots: noindex, follow
+--------------------------------------------------------------------------------
+[2026-07-18 19:35:50] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Added Navigation Menu Item
+DETAILS:
+Label: Learning
+URL: learning
+Position: header
+--------------------------------------------------------------------------------
+[2026-07-18 19:36:00] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Navigation Menu Item
+DETAILS:
+ID: 6
+Label: Blog
+URL: blog
+Position: header
+--------------------------------------------------------------------------------
+[2026-07-18 19:36:23] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Navigation Menu Item
+DETAILS:
+ID: 6
+Label: Blog
+URL: blog
+Position: header
+--------------------------------------------------------------------------------
+[2026-07-18 19:36:31] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Navigation Menu Item
+DETAILS:
+ID: 16
+Label: Learning
+URL: learning
+Position: header
+--------------------------------------------------------------------------------
+[2026-07-18 19:36:56] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Navigation Menu Item
+DETAILS:
+ID: 5
+Label: About Us
+URL: about
+Position: header
+--------------------------------------------------------------------------------
+[2026-07-18 19:37:04] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Navigation Menu Item
+DETAILS:
+ID: 16
+Label: Learning
+URL: learning
+Position: header
+--------------------------------------------------------------------------------
+[2026-07-18 19:37:12] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Navigation Menu Item
+DETAILS:
+ID: 6
+Label: Blog
+URL: blog
+Position: header
+--------------------------------------------------------------------------------
+[2026-07-18 19:38:10] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Received Verified Learning Program Application
+DETAILS:
+Applicant: talhabangyal (talhabangyal@entracloud.net)
+Program ID: 6
+--------------------------------------------------------------------------------
+[2026-07-18 19:38:23] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 5
+Status: reviewed
+--------------------------------------------------------------------------------
+[2026-07-18 19:39:24] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Student Submitted Learning Details
+DETAILS:
+Application ID: 5
+Name: Talha Bangyal
+CNIC: 3810226779941
+--------------------------------------------------------------------------------
+[2026-07-18 19:39:55] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 5
+Status: accepted
+--------------------------------------------------------------------------------
+[2026-07-18 19:52:49] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Deleted Learning Application
+DETAILS:
+Application ID: 5
+--------------------------------------------------------------------------------
+[2026-07-18 20:10:51] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Received Verified Learning Program Application
+DETAILS:
+Applicant: talhabangyal (dameosai@gmail.com)
+Program ID: 5
+--------------------------------------------------------------------------------
+[2026-07-18 20:11:09] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 6
+Status: reviewed
+--------------------------------------------------------------------------------
+[2026-07-18 20:18:27] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 6
+Status: accepted
+--------------------------------------------------------------------------------
+[2026-07-18 20:21:42] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 6
+--------------------------------------------------------------------------------
+[2026-07-18 20:21:56] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 7
+Order No: orddevGPDK4W
+Old Status: Pending
+New Status: Approved
+--------------------------------------------------------------------------------
+[2026-07-18 20:21:57] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Sent Digital Delivery Email
+DETAILS:
+{
+    "order_no": "orddevGPDK4W",
+    "to": "talhaabdullahbangyal@gmail.com",
+    "attached_file": "",
+    "has_key": false
+}
+--------------------------------------------------------------------------------
+[2026-07-18 20:29:23] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-07-18 20:29:31] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "1"
+}
+--------------------------------------------------------------------------------
+[2026-07-18 20:33:28] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Deleted Learning Application
+DETAILS:
+Application ID: 6
+--------------------------------------------------------------------------------
+[2026-07-18 20:33:36] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Deleted Learning Application
+DETAILS:
+Application ID: 4
+--------------------------------------------------------------------------------
+[2026-07-18 20:41:39] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Sent email to talhabangyal@entracloud.net
+DETAILS:
+Sender: support@dameosai.com
+Display Name: Dameosai Support
+Subject: Dameosai Support - Re: check
+Status: Success
+Debug Log:
+--- SMTP Dispatcher Log ---
+SERVER -> CLIENT: 220 smtp.gmail.com ESMTP ffacd0b85a97d-47f63e499c2sm13771866f8f.4 - gsmtp
+CLIENT -> SERVER: EHLO dameosai.com
+SERVER -> CLIENT: 250-smtp.gmail.com at your service, [45.8.227.175]
+250-SIZE 35882577
+250-8BITMIME
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+CLIENT -> SERVER: STARTTLS
+SERVER -> CLIENT: 220 2.0.0 Ready to start TLS
+CLIENT -> SERVER: EHLO dameosai.com
+SERVER -> CLIENT: 250-smtp.gmail.com at your service, [45.8.227.175]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+CLIENT -> SERVER: AUTH LOGIN
+SERVER -> CLIENT: 334 VXNlcm5hbWU6
+CLIENT -> SERVER: [credentials hidden]
+SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+CLIENT -> SERVER: [credentials hidden]
+SERVER -> CLIENT: 235 2.7.0 Accepted
+CLIENT -> SERVER: MAIL FROM:<support@dameosai.com>
+SERVER -> CLIENT: 250 2.1.0 OK ffacd0b85a97d-47f63e499c2sm13771866f8f.4 - gsmtp
+CLIENT -> SERVER: RCPT TO:<talhabangyal@entracloud.net>
+SERVER -> CLIENT: 250 2.1.5 OK ffacd0b85a97d-47f63e499c2sm13771866f8f.4 - gsmtp
+CLIENT -> SERVER: DATA
+SERVER -> CLIENT: 354 Go ahead ffacd0b85a97d-47f63e499c2sm13771866f8f.4 - gsmtp
+CLIENT -> SERVER: Date: Sat, 18 Jul 2026 20:41:39 +0100
+CLIENT -> SERVER: To: talhabangyal@entracloud.net
+CLIENT -> SERVER: From: Dameosai Support <support@dameosai.com>
+CLIENT -> SERVER: Reply-To: Dameosai Support <support@dameosai.com>
+CLIENT -> SERVER: Subject: Dameosai Support - Re: check
+CLIENT -> SERVER: Message-ID: <0h2b3JhKNUgdGhRHUNbZ3BJWMiMTpF0q4mT12lHNs@dameosai.com>
+CLIENT -> SERVER: X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)
+CLIENT -> SERVER: MIME-Version: 1.0
+CLIENT -> SERVER: Content-Type: text/html; charset=UTF-8
+CLIENT -> SERVER:
+CLIENT -> SERVER: How we can help you
+CLIENT -> SERVER:
+CLIENT -> SERVER: .
+SERVER -> CLIENT: 250 2.0.0 OK  1784403699 ffacd0b85a97d-47f63e499c2sm13771866f8f.4 - gsmtp
+CLIENT -> SERVER: QUIT
+SERVER -> CLIENT: 221 2.0.0 closing connection ffacd0b85a97d-47f63e499c2sm13771866f8f.4 - gsmtp
+
+--------------------------------------------------------------------------------
+[2026-07-18 20:44:24] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-07-18 20:50:23] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Received Service Quote Request
+DETAILS:
+From: talhabangyal (talhabangyal@entracloud.net)
+Service: Mobile Application Dev
+--------------------------------------------------------------------------------
+[2026-07-18 20:56:47] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Newsletter Unsubscription (Settings)
+DETAILS:
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-18 20:56:55] [IP: 39.36.116.19] [User ID: dai0001] (talhabangyal) ACTION: Newsletter Subscription (Settings)
+DETAILS:
+Email: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-19 13:59:52] [IP: 39.36.3.156] [User ID: dai0001] (talhabangyal) ACTION: Generated XML Sitemap
+DETAILS:
+Root Path: sitemap.xml
+--------------------------------------------------------------------------------
+[2026-07-19 14:48:40] [IP: 39.36.97.32] [User ID: dai0001] (talhabangyal) ACTION: Updated Consent Countries
+DETAILS:
+Countries: AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,GB,CH,NO,IS,LI,PK
+--------------------------------------------------------------------------------
+[2026-07-21 12:02:50] [IP: 39.36.46.219] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 9
+Title: Car Detailing System
+--------------------------------------------------------------------------------
+[2026-07-21 12:03:55] [IP: 39.36.46.219] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 9
+Title: Car Detailing System
+--------------------------------------------------------------------------------
+[2026-07-22 18:12:52] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Created Promo Code
+DETAILS:
+Code: PRM100
+Discount: 100%
+--------------------------------------------------------------------------------
+[2026-07-22 18:13:09] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Updated Promo Code
+DETAILS:
+Coupon ID: 4
+Code: PRM100
+Discount: 100%
+--------------------------------------------------------------------------------
+[2026-07-22 18:13:24] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Updated Promo Code
+DETAILS:
+Coupon ID: 4
+Code: PRM100
+Discount: 100%
+--------------------------------------------------------------------------------
+[2026-07-22 18:29:10] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 7
+--------------------------------------------------------------------------------
+[2026-07-22 18:29:13] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 4
+--------------------------------------------------------------------------------
+[2026-07-22 18:31:51] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 9
+Title: Car Detailing System
+--------------------------------------------------------------------------------
+[2026-07-22 18:33:32] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Post
+DETAILS:
+ID: 1
+--------------------------------------------------------------------------------
+[2026-07-22 18:33:37] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Post
+DETAILS:
+ID: 2
+--------------------------------------------------------------------------------
+[2026-07-22 18:33:46] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Category
+DETAILS:
+ID: 2
+--------------------------------------------------------------------------------
+[2026-07-22 18:33:49] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Category
+DETAILS:
+ID: 3
+--------------------------------------------------------------------------------
+[2026-07-22 18:33:53] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Category
+DETAILS:
+ID: 1
+--------------------------------------------------------------------------------
+[2026-07-22 18:33:59] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Tag
+DETAILS:
+ID: 2
+--------------------------------------------------------------------------------
+[2026-07-22 18:34:05] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Tag
+DETAILS:
+ID: 3
+--------------------------------------------------------------------------------
+[2026-07-22 18:34:08] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Tag
+DETAILS:
+ID: 1
+--------------------------------------------------------------------------------
+[2026-07-22 18:34:12] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Tag
+DETAILS:
+ID: 4
+--------------------------------------------------------------------------------
+[2026-07-22 18:34:34] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Service Quote Request
+DETAILS:
+Quote ID: 1
+From: talhabangyal (talhabangyal@entracloud.net)
+Service: Mobile Application Dev
+--------------------------------------------------------------------------------
+[2026-07-22 18:35:00] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Customer Inquiry
+DETAILS:
+Message ID: 1
+From: talhabangyal (talhabangyal@entracloud.net)
+Subject: check
+--------------------------------------------------------------------------------
+[2026-07-22 18:35:09] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Support Ticket
+DETAILS:
+ID: 2
+Ticket Tracker: devDS2BPH
+From: talhabangyal (talhaabdullahbangyal@gmail.com)
+--------------------------------------------------------------------------------
+[2026-07-22 18:37:15] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted All Product Keys
+DETAILS:
+Service ID: 12
+--------------------------------------------------------------------------------
+[2026-07-22 18:37:28] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 12
+Title: Hostel Management System
+--------------------------------------------------------------------------------
+[2026-07-22 18:37:48] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 12
+Title: Hostel Management System
+--------------------------------------------------------------------------------
+[2026-07-22 18:41:39] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Created Blog Post
+DETAILS:
+ID: 3
+Title: hyub
+--------------------------------------------------------------------------------
+[2026-07-22 18:41:46] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Blog Post
+DETAILS:
+ID: 3
+--------------------------------------------------------------------------------
+[2026-07-22 18:45:02] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Support Ticket
+DETAILS:
+ID: 1
+Ticket Tracker: dev8XKWA8
+From: talhabangyal (talhaabdullahbangyal@gmail.com)
+--------------------------------------------------------------------------------
+[2026-07-22 18:47:26] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Received Anonymous Review
+DETAILS:
+From: Talha (AI Specielist)
+Rating: 5 stars
+--------------------------------------------------------------------------------
+[2026-07-22 18:47:31] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Received Anonymous Review
+DETAILS:
+From: Talha (AI Specielist)
+Rating: 5 stars
+--------------------------------------------------------------------------------
+[2026-07-22 19:18:00] [IP: 39.36.11.198] [User ID: dai5nuc] (talha) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevOV79NN
+To: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-07-22 19:34:22] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 8
+Order No: orddevOV79NN
+Old Status: Pending
+New Status: Approved
+--------------------------------------------------------------------------------
+[2026-07-22 19:34:23] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Sent Digital Delivery Email
+DETAILS:
+{
+    "order_no": "orddevOV79NN",
+    "to": "talhabangyal@entracloud.net",
+    "attached_file": "",
+    "has_key": false
+}
+--------------------------------------------------------------------------------
+[2026-07-22 19:36:09] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Customer Review
+DETAILS:
+ID: 5
+--------------------------------------------------------------------------------
+[2026-07-22 19:36:14] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Approved Customer Review
+DETAILS:
+ID: 6
+--------------------------------------------------------------------------------
+[2026-07-22 19:36:18] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Deleted Customer Review
+DETAILS:
+ID: 4
+--------------------------------------------------------------------------------
+[2026-07-22 19:37:25] [IP: 39.36.11.198] [User ID: dai0001] (talhabangyal) ACTION: Disapproved Customer Review
+DETAILS:
+ID: 6
+--------------------------------------------------------------------------------
+[2026-07-24 10:13:09] [IP: 39.36.35.188] [User ID: dai0001] (talhabangyal) ACTION: Updated Team Member Item
+DETAILS:
+ID: 1
+Name: Talha Abdullah Bangyal
+--------------------------------------------------------------------------------
+[2026-07-24 11:46:28] [IP: 39.36.35.188] [User ID: dai0001] (talhabangyal) ACTION: Updated Consent Countries
+DETAILS:
+Countries: AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,GB,CH,NO,IS,LI
+--------------------------------------------------------------------------------
+[2026-07-24 16:49:26] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Program
+DETAILS:
+Program ID: 6
+Title: AI Development
+--------------------------------------------------------------------------------
+[2026-07-24 16:59:53] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Received Verified Learning Program Application
+DETAILS:
+Applicant: demo (bushraafzal018@gmail.com)
+Program ID: 6
+--------------------------------------------------------------------------------
+[2026-07-24 17:02:35] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevOBWAYA
+To: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-24 17:20:22] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 12
+Title: Hostel Management System
+--------------------------------------------------------------------------------
+[2026-07-24 17:21:16] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Bulk Added Product Keys
+DETAILS:
+Service ID: 12
+Count: 10
+--------------------------------------------------------------------------------
+[2026-07-24 17:22:04] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Sent Order Confirmation Email
+DETAILS:
+Order Number: orddevBXB4FT
+To: talhaabdullahbangyal@gmail.com
+--------------------------------------------------------------------------------
+[2026-07-24 17:22:39] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Order Status
+DETAILS:
+Order ID: 10
+Order No: orddevBXB4FT
+Old Status: Pending
+New Status: Approved
+--------------------------------------------------------------------------------
+[2026-07-24 17:22:42] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Sent Digital Delivery Email
+DETAILS:
+{
+    "order_no": "orddevBXB4FT",
+    "to": "talhaabdullahbangyal@gmail.com",
+    "attached_file": "",
+    "has_key": false
+}
+--------------------------------------------------------------------------------
+[2026-07-24 17:25:43] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "1"
+}
+--------------------------------------------------------------------------------
+[2026-07-24 17:27:53] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-07-24 17:30:58] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 7
+Status: accepted
+--------------------------------------------------------------------------------
+[2026-07-24 17:32:45] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 7
+Status: reviewed
+--------------------------------------------------------------------------------
+[2026-07-24 17:37:39] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 7
+Status: accepted
+--------------------------------------------------------------------------------
+[2026-07-24 17:39:32] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated Learning Application Status
+DETAILS:
+Application ID: 7
+Status: rejected
+--------------------------------------------------------------------------------
+[2026-07-24 17:40:22] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Deleted Learning Application
+DETAILS:
+Application ID: 7
+--------------------------------------------------------------------------------
+[2026-07-24 18:12:02] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated robots.txt
+DETAILS:
+Root Path: robots.txt
+--------------------------------------------------------------------------------
+[2026-07-24 18:22:45] [IP: 39.36.67.80] [User ID: dai0001] (talhabangyal) ACTION: Updated robots.txt
+DETAILS:
+Root Path: robots.txt
+--------------------------------------------------------------------------------
+[2026-07-26 11:12:47] [IP: 39.37.227.154] [User ID: dai0001] (talhabangyal) ACTION: Cleared License Logs
+DETAILS:
+All verification logs cleared
+--------------------------------------------------------------------------------
+[2026-07-26 11:25:30] [IP: 39.37.227.154] [User ID: dai0001] (talhabangyal) ACTION: Delinked License Key Domain
+DETAILS:
+Key: DAI-HMSS-7KCDX9V3 (unlinked from localhost)
+--------------------------------------------------------------------------------
+[2026-07-26 11:35:19] [IP: 39.37.227.154] [User ID: dai0001] (talhabangyal) ACTION: Generated API Key
+DETAILS:
+Key: 5b3f12aa295d8bb927216d6dda002786883e8bcb
+--------------------------------------------------------------------------------
+[2026-07-26 11:35:35] [IP: 39.37.227.154] [User ID: dai0001] (talhabangyal) ACTION: Toggled API Key Status
+DETAILS:
+Key: 5b3f12aa295d8bb927216d6dda002786883e8bcb set to inactive
+--------------------------------------------------------------------------------
+[2026-07-26 11:40:03] [IP: 39.37.227.154] [User ID: dai0001] (talhabangyal) ACTION: Toggled API Key Status
+DETAILS:
+Key: 5b3f12aa295d8bb927216d6dda002786883e8bcb set to active
+--------------------------------------------------------------------------------
+[2026-07-26 11:40:16] [IP: 39.37.227.154] [User ID: dai0001] (talhabangyal) ACTION: Toggled API Key Status
+DETAILS:
+Key: 5b3f12aa295d8bb927216d6dda002786883e8bcb set to inactive
+--------------------------------------------------------------------------------
+[2026-07-26 11:46:39] [IP: 39.37.227.154] [User ID: dai0001] (talhabangyal) ACTION: Toggled API Key Status
+DETAILS:
+Key: 5b3f12aa295d8bb927216d6dda002786883e8bcb set to active
+--------------------------------------------------------------------------------
+[2026-07-27 16:17:49] [IP: 39.36.64.97] [User ID: dai0001] (talhabangyal) ACTION: Delinked License Key Domain
+DETAILS:
+Key: DAI-HMSS-7KCDX9V3 (unlinked from localhost)
+--------------------------------------------------------------------------------
+[2026-07-27 16:18:04] [IP: 39.36.64.97] [User ID: dai0001] (talhabangyal) ACTION: Cleared License Logs
+DETAILS:
+All verification logs cleared
+--------------------------------------------------------------------------------
+[2026-07-27 16:20:06] [IP: 39.36.64.97] [User ID: dai0001] (talhabangyal) ACTION: Cleared License Logs
+DETAILS:
+All verification logs cleared
+--------------------------------------------------------------------------------
+[2026-07-27 16:21:15] [IP: 39.36.64.97] [User ID: dai0001] (talhabangyal) ACTION: Cleared License Logs
+DETAILS:
+All verification logs cleared
+--------------------------------------------------------------------------------
+[2026-07-27 16:21:38] [IP: 39.36.64.97] [User ID: dai0001] (talhabangyal) ACTION: Cleared License Logs
+DETAILS:
+All verification logs cleared
+--------------------------------------------------------------------------------
+[2026-07-27 16:22:10] [IP: 39.36.64.97] [User ID: dai0001] (talhabangyal) ACTION: Cleared License Logs
+DETAILS:
+All verification logs cleared
+--------------------------------------------------------------------------------
+[2026-08-05 21:12:23] [IP: 2400:adc5:10c:8100:ace2:52e9:6a4a:34e3] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "1"
+}
+--------------------------------------------------------------------------------
+[2026-08-10 00:10:23] [IP: 2400:adc5:10c:8100:546c:146b:a990:37fd] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-08-26 08:21:52] [IP: 116.71.166.98] [User ID: dai0001] (talhabangyal) ACTION: Created Blog Category
+DETAILS:
+Name: Islamic
+--------------------------------------------------------------------------------
+[2026-08-26 08:22:17] [IP: 116.71.166.98] [User ID: dai0001] (talhabangyal) ACTION: Created Blog Tag
+DETAILS:
+Name: rabi ul awwal
+--------------------------------------------------------------------------------
+[2026-08-26 08:22:30] [IP: 116.71.178.2] [User ID: dai0001] (talhabangyal) ACTION: Created Blog Tag
+DETAILS:
+Name: eid milad un nabi
+--------------------------------------------------------------------------------
+[2026-08-26 08:24:51] [IP: 116.71.166.98] [User ID: dai0001] (talhabangyal) ACTION: Created Blog Post
+DETAILS:
+ID: 4
+Title: Illuminating Our Path: Celebrating the Eternal Wisdom of Milad-un-Nabi
+--------------------------------------------------------------------------------
+[2026-08-26 08:37:42] [IP: 116.71.166.98] [User ID: dai0001] (talhabangyal) ACTION: Created Group Company Item
+DETAILS:
+Name: EDUTEST
+Type: sister
+--------------------------------------------------------------------------------
+[2026-08-26 08:37:57] [IP: 116.71.166.98] [User ID: dai0001] (talhabangyal) ACTION: Updated Group Company Item
+DETAILS:
+ID: 6
+Name: EDUTEST
+Type: sister
+--------------------------------------------------------------------------------
+[2026-08-26 08:38:49] [IP: 116.71.178.2] [User ID: dai0001] (talhabangyal) ACTION: Updated Group Company Item
+DETAILS:
+ID: 6
+Name: EDUTEST
+Type: sister
+--------------------------------------------------------------------------------
+[2026-08-26 08:40:21] [IP: 116.71.178.2] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "1"
+}
+--------------------------------------------------------------------------------
+[2026-09-10 21:12:00] [IP: 39.37.245.53] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-09-11 11:50:23] [IP: 39.37.245.53] [User ID: dai0001] (talhabangyal) ACTION: Updated reCAPTCHA Settings
+DETAILS:
+Enabled: 1
+--------------------------------------------------------------------------------
+[2026-09-11 11:50:51] [IP: 39.37.245.53] [User ID: dai0001] (talhabangyal) ACTION: Updated reCAPTCHA Settings
+DETAILS:
+Enabled: 1
+--------------------------------------------------------------------------------
+[2026-09-11 11:54:50] [IP: 39.37.245.53] [User ID: dai0001] (talhabangyal) ACTION: Updated reCAPTCHA Settings
+DETAILS:
+Enabled: 1
+--------------------------------------------------------------------------------
+[2026-09-11 12:14:30] [IP: 39.37.245.53] [User ID: dai0001] (talhabangyal) ACTION: Updated Social Logins Config
+DETAILS:
+[
+    "google",
+    "github",
+    "facebook"
+]
+--------------------------------------------------------------------------------
+[2026-09-12 05:11:13] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Updated reCAPTCHA Settings
+DETAILS:
+Enabled: 1
+--------------------------------------------------------------------------------
+[2026-09-12 05:11:17] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Updated reCAPTCHA Settings
+DETAILS:
+Enabled: 1
+--------------------------------------------------------------------------------
+[2026-09-12 07:27:11] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Deleted Service
+DETAILS:
+Service ID: 13
+--------------------------------------------------------------------------------
+[2026-09-12 08:34:35] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 12
+Title: Hostel Management System
+--------------------------------------------------------------------------------
+[2026-09-12 08:36:52] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 12
+Title: Hostel Management System
+--------------------------------------------------------------------------------
+[2026-09-12 08:40:33] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 9
+Title: Car Detailing System
+--------------------------------------------------------------------------------
+[2026-09-12 09:49:03] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Deleted Service
+DETAILS:
+Service ID: 11
+--------------------------------------------------------------------------------
+[2026-09-12 09:49:06] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Deleted Service
+DETAILS:
+Service ID: 10
+--------------------------------------------------------------------------------
+[2026-09-12 09:51:53] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 9
+Title: Car Detailing System
+--------------------------------------------------------------------------------
+[2026-09-12 09:58:07] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Updated Service
+DETAILS:
+Service ID: 9
+Title: Car Detailing System
+--------------------------------------------------------------------------------
+[2026-09-12 09:58:47] [IP: 39.37.227.24] [User ID: dai0001] (talhabangyal) ACTION: Bulk Added Product Keys
+DETAILS:
+Service ID: 9
+Count: 10
+--------------------------------------------------------------------------------
+[2026-09-12 12:52:35] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Cleared License Logs
+DETAILS:
+All verification logs cleared
+--------------------------------------------------------------------------------
+[2026-09-12 12:53:02] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Deleted All Product Keys
+DETAILS:
+Service ID: 9
+--------------------------------------------------------------------------------
+[2026-09-12 12:55:31] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack Item
+DETAILS:
+Name: IOS
+Icon: cib:app-store
+--------------------------------------------------------------------------------
+[2026-09-12 12:55:51] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Updated Tech Stack Item
+DETAILS:
+ID: 14
+Name: IOS
+Icon: logos:apple-app-store
+--------------------------------------------------------------------------------
+[2026-09-12 12:57:25] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack Item
+DETAILS:
+Name: AWS
+Icon: logos:aws
+--------------------------------------------------------------------------------
+[2026-09-12 12:59:46] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack Item
+DETAILS:
+Name: C++
+Icon: thesvg-color:cplusplus
+--------------------------------------------------------------------------------
+[2026-09-12 13:06:03] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack Item
+DETAILS:
+Name: C++
+Icon: thesvg-color:cplusplus
+--------------------------------------------------------------------------------
+[2026-09-12 13:06:44] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Updated Category
+DETAILS:
+ID: 4, Name: Mobile Apps
+--------------------------------------------------------------------------------
+[2026-09-12 13:07:48] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Updated Tech Stack
+DETAILS:
+ID: 4, Name: React
+--------------------------------------------------------------------------------
+[2026-09-12 13:08:00] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack
+DETAILS:
+Name: HTML
+--------------------------------------------------------------------------------
+[2026-09-12 13:08:24] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: File Downloaded
+DETAILS:
+Product: Hostel Management System (ID: 12) - Free
+--------------------------------------------------------------------------------
+[2026-09-12 13:16:46] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Deleted Project
+DETAILS:
+Project ID: 12
+--------------------------------------------------------------------------------
+[2026-09-12 13:16:49] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Deleted Project
+DETAILS:
+Project ID: 9
+--------------------------------------------------------------------------------
+[2026-09-12 13:17:05] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 10
+--------------------------------------------------------------------------------
+[2026-09-12 13:17:09] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 9
+--------------------------------------------------------------------------------
+[2026-09-12 13:17:12] [IP: 39.37.235.213] [User ID: dai0001] (talhabangyal) ACTION: Deleted Order
+DETAILS:
+Order ID: 8
+--------------------------------------------------------------------------------
+[2026-09-12 21:14:32] [IP: 39.36.23.20] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "House no 76, B Block, AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/search?q=entracloud%20hq&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-09-12 21:18:26] [IP: 39.36.23.20] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "House no 76, B Block, AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/place?q=31%C2%B021'05.7%22N%2074%C2%B013'57.5%22E&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------
+[2026-09-12 21:22:04] [IP: 39.36.23.20] [User ID: dai0001] (talhabangyal) ACTION: Updated Team Member Item
+DETAILS:
+ID: 2
+Name: Akash Rasheed
+--------------------------------------------------------------------------------
+[2026-09-12 21:25:01] [IP: 39.36.23.20] [User ID: dai0001] (talhabangyal) ACTION: Updated Team Member Item
+DETAILS:
+ID: 1
+Name: Talha Abdullah Bangyal
+--------------------------------------------------------------------------------
+[2026-09-12 21:26:09] [IP: 39.36.23.20] [User ID: dai0001] (talhabangyal) ACTION: Updated Team Member Item
+DETAILS:
+ID: 2
+Name: Akash Rasheed
+--------------------------------------------------------------------------------
+[2026-09-12 21:28:12] [IP: 39.36.23.20] [User ID: dai0001] (talhabangyal) ACTION: Created Team Member Item
+DETAILS:
+Name: Muhammad Uzair Ajmal
+--------------------------------------------------------------------------------
+[2026-09-15 03:07:48] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack
+DETAILS:
+Name: CSS
+--------------------------------------------------------------------------------
+[2026-09-15 03:07:56] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack
+DETAILS:
+Name: JavaScript
+--------------------------------------------------------------------------------
+[2026-09-15 03:08:26] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack
+DETAILS:
+Name: P
+--------------------------------------------------------------------------------
+[2026-09-15 03:08:35] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack
+DETAILS:
+Name: MySQL
+--------------------------------------------------------------------------------
+[2026-09-15 03:09:39] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack
+DETAILS:
+Name: PostgreSQL
+--------------------------------------------------------------------------------
+[2026-09-15 03:10:10] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack
+DETAILS:
+Name: C++
+--------------------------------------------------------------------------------
+[2026-09-15 03:10:19] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Created Tech Stack
+DETAILS:
+Name: NASM
+--------------------------------------------------------------------------------
+[2026-09-15 03:10:30] [IP: 182.185.133.118] [User ID: dai0001] (talhabangyal) ACTION: Deleted Tech Stack
+DETAILS:
+ID: 10
+--------------------------------------------------------------------------------
+[2026-12-11 14:40:55] [IP: 39.49.152.192] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "House no 76, B Block, AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/place?q=31%C2%B021'05.7%22N%2074%C2%B013'57.5%22E&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0",
+    "favicon_path": "uploads/logo/favicon_1797000055.jpg"
+}
+--------------------------------------------------------------------------------
+[2026-12-11 14:44:07] [IP: 39.49.152.192] [User ID: dai0001] (talhabangyal) ACTION: Deleted User Profile
+DETAILS:
+User ID: daii1fg
+Name: MedX
+Email: medxanalysis@gmail.com
+--------------------------------------------------------------------------------
+[2026-12-11 14:44:17] [IP: 39.49.152.192] [User ID: dai0001] (talhabangyal) ACTION: Deleted User Profile
+DETAILS:
+User ID: dai5nuc
+Name: talha
+Email: talhabangyal@entracloud.net
+--------------------------------------------------------------------------------
+[2026-12-15 15:58:15] [IP: 39.49.152.192] [User ID: dai0001] (talhabangyal) ACTION: Updated Global Portal Configurations
+DETAILS:
+{
+    "site_name": "Dameosai",
+    "contact_email": "support@dameosai.com",
+    "contact_phone": "+92 3700 643983",
+    "contact_address": "House no 532, B Block, AL Kabir Town, Phase 2, Lahore",
+    "map_embed_link": "https://www.google.com/maps/embed/v1/place?q=31%C2%B021'05.7%22N%2074%C2%B013'57.5%22E&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8",
+    "maintenance_mode": "0"
+}
+--------------------------------------------------------------------------------

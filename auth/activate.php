@@ -1,0 +1,217 @@
+<?php
+/**
+ * Dameosai - Account Activation Page
+ */
+require_once dirname(__DIR__) . '/db/config.php';
+
+$token = trim($_GET['token'] ?? '');
+
+// Redirect if no token provided
+if (empty($token)) {
+    header("Location: ../index");
+    exit;
+}
+
+// Find user with matching activation token
+try {
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE activation_token = ? LIMIT 1");
+    $stmt->execute([$token]);
+    $user_row = $stmt->fetch();
+} catch (PDOException $e) {
+    $user_row = false;
+}
+
+// If token is invalid or expired
+if (!$user_row) {
+    $_SESSION['toast_message'] = "Invalid or expired account activation link.";
+    $_SESSION['toast_type'] = "error";
+    header("Location: login");
+    exit;
+}
+
+// Check if user is already active
+if ($user_row['status'] === 'active') {
+    $_SESSION['toast_message'] = "Your account is already active. Please sign in.";
+    $_SESSION['toast_type'] = "success";
+    header("Location: login");
+    exit;
+}
+
+// Redirect to login if user is not currently logged in as the matching account
+if (!$current_user || (int)$current_user['id'] !== (int)$user_row['id']) {
+    // Redirect to login page and preserve the activation target path
+    $redirect_target = "activate?token=" . urlencode($token);
+    header("Location: login?redirect=" . urlencode($redirect_target));
+    exit;
+}
+
+$error_message = '';
+
+// Handle activation confirmation
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_activation'])) {
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error_message = "Security token validation failed. Please refresh.";
+    } else {
+        try {
+            // Activate account and wipe the single-use token
+            $act_stmt = $pdo->prepare("UPDATE users SET status = 'active', activation_token = NULL WHERE id = ?");
+            $act_stmt->execute([$user_row['id']]);
+            
+            log_activity('auth', 'User Account Activated', "User ID: {$user_row['id']}\nName: {$user_row['name']}\nEmail: {$user_row['email']}");
+            
+            // Set success toast and redirect based on role
+            $_SESSION['toast_message'] = "Congratulations! Your account has been verified and activated successfully.";
+            $_SESSION['toast_type'] = "success";
+            
+            if ($user_row['role'] === 'admin') {
+                header("Location: ../admin/dashboard");
+            } else {
+                header("Location: ../index");
+            }
+            exit;
+        } catch (PDOException $e) {
+            $error_message = "Failed to activate your account. Please try again later.";
+        }
+    }
+}
+
+// Fetch favicon from settings
+$favicon_path = 'assets/logo/favicon.png';
+try {
+    $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
+    $fav_stmt->execute();
+    $favicon_path = $fav_stmt->fetchColumn() ?: 'assets/logo/favicon.png';
+} catch (PDOException $e) {
+    // Fail silently
+}
+?>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activate Account - Dameosai</title>
+    <link rel="icon" type="image/png" href="../<?php echo h($favicon_path); ?>" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: ['class', '[data-theme="dark"]'],
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Outfit', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <!-- Activation Container Card -->
+    <div class="max-w-xl w-full mx-auto bg-gray-900 rounded-xl overflow-hidden shadow-2xl border border-gray-800 animate-fade-in">
+        
+        <!-- Header status alert -->
+        <?php if (!empty($error_message)): ?>
+            <div class="p-4 bg-red-950/40 border-b border-red-900/50 text-red-400 text-xs font-semibold text-center leading-relaxed">
+                <?php echo htmlspecialchars($error_message); ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="max-w-md mx-auto pt-12 pb-14 px-5 text-center">
+            <div class="inline-flex items-center justify-center w-12 h-12 mb-5 rounded-full">
+                <svg
+                  viewBox="0 0 48 48"
+                  height="100"
+                  width="100"
+                  y="0px"
+                  x="0px"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <linearGradient
+                    gradientUnits="userSpaceOnUse"
+                    y2="37.081"
+                    y1="10.918"
+                    x2="10.918"
+                    x1="37.081"
+                    id="SVGID_1__8tZkVc2cOjdg_gr1"
+                  >
+                    <stop stop-color="#60fea4" offset="0"></stop>
+                    <stop stop-color="#6afeaa" offset=".033"></stop>
+                    <stop stop-color="#97fec4" offset=".197"></stop>
+                    <stop stop-color="#bdffd9" offset=".362"></stop>
+                    <stop stop-color="#daffea" offset=".525"></stop>
+                    <stop stop-color="#eefff5" offset=".687"></stop>
+                    <stop stop-color="#fbfffd" offset=".846"></stop>
+                    <stop stop-color="#fff" offset="1"></stop>
+                  </linearGradient>
+                  <circle
+                    fill="url(#SVGID_1__8tZkVc2cOjdg_gr1)"
+                    r="18.5"
+                    cy="24"
+                    cx="24"
+                  ></circle>
+                  <path
+                    d="M35.401,38.773C32.248,41.21,28.293,42.66,24,42.66C13.695,42.66,5.34,34.305,5.34,24	c0-2.648,0.551-5.167,1.546-7.448"
+                    stroke-width="3"
+                    stroke-miterlimit="10"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke="#10e36c"
+                    fill="none"
+                  ></path>
+                  <path
+                    d="M12.077,9.646C15.31,6.957,19.466,5.34,24,5.34c10.305,0,18.66,8.354,18.66,18.66	c0,2.309-0.419,4.52-1.186,6.561"
+                    stroke-width="3"
+                    stroke-miterlimit="10"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke="#10e36c"
+                    fill="none"
+                  ></path>
+                  <polyline
+                    points="16.5,23.5 21.5,28.5 32,18"
+                    stroke-width="3"
+                    stroke-miterlimit="10"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke="#10e36c"
+                    fill="none"
+                  ></polyline>
+                </svg>
+            </div>
+            <h4 class="text-xl text-gray-100 font-semibold mb-5 font-display">
+                Your account is activated!
+            </h4>
+            <p class="text-gray-300 font-medium text-sm leading-relaxed">
+                Account has been verified Successfully.
+            </p>
+        </div>
+
+        <form method="POST" action="" class="pt-5 pb-6 px-6 text-right bg-gray-800 -mb-2 flex justify-end gap-3.5">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+            <input type="hidden" name="confirm_activation" value="1">
+            
+            <a
+              href="../index"
+              class="inline-block w-full sm:w-auto py-2.5 px-5 text-center font-semibold text-xs leading-6 text-gray-200 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200 cursor-pointer"
+              >Cancel</a
+            >
+            <button
+              type="submit"
+              class="inline-block w-full sm:w-auto py-2.5 px-5 text-center font-semibold text-xs leading-6 text-blue-50 bg-green-500 hover:bg-green-600 rounded-lg transition duration-200 cursor-pointer"
+              >Confirm</button
+            >
+        </form>
+    </div>
+
+</body>
+</html>

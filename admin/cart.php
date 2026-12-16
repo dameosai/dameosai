@@ -1,0 +1,882 @@
+<?php
+/**
+ * Dameosai - Admin Cart Analytics & Abandoned Carts Manager
+ */
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
+
+$tab = $_GET['tab'] ?? 'carts';
+$error_message = '';
+$success_message = '';
+
+// Handle AJAX Fetch cart items handler
+if (isset($_GET['action']) && $_GET['action'] === 'get_cart_details') {
+    header('Content-Type: application/json');
+    $user_id = trim($_GET['user_id'] ?? '');
+    $cart_details = [];
+    if (!empty($user_id)) {
+        try {
+            $stmt = $pdo->prepare("SELECT c.service_id, c.quantity, c.created_at, s.title, s.price, s.image FROM cart c JOIN services s ON c.service_id = s.id WHERE c.user_id = ?");
+            $stmt->execute([$user_id]);
+            $cart_details = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            // Fail silently
+        }
+    }
+    echo json_encode($cart_details);
+    exit;
+}
+
+// Handle AJAX Fetch order items handler
+if (isset($_GET['action']) && $_GET['action'] === 'get_order_details') {
+    header('Content-Type: application/json');
+    $order_id = (int)($_GET['order_id'] ?? 0);
+    $order_details = [];
+    if ($order_id > 0) {
+        try {
+            $stmt = $pdo->prepare("SELECT oi.price, oi.quantity, s.title, s.category, s.image FROM order_items oi JOIN services s ON oi.service_id = s.id WHERE oi.order_id = ?");
+            $stmt->execute([$order_id]);
+            $order_details = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            // Fail silently
+        }
+    }
+    echo json_encode($order_details);
+    exit;
+}
+
+// Handle POST actions
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error_message = "Security token check failed. Please refresh.";
+    } 
+    // Action 1: Clear Cart for specific user
+    elseif (isset($_POST['clear_user_cart_id'])) {
+        $user_id = trim($_POST['clear_user_cart_id'] ?? '');
+        try {
+            $stmt = $pdo->prepare("DELETE FROM cart WHERE user_id = ?");
+            $stmt->execute([$user_id]);
+            
+            $success_message = "User's shopping cart has been cleared successfully.";
+            log_activity('system', 'Cleared User Cart', "User ID: $user_id");
+        } catch (PDOException $e) {
+            $error_message = "Failed to clear the shopping cart.";
+        }
+    }
+    // Action 2: Save Bank details
+    elseif (isset($_POST['save_bank_details'])) {
+        $bank_details = trim($_POST['bank_details_text'] ?? '');
+        try {
+            $stmt = $pdo->prepare("UPDATE settings SET setting_value = ? WHERE setting_key = 'bank_details'");
+            $stmt->execute([$bank_details]);
+            $success_message = "Company bank details updated successfully.";
+            log_activity('system', 'Updated Bank Details', $bank_details);
+        } catch (PDOException $e) {
+            $error_message = "Failed to update bank details.";
+        }
+    }
+    // Action 3: Update Order Status
+    elseif (isset($_POST['update_order_status'])) {
+        $order_id = (int)$_POST['order_id'];
+        $new_status = trim($_POST['status'] ?? '');
+        $download_file = trim($_POST['download_file'] ?? '');
+        $license_key = trim($_POST['license_key'] ?? '');
+        
+        try {
+            // Get order and user details
+            $o_stmt = $pdo->prepare("SELECT o.*, u.email, u.name FROM orders o JOIN users u ON o.user_id = u.id WHERE o.id = ?");
+            $o_stmt->execute([$order_id]);
+            $order_info = $o_stmt->fetch();
+            
+            if ($order_info) {
+                $old_status = $order_info['status'];
+                
+                $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
+                $stmt->execute([$new_status, $order_id]);
+                
+                $success_message = "Order " . h($order_info['order_no']) . " status updated to " . h($new_status);
+                log_activity('system', 'Updated Order Status', "Order ID: $order_id\nOrder No: {$order_info['order_no']}\nOld Status: $old_status\nNew Status: $new_status");
+                
+                // If order is Approved or Completed, send the download/license email!
+                if ($new_status === 'Approved' || $new_status === 'Completed') {
+                    // Fetch items to verify categories and get product files/ids
+                    $items_stmt = $pdo->prepare("
+                        SELECT oi.service_id, oi.price, oi.quantity, s.title, s.category, s.file_path 
+                        FROM order_items oi 
+                        JOIN services s ON oi.service_id = s.id 
+                        WHERE oi.order_id = ?
+                    ");
+                    $items_stmt->execute([$order_id]);
+                    $order_items = $items_stmt->fetchAll();
+                    
+                    $is_web = false;
+                    $item_titles = [];
+                    $delivery_items_html = '';
+                    $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
+                    
+                    foreach ($order_items as $item) {
+                        $item_titles[] = $item['title'];
+                        if ($item['category'] === 'web-templates') {
+                            $is_web = true;
+                        }
+                        
+                        $allocated_key = null;
+                        $download_link = null;
+                        
+                        // 1. Try to assign an available product key for this service (skip for web-templates)
+                        if ($item['category'] !== 'web-templates') {
+                            $key_stmt = $pdo->prepare("SELECT id, product_key, download_url FROM product_keys WHERE service_id = ? AND status = 'available' LIMIT 1");
+                            $key_stmt->execute([$item['service_id']]);
+                            $assigned_key_row = $key_stmt->fetch();
+                            
+                            if ($assigned_key_row) {
+                                $allocated_key = $assigned_key_row['product_key'];
+                                // Mark as assigned
+                                $assign_stmt = $pdo->prepare("UPDATE product_keys SET status = 'assigned', order_id = ?, assigned_at = NOW() WHERE id = ?");
+                                $assign_stmt->execute([$order_id, $assigned_key_row['id']]);
+                                
+                                // Check download override
+                                if (!empty($assigned_key_row['download_url'])) {
+                                    $download_link = $assigned_key_row['download_url'];
+                                }
+                            }
+                        }
+                        
+                        // 2. If no download override is found, fall back to service's own file_path
+                        if (empty($download_link) && !empty($item['file_path'])) {
+                            $download_link = $site_url . $item['file_path'];
+                        }
+                        
+                        // 3. Build product delivery html (Inline layout: Title - Download Link [License Key: KEY])
+                        if (!empty($allocated_key) || !empty($download_link)) {
+                            $delivery_items_html .= '<div style="margin: 12px 0; padding: 10px 0; border-bottom: 1px dashed #e5e5ea; font-family: sans-serif; font-size: 13px; color: #333333; text-align: left;">';
+                            $delivery_items_html .= '<strong>' . h($item['title']) . '</strong>';
+                            if (!empty($download_link)) {
+                                $delivery_items_html .= ' &mdash; <a href="' . h($download_link) . '" style="color: #0066cc; text-decoration: none; font-weight: bold;">Download Source</a>';
+                            }
+                            if (!empty($allocated_key)) {
+                                $delivery_items_html .= ' <span style="background: #e5e5ea; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 11px; font-weight: bold; margin-left: 8px; color: #1d1d1f;">License Key: ' . h($allocated_key) . '</span>';
+                            }
+                            $delivery_items_html .= '</div>';
+                        }
+                    }
+                    $items_list_str = implode(', ', $item_titles);
+                    
+                    // Manual admin overrides backup
+                    $manual_delivery_html = '';
+                    if (!empty($license_key) || !empty($download_file)) {
+                        $manual_delivery_html .= '<div style="background-color: #fafafc; border: 1px solid #e0e0e0; padding: 20px; border-radius: 12px; margin-bottom: 20px; font-family: sans-serif; text-align: left;">';
+                        $manual_delivery_html .= '<h4 style="margin: 0 0 10px 0; color: #1d1d1f; font-size: 14px; font-weight: bold;">Manual Administrator Delivery Attachment</h4>';
+                        if (!empty($license_key)) {
+                            $manual_delivery_html .= '<p style="margin: 5px 0; font-size: 13px; color: #333333;"><strong>License / Activation Key:</strong> <code style="font-family: monospace; background: #e0e0e0; padding: 2px 6px; border-radius: 4px; font-weight: bold;">' . h($license_key) . '</code></p>';
+                        }
+                        if (!empty($download_file)) {
+                            $manual_delivery_html .= '<p style="margin: 5px 0; font-size: 13px; color: #333333;"><strong>Attachment File:</strong> ' . h($download_file) . '</p>';
+                        }
+                        $manual_delivery_html .= '</div>';
+                    }
+                    
+                    $attachments = [];
+                    // Handle attachment if file is chosen
+                    if (!empty($download_file)) {
+                        $downloads_dir = dirname(__DIR__) . '/downloads/';
+                        $file_path_attach = $downloads_dir . basename($download_file);
+                        if (file_exists($file_path_attach)) {
+                            $attachments[] = $file_path_attach;
+                        }
+                    }
+                    
+                    // Construct email body
+                    $tracking_url = $site_url . "track-order?ord=" . urlencode($order_info['order_no']);
+                    $subject = "Your Purchased Digital Product is Ready - " . $order_info['order_no'];
+                    
+                    $review_section = '';
+                    if (isset($_POST['send_review_link']) && $_POST['send_review_link'] === '1') {
+                        $secret = "dameosai_review_secret_2026";
+                        $to_email = $order_info['email'];
+                        $token = md5($to_email . $secret);
+                        $review_url = $site_url . "review.php?email=" . urlencode($to_email) . "&token=" . $token;
+                        
+                        $review_section = '
+                        <div style="background-color: #fafafc; border: 1px solid #e0e0e0; padding: 15px 20px; border-radius: 12px; margin-top: 25px; margin-bottom: 20px; text-align: left; font-family: sans-serif;">
+                            <h4 style="margin: 0 0 5px 0; color: #1d1d1f; font-size: 13px; font-weight: bold;">We Value Your Feedback!</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #666666; line-height: 1.5;">Since your order has been delivered, could you please take a moment to leave a review of our services?</p>
+                            <a href="' . $review_url . '" style="color: #0066cc; font-size: 12px; font-weight: bold; text-decoration: none; border-bottom: 1px solid #0066cc;">Submit Your Review &rarr;</a>
+                        </div>';
+                    }
+
+                    $message_body = '
+                    <div style="font-family: \'Outfit\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; border: 1px solid #e0e0e0; border-radius: 18px; background-color: #ffffff;">
+                        <div style="text-align: center; margin-bottom: 25px;">
+                            <h2 style="color: #0066cc; margin: 0; font-size: 24px; font-weight: bold; tracking-tight: -0.5px;">DAMEOSAI</h2>
+                            <p style="color: #7a7a7a; font-size: 12px; margin: 5px 0 0 0; text-transform: uppercase; tracking-widest: 1px;">Digital Delivery Portal</p>
+                        </div>
+                        <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                        <div style="margin: 25px 0;">
+                            <p style="font-size: 16px; color: #1d1d1f; font-weight: 600;">Dear ' . h($order_info['name']) . ',</p>
+                            <p style="font-size: 14px; color: #333333; line-height: 1.6;">
+                                We are pleased to inform you that your payment validation is complete and your order <strong style="font-family: monospace;">' . h($order_info['order_no']) . '</strong> has been approved!
+                            </p>
+                            <p style="font-size: 14px; color: #333333; line-height: 1.6; margin-top: 10px; margin-bottom: 20px;">
+                                <strong>Items:</strong> ' . h($items_list_str) . '
+                            </p>
+                            
+                            ' . $delivery_items_html . '
+                            ' . $manual_delivery_html . '
+                            
+                            <p style="font-size: 14px; color: #333333; line-height: 1.6; margin-top: 20px;">
+                                You can also track your order details, billing parameters, and shipping options directly on our tracking portal:
+                            </p>
+                            
+                            <div style="margin: 30px 0; text-align: center;">
+                                <a href="' . $tracking_url . '" style="background-color: #0066cc; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 9999px; font-weight: bold; font-size: 14px; display: inline-block; box-shadow: 0 4px 6px rgba(0, 102, 204, 0.15);">Access Order Portal</a>
+                            </div>
+
+                            ' . $review_section . '
+                        </div>
+                        <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                        <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
+                            <p>Thank you for choosing Dameosai!</p>
+                            <p style="font-size: 10px; margin-top: 5px;">This is an automated email from an unmonitored mailbox. Please do not reply directly.</p>
+                        </div>
+                    </div>';
+                    
+                    $debug = '';
+                    send_smtp_email($order_info['email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug, $attachments);
+                    
+                    log_activity('email', 'Sent Digital Delivery Email', [
+                        'order_no' => $order_info['order_no'],
+                        'to' => $order_info['email'],
+                        'attached_file' => $download_file,
+                        'has_key' => !empty($license_key)
+                    ]);
+                } else {
+                    // Standard notification for non-approval status updates (e.g. Pending, Rejected)
+                    $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
+                    $tracking_url = $site_url . "track-order?ord=" . urlencode($order_info['order_no']);
+                    
+                    $subject = "Order Status Updated - " . $order_info['order_no'];
+                    $message_body = '
+                    <div style="font-family: \'Outfit\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 12px; background-color: #ffffff;">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h2 style="color: #0066cc; margin: 0;">DAMEOSAI</h2>
+                            <p style="color: #7a7a7a; font-size: 14px; margin: 5px 0 0 0;">Outbox Portal</p>
+                        </div>
+                        <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                        <div style="margin: 20px 0;">
+                            <p style="font-size: 16px; color: #1d1d1f;">Hello ' . h($order_info['name']) . ',</p>
+                            <p style="font-size: 14px; color: #333333; line-height: 1.6;">
+                                The validation status of your order <strong style="font-family: monospace;">' . h($order_info['order_no']) . '</strong> has been updated to: <strong style="color: #0066cc;">' . h($new_status) . '</strong>.
+                            </p>
+                            <div style="margin: 25px 0; text-align: center;">
+                                <a href="' . $tracking_url . '" style="background-color: #0066cc; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; display: inline-block;">Track Order Status</a>
+                            </div>
+                        </div>
+                        <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                        <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
+                            <p>Thank you for choosing Dameosai!</p>
+                            <p style="font-size: 10px;">This is an automated email from an unmonitored mailbox. Please do not reply directly.</p>
+                        </div>
+                    </div>';
+                    
+                    $debug = '';
+                    send_smtp_email($order_info['email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug);
+                }
+                
+            } else {
+                $error_message = "Order record not found.";
+            }
+        } catch (Exception $e) {
+            $error_message = "Failed to update order status: " . $e->getMessage();
+        }
+    }
+    // Action 4: Delete Order
+    elseif (isset($_POST['delete_order_id'])) {
+        $id = (int)$_POST['delete_order_id'];
+        try {
+            $pdo->beginTransaction();
+            // 1. Delete order items first (due to foreign key constraints)
+            $del_items = $pdo->prepare("DELETE FROM order_items WHERE order_id = ?");
+            $del_items->execute([$id]);
+            
+            // 2. Unassign any keys allocated to this order
+            $upd_keys = $pdo->prepare("UPDATE product_keys SET status = 'available', order_id = NULL, assigned_at = NULL WHERE order_id = ?");
+            $upd_keys->execute([$id]);
+
+            // 3. Delete transaction proof image from disk if exists
+            $img_stmt = $pdo->prepare("SELECT screenshot_path FROM orders WHERE id = ?");
+            $img_stmt->execute([$id]);
+            $shot_path = $img_stmt->fetchColumn();
+            if (!empty($shot_path) && file_exists(dirname(__DIR__) . '/' . $shot_path)) {
+                if (strpos($shot_path, 'uploads/') !== false) {
+                    @unlink(dirname(__DIR__) . '/' . $shot_path);
+                }
+            }
+
+            // 4. Delete the order
+            $stmt = $pdo->prepare("DELETE FROM orders WHERE id = ?");
+            $stmt->execute([$id]);
+            
+            $pdo->commit();
+            $success_message = "Order deleted successfully.";
+            log_activity('system', 'Deleted Order', "Order ID: $id");
+        } catch (PDOException $e) {
+            $pdo->rollBack();
+            $error_message = "Failed to delete order: " . $e->getMessage();
+        }
+    }
+}
+
+// Fetch relevant tab records
+$carts = [];
+$orders = [];
+$bank_details_val = '';
+$zip_files = [];
+
+try {
+    if ($tab === 'carts') {
+        $carts = $pdo->query("
+            SELECT 
+                c.user_id, 
+                u.name AS username, 
+                u.email AS user_email, 
+                u.company_name, 
+                COUNT(c.service_id) AS total_items, 
+                SUM(s.price * c.quantity) AS total_value, 
+                MAX(c.created_at) AS last_updated 
+            FROM cart c 
+            JOIN users u ON c.user_id = u.id 
+            JOIN services s ON c.service_id = s.id 
+            GROUP BY c.user_id 
+            ORDER BY last_updated DESC
+        ")->fetchAll();
+    } elseif ($tab === 'orders') {
+        $orders = $pdo->query("
+            SELECT o.*, u.name AS username, u.email AS user_email, u.company_name 
+            FROM orders o 
+            JOIN users u ON o.user_id = u.id 
+            ORDER BY o.id DESC
+        ")->fetchAll();
+
+        // Scan downloads directory for zip files
+        $downloads_dir = dirname(__DIR__) . '/downloads/';
+        if (!is_dir($downloads_dir)) {
+            @mkdir($downloads_dir, 0755, true);
+        }
+        if (is_dir($downloads_dir)) {
+            $files = scandir($downloads_dir);
+            foreach ($files as $file) {
+                if (pathinfo($file, PATHINFO_EXTENSION) === 'zip') {
+                    $zip_files[] = $file;
+                }
+            }
+        }
+    } elseif ($tab === 'bank') {
+        $b_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
+        $b_stmt->execute();
+        $bank_details_val = $b_stmt->fetchColumn() ?: '';
+    }
+} catch (PDOException $e) {
+    // Fail silently
+}
+
+$page_title = "Admin Cart Details";
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
+?>
+
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">Cart & Orders Administration</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Review active shopping carts, validate payments screenshot proofs, manage orders, and edit bank details.</p>
+        </div>
+    </div>
+
+    <!-- Alert banners -->
+    <?php if (!empty($error_message)): ?>
+        <div class="alert alert-error text-xs mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl"><?php echo h($error_message); ?></div>
+    <?php endif; ?>
+    <?php if (!empty($success_message)): ?>
+        <div class="alert alert-success text-xs mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl"><?php echo h($success_message); ?></div>
+    <?php endif; ?>
+
+    <!-- Navigation Tabs (like Internship / Promotion page) -->
+    <div class="flex border-b border-slate-200 dark:border-slate-800">
+        <a href="cart?tab=carts" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'carts' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Active Shopping Carts (<?php echo count($carts); ?>)</a>
+        <a href="cart?tab=orders" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'orders' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Active Placed Orders (<?php echo count($orders); ?>)</a>
+        <a href="cart?tab=bank" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'bank' ? 'border-indigo-600 text-indigo-600 dark:border-violet-400 dark:text-violet-400' : 'border-transparent text-slate-450 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300' ?>">Company Bank Details</a>
+    </div>
+
+    <!-- TAB 1: ACTIVE SHOPPING CARTS -->
+    <?php if ($tab === 'carts'): ?>
+        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                            <th class="p-5">User Details</th>
+                            <th class="p-5">Company Name</th>
+                            <th class="p-5 text-center">Total Items</th>
+                            <th class="p-5 text-right">Total Value</th>
+                            <th class="p-5">Last Activity</th>
+                            <th class="p-5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (count($carts) > 0): ?>
+                            <?php foreach ($carts as $cart): ?>
+                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                    <td class="p-5">
+                                        <div class="font-bold text-slate-900 dark:text-white text-sm"><?php echo h($cart['username']); ?></div>
+                                        <div class="text-slate-400 mt-0.5"><?php echo h($cart['user_email']); ?></div>
+                                    </td>
+                                    <td class="p-5 font-semibold text-slate-700 dark:text-slate-300">
+                                        <?php echo h($cart['company_name'] ?: 'N/A'); ?>
+                                    </td>
+                                    <td class="p-5 text-center font-bold text-slate-700 dark:text-slate-300"><?php echo (int)$cart['total_items']; ?></td>
+                                    <td class="p-5 text-right font-mono font-bold text-emerald-600 dark:text-[#2997ff]">Rs. <?php echo number_format($cart['total_value']); ?></td>
+                                    <td class="p-5 text-slate-455 dark:text-slate-400 font-mono"><?php echo date('Y-m-d H:i', strtotime($cart['last_updated'])); ?></td>
+                                    <td class="p-5 text-right">
+                                        <div class="flex items-center justify-end gap-3.5">
+                                             <!-- View details -->
+                                             <button onclick="openCartDetailsModal(<?php echo htmlspecialchars(json_encode($cart)); ?>)" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 p-1 cursor-pointer" title="View Cart Items">
+                                                 <span class="iconify text-lg" data-icon="solar:eye-bold"></span>
+                                             </button>
+                                             <!-- Checkout reminder email -->
+                                             <button onclick="openMailModal('<?php echo h(addslashes($cart['user_email'])); ?>', 'Complete your Dameosai Service Subscription', 'info@dameosai.com')" class="text-slate-400 hover:text-indigo-600 dark:text-slate-455 dark:hover:text-indigo-400 p-1 cursor-pointer" title="Send Checkout Reminder">
+                                                 <span class="iconify text-lg" data-icon="solar:letter-bold"></span>
+                                             </button>
+                                             <!-- Clear Cart action -->
+                                             <form action="" method="POST" onsubmit="return confirm('Are you sure you want to clear this customer\'s shopping cart?');" class="inline">
+                                                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                                                 <input type="hidden" name="clear_user_cart_id" value="<?php echo $cart['user_id']; ?>">
+                                                 <button type="submit" class="text-rose-600 hover:text-rose-900 p-1 cursor-pointer" title="Clear User Cart">
+                                                     <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
+                                                 </button>
+                                             </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="6" class="text-center py-12 text-slate-400">No active shopping carts currently.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- TAB 2: ACTIVE PLACED ORDERS -->
+    <?php if ($tab === 'orders'): ?>
+        <div class="bg-white dark:bg-[#151D30] rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/10 font-bold uppercase tracking-wider text-slate-400">
+                            <th class="p-5">Order No</th>
+                            <th class="p-5">Buyer Details</th>
+                            <th class="p-5 text-right">Grand Total</th>
+                            <th class="p-5 text-center">Status</th>
+                            <th class="p-5">Date</th>
+                            <th class="p-5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (count($orders) > 0): ?>
+                            <?php foreach ($orders as $order): ?>
+                                <tr class="border-b border-slate-100 dark:border-slate-800/30 hover:bg-slate-50/20 last:border-none transition-colors">
+                                    <td class="p-5 font-mono font-bold text-indigo-600 dark:text-violet-400 text-sm"><?php echo h($order['order_no']); ?></td>
+                                    <td class="p-5">
+                                        <div class="font-bold text-slate-900 dark:text-white"><?php echo h($order['username']); ?></div>
+                                        <div class="text-slate-400 mt-0.5"><?php echo h($order['user_email']); ?></div>
+                                    </td>
+                                    <td class="p-5 text-right font-mono font-bold text-slate-800 dark:text-white">Rs. <?php echo number_format($order['grand_total']); ?></td>
+                                    <td class="p-5 text-center">
+                                        <?php if ($order['status'] === 'Approved' || $order['status'] === 'Completed'): ?>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-250 dark:border-emerald-900/50">Approved</span>
+                                        <?php elseif ($order['status'] === 'Rejected'): ?>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-400 border border-red-200 dark:border-red-900/50">Rejected</span>
+                                        <?php else: ?>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-455 border border-amber-200 dark:border-amber-900/50">Pending</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="p-5 text-slate-455 dark:text-slate-400 font-mono"><?php echo date('Y-m-d H:i', strtotime($order['created_at'])); ?></td>
+                                    <td class="p-5 text-right">
+                                         <div class="flex items-center justify-end gap-3.5">
+                                              <!-- View Details & Manage Status -->
+                                              <button onclick="openOrderModal(<?php echo htmlspecialchars(json_encode($order)); ?>)" class="text-indigo-650 hover:text-indigo-900 dark:text-indigo-400 font-bold flex items-center gap-1.5 cursor-pointer" title="View & Update Status">
+                                                  <span class="iconify text-lg" data-icon="solar:eye-bold"></span> View & Update
+                                              </button>
+                                              
+                                              <!-- Delete Order Button -->
+                                              <form action="" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete this order and all its items? This action cannot be undone.');" class="inline">
+                                                  <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                                                  <input type="hidden" name="delete_order_id" value="<?php echo $order['id']; ?>">
+                                                  <button type="submit" class="text-red-550 hover:text-red-700 p-1 cursor-pointer flex items-center gap-1 font-bold text-xs" title="Delete Order">
+                                                      <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span> Delete
+                                                  </button>
+                                              </form>
+                                         </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="6" class="text-center py-12 text-slate-400">No active orders placed yet.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- TAB 3: COMPANY BANK DETAILS -->
+    <?php if ($tab === 'bank'): ?>
+        <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 p-6 rounded-2xl shadow-sm max-w-lg">
+            <h3 class="font-heading font-extrabold text-lg text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800/50 pb-3">Update Bank Details</h3>
+            <p class="text-xs text-slate-450 dark:text-slate-400 mt-1 font-light mb-4">These bank account coordinates are rendered to users on the checkout page.</p>
+            
+            <form method="POST" action="" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                <input type="hidden" name="save_bank_details" value="1">
+                
+                <div class="space-y-1.5">
+                    <label for="bank-info-textarea" class="block text-[10px] font-bold uppercase tracking-widest text-slate-450">Bank Coordinates Info</label>
+                    <textarea name="bank_details_text" id="bank-info-textarea" rows="6" required class="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs font-mono outline-none rounded-xl focus:border-indigo-500 text-slate-800 dark:text-white"><?php echo h($bank_details_val); ?></textarea>
+                </div>
+                
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs shadow-md transition-all cursor-pointer">Save Coordinates</button>
+            </form>
+        </div>
+    <?php endif; ?>
+</div>
+
+<!-- Modal 1: Cart Details Modal (Tab 1) -->
+<div id="cart-details-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
+    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+            <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span class="iconify text-xl text-[#0066cc]" data-icon="solar:cart-bold"></span>
+                <span>Cart Details</span>
+            </h3>
+            <button onclick="closeCartModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
+                <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+            </button>
+        </div>
+        <div class="p-6 space-y-4 overflow-y-auto flex-1 pr-2">
+            <div class="bg-[#fafafc] dark:bg-[#1a2336]/60 border border-slate-200/50 dark:border-slate-800/60 p-4 rounded-xl text-xs space-y-1">
+                <div class="flex justify-between">
+                    <span class="text-[#7a7a7a] font-semibold">User:</span>
+                    <span id="modal-user-name" class="font-bold text-slate-900 dark:text-white"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-[#7a7a7a] font-semibold">Email:</span>
+                    <span id="modal-user-email" class="font-medium text-slate-900 dark:text-white"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-[#7a7a7a] font-semibold">Company:</span>
+                    <span id="modal-user-company" class="font-medium text-slate-900 dark:text-white"></span>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <span class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Items List</span>
+                <div id="modal-items-list" class="space-y-3"></div>
+            </div>
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800/60 flex justify-between items-center shrink-0">
+                <span class="text-xs font-semibold text-slate-500">Cart Subtotal:</span>
+                <span id="modal-subtotal-val" class="font-mono font-bold text-lg text-emerald-600 dark:text-[#2997ff]"></span>
+            </div>
+        </div>
+        <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 shrink-0">
+            <button onclick="closeCartModal()" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all cursor-pointer">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2: Placed Order Details & Update Status Modal (Tab 2) -->
+<div id="order-details-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
+    <div class="bg-white dark:bg-[#151D30] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+            <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span class="iconify text-xl text-indigo-600" data-icon="solar:clipboard-list-bold"></span>
+                <span>Order No: <span id="ord-modal-no" class="font-mono text-indigo-600 dark:text-violet-400"></span></span>
+            </h3>
+            <button onclick="closeOrderModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">
+                <span class="iconify text-xl" data-icon="material-symbols:close"></span>
+            </button>
+        </div>
+        <div class="p-6 space-y-5 overflow-y-auto flex-1 pr-2">
+            <!-- Order stats summary -->
+            <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200/50 dark:border-slate-800/60">
+                <div>
+                    <span class="text-slate-450 block uppercase tracking-widest text-[9px] font-bold">Buyer</span>
+                    <strong id="ord-modal-buyer" class="text-slate-800 dark:text-white block mt-0.5"></strong>
+                    <span id="ord-modal-email" class="text-slate-400 block font-light"></span>
+                </div>
+                <div>
+                    <span class="text-slate-450 block uppercase tracking-widest text-[9px] font-bold">Grand Total</span>
+                    <strong id="ord-modal-total" class="text-emerald-600 dark:text-[#2997ff] text-sm block mt-0.5"></strong>
+                </div>
+            </div>
+
+            <!-- Addresses display -->
+            <div class="grid grid-cols-2 gap-4 text-xs leading-relaxed border-t border-slate-100 dark:border-slate-850/60 pt-4 text-slate-600 dark:text-slate-350">
+                <div id="ord-modal-shipping"></div>
+                <div id="ord-modal-billing"></div>
+            </div>
+
+            <!-- Order Items Display -->
+            <div class="border-t border-slate-100 dark:border-slate-850/60 pt-4 space-y-2">
+                <span class="block text-xs font-bold text-slate-400 uppercase tracking-widest">Ordered Products</span>
+                <div id="ord-modal-items-list" class="space-y-2.5">
+                    <!-- Dynamic List -->
+                </div>
+            </div>
+
+            <!-- Screenshot image link -->
+            <div id="ord-modal-screenshot-box" class="border-t border-slate-100 dark:border-slate-850/60 pt-4 space-y-2">
+                <span class="block text-xs font-bold text-slate-400 uppercase tracking-widest">Transaction proof</span>
+                <a id="ord-modal-screenshot-link" href="" target="_blank" class="block w-32 aspect-[3/4] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative group cursor-zoom-in">
+                    <img id="ord-modal-screenshot-img" src="" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                        <span class="iconify text-xl" data-icon="solar:magnifer-zoom-in-bold"></span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Status Form -->
+            <form method="POST" action="" class="border-t border-slate-100 dark:border-slate-850/60 pt-4 space-y-3">
+                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                <input type="hidden" name="update_order_status" value="1">
+                <input type="hidden" name="order_id" id="ord-modal-id-input" value="">
+                
+                <div class="space-y-1.5">
+                    <label for="ord-modal-status-select" class="block text-[10px] font-bold uppercase tracking-widest text-slate-455">Change Validation Status</label>
+                    <select name="status" id="ord-modal-status-select" class="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 bg-[#fafafc] dark:bg-[#2a2a2c] text-xs outline-none rounded-xl focus:border-indigo-500 text-slate-800 dark:text-white">
+                        <option value="Pending">Pending Review</option>
+                        <option value="Approved">Approve / License Active</option>
+                        <option value="Rejected">Reject / Invalid Transaction</option>
+                        <option value="Completed">Completed / Closed</option>
+                    </select>
+                </div>
+
+                <!-- Digital Delivery Options (Shown dynamically when status is Approved or Completed) -->
+                <div id="digital-delivery-box" class="space-y-3 hidden border-t border-slate-100 dark:border-slate-800/40 pt-3">
+                    <div class="bg-indigo-600/10 border border-indigo-650/20 text-indigo-750 dark:text-indigo-300 p-4 rounded-xl text-[11px] leading-relaxed flex items-start gap-2.5">
+                        <span class="iconify text-base shrink-0 mt-0.5 text-indigo-600" data-icon="solar:info-circle-bold"></span>
+                        <div>
+                            <strong class="font-bold block mb-0.5">Automated Digital Delivery Enabled</strong>
+                            Approving this order will automatically resolve the downloadable source files (`uploads/projects/`) and assign any available license keys from the database. A clean delivery invoice email with direct download links and keys will be dispatched instantly.
+                        </div>
+                    </div>
+                    
+                    <!-- Send Review Form Checkbox -->
+                    <div class="flex items-center gap-2.5 pt-1">
+                        <input type="checkbox" name="send_review_link" id="ord-send-review" value="1" checked class="w-4 h-4 rounded text-indigo-600 accent-indigo-600 border-slate-200 dark:border-slate-800 cursor-pointer">
+                        <label for="ord-send-review" class="text-xs text-slate-700 dark:text-slate-350 cursor-pointer select-none">Send review form link with delivery email</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-md transition-all cursor-pointer">Update Status</button>
+            </form>
+        </div>
+        <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 shrink-0 bg-slate-50/50 dark:bg-slate-900/10">
+            <button onclick="closeOrderModal()" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 text-slate-655 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all cursor-pointer">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tab 1 details modal
+const cartModal = document.getElementById('cart-details-modal');
+const modalUserName = document.getElementById('modal-user-name');
+const modalUserEmail = document.getElementById('modal-user-email');
+const modalUserCompany = document.getElementById('modal-user-company');
+const modalItemsList = document.getElementById('modal-items-list');
+const modalSubtotalVal = document.getElementById('modal-subtotal-val');
+
+function openCartDetailsModal(cartSummary) {
+    if (cartModal) {
+        modalUserName.textContent = cartSummary.username;
+        modalUserEmail.textContent = cartSummary.user_email;
+        modalUserCompany.textContent = cartSummary.company_name || 'N/A';
+        modalSubtotalVal.textContent = 'Rs. ' + parseFloat(cartSummary.total_value).toLocaleString();
+        
+        modalItemsList.innerHTML = '<div class="text-slate-400 text-xs italic">Loading cart items...</div>';
+        
+        fetch(`cart?action=get_cart_details&user_id=${cartSummary.user_id}`)
+            .then(res => res.json())
+            .then(items => {
+                modalItemsList.innerHTML = '';
+                if (items.length === 0) {
+                    modalItemsList.innerHTML = '<div class="text-slate-455 text-xs italic">This cart is empty.</div>';
+                } else {
+                    items.forEach(item => {
+                        const itemHtml = `
+                            <div class="flex items-center gap-3.5 bg-slate-50 dark:bg-[#1a2336]/30 border border-slate-100 dark:border-slate-800/40 p-3 rounded-xl text-xs">
+                                <div class="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 shrink-0">
+                                    <img src="../${item.image || 'assets/images/placeholder.png'}" class="w-full h-full object-cover">
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h4 class="font-semibold text-slate-900 dark:text-white truncate">${item.title}</h4>
+                                    <p class="text-slate-400 mt-0.5">Price: Rs. ${parseFloat(item.price).toLocaleString()} &times; ${item.quantity}</p>
+                                </div>
+                                <div class="font-mono font-bold text-slate-800 dark:text-slate-200">
+                                    Rs. ${parseFloat(item.price * item.quantity).toLocaleString()}
+                                </div>
+                            </div>
+                        `;
+                        modalItemsList.insertAdjacentHTML('beforeend', itemHtml);
+                    });
+                }
+            })
+            .catch(() => {
+                modalItemsList.innerHTML = '<div class="text-rose-500 text-xs italic">Failed to load cart items.</div>';
+            });
+            
+        cartModal.classList.remove('hidden');
+        cartModal.classList.add('flex');
+    }
+}
+
+function closeCartModal() {
+    if (cartModal) {
+        cartModal.classList.remove('flex');
+        cartModal.classList.add('hidden');
+    }
+}
+
+// Tab 2 details modal
+const orderModal = document.getElementById('order-details-modal');
+const ordModalNo = document.getElementById('ord-modal-no');
+const ordModalBuyer = document.getElementById('ord-modal-buyer');
+const ordModalEmail = document.getElementById('ord-modal-email');
+const ordModalTotal = document.getElementById('ord-modal-total');
+const ordModalShipping = document.getElementById('ord-modal-shipping');
+const ordModalBilling = document.getElementById('ord-modal-billing');
+const ordModalScreenshotLink = document.getElementById('ord-modal-screenshot-link');
+const ordModalScreenshotImg = document.getElementById('ord-modal-screenshot-img');
+const ordModalIdInput = document.getElementById('ord-modal-id-input');
+const ordModalStatusSelect = document.getElementById('ord-modal-status-select');
+
+function openOrderModal(order) {
+    if (orderModal) {
+        ordModalNo.textContent = order.order_no;
+        ordModalBuyer.textContent = order.username;
+        ordModalEmail.textContent = order.user_email;
+        ordModalTotal.textContent = 'Rs. ' + parseFloat(order.grand_total).toLocaleString();
+        
+        ordModalShipping.innerHTML = order.shipping_address;
+        ordModalBilling.innerHTML = order.billing_address;
+        
+        if (order.screenshot_path) {
+            document.getElementById('ord-modal-screenshot-box').classList.remove('hidden');
+            ordModalScreenshotLink.href = '../' + order.screenshot_path;
+            ordModalScreenshotImg.src = '../' + order.screenshot_path;
+        } else {
+            document.getElementById('ord-modal-screenshot-box').classList.add('hidden');
+        }
+        
+        ordModalIdInput.value = order.id;
+        ordModalStatusSelect.value = order.status;
+
+        // Reset inputs
+        const deliveryBox = document.getElementById('digital-delivery-box');
+        deliveryBox.classList.add('hidden');
+        
+        const ordItemsList = document.getElementById('ord-modal-items-list');
+        if (ordItemsList) {
+            ordItemsList.innerHTML = '<div class="text-slate-400 text-xs italic">Loading ordered products...</div>';
+        }
+        
+        // Fetch order items to check categories
+        fetch(`cart?action=get_order_details&order_id=${order.id}`)
+            .then(res => res.json())
+            .then(items => {
+                if (ordItemsList) {
+                    ordItemsList.innerHTML = '';
+                }
+                let isWeb = false;
+                items.forEach(item => {
+                    if (item.category === 'web-templates') {
+                        isWeb = true;
+                    }
+                    if (ordItemsList) {
+                        const itemHtml = `
+                            <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-800/50 p-3 rounded-xl text-xs">
+                                <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-100 shrink-0">
+                                    <img src="../${item.image || 'assets/images/placeholder.png'}" class="w-full h-full object-cover">
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h4 class="font-semibold text-slate-800 dark:text-slate-200 truncate">${item.title}</h4>
+                                    <p class="text-slate-400 mt-0.5">${item.category === 'web-templates' ? 'Web Template (Direct Download)' : 'License Activation Required'}</p>
+                                </div>
+                                <div class="font-semibold text-slate-700 dark:text-slate-350">
+                                    Rs. ${parseFloat(item.price).toLocaleString()}
+                                </div>
+                            </div>
+                        `;
+                        ordItemsList.insertAdjacentHTML('beforeend', itemHtml);
+                    }
+                });
+                
+                // Track category check
+                orderModal.setAttribute('data-is-web', isWeb ? 'true' : 'false');
+                
+                // Trigger change event to show/hide correct sections based on initial status
+                toggleDeliveryFields();
+            })
+            .catch(() => {
+                if (ordItemsList) {
+                    ordItemsList.innerHTML = '<div class="text-rose-500 text-xs italic">Failed to load products.</div>';
+                }
+            });
+        
+        orderModal.classList.remove('hidden');
+        orderModal.classList.add('flex');
+    }
+}
+
+// Bind listener for status change dynamic inputs
+document.addEventListener('DOMContentLoaded', () => {
+    const statusSelect = document.getElementById('ord-modal-status-select');
+    if (statusSelect) {
+        statusSelect.addEventListener('change', toggleDeliveryFields);
+    }
+});
+
+function toggleDeliveryFields() {
+    const statusSelect = document.getElementById('ord-modal-status-select');
+    if (!statusSelect) return;
+    const status = statusSelect.value;
+    const deliveryBox = document.getElementById('digital-delivery-box');
+    
+    if (status === 'Approved' || status === 'Completed') {
+        deliveryBox.classList.remove('hidden');
+    } else {
+        deliveryBox.classList.add('hidden');
+    }
+}
+
+function closeOrderModal() {
+    if (orderModal) {
+        orderModal.classList.remove('flex');
+        orderModal.classList.add('hidden');
+    }
+}
+
+// Close modals when clicking overlay backdrop
+document.addEventListener('click', function(e) {
+    if (e.target === cartModal) closeCartModal();
+    if (e.target === orderModal) closeOrderModal();
+});
+</script>
+
+<?php
+include '../assets/php/admin_footer.php';
+?>

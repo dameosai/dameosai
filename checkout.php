@@ -1,0 +1,696 @@
+<?php
+/**
+ * Dameosai - Checkout Portal & Order Placement
+ */
+require_once 'db/config.php';
+
+// If guest, redirect to cart page which will trigger the login modal
+if (!$current_user) {
+    header("Location: cart");
+    exit;
+}
+
+// Fetch database cart summary
+function get_db_cart_summary($pdo, $user_id) {
+    $stmt = $pdo->prepare("SELECT c.service_id, c.quantity, s.title, s.price, s.image FROM cart c JOIN services s ON c.service_id = s.id WHERE c.user_id = ?");
+    $stmt->execute([$user_id]);
+    $items = $stmt->fetchAll();
+    
+    $subtotal = 0;
+    foreach ($items as $item) {
+        $subtotal += $item['price'] * $item['quantity'];
+    }
+    return ['items' => $items, 'subtotal' => $subtotal];
+}
+
+$cart_data = get_db_cart_summary($pdo, $current_user['id']);
+$items = $cart_data['items'];
+$subtotal = $cart_data['subtotal'];
+
+// Redirect if cart is empty
+if (count($items) === 0) {
+    header("Location: cart");
+    exit;
+}
+
+// Fetch company bank details
+$b_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
+$b_stmt->execute();
+$company_bank = $b_stmt->fetchColumn() ?: "Bank Details are not configured currently.";
+
+// Fetch user's existing addresses
+$addr_stmt = $pdo->prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY id DESC");
+$addr_stmt->execute([$current_user['id']]);
+$user_addresses = $addr_stmt->fetchAll();
+
+$error_message = '';
+$success_message = '';
+$order_number = '';
+
+// Handle Checkout Submission (POST)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error_message = "Security token validation failed. Please try again.";
+    } else {
+        // Collect address details
+        $shipping_name = trim($_POST['shipping_name'] ?? '');
+        $shipping_street = trim($_POST['shipping_street'] ?? '');
+        $shipping_city = trim($_POST['shipping_city'] ?? '');
+        $shipping_state = trim($_POST['shipping_state'] ?? '');
+        $shipping_phone = trim($_POST['shipping_phone'] ?? '');
+
+        $billing_same = isset($_POST['billing_same_as_shipping']);
+        if ($billing_same) {
+            $billing_name = $shipping_name;
+            $billing_street = $shipping_street;
+            $billing_city = $shipping_city;
+            $billing_state = $shipping_state;
+            $billing_phone = $shipping_phone;
+        } else {
+            $billing_name = trim($_POST['billing_name'] ?? '');
+            $billing_street = trim($_POST['billing_street'] ?? '');
+            $billing_city = trim($_POST['billing_city'] ?? '');
+            $billing_state = trim($_POST['billing_state'] ?? '');
+            $billing_phone = trim($_POST['billing_phone'] ?? '');
+        }
+
+        $payment_method = trim($_POST['payment_method'] ?? 'bank');
+
+        // Validate basic inputs
+        if ($payment_method === 'gateway') {
+            $error_message = "Online Credit/Debit card processing is currently offline. Please use Bank Transfer instead.";
+        } elseif (empty($shipping_name) || empty($shipping_street) || empty($shipping_city) || empty($shipping_phone)) {
+            $error_message = "Please complete all required shipping address fields.";
+        } elseif (!$billing_same && (empty($billing_name) || empty($billing_street) || empty($billing_city) || empty($billing_phone))) {
+            $error_message = "Please complete all required billing address fields.";
+        } elseif (!isset($_FILES['screenshot']) || $_FILES['screenshot']['error'] !== UPLOAD_ERR_OK) {
+            $error_message = "Please upload a screenshot of your bank transfer proof.";
+        } else {
+            // Upload screenshot proof
+            $file = $_FILES['screenshot'];
+            $allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+            $file_type = mime_content_type($file['tmp_name']);
+
+            if (!in_array($file_type, $allowed_types)) {
+                $error_message = "Invalid screenshot format. Only JPG, PNG and WEBP images are allowed.";
+            } else {
+                $upload_dir = 'uploads/screenshots/';
+                if (!is_dir($upload_dir)) {
+                    mkdir($upload_dir, 0755, true);
+                }
+
+                $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+                $file_name = 'screenshot_' . uniqid() . '.' . $ext;
+                $screenshot_path = $upload_dir . $file_name;
+
+                if (move_uploaded_file($file['tmp_name'], $screenshot_path)) {
+                    try {
+                        $pdo->beginTransaction();
+
+                        // 1. Save shipping address if not exists
+                        $addr_check = $pdo->prepare("SELECT id FROM addresses WHERE user_id = ? AND street = ? AND city = ? LIMIT 1");
+                        $addr_check->execute([$current_user['id'], $shipping_street, $shipping_city]);
+                        if (!$addr_check->fetchColumn()) {
+                            $addr_ins = $pdo->prepare("INSERT INTO addresses (user_id, address_type, name, street, city, state, phone) VALUES (?, 'shipping', ?, ?, ?, ?, ?)");
+                            $addr_ins->execute([$current_user['id'], $shipping_name, $shipping_street, $shipping_city, $shipping_state, $shipping_phone]);
+                        }
+
+                        // 2. Save billing address if not same and not exists
+                        if (!$billing_same) {
+                            $addr_check->execute([$current_user['id'], $billing_street, $billing_city]);
+                            if (!$addr_check->fetchColumn()) {
+                                $addr_ins = $pdo->prepare("INSERT INTO addresses (user_id, address_type, name, street, city, state, phone) VALUES (?, 'billing', ?, ?, ?, ?, ?)");
+                                $addr_ins->execute([$current_user['id'], $billing_name, $billing_street, $billing_city, $billing_state, $billing_phone]);
+                            }
+                        }
+
+                        // 3. Recalculate discount securely from DB
+                        $discount = 0;
+                        $coupon_code = trim($_POST['coupon_code'] ?? '');
+                        if (!empty($coupon_code)) {
+                            $cp_stmt = $pdo->prepare("SELECT discount_percent FROM coupons WHERE code = ? AND status = 1 LIMIT 1");
+                            $cp_stmt->execute([$coupon_code]);
+                            $pct = $cp_stmt->fetchColumn();
+                            if ($pct) {
+                                $discount = round($subtotal * ($pct / 100));
+                            } else {
+                                $coupon_code = null;
+                            }
+                        }
+
+                        $grand_total = $subtotal - $discount;
+
+                        // 4. Generate unique Order ID
+                        $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                        do {
+                            $random = '';
+                            for ($i = 0; $i < 6; $i++) {
+                                $random .= $chars[rand(0, strlen($chars) - 1)];
+                            }
+                            $order_no = 'orddev' . $random;
+                            $exists_stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE order_no = ?");
+                            $exists_stmt->execute([$order_no]);
+                            $exists = $exists_stmt->fetchColumn() > 0;
+                        } while ($exists);
+
+                        // 5. Format Addresses with headings and br tags
+                        $shipping_address_formatted = "<strong>Shipping Address</strong><br>" . h($shipping_name) . "<br>" . h($shipping_street) . "<br>" . h($shipping_city) . ", " . h($shipping_state) . "<br>Phone: " . h($shipping_phone);
+                        $billing_address_formatted = "<strong>Billing Address</strong><br>" . h($billing_name) . "<br>" . h($billing_street) . "<br>" . h($billing_city) . ", " . h($billing_state) . "<br>Phone: " . h($billing_phone);
+
+                        // 6. Save Order
+                        $order_stmt = $pdo->prepare("INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, coupon_code, shipping_address, billing_address, screenshot_path, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')");
+                        $order_stmt->execute([$current_user['id'], $order_no, $subtotal, $discount, $grand_total, $coupon_code, $shipping_address_formatted, $billing_address_formatted, $screenshot_path]);
+                        $order_id = $pdo->lastInsertId();
+
+                        // 7. Save Order Items
+                        $item_stmt = $pdo->prepare("INSERT INTO order_items (order_id, service_id, quantity, price) VALUES (?, ?, ?, ?)");
+                        foreach ($items as $item) {
+                            $item_stmt->execute([$order_id, $item['service_id'], $item['quantity'], $item['price']]);
+                        }
+
+                        // 8. Clear user's shopping cart
+                        $clear_stmt = $pdo->prepare("DELETE FROM cart WHERE user_id = ?");
+                        $clear_stmt->execute([$current_user['id']]);
+
+                        $pdo->commit();
+
+                        // 9. Dispatch Confirmation Email
+                        $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
+                        $tracking_url = $site_url . "track-order?ord=" . urlencode($order_no);
+                        
+                        $subject = "Order Placed Successfully - " . $order_no;
+                        $message_body = '
+                        <div style="font-family: \'Outfit\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 12px; background-color: #ffffff;">
+                            <div style="text-align: center; margin-bottom: 20px;">
+                                <h2 style="color: #0066cc; margin: 0;">DAMEOSAI</h2>
+                                <p style="color: #7a7a7a; font-size: 14px; margin: 5px 0 0 0;">Outbox Portal</p>
+                            </div>
+                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                            <div style="margin: 20px 0;">
+                                <p style="font-size: 16px; color: #1d1d1f;">Hello ' . h($current_user['name']) . ',</p>
+                                <p style="font-size: 14px; color: #333333; line-height: 1.6;">
+                                    Your order has been placed successfully! Our administrators are currently validating your screenshot transaction proof. You can track your order status in real-time by clicking the button below.
+                                </p>
+                                <div style="margin: 25px 0; text-align: center;">
+                                    <a href="' . $tracking_url . '" style="background-color: #0066cc; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; display: inline-block;">Check Order Status</a>
+                                </div>
+                            </div>
+                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                            <div style="margin: 20px 0; font-size: 13px; color: #333333;">
+                                <h3 style="color: #1d1d1f; margin-bottom: 10px;">Order Summary</h3>
+                                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                                    <tr>
+                                        <td style="padding: 6px 0; color: #7a7a7a;">Order Number:</td>
+                                        <td style="padding: 6px 0; font-weight: bold;">' . h($order_no) . '</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 6px 0; color: #7a7a7a;">Subtotal:</td>
+                                        <td style="padding: 6px 0;">Rs. ' . number_format($subtotal) . '</td>
+                                    </tr>
+                                    ' . ($discount > 0 ? '
+                                    <tr>
+                                        <td style="padding: 6px 0; color: #7a7a7a;">Discount:</td>
+                                        <td style="padding: 6px 0; color: #e11d48;">-Rs. ' . number_format($discount) . '</td>
+                                    </tr>' : '') . '
+                                    <tr>
+                                        <td style="padding: 6px 0; color: #7a7a7a; font-weight: bold;">Grand Total:</td>
+                                        <td style="padding: 6px 0; font-weight: bold; color: #0066cc;">Rs. ' . number_format($grand_total) . '</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+                            <div style="margin: 20px 0; font-size: 13px; color: #333333; line-height: 1.6;">
+                                <div style="margin-bottom: 15px;">
+                                    ' . $shipping_address_formatted . '
+                                </div>
+                                <div>
+                                    ' . $billing_address_formatted . '
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
+                                <p>Thank you for choosing Dameosai!</p>
+                                <p style="font-size: 10px;">This is an automated email from an unmonitored mailbox. Please do not reply directly.</p>
+                            </div>
+                        </div>';
+
+                        $debug = '';
+                        $invoice_attachment = generate_order_invoice_file($pdo, $order_id);
+                        $attachments = [];
+                        if ($invoice_attachment && file_exists($invoice_attachment)) {
+                            $attachments[] = $invoice_attachment;
+                        }
+                        send_smtp_email($current_user['email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug, $attachments);
+                        
+                        log_activity('email', 'Sent Order Confirmation Email', "Order Number: $order_no\nTo: " . $current_user['email'] . ($attachments ? "\nAttached: " . basename($invoice_attachment) : ''));
+                        
+                        // Set success parameters and redirect
+                        $success_message = "Order placed successfully! Order No: " . $order_no;
+                        $order_number = $order_no;
+                        
+                    } catch (Exception $tx_ex) {
+                        if ($pdo->inTransaction()) {
+                            $pdo->rollBack();
+                        }
+                        if (file_exists($screenshot_path)) {
+                            unlink($screenshot_path);
+                        }
+                        $error_message = "Failed to process database records: " . $tx_ex->getMessage();
+                    }
+                } else {
+                    $error_message = "Failed to save uploaded screenshot onto the server.";
+                }
+            }
+        }
+    }
+}
+
+$page_title = "Checkout";
+include 'assets/php/header.php';
+?>
+
+<!-- Checkout Section -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-text mt-8">
+    
+    <?php if (!empty($success_message)): ?>
+        <div class="max-w-3xl mx-auto text-center py-16 bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-3xl p-8 space-y-6 shadow-2xl animate-fade-in">
+            <div class="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500 rounded-full flex items-center justify-center text-4xl mx-auto border border-emerald-100 dark:border-emerald-900/50 animate-bounce">
+                <span class="iconify" data-icon="solar:check-circle-bold"></span>
+            </div>
+            <div class="space-y-2">
+                <h2 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">Order Received!</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 font-light max-w-md mx-auto">
+                    Your payment verification screenshot has been uploaded. Order number <strong class="text-indigo-600 dark:text-violet-400 font-mono"><?php echo h($order_number); ?></strong> has been created.
+                </p>
+                <p class="text-xs text-slate-400 font-light">We have sent a receipt containing your direct order status tracking link to <strong class="font-normal text-slate-700 dark:text-slate-300"><?php echo h($current_user['email']); ?></strong>.</p>
+            </div>
+            <div class="pt-4 flex justify-center gap-4">
+                <a href="track-order?ord=<?php echo urlencode($order_number); ?>" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl text-xs shadow-lg transition-all">Track Order Status</a>
+                <a href="projects" class="btn-secondary font-bold px-6 py-3 rounded-xl text-xs">Return to Marketplace</a>
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            
+            <!-- Left Side: User Details, Company Bank, Addresses & Screenshot -->
+            <form method="POST" action="" enctype="multipart/form-data" class="lg:col-span-2 space-y-6">
+                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                <input type="hidden" name="coupon_code" id="checkout-coupon-code" value="">
+
+                <?php if (!empty($error_message)): ?>
+                    <div class="alert alert-error text-xs p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl"><?php echo h($error_message); ?></div>
+                <?php endif; ?>
+
+                <!-- Block 1: Account / User Details -->
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-4 shadow-sm">
+                    <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/50 pb-3">
+                        <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:user-bold"></span> 1. Buyer Account Details
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="space-y-1">
+                            <label class="block font-bold text-slate-400 uppercase tracking-widest text-[9px]">Full Name</label>
+                            <input type="text" value="<?php echo h($current_user['name']); ?>" readonly class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block font-bold text-slate-400 uppercase tracking-widest text-[9px]">Email Address</label>
+                            <input type="email" value="<?php echo h($current_user['email']); ?>" readonly class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Block 2: Company Bank Details / Payment Method -->
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-4 shadow-sm">
+                    <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/50 pb-3">
+                        <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:card-transfer-bold"></span> 2. Choose Payment Method
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                        <!-- Option 1: Bank Transfer -->
+                        <label onclick="selectPaymentMethod('bank')" class="flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 dark:bg-indigo-950/10 cursor-pointer transition-all" id="pm-label-bank">
+                            <input type="radio" name="payment_method" value="bank" checked class="w-4 h-4 text-indigo-600 focus:ring-indigo-600 accent-indigo-600">
+                            <div class="text-left">
+                                <span class="block text-xs font-bold text-slate-900 dark:text-white">Bank Account Transfer</span>
+                                <span class="block text-[10px] text-slate-400 mt-0.5">Upload screenshot proof of deposit.</span>
+                            </div>
+                        </label>
+                        <!-- Option 2: Payment Gateway -->
+                        <label onclick="selectPaymentMethod('gateway')" class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/30 cursor-pointer transition-all" id="pm-label-gateway">
+                            <input type="radio" name="payment_method" value="gateway" class="w-4 h-4 text-indigo-600 focus:ring-indigo-600 accent-indigo-600">
+                            <div class="text-left flex-grow">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="block text-xs font-bold text-slate-900 dark:text-white">Payment Gateway</span>
+                                    <span class="bg-amber-100 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider scale-90">Offline</span>
+                                </div>
+                                <span class="block text-[10px] text-slate-400 mt-0.5">Pay online using Credit / Debit Card.</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Bank Transfer Account Details Info Box -->
+                    <div id="bank-transfer-details-box" class="space-y-3">
+                        <div class="bg-indigo-50/40 dark:bg-violet-950/10 border border-indigo-100/50 dark:border-violet-900/30 p-5 rounded-2xl">
+                            <p class="text-xs text-slate-650 dark:text-slate-300 whitespace-pre-line leading-relaxed font-mono"><?php echo h($company_bank); ?></p>
+                        </div>
+                        <p class="text-[11px] text-slate-400 font-light">Please transfer the grand total amount to the account above via internet banking, and capture a screenshot of the confirmation page.</p>
+                    </div>
+                </div>
+
+                <!-- Block 3: Addresses Details -->
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-6 shadow-sm">
+                    <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800/50 pb-3">
+                        <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                            <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:map-point-bold"></span> 3. Delivery / Billing Address
+                        </h3>
+                        <?php if (count($user_addresses) > 0): ?>
+                            <select id="address-template-select" onchange="autoFillAddress(this)" class="text-[11px] font-semibold bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 outline-none text-slate-600 dark:text-slate-400">
+                                <option value="">-- Autocomplete from saved addresses --</option>
+                                <?php foreach ($user_addresses as $addr): ?>
+                                    <option value="<?php echo h(json_encode($addr)); ?>"><?php echo h($addr['address_type'] === 'shipping' ? 'Shipping' : 'Billing'); ?>: <?php echo h($addr['name']); ?> - <?php echo h($addr['city']); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Shipping Address Details -->
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">Shipping Destination Address</h4>
+                        
+                        <div class="space-y-3.5 text-xs">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="space-y-1">
+                                    <label class="block font-semibold text-slate-450 dark:text-slate-400">Recipient Full Name *</label>
+                                    <input type="text" name="shipping_name" id="s_name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="block font-semibold text-slate-450 dark:text-slate-400">Contact Phone Number *</label>
+                                    <input type="text" name="shipping_phone" id="s_phone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="block font-semibold text-slate-450 dark:text-slate-400">Street Address *</label>
+                                <input type="text" name="shipping_street" id="s_street" required placeholder="House/Flat No, Block, Street Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="space-y-1">
+                                    <label class="block font-semibold text-slate-450 dark:text-slate-400">City *</label>
+                                    <input type="text" name="shipping_city" id="s_city" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="block font-semibold text-slate-450 dark:text-slate-400">Province / State</label>
+                                    <input type="text" name="shipping_state" id="s_state" placeholder="e.g. Punjab" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-200 dark:border-slate-800/60">
+
+                    <!-- Billing Address Selector -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" name="billing_same_as_shipping" id="billing_same" value="1" checked onchange="toggleBillingAddress(this)" class="w-4 h-4 rounded text-indigo-600 accent-indigo-600 border-slate-200 dark:border-slate-850 cursor-pointer">
+                            <label for="billing_same" class="text-xs font-bold text-slate-800 dark:text-slate-350 cursor-pointer select-none">Billing Address is same as Shipping Address</label>
+                        </div>
+
+                        <!-- Secondary Billing Form -->
+                        <div class="space-y-4 hidden" id="billing-fields-box">
+                            <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">Billing Destination Details</h4>
+                            <div class="space-y-3.5 text-xs">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="space-y-1">
+                                        <label class="block font-semibold text-slate-455">Billing Name *</label>
+                                        <input type="text" name="billing_name" id="b_name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="block font-semibold text-slate-455">Billing Phone *</label>
+                                        <input type="text" name="billing_phone" id="b_phone" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    </div>
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="block font-semibold text-slate-455">Billing Street *</label>
+                                    <input type="text" name="billing_street" id="b_street" placeholder="House/Flat No, Block, Street Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="space-y-1">
+                                        <label class="block font-semibold text-slate-455">Billing City *</label>
+                                        <input type="text" name="billing_city" id="b_city" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="block font-semibold text-slate-455">Billing State</label>
+                                        <input type="text" name="billing_state" id="b_state" placeholder="e.g. Punjab" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Block 4: Payment Verification / Details -->
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-4 shadow-sm" id="checkout-block-4">
+                    <!-- Title for Bank Transfer -->
+                    <div id="block-4-bank-title" class="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/50 pb-3">
+                        <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:camera-bold"></span> 
+                        <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white">4. Upload Transaction Screenshot Proof</h3>
+                    </div>
+                    <!-- Title for Gateway -->
+                    <div id="block-4-gateway-title" class="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/50 pb-3 hidden">
+                        <span class="iconify text-indigo-600 dark:text-violet-400 text-lg" data-icon="solar:card-bold"></span> 
+                        <h3 class="font-heading font-bold text-base text-slate-900 dark:text-white">4. Credit / Debit Card Details</h3>
+                    </div>
+
+                    <!-- Content 1: Bank Transfer Screenshot Upload -->
+                    <div id="block-4-bank-content" class="space-y-3">
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Please upload your payment confirmation receipt screenshot (Max 5MB, JPG/PNG/WEBP): *</label>
+                        <input type="file" name="screenshot" id="screenshot-file-input" accept="image/*" required class="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 dark:file:bg-violet-950/20 file:text-indigo-700 dark:file:text-violet-455 hover:file:bg-indigo-100 dark:hover:file:bg-violet-900/30 cursor-pointer">
+                    </div>
+
+                    <!-- Content 2: Payment Gateway Card Details (Disabled / Coming Soon) -->
+                    <div id="block-4-gateway-content" class="space-y-4 hidden">
+                        <div class="bg-amber-50 dark:bg-amber-950/20 border border-amber-250 dark:border-amber-900/50 p-4 rounded-xl text-xs text-amber-700 dark:text-amber-400 flex items-start gap-2.5">
+                            <span class="iconify text-lg shrink-0 mt-0.5" data-icon="solar:danger-triangle-bold"></span>
+                            <div>
+                                <strong class="font-bold block mb-0.5">Online Payment Gateway Offline</strong>
+                                Direct Credit/Debit card processing is currently unavailable. Please switch the payment method above back to **Bank Account Transfer** to place your order.
+                            </div>
+                        </div>
+
+                        <!-- Card Fields (Disabled) -->
+                        <div class="space-y-3.5 text-xs opacity-60">
+                            <div class="space-y-1">
+                                <label class="block font-semibold text-slate-450 dark:text-slate-400">Cardholder Name</label>
+                                <input type="text" disabled placeholder="e.g. John Doe" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 outline-none cursor-not-allowed">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="block font-semibold text-slate-455">Card Number</label>
+                                <div class="relative">
+                                    <input type="text" disabled placeholder="4000 1234 5678 9010" class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 outline-none cursor-not-allowed font-mono">
+                                    <span class="iconify absolute right-3.5 top-3.5 text-lg text-slate-400" data-icon="logos:visa"></span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="space-y-1">
+                                    <label class="block font-semibold text-slate-455">Expiration Date</label>
+                                    <input type="text" disabled placeholder="MM / YY" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 outline-none cursor-not-allowed font-mono text-center">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="block font-semibold text-slate-455">Security Code (CVV)</label>
+                                    <input type="password" disabled placeholder="123" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-slate-500 outline-none cursor-not-allowed font-mono text-center">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Complete place order action trigger -->
+                <button type="submit" class="btn-primary w-full py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer font-bold tracking-wider">
+                    <span class="iconify text-lg" data-icon="solar:shop-bold"></span> Place Order Now
+                </button>
+            </form>
+
+            <!-- Right Side: Order summary & Cart price -->
+            <div class="space-y-6">
+                
+                <!-- Summary Card -->
+                <div class="bg-white dark:bg-[#151D30] border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 space-y-6 shadow-sm">
+                    <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white">Checkout Summary</h3>
+                    
+                    <!-- Items list -->
+                    <div class="space-y-3 max-h-48 overflow-y-auto pr-1 scrollbar-thin">
+                        <?php foreach ($items as $item): ?>
+                            <div class="flex items-center gap-3 text-xs">
+                                <img src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50 dark:border-slate-800/50" alt="product">
+                                <div class="min-w-0 flex-grow">
+                                    <h4 class="font-bold text-slate-900 dark:text-white truncate"><?php echo h($item['title']); ?></h4>
+                                    <span class="text-[10px] text-slate-400 font-mono">Qty: <?php echo $item['quantity']; ?></span>
+                                </div>
+                                <span class="font-bold text-slate-700 dark:text-slate-350">Rs. <?php echo number_format($item['price'] * $item['quantity']); ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <hr class="border-slate-100 dark:border-slate-800/50">
+
+                    <!-- Prices breakdown -->
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between text-slate-550 dark:text-slate-400">
+                            <span>Cart Subtotal:</span>
+                            <span>Rs. <?php echo number_format($subtotal); ?></span>
+                        </div>
+                        <div id="checkout-discount-row" class="flex justify-between text-emerald-600 dark:text-emerald-400 hidden">
+                            <span>Discount (<span id="checkout-discount-percent">0</span>%):</span>
+                            <span>-Rs. <span id="checkout-discount-amount">0</span></span>
+                        </div>
+                        <div class="flex justify-between text-slate-550 dark:text-slate-400">
+                            <span>Federal VAT:</span>
+                            <span>Included</span>
+                        </div>
+                        <hr class="border-slate-100 dark:border-slate-800/30">
+                        <div class="flex justify-between items-center font-bold text-slate-900 dark:text-white text-sm">
+                            <span>Grand Total:</span>
+                            <span id="checkout-grand-total" class="font-heading text-base text-indigo-650 dark:text-violet-400">Rs. <?php echo number_format($subtotal); ?></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    <?php endif; ?>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // Read and apply coupon from sessionStorage
+    const promoCode = sessionStorage.getItem("applied_coupon");
+    const promoDiscount = parseFloat(sessionStorage.getItem("applied_discount") || "0");
+    
+    if (promoCode && promoDiscount > 0) {
+        document.getElementById("checkout-coupon-code").value = promoCode;
+        
+        // Render discount calculations on Checkout sidebar
+        const subtotal = <?php echo $subtotal; ?>;
+        const discountAmount = Math.round(subtotal * (promoDiscount / 100));
+        const grandTotal = subtotal - discountAmount;
+        
+        const discRow = document.getElementById("checkout-discount-row");
+        const discPct = document.getElementById("checkout-discount-percent");
+        const discAmt = document.getElementById("checkout-discount-amount");
+        const grandTotalEl = document.getElementById("checkout-grand-total");
+        
+        if (discRow && discPct && discAmt && grandTotalEl) {
+            discRow.classList.remove("hidden");
+            discPct.textContent = promoDiscount;
+            discAmt.textContent = discountAmount.toLocaleString();
+            grandTotalEl.textContent = "Rs. " + grandTotal.toLocaleString();
+        }
+    }
+});
+
+// Toggle payment methods inputs and styles
+function selectPaymentMethod(method) {
+    const radioBank = document.querySelector('input[name="payment_method"][value="bank"]');
+    const radioGateway = document.querySelector('input[name="payment_method"][value="gateway"]');
+    
+    const labelBank = document.getElementById('pm-label-bank');
+    const labelGateway = document.getElementById('pm-label-gateway');
+    
+    const bankDetails = document.getElementById('bank-transfer-details-box');
+    
+    const titleBank = document.getElementById('block-4-bank-title');
+    const titleGateway = document.getElementById('block-4-gateway-title');
+    const contentBank = document.getElementById('block-4-bank-content');
+    const contentGateway = document.getElementById('block-4-gateway-content');
+    
+    const screenshotInput = document.getElementById('screenshot-file-input');
+    const submitBtn = document.querySelector('button[type="submit"]');
+
+    if (!radioBank || !radioGateway) return;
+
+    if (method === 'bank') {
+        radioBank.checked = true;
+        radioGateway.checked = false;
+        
+        labelBank.className = "flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 dark:bg-indigo-950/10 cursor-pointer transition-all";
+        labelGateway.className = "flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/30 cursor-pointer transition-all";
+        
+        bankDetails.classList.remove('hidden');
+        
+        titleBank.classList.remove('hidden');
+        titleGateway.classList.add('hidden');
+        contentBank.classList.remove('hidden');
+        contentGateway.classList.add('hidden');
+        
+        screenshotInput.required = true;
+        submitBtn.disabled = false;
+        submitBtn.className = "btn-primary w-full py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer font-bold tracking-wider";
+        submitBtn.innerHTML = '<span class="iconify text-lg" data-icon="solar:shop-bold"></span> Place Order Now';
+    } else {
+        radioGateway.checked = true;
+        radioBank.checked = false;
+        
+        labelBank.className = "flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/30 cursor-pointer transition-all";
+        labelGateway.className = "flex items-center gap-3 p-4 rounded-xl border-2 border-indigo-650 bg-indigo-50/10 dark:bg-indigo-950/10 cursor-pointer transition-all";
+        
+        bankDetails.classList.add('hidden');
+        
+        titleBank.classList.add('hidden');
+        titleGateway.classList.remove('hidden');
+        contentBank.classList.add('hidden');
+        contentGateway.classList.remove('hidden');
+        
+        screenshotInput.required = false;
+        submitBtn.disabled = true;
+        submitBtn.className = "w-full py-4 rounded-xl font-bold tracking-wider text-slate-400 bg-slate-100 dark:bg-slate-800/50 cursor-not-allowed flex items-center justify-center gap-2";
+        submitBtn.innerHTML = '<span class="iconify text-lg" data-icon="solar:lock-keyhole-bold"></span> Payment Gateway Disabled';
+    }
+}
+
+// Toggle visibility of separate billing fields
+function toggleBillingAddress(chk) {
+    const box = document.getElementById("billing-fields-box");
+    const inputs = box.querySelectorAll("input");
+    
+    if (chk.checked) {
+        box.classList.add("hidden");
+        inputs.forEach(input => input.removeAttribute("required"));
+    } else {
+        box.classList.remove("hidden");
+        inputs.forEach(input => {
+            if (input.id !== "b_state") { // state is optional
+                input.setAttribute("required", "true");
+            }
+        });
+    }
+}
+
+// Autocomplete fields from user's template selection
+function autoFillAddress(select) {
+    const val = select.value;
+    if (!val) return;
+    
+    try {
+        const addr = JSON.parse(val);
+        
+        // Fill shipping fields
+        document.getElementById("s_name").value = addr.name || '';
+        document.getElementById("s_phone").value = addr.phone || '';
+        document.getElementById("s_street").value = addr.street || '';
+        document.getElementById("s_city").value = addr.city || '';
+        document.getElementById("s_state").value = addr.state || '';
+        
+        // Trigger billing toggle check
+        const chk = document.getElementById("billing_same");
+        if (!chk.checked) {
+            document.getElementById("b_name").value = addr.name || '';
+            document.getElementById("b_phone").value = addr.phone || '';
+            document.getElementById("b_street").value = addr.street || '';
+            document.getElementById("b_city").value = addr.city || '';
+            document.getElementById("b_state").value = addr.state || '';
+        }
+    } catch (e) {
+        console.error("Address auto fill parse error", e);
+    }
+}
+</script>
+
+<?php
+include 'assets/php/footer.php';
+?>

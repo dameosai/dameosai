@@ -1,0 +1,722 @@
+/* --------------------------------------------------
+   Dameosai Custom Layout Rules, Transitions, and Custom Inputs
+   -------------------------------------------------- */
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: #334155;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+.drawer {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#cart-drawer.open,
+#wishlist-drawer.open {
+    transform: translateX(0) !important;
+}
+.drawer-overlay {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.drawer-overlay.active {
+    display: block !important;
+    opacity: 1;
+}
+
+/* Custom floating inputs styling matching reference */
+.form__div {
+    position: relative;
+    height: 52px;
+    margin-bottom: 0.75rem;
+    width: 100%;
+}
+
+.form__input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    font-size: 1rem;
+    border: 2px solid #DADCE0;
+    border-radius: 0.5rem;
+    outline: none;
+    padding: 1rem;
+    background: none;
+    z-index: 1;
+    font-family: "Inter", sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    color: #1E293B;
+}
+
+[data-theme="dark"] .form__input {
+    border-color: #334155;
+    color: #F8FAFC;
+}
+
+.form__input:focus,
+.form__input:not(:placeholder-shown) {
+    border-color: #0066cc; /* Apple Action Blue */
+}
+
+[data-theme="dark"] .form__input:focus,
+[data-theme="dark"] .form__input:not(:placeholder-shown) {
+    border-color: #2997ff; /* Apple Sky Link Blue */
+}
+
+.form__label {
+    position: absolute;
+    left: 1rem;
+    top: 0.9rem;
+    padding: 0 0.25rem;
+    background-color: #fff;
+    color: #80868B;
+    font-size: 1rem;
+    transition: 0.25s;
+    font-family: "Inter", sans-serif;
+    pointer-events: none;
+    z-index: 5;
+}
+
+[data-theme="dark"] .form__label {
+    background-color: #0B0F19; /* Match body dark bg */
+    color: #94A3B8;
+}
+
+/* Parent card adjustments for labels bg */
+.bg-white .form__label {
+    background-color: #FFFFFF;
+}
+[data-theme="dark"] .bg-[#151D30] .form__label {
+    background-color: #151D30;
+}
+
+.form__input:focus + .form__label,
+.form__input:not(:placeholder-shown) + .form__label {
+    top: -0.5rem;
+    left: 0.8rem;
+    color: #0066cc;
+    font-size: 0.75rem;
+    font-weight: 500;
+    z-index: 10;
+}
+
+[data-theme="dark"] .form__input:focus + .form__label,
+[data-theme="dark"] .form__input:not(:placeholder-shown) + .form__label {
+    color: #2997ff;
+}
+
+.form__input:focus {
+    border: 2px solid #0066cc;
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+[data-theme="dark"] .form__input:focus {
+    border: 2px solid #2997ff;
+    box-shadow: 0 0 0 3px rgba(41, 151, 255, 0.1);
+}
+
+.form__input.error {
+    border-color: #dc3545 !important;
+}
+
+.form__input.error + .form__label {
+    color: #dc3545 !important;
+}
+
+/* Reference primary & secondary buttons */
+.btn-primary {
+    padding: 0.75rem 1.2rem;
+    border: none;
+    background: #0066cc;
+    color: #fff;
+    border-radius: 2rem;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: "Inter", sans-serif;
+    min-width: 120px;
+    transition: background 0.2s, transform 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #0059b3;
+}
+
+.btn-primary:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+[data-theme="dark"] .btn-primary {
+    background: #2997ff;
+}
+
+[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+    background: #1488ff;
+}
+
+.btn-secondary {
+    padding: 0.75rem 1.2rem;
+    border: 1px solid #DADCE0;
+    background: #fff;
+    color: #0066cc;
+    border-radius: 2rem;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: "Inter", sans-serif;
+    min-width: 120px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+[data-theme="dark"] .btn-secondary {
+    background: #151D30;
+    border-color: #334155;
+    color: #2997ff;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: #f8f9fa;
+    transform: translateY(-2px);
+    border-color: #c6c6c6;
+}
+
+[data-theme="dark"] .btn-secondary:hover:not(:disabled) {
+    background: #1E293B;
+    border-color: #475569;
+}
+
+/* Reference alert styles */
+.alert {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-weight: 500;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+/* Password Toggle icon wrapper */
+.password-toggle {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #80868B;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.password-toggle:hover {
+    color: #0066cc;
+}
+
+[data-theme="dark"] .password-toggle:hover {
+    color: #2997ff;
+}
+
+/* Toast Notifications */
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.toast-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #FFFFFF;
+    color: #1E293B;
+    padding: 14px 20px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    border-left: 4px solid #10B981;
+    font-weight: 500;
+    animation: slideInLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    min-width: 280px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="dark"] .toast {
+    background: #151D30;
+    color: #F8FAFC;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #10B981;
+}
+
+.toast-error {
+    border-left-color: #EF4444 !important;
+}
+
+/* Mobile Bottom Navigation */
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 68px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(226, 232, 240, 0.8);
+    display: none;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+}
+
+[data-theme="dark"] .mobile-bottom-nav {
+    background: rgba(11, 15, 25, 0.85);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #64748B;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    gap: 3px;
+}
+
+.mobile-nav-item span {
+    font-size: 1.6rem;
+}
+
+[data-theme="dark"] .mobile-nav-item {
+    color: #94A3B8;
+}
+
+.mobile-nav-item:hover,
+.mobile-nav-item.active {
+    color: #0066cc;
+}
+
+[data-theme="dark"] .mobile-nav-item:hover,
+[data-theme="dark"] .mobile-nav-item.active {
+    color: #2997ff;
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        display: flex;
+    }
+    body {
+        padding-bottom: 68px;
+    }
+}
+
+/* --------------------------------------------------
+   Admin Sidebar Collapsed Custom Styling overrides
+   -------------------------------------------------- */
+#admin-sidebar.collapsed {
+    width: 5rem !important; /* w-20 corresponds to 5rem */
+    padding: 1.25rem 0.5rem !important;
+}
+
+#admin-sidebar.collapsed .branding-container {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    padding-bottom: 1rem !important;
+}
+
+#admin-sidebar.collapsed .branding-container a {
+    justify-content: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+}
+
+#admin-sidebar.collapsed .sidebar-logo-text-rest {
+    display: none !important;
+}
+
+#admin-sidebar.collapsed #sidebar-logo-text {
+    display: none !important;
+}
+
+#admin-sidebar.collapsed nav a {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: 0 !important;
+}
+
+#admin-sidebar.collapsed nav a svg,
+#admin-sidebar.collapsed nav a iconify-icon,
+#admin-sidebar.collapsed nav a .iconify {
+    font-size: 1.75rem !important; /* Increase icon size to 28px */
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+}
+
+#admin-sidebar.collapsed .sidebar-label {
+    display: none !important;
+}
+
+#admin-sidebar.collapsed .border-t.pt-4.space-y-1.5 {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
+#admin-sidebar.collapsed .border-t.pt-4.space-y-1.5 a {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
+    gap: 0 !important;
+}
+
+#admin-sidebar.collapsed .border-t.pt-4.space-y-1.5 a svg,
+#admin-sidebar.collapsed .border-t.pt-4.space-y-1.5 a iconify-icon,
+#admin-sidebar.collapsed .border-t.pt-4.space-y-1.5 a .iconify {
+    font-size: 1.75rem !important;
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+}
+
+/* --------------------------------------------------
+   Admin Sidebar Dark Mode Specific Overrides
+   -------------------------------------------------- */
+[data-theme="dark"] #admin-sidebar,
+.dark #admin-sidebar {
+    background-color: #151D30 !important;
+    border-color: rgba(30, 41, 59, 0.5) !important;
+    box-shadow: 4px 0 24px -2px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] #admin-sidebar .branding-container,
+.dark #admin-sidebar .branding-container {
+    border-color: rgba(30, 41, 59, 0.6) !important;
+}
+
+[data-theme="dark"] #admin-sidebar .border-t,
+.dark #admin-sidebar .border-t {
+    border-color: rgba(30, 41, 59, 0.6) !important;
+}
+
+[data-theme="dark"] #admin-sidebar nav::-webkit-scrollbar-track,
+.dark #admin-sidebar nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+[data-theme="dark"] #admin-sidebar nav::-webkit-scrollbar-thumb,
+.dark #admin-sidebar nav::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 9999px;
+}
+
+[data-theme="dark"] #admin-sidebar nav::-webkit-scrollbar-thumb:hover,
+.dark #admin-sidebar nav::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+}
+
+[data-theme="dark"] #admin-sidebar nav a:not(.bg-indigo-600),
+.dark #admin-sidebar nav a:not(.bg-indigo-600) {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] #admin-sidebar nav a:not(.bg-indigo-600):hover,
+.dark #admin-sidebar nav a:not(.bg-indigo-600):hover {
+    background-color: rgba(30, 41, 59, 0.6) !important;
+    color: #ffffff !important;
+}
+
+/* Infinite Marquee Loop Ticker Slider */
+.marquee-container {
+    overflow: hidden;
+    user-select: none;
+    position: relative;
+    display: flex;
+    width: 100%;
+}
+
+.marquee-container::before,
+.marquee-container::after {
+    content: "";
+    height: 100%;
+    width: 150px;
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    pointer-events: none;
+}
+
+.marquee-container::before {
+    left: 0;
+    background: linear-gradient(to right, #f5f5f7, transparent);
+}
+
+.marquee-container::after {
+    right: 0;
+    background: linear-gradient(to left, #f5f5f7, transparent);
+}
+
+/* For dark mode */
+[data-theme="dark"] .marquee-container::before {
+    background: linear-gradient(to right, #1d1d1f, transparent);
+}
+[data-theme="dark"] .marquee-container::after {
+    background: linear-gradient(to left, #1d1d1f, transparent);
+}
+
+.marquee-content {
+    display: flex;
+    gap: 4rem;
+    padding-right: 4rem;
+    width: max-content;
+    animation: scroll-marquee 40s linear infinite;
+}
+
+.marquee-content:hover {
+    animation-play-state: paused;
+}
+
+.marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    white-space: nowrap;
+    opacity: 0.7;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.marquee-item:hover {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+@keyframes scroll-marquee {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+/* Apple Design System Additions */
+.font-display {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+}
+
+.font-text {
+    font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+}
+
+.tracking-apple-tight {
+    letter-spacing: -0.374px;
+}
+
+.tracking-apple-hero {
+    letter-spacing: -0.28px;
+}
+
+.shadow-apple-product {
+    box-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0px;
+}
+
+.active-scale {
+    transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.active-scale:active {
+    transform: scale(0.95) !important;
+}
+
+/* Uniform action buttons active scale state */
+.btn-primary:active,
+.btn-secondary:active,
+.btn-primary-pill:active,
+.btn-utility:active {
+    transform: scale(0.95) !important;
+}
+
+/* =======================================================
+   Admin Panel Form & Theme Overrides (Apple Design Alignment)
+   ======================================================= */
+
+/* Force stacked layout for floating forms inside admin panel / profile / auth */
+.form__div {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 0.35rem !important;
+    height: auto !important;
+    margin-bottom: 1.25rem !important;
+    position: relative !important;
+}
+
+.form__input {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    font-size: 0.875rem !important; /* text-sm */
+    padding: 0.625rem 1rem !important; /* py-2.5 px-4 */
+    border: 1px solid #e0e0e0 !important;
+    border-radius: 9999px !important; /* rounded-full */
+    background-color: #fafafc !important;
+    color: #1d1d1f !important;
+    outline: none !important;
+    transition: border-color 0.2s, background-color 0.2s !important;
+}
+
+[data-theme="dark"] .form__input {
+    border-color: #333333 !important;
+    background-color: #2a2a2c !important;
+    color: #ffffff !important;
+}
+
+.form__input:focus {
+    border-color: #0066cc !important;
+    box-shadow: none !important;
+}
+
+[data-theme="dark"] .form__input:focus {
+    border-color: #2997ff !important;
+    box-shadow: none !important;
+}
+
+.form__label {
+    position: static !important;
+    display: block !important;
+    font-size: 0.75rem !important; /* text-xs */
+    font-weight: 700 !important; /* font-bold */
+    text-transform: uppercase !important; /* uppercase */
+    letter-spacing: 0.1em !important; /* tracking-widest */
+    color: #7a7a7a !important; /* text-[#7a7a7a] */
+    background-color: transparent !important;
+    pointer-events: auto !important;
+    padding: 0 !important;
+}
+
+[data-theme="dark"] .form__label {
+    color: #86868b !important;
+    background-color: transparent !important;
+}
+
+/* Disable floating animations completely */
+.form__input:focus + .form__label,
+.form__input:not(:placeholder-shown) + .form__label {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    font-size: 0.75rem !important;
+    color: #7a7a7a !important;
+}
+
+[data-theme="dark"] .form__input:focus + .form__label,
+[data-theme="dark"] .form__input:not(:placeholder-shown) + .form__label {
+    color: #86868b !important;
+}
+
+/* Eye icon toggle for password fields */
+.password-toggle {
+    position: absolute !important;
+    right: 1.25rem !important;
+    bottom: 0.7rem !important; /* Center inside input */
+    transform: none !important;
+    top: auto !important;
+    z-index: 15 !important;
+}
+
+/* Dark mode utility background overrides for raw hexes */
+.dark .dark\:bg-\[\#151D30\] {
+    background-color: #272729 !important; /* Apple Near-Black Tile */
+}
+.dark .dark\:bg-\[\#0B0F19\] {
+    background-color: #1d1d1f !important; /* Apple Near-Black Base */
+}
+.dark .dark\:bg-\[\#151D30\]\/30 {
+    background-color: rgba(39, 39, 41, 0.3) !important;
+}
+.dark option.dark\:bg-\[\#151D30\] {
+    background-color: #272729 !important;
+}
+
+/* General Layout font resets for admin wrappers */
+#admin-viewport,
+#admin-sidebar {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+
+/* Apple-style fade-in slide-up entry animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
