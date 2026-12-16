@@ -4,7 +4,7 @@ include '../assets/php/header.php';
 ?>
 
 <!-- Banner -->
-<section class="py-16 bg-slate-100 dark:bg-[#151D30]/20 text-center border-b border-slate-200/50 dark:border-slate-800/50">
+<section data-aos="fade-up" class="py-16 bg-slate-100 dark:bg-[#151D30]/20 text-center border-b border-slate-200/50 dark:border-slate-800/50">
     <div class="max-w-4xl mx-auto px-4">
         <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-violet-400">Legal Agreement</span>
         <h1 class="font-heading font-extrabold text-4xl text-slate-900 dark:text-white tracking-tight mt-2">
@@ -15,7 +15,7 @@ include '../assets/php/header.php';
 </section>
 
 <!-- Content Block -->
-<section class="py-16 bg-white dark:bg-[#0B0F19]">
+<section data-aos="fade-up" class="py-16 bg-white dark:bg-[#0B0F19]">
     <div class="max-w-4xl mx-auto px-4">
         <div class="bg-white dark:bg-[#151D30]/50 border border-slate-200/50 dark:border-slate-800/50 p-8 sm:p-12 rounded-3xl space-y-8 leading-relaxed font-light text-slate-600 dark:text-slate-300">
             

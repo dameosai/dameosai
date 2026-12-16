@@ -100,7 +100,7 @@ include 'assets/php/header.php';
 <?php endif; ?>
 
 <!-- Services Hero Banner (Light) -->
-<section class="py-24 bg-white text-center border-b border-[#e0e0e0] relative overflow-hidden font-text">
+<section data-aos="fade-up" class="py-24 bg-white text-center border-b border-[#e0e0e0] relative overflow-hidden font-text">
     <div class="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Our Expertise</span>
         <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] tracking-apple-tight leading-tight mt-6">
@@ -123,7 +123,7 @@ include 'assets/php/header.php';
 </div>
 
 <!-- Custom Services Grid -->
-<section class="py-20 bg-white">
+<section data-aos="fade-up" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 font-text">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             

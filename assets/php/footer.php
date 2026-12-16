@@ -93,6 +93,7 @@ if (!isset($base_url)) {
                         $footer_company = [
                             ['label' => 'About Us', 'url' => 'about'],
                             ['label' => 'Companies', 'url' => 'companies'],
+                            ['label' => 'FAQs', 'url' => 'faq'],
                             ['label' => 'Dameos Support', 'url' => 'support'],
                             ['label' => 'Sitemap XML', 'url' => 'sitemap.xml']
                         ];
@@ -138,7 +139,6 @@ if (!isset($base_url)) {
                     <li><a href="<?php echo $base_url; ?>policies/term-and-condition" class="hover:text-[#0066cc] transition-colors">Terms of Service</a></li>
                     <li><a href="<?php echo $base_url; ?>policies/refund-policy" class="hover:text-[#0066cc] transition-colors">Refund Policy</a></li>
                     <li><a href="<?php echo $base_url; ?>policies/cookies" class="hover:text-[#0066cc] transition-colors">Cookie Policy</a></li>
-                    <li><a href="<?php echo $base_url; ?>faq" class="hover:text-[#0066cc] transition-colors">FAQs</a></li>
                 </ul>
             </div>
             <p>Owned by <a href="https://entracloud.net/" class="hover:text-[#0066cc] transition-colors">entracloud</a></p>

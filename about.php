@@ -29,7 +29,7 @@ try {
 ?>
 
 <!-- Title Banner (Parchment Tile) -->
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333] font-text">
+<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333] font-text">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Discover Dameosai</span>
         <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] dark:text-white tracking-apple-tight leading-tight mt-6">
@@ -39,7 +39,7 @@ try {
 </section>
 
 <!-- Company History & Vision -->
-<section class="py-20 bg-white dark:bg-[#1d1d1f] font-text">
+<section data-aos="fade-up" class="py-20 bg-white dark:bg-[#1d1d1f] font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div class="space-y-6">
@@ -68,7 +68,7 @@ try {
 </section>
 
 <!-- Tabs Section (Mission, Vision, Values) (Parchment Tile) -->
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-t border-b border-[#e0e0e0] dark:border-[#333333] font-text">
+<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-t border-b border-[#e0e0e0] dark:border-[#333333] font-text">
     <div class="max-w-4xl mx-auto px-4 text-center space-y-8">
         <!-- Tab Headers -->
         <div class="flex justify-center border-b border-[#e0e0e0] dark:border-[#333333]">
@@ -102,7 +102,7 @@ try {
 </section>
 
 <!-- Timeline / Milestones -->
-<section class="py-20 bg-white dark:bg-[#1d1d1f] font-text">
+<section data-aos="fade-up" class="py-20 bg-white dark:bg-[#1d1d1f] font-text">
     <div class="max-w-4xl mx-auto px-4">
         <div class="text-center mb-16">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Milestones</span>
@@ -154,7 +154,7 @@ try {
 
 <!-- Founder Section -->
 <?php if (count($founders) > 0): ?>
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-t border-b border-[#e0e0e0] dark:border-[#333333] font-text">
+<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-t border-b border-[#e0e0e0] dark:border-[#333333] font-text">
     <div class="max-w-7xl mx-auto px-4 text-center">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Visionary Leadership</span>
         <h2 class="font-display font-semibold text-3xl text-[#1d1d1f] dark:text-white mt-2 mb-12">Our Founder</h2>
@@ -181,7 +181,7 @@ try {
 
 <!-- Co-founders Section -->
 <?php if (count($co_founders) > 0): ?>
-<section class="py-20 bg-white dark:bg-[#1d1d1f] border-b border-[#e0e0e0] dark:border-[#333333] font-text">
+<section data-aos="fade-up" class="py-20 bg-white dark:bg-[#1d1d1f] border-b border-[#e0e0e0] dark:border-[#333333] font-text">
     <div class="max-w-7xl mx-auto px-4 text-center">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Core Engineering Team</span>
         <h2 class="font-display font-semibold text-3xl text-[#1d1d1f] dark:text-white mt-2 mb-12">Our Co-founders</h2>
@@ -208,7 +208,7 @@ try {
 
 <!-- Directors Section -->
 <?php if (count($directors) > 0): ?>
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-b border-[#e0e0e0] dark:border-[#333333] font-text">
+<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] border-b border-[#e0e0e0] dark:border-[#333333] font-text">
     <div class="max-w-7xl mx-auto px-4 text-center">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Board of Directors</span>
         <h2 class="font-display font-semibold text-3xl text-[#1d1d1f] dark:text-white mt-2 mb-12">Our Directors</h2>

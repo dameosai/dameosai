@@ -66,6 +66,7 @@ try {
     
     $site_name = $settings_hash['site_name'] ?? 'Dameosai';
     $favicon_path = $settings_hash['favicon_path'] ?? 'assets/logo/favicon.png';
+    $logo_path = $settings_hash['logo_path'] ?? '';
 
     // 2. Fetch page meta
     $meta_stmt = $pdo->prepare("SELECT * FROM page_meta WHERE page_name = ? LIMIT 1");
@@ -234,9 +235,13 @@ try {
     <div class="sticky top-0 z-50 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md text-slate-700 dark:text-slate-300 h-16 flex items-center border-b border-slate-200/70 dark:border-zinc-800">
         <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
             <!-- Left: Brand Logo -->
-            <a href="<?php echo $base_url; ?>" class="flex items-center gap-2 font-display text-base font-extrabold text-slate-900 dark:text-white tracking-tight active-scale">
-                <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xs font-black shadow-sm">D</span>
-                <span>Dameosai</span>
+            <a href="<?php echo $base_url; ?>" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] dark:text-white tracking-tight active-scale">
+                <?php if (!empty($logo_path)): ?>
+                    <img src="<?php echo $base_url . h($logo_path); ?>" alt="<?php echo h($site_name); ?>" class="h-8 w-auto object-contain">
+                <?php else: ?>
+                    <span class="w-7 h-7 rounded-lg bg-[#0066ff] text-white flex items-center justify-center text-xs font-black shadow-sm">D</span>
+                    <span><?php echo h($site_name); ?></span>
+                <?php endif; ?>
             </a>
 
             <!-- Center: Pill Nav (Desktop) -->

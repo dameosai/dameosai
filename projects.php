@@ -209,7 +209,7 @@ if (isset($pdo)) {
 ?>
 
 <!-- Catalog Title Banner (Parchment Tile) -->
-<section class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333]">
+<section data-aos="fade-up" class="py-20 bg-[#f5f5f7] dark:bg-[#1d1d1f] text-center border-b border-[#e0e0e0] dark:border-[#333333]">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
         <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a] font-display">Premium Code Shop</span>
         <h1 class="font-display font-semibold text-4xl sm:text-5xl text-[#1d1d1f] dark:text-white tracking-apple-tight leading-tight mt-6">
@@ -222,7 +222,7 @@ if (isset($pdo)) {
 </section>
 
 <!-- Main Catalog Layout Section -->
-<section class="py-16 bg-white dark:bg-[#1d1d1f] font-text">
+<section data-aos="fade-up" class="py-16 bg-white dark:bg-[#1d1d1f] font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Search and Sort controls bar -->
