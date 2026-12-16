@@ -45,6 +45,19 @@
     }
 
     function onDomReady() {
+        var codeVisual = document.querySelector('[data-code-typing]');
+        if (codeVisual) {
+            var codeLines = codeVisual.querySelectorAll('.home-code-line');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                codeVisual.classList.add('is-typed');
+            } else {
+                window.setTimeout(function () {
+                    codeVisual.classList.add('is-typing');
+                    window.setTimeout(function () { codeVisual.classList.add('is-typed'); }, codeLines.length * 700 + 700);
+                }, 350);
+            }
+        }
+
         document.querySelectorAll('main > section, main article, #main-content > section').forEach(function (element) {
             if (!element.hasAttribute('data-aos')) element.setAttribute('data-aos', 'fade-up');
         });

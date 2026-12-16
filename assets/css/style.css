@@ -833,8 +833,24 @@ pre { max-width: 100%; overflow-x: auto; }
 .home-code-window pre b { color: #0052cc; }
 .home-code-window pre i { color: #0f766e; font-style: normal; }
 .home-code-window pre em { color: #7c3aed; font-style: normal; }
+.home-code-line { display: block; width: 0; max-width: max-content; overflow: hidden; white-space: pre; }
+.home-code-visual.is-typing .home-code-line { animation: home-code-type 1s steps(34, end) forwards; }
+.home-code-visual.is-typing .home-code-line:nth-child(2) { animation-delay: 1.05s; }
+.home-code-visual.is-typing .home-code-line:nth-child(3) { animation-delay: 1.75s; }
+.home-code-visual.is-typing .home-code-line:nth-child(4) { animation-delay: 2.45s; }
+.home-code-visual.is-typing .home-code-line:nth-child(5) { animation-delay: 3.25s; }
+.home-code-cursor { display: inline-block; width: .55ch; height: 1em; margin-left: .15rem; vertical-align: -.12em; background: #0066ff; animation: home-code-caret .75s steps(1, end) infinite; }
+@keyframes home-code-type { to { width: 100%; } }
+@keyframes home-code-caret { 50% { opacity: 0; } }
+.home-code-visual.is-typed .home-code-line { width: 100%; }
+.home-code-visual.is-typed .home-code-cursor { animation: none; opacity: 0; }
 .home-code-status { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: .85rem; color: #64748b; font-size: .75rem; }
 .home-code-status strong { color: #0066ff; }
+
+@media (prefers-reduced-motion: reduce) {
+    .home-code-line { width: 100% !important; animation: none !important; }
+    .home-code-cursor { display: none; }
+}
 
 .faq-sidebar-panel {
     position: sticky;

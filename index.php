@@ -209,12 +209,12 @@ unset($product);
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <!-- Left Side: Visual Story representation -->
-            <div class="relative rounded-2xl shadow-apple-product aspect-video border border-slate-200/80 bg-white">
-                <div class="home-code-art w-full h-full" aria-hidden="true"><div class="home-code-window"><span class="home-code-dots"><i></i><i></i><i></i></span><pre><code><b>const</b> <i>future</i> = {
-  idea: <em>"yours"</em>,
-  design: <em>"thoughtful"</em>,
-  engineering: <em>"reliable"</em>
-};</code></pre><div class="home-code-status"><span>Build status</span><strong>On track</strong></div></div></div>
+            <div class="home-code-visual relative rounded-2xl shadow-apple-product aspect-video border border-slate-200/80 bg-white" data-code-typing>
+                <div class="home-code-art w-full h-full" aria-hidden="true"><div class="home-code-window"><span class="home-code-dots"><i></i><i></i><i></i></span><pre><code><span class="home-code-line"><b>const</b> <i>future</i> = {</span>
+<span class="home-code-line">  idea: <em>"yours"</em>,</span>
+<span class="home-code-line">  design: <em>"thoughtful"</em>,</span>
+<span class="home-code-line">  engineering: <em>"reliable"</em></span>
+<span class="home-code-line">};</span><span class="home-code-cursor" aria-hidden="true"></span></code></pre><div class="home-code-status"><span>Build status</span><strong>On track</strong></div></div></div>
             </div>
             
             <!-- Right Side: Bio text --><div data-aos="fade-left" class="space-y-6">
