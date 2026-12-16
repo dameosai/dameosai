@@ -5,16 +5,9 @@
 require_once dirname(__DIR__) . '/db/config.php';
 
 $page_title = "Contact Us";
-include dirname(__DIR__) . '/assets/php/header.php';
-?>
-<main id="main-content" class="site-page-content">
-<?php if (is_recaptcha_enabled('contact')): ?>
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
-<?php endif; ?>
-<?php
-
 $error_message = '';
-$success_message = '';
+$success_message = $_SESSION['flash_contact_success'] ?? '';
+unset($_SESSION['flash_contact_success']);
 
 // Handle Contact Form Submit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -39,10 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare("INSERT INTO messages (name, email, subject, message) VALUES (?, ?, ?, ?)");
                 $stmt->execute([$name, $email, $subject, $message]);
                 
-                $success_message = "Thank you! Your message has been sent successfully. We will get back to you shortly.";
                 log_activity('system', 'Received Contact Inquiry', "From: $name ($email)\nSubject: $subject");
-                // Clear inputs
-                $_POST = [];
+                $_SESSION['flash_contact_success'] = "Thank you! Your message has been sent successfully. We will get back to you shortly.";
+                header('Location: ' . app_base_url() . 'contact', true, 303);
+                exit;
             } catch (PDOException $e) {
                 $error_message = "An error occurred while saving your message. Please try again later.";
             }
@@ -64,7 +57,12 @@ $contact_address = $settings['contact_address'] ?? '';
 $map_embed_link = $settings['map_embed_link'] ?? '';
 $contact_socials = [];
 try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_order ASC, id ASC")->fetchAll(); } catch (PDOException $e) {}
+include dirname(__DIR__) . '/assets/php/header.php';
 ?>
+<main id="main-content" class="site-page-content">
+<?php if (is_recaptcha_enabled('contact')): ?>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<?php endif; ?>
 
 <!-- Contact Split Section (Reference Layout + Dameosai Logo Colors) -->
 <section data-aos="fade-up" class="relative sky-hero-bg px-4 pb-12 pt-16 text-center sm:pb-14 sm:pt-20 font-text">
