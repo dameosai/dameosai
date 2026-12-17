@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $mfa_valid = false;
         if ($_SESSION['mfa_method'] === 'email') {
-            if (!empty($_SESSION['mfa_otp']) && time() < $_SESSION['mfa_otp_exp'] && $mfa_code === (string)$_SESSION['mfa_otp']) {
+            if (!empty($_SESSION['mfa_otp']) && time() < (int)($_SESSION['mfa_otp_exp'] ?? 0) && hash_equals((string)$_SESSION['mfa_otp'], $mfa_code)) {
                 $mfa_valid = true;
             }
         } elseif ($_SESSION['mfa_method'] === 'authenticator') {

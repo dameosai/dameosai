@@ -279,6 +279,31 @@ try {
         $user['status'] = 'active';
     }
 
+    // Honor the account's configured MFA for social sign-ins too.
+    if (!empty($user['two_factor_method'])) {
+        $redirect = ($user['role'] === 'admin') ? '../admin/dashboard' : '../index';
+        if ($user['two_factor_method'] === 'email') {
+            $otp = (string)random_int(100000, 999999);
+            $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+            if ($sender === '' || !filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+                throw new RuntimeException('SMTP_USER_NO_REPLY is missing or invalid.');
+            }
+            $body = '<p>Your 6-digit sign-in code is <strong>' . h($otp) . '</strong>. It expires in 5 minutes.</p>';
+            if (!send_smtp_email($user['email'], 'Dameosai Two-Step Verification Code', $body, $sender, 'Dameosai Security')) {
+                throw new RuntimeException('Email verification code delivery did not complete.');
+            }
+            $_SESSION['mfa_otp'] = $otp;
+            $_SESSION['mfa_otp_exp'] = time() + 300;
+        }
+        $_SESSION['mfa_user_id'] = $user['id'];
+        $_SESSION['mfa_method'] = $user['two_factor_method'];
+        $_SESSION['mfa_exp_duration'] = strtolower(trim($user['role'] ?? 'user')) === 'admin' ? 1800 : 86400;
+        $_SESSION['mfa_redirect_url'] = $redirect;
+        unset($_SESSION['oauth_state'], $_SESSION['oauth_provider'], $_SESSION['oauth_action']);
+        header('Location: login?mfa=1', true, 303);
+        exit;
+    }
+
     // Clear temporary OAuth session keys
     unset($_SESSION['oauth_state'], $_SESSION['oauth_provider'], $_SESSION['oauth_action']);
 
