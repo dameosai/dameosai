@@ -524,11 +524,12 @@ include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
 ?>
 
-<div class="space-y-6">
+<div class="admin-workspace space-y-6">
     <!-- Top Header Banner -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+    <div class="workspace-heading settings-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Projects, Categories & Stacks</h1>
+            <span class="workspace-eyebrow">Marketplace</span>
+                <h1 class="font-heading font-extrabold text-2xl text-slate-900">Projects</h1>
             <p class="text-xs text-slate-400 mt-1">Manage marketplace products, category rules (Free/Pricing/Keys), and technology stacks</p>
         </div>
         <div class="text-xs text-slate-400 flex items-center gap-3">
@@ -553,14 +554,14 @@ include '../assets/php/admin_sidebar.php';
     <?php endif; ?>
 
     <!-- In-Page Layout: Sub-Sidebar Navigation on the Left, Content on the Right -->
-    <div class="flex flex-col lg:flex-row gap-6 items-start">
+    <div class="workspace-project-layout">
         
         <!-- ============================================== -->
         <!-- SUB-SIDEBAR NAVIGATION PANEL -->
         <!-- ============================================== -->
-        <aside class="w-full lg:w-64 shrink-0 bg-white rounded-2xl border border-slate-200/60 p-4 shadow-sm space-y-5">
+        <aside class="workspace-project-nav workspace-card">
             <div class="px-2 pb-3 border-b border-slate-100">
-                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sub Navigation</h2>
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Project workspace</h2>
             </div>
 
             <!-- SECTION 1: PROJECTS -->
@@ -635,7 +636,7 @@ include '../assets/php/admin_sidebar.php';
                 <!-- ============================================== -->
                 <?php if ($view === 'add'): ?>
                     <!-- ADD CATEGORY -->
-                    <div class="bg-white rounded-2xl border border-slate-200/60 p-6 sm:p-8 shadow-sm">
+                    <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 p-6 sm:p-8 shadow-sm">
                         <div class="border-b border-slate-100 pb-4 mb-6">
                             <h3 class="font-heading font-extrabold text-lg text-slate-900">Add New Category</h3>
                             <p class="text-xs text-slate-400 mt-1">Create a new project category and define its download, pricing, and license key permissions</p>
@@ -703,7 +704,7 @@ include '../assets/php/admin_sidebar.php';
                                 $cat_proj_stmt->execute([$cat['name'], $cat['slug']]);
                                 $cat_proj_count = $cat_proj_stmt->fetchColumn();
                             ?>
-                                <div class="bg-white rounded-2xl border border-slate-200/60 p-5 shadow-sm flex flex-col justify-between space-y-4">
+                                <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 p-5 shadow-sm flex flex-col justify-between space-y-4">
                                     <div>
                                         <div class="flex items-start justify-between gap-2">
                                             <h4 class="font-bold text-slate-900 text-base"><?php echo h($cat['name']); ?></h4>
@@ -734,7 +735,7 @@ include '../assets/php/admin_sidebar.php';
 
                 <?php else: ?>
                     <!-- VIEW CATEGORIES (Table) -->
-                    <div class="bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm">
+                    <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm">
                         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                             <h3 class="font-heading font-extrabold text-base text-slate-900">Categories Management</h3>
                             <a href="services?section=categories&view=add" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
@@ -742,7 +743,7 @@ include '../assets/php/admin_sidebar.php';
                             </a>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs border-collapse">
+                            <table class="workspace-table w-full text-left text-xs border-collapse">
                                 <thead>
                                     <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                                         <th class="p-4">Category Name</th>
@@ -810,7 +811,7 @@ include '../assets/php/admin_sidebar.php';
                 <!-- ============================================== -->
                 <?php if ($view === 'add'): ?>
                     <!-- ADD TECH STACK -->
-                    <div class="bg-white rounded-2xl border border-slate-200/60 p-6 sm:p-8 shadow-sm">
+                    <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 p-6 sm:p-8 shadow-sm">
                         <div class="border-b border-slate-100 pb-4 mb-6">
                             <h3 class="font-heading font-extrabold text-lg text-slate-900">Add New Tech Stack</h3>
                             <p class="text-xs text-slate-400 mt-1">Create a new reusable technology stack badge for marketplace projects</p>
@@ -844,7 +845,7 @@ include '../assets/php/admin_sidebar.php';
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <?php foreach ($db_stacks as $stk): ?>
-                                <div class="bg-white rounded-2xl border border-slate-200/60 p-4 shadow-sm flex flex-col justify-between space-y-3">
+                                <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 p-4 shadow-sm flex flex-col justify-between space-y-3">
                                     <div>
                                         <span class="iconify text-2xl text-cyan-500 mb-2" data-icon="solar:code-square-bold"></span>
                                         <h4 class="font-bold text-slate-900 text-sm"><?php echo h($stk['name']); ?></h4>
@@ -861,7 +862,7 @@ include '../assets/php/admin_sidebar.php';
 
                 <?php else: ?>
                     <!-- VIEW TECH STACKS (Table) -->
-                    <div class="bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm">
+                    <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm">
                         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                             <h3 class="font-heading font-extrabold text-base text-slate-900">Tech Stacks Management</h3>
                             <a href="services?section=stacks&view=add" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
@@ -869,7 +870,7 @@ include '../assets/php/admin_sidebar.php';
                             </a>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs border-collapse">
+                            <table class="workspace-table w-full text-left text-xs border-collapse">
                                 <thead>
                                     <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                                         <th class="p-4">Stack Name</th>
@@ -915,7 +916,7 @@ include '../assets/php/admin_sidebar.php';
                 <!-- ============================================== -->
                 <?php if ($view === 'add'): ?>
                     <!-- TAB: ADD PRODUCT -->
-                    <div class="bg-white rounded-2xl border border-slate-200/50 p-6 sm:p-8 shadow-sm">
+                    <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 p-6 sm:p-8 shadow-sm">
                         <div class="border-b border-slate-100 pb-4 mb-6">
                             <h3 class="font-heading font-extrabold text-lg text-slate-900">Add New Marketplace Project</h3>
                             <p class="text-xs text-slate-400 mt-1">Publish a new digital project. Pricing options adapt to the selected category rules.</p>
@@ -1057,7 +1058,7 @@ include '../assets/php/admin_sidebar.php';
                                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Portfolio Showcase (Up to 5 screenshots)</label>
                                         <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
                                             <?php for ($i = 1; $i <= 5; $i++): ?>
-                                                <div class="bg-white p-3 border border-slate-200/40 rounded-xl space-y-2 text-center">
+                                                <div class="workspace-card bg-white p-3 border border-slate-200/40 rounded-xl space-y-2 text-center">
                                                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block border-b pb-1 font-mono">Slot <?php echo $i; ?></span>
                                                     <input type="file" name="portfolio_img_<?php echo $i; ?>" class="w-full text-[8px] text-slate-400 file:py-0.5 file:px-1.5 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-600 file:text-[8px] file:font-semibold">
                                                 </div>
@@ -1098,7 +1099,7 @@ include '../assets/php/admin_sidebar.php';
                                 <?php foreach ($services as $srv): 
                                     $is_free = ($srv['pricing_type'] ?? '') === 'free' || ((float)$srv['original_price'] <= 0 && (float)$srv['price'] <= 0);
                                 ?>
-                                    <div class="bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
+                                    <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
                                         <!-- Banner Image -->
                                         <div class="relative aspect-video w-full bg-slate-100 overflow-hidden shrink-0 border-b border-slate-100">
                                             <img src="<?php echo '../' . h($srv['image']); ?>" alt="<?php echo h($srv['title']); ?>" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300">
@@ -1152,7 +1153,7 @@ include '../assets/php/admin_sidebar.php';
                                 <?php endforeach; ?>
                             </div>
                         <?php else: ?>
-                            <div class="bg-white rounded-2xl border border-slate-200/50 p-12 text-center text-slate-400">
+                            <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 p-12 text-center text-slate-400">
                                 No products created yet. <a href="services?section=projects&view=add" class="text-indigo-600 font-bold hover:underline ml-1">Add your first product &rarr;</a>
                             </div>
                         <?php endif; ?>
@@ -1160,7 +1161,7 @@ include '../assets/php/admin_sidebar.php';
 
                 <?php else: ?>
                     <!-- TAB: VIEW PRODUCTS (Table with Keys handling based on Category has_keys) -->
-                    <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+                    <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
                         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                             <h3 class="font-heading font-extrabold text-base text-slate-900">Products Catalog</h3>
                             <a href="services?section=projects&view=add" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
@@ -1168,7 +1169,7 @@ include '../assets/php/admin_sidebar.php';
                             </a>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs border-collapse">
+                            <table class="workspace-table w-full text-left text-xs border-collapse">
                                 <thead>
                                     <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                                         <th class="p-5">Preview</th>
@@ -1258,7 +1259,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: EDIT PRODUCT DETAILS -->
 <!-- ============================================== -->
 <div id="service-form-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto scrollbar-thin">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto scrollbar-thin">
         
         <button type="button" onclick="closeServiceModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
@@ -1399,7 +1400,7 @@ include '../assets/php/admin_sidebar.php';
                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Featured Card Banner (Primary Image)</label>
                         <input type="file" name="service_image" id="modal-srv-image" class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] bg-white rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc]">
                         
-                        <div id="modal-service-image-preview-container" class="hidden flex items-center gap-3 p-2 bg-white border border-slate-200/30 rounded-lg max-w-sm mt-2">
+                        <div id="modal-service-image-preview-container" class="workspace-card hidden flex items-center gap-3 p-2 bg-white border border-slate-200/30 rounded-lg max-w-sm mt-2">
                             <img src="" id="modal-service-image-preview" class="w-12 h-8 object-cover rounded" alt="Current image">
                             <span class="text-[9px] text-slate-400 truncate flex-1 font-mono" id="modal-service-image-preview-text"></span>
                         </div>
@@ -1409,7 +1410,7 @@ include '../assets/php/admin_sidebar.php';
                         <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Portfolio Showcase (Up to 5 screenshots)</label>
                         <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
                             <?php for ($i = 1; $i <= 5; $i++): ?>
-                                <div class="bg-white p-3 border border-slate-200/40 rounded-xl space-y-2 text-center">
+                                <div class="workspace-card bg-white p-3 border border-slate-200/40 rounded-xl space-y-2 text-center">
                                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block border-b pb-1 font-mono">Slot <?php echo $i; ?></span>
                                     
                                     <div id="portfolio-preview-box-<?php echo $i; ?>" class="hidden relative h-12 w-full bg-slate-50 border border-slate-100 rounded-lg overflow-hidden flex items-center justify-center p-0.5">
@@ -1449,7 +1450,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: ADD / EDIT CATEGORY -->
 <!-- ============================================== -->
 <div id="category-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 animate-fade-in text-left">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 animate-fade-in text-left">
         <button type="button" onclick="closeCategoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -1494,7 +1495,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE CATEGORY CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-category-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <button type="button" onclick="closeDeleteCategoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -1526,7 +1527,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: ADD / EDIT TECH STACK -->
 <!-- ============================================== -->
 <div id="stack-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 animate-fade-in text-left">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 animate-fade-in text-left">
         <button type="button" onclick="closeStackModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -1556,7 +1557,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE STACK CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-stack-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <button type="button" onclick="closeDeleteStackModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -1588,7 +1589,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE PRODUCT CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -1620,7 +1621,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: PRODUCT KEYS MANAGEMENT -->
 <!-- ============================================== -->
 <div id="keys-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-3xl w-full relative shadow-2xl flex flex-col max-h-[90vh] space-y-4 animate-fade-in text-left">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-3xl w-full relative shadow-2xl flex flex-col max-h-[90vh] space-y-4 animate-fade-in text-left">
         <button type="button" onclick="closeKeysModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer z-10">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -1632,7 +1633,7 @@ include '../assets/php/admin_sidebar.php';
 
         <div class="flex-grow overflow-y-auto pr-2 space-y-6 scrollbar-thin">
             <!-- Tabs: Manual Add vs Auto Generate -->
-            <div class="flex border-b border-slate-200">
+            <div class="workspace-tabs flex border-b border-slate-200">
                 <button type="button" onclick="switchKeyTab('manual')" id="tab-btn-manual" class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-indigo-600 text-indigo-600 transition-colors cursor-pointer">Manual Add Custom Keys</button>
                 <button type="button" onclick="switchKeyTab('generator')" id="tab-btn-generator" class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition-colors cursor-pointer">Auto Generate Keys</button>
             </div>
@@ -1694,7 +1695,7 @@ include '../assets/php/admin_sidebar.php';
                     <button type="button" onclick="openDeleteAllKeysModal()" id="delete-all-keys-btn" class="text-red-500 hover:text-red-700 text-xs font-semibold cursor-pointer hidden">Delete All</button>
                 </div>
                 <div class="border border-slate-200/60 rounded-xl overflow-hidden">
-                    <table class="w-full text-left text-xs">
+                    <table class="workspace-table w-full text-left text-xs">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200/60 font-semibold text-slate-500">
                                 <th class="p-3">License Key</th>
@@ -1718,7 +1719,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE SPECIFIC KEY CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-key-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <button type="button" onclick="closeDeleteKeyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -1750,7 +1751,7 @@ include '../assets/php/admin_sidebar.php';
 <!-- MODAL: DELETE ALL KEYS CONFIRMATION -->
 <!-- ============================================== -->
 <div id="delete-all-keys-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <button type="button" onclick="closeDeleteAllKeysModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>

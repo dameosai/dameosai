@@ -148,10 +148,15 @@ function uppercase_cat($cat) {
 }
 ?>
 
+<main class="admin-workspace workspace-dashboard space-y-6">
+<header class="workspace-heading settings-heading flex flex-wrap items-center justify-between gap-5">
+    <div><span class="workspace-eyebrow">Workspace overview</span><h1>Dashboard</h1><p>Monitor sales, customers and the latest activity across your website.</p></div>
+    <a href="services?section=projects&amp;view=add" class="workspace-primary"><span class="iconify" data-icon="solar:add-circle-linear" aria-hidden="true"></span> Add project</a>
+</header>
 <!-- Metrics Summary Grid -->
-<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 mb-10 text-xs">
+<section class="workspace-metrics">
     <!-- Total Revenue -->
-    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
         <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:card-transfer-bold"></span>
         </div>
@@ -162,7 +167,7 @@ function uppercase_cat($cat) {
     </div>
 
     <!-- Total Users -->
-    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
         <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-650 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:users-group-two-rounded-bold"></span>
         </div>
@@ -173,7 +178,7 @@ function uppercase_cat($cat) {
     </div>
     
     <!-- Total Services -->
-    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
         <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:box-bold"></span>
         </div>
@@ -184,7 +189,7 @@ function uppercase_cat($cat) {
     </div>
     
     <!-- Total Messages -->
-    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
         <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-500 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:letter-bold"></span>
         </div>
@@ -195,7 +200,7 @@ function uppercase_cat($cat) {
     </div>
 
     <!-- Total Internships -->
-    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
         <div class="w-12 h-12 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:square-academic-cap-bold"></span>
         </div>
@@ -206,7 +211,7 @@ function uppercase_cat($cat) {
     </div>
 
     <!-- Total Cart requests -->
-    <div class="bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
         <div class="w-12 h-12 rounded-xl bg-pink-100 text-pink-500 flex items-center justify-center text-xl shrink-0">
             <span class="iconify" data-icon="solar:bag-bold"></span>
         </div>
@@ -221,7 +226,7 @@ function uppercase_cat($cat) {
 <section class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
     
     <!-- LINE GRAPH: Total Sales Performance (takes 2 columns) -->
-    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4 lg:col-span-2">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4 lg:col-span-2">
         <div class="flex flex-wrap justify-between items-center gap-4 pb-2 border-b border-slate-50">
             <div>
                 <h3 class="font-heading font-extrabold text-sm text-slate-900">Sales Performance Trend</h3>
@@ -244,7 +249,7 @@ function uppercase_cat($cat) {
     </div>
 
     <!-- Chart: Category distribution (Donut) (takes 1 column) -->
-    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4 lg:col-span-1">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4 lg:col-span-1">
         <h3 class="font-heading font-bold text-sm text-slate-900 border-b border-slate-50 pb-2">Services Distribution</h3>
         <div class="relative h-[240px] flex items-center justify-center">
             <?php if (count($cat_counts) > 0): ?>
@@ -260,10 +265,10 @@ function uppercase_cat($cat) {
 <!-- Secondary Section: Inquiries -->
 <section class="grid grid-cols-1 gap-8 mb-10">
     <!-- Recent Inquiries Table -->
-    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
         <h3 class="font-heading font-bold text-sm text-slate-900 pb-2 border-b border-slate-50">Recent Customer Messages</h3>
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
+            <table class="workspace-table w-full text-left text-xs border-collapse">
                 <thead>
                     <tr class="border-b border-slate-100 pb-3 font-bold uppercase text-slate-400">
                         <th class="pb-2.5">Name</th>
@@ -291,10 +296,13 @@ function uppercase_cat($cat) {
     </div>
 </section>
 
+</main>
+
 <!-- Chart Setup Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", () => {
+        if (typeof Chart === 'undefined') return;
         // 1. Doughnut Chart: Category Distribution
         <?php if (count($cat_counts) > 0): ?>
         const catCtx = document.getElementById('categoryDistributionChart').getContext('2d');
@@ -305,8 +313,8 @@ function uppercase_cat($cat) {
                 datasets: [{
                     data: <?php echo json_encode($cat_counts); ?>,
                     backgroundColor: [
-                        '#4F46E5', // Indigo
-                        '#8B5CF6', // Violet
+                        '#0066ff', // Indigo
+                        '#60a5fa', // Violet
                         '#F59E0B', // Amber
                         '#10B981', // Emerald
                     ],
@@ -345,12 +353,12 @@ function uppercase_cat($cat) {
                 datasets: [{
                     label: 'Sales (PKR)',
                     data: <?php echo json_encode($sales_data); ?>,
-                    borderColor: '#10B981', // Emerald green
-                    backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                    borderColor: '#0066ff', // Emerald green
+                    backgroundColor: 'rgba(0, 102, 255, 0.07)',
                     borderWidth: 2,
                     fill: true,
                     tension: 0.3,
-                    pointBackgroundColor: '#10B981',
+                    pointBackgroundColor: '#0066ff',
                     pointHoverRadius: 6
                 }]
             },

@@ -311,9 +311,9 @@ if ($tab === 'applications') {
 }
 ?>
 
-<div class="space-y-6">
-    <div class="flex justify-between items-center">
-        <div><span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Learning inbox</span><h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Learning Portal Admin</h1></div>
+<div class="admin-workspace space-y-6">
+    <div class="workspace-heading settings-heading flex justify-between items-center">
+        <div><span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Learning inbox</span><h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Learning</h1><p>Manage programs, enrollment requests and learner details.</p></div>
         <?php if ($tab === 'programs'): ?>
             <button type="button" onclick="openAddProgramModal()" class="btn-primary flex items-center gap-2 text-xs font-semibold py-2.5 rounded-xl cursor-pointer">
                 <span class="iconify" data-icon="solar:plus-bold"></span> Add Program
@@ -330,7 +330,7 @@ if ($tab === 'applications') {
     <?php endif; ?>
 
     <!-- Navigation Tabs headers -->
-    <div class="flex border-b border-slate-200">
+    <div class="workspace-tabs flex border-b border-slate-200">
         <a href="learning?tab=applications" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'applications' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Student Applications</a>
         <a href="learning?tab=details" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'details' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Credentials & LMS Accounts</a>
         <a href="learning?tab=programs" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'programs' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Manage Programs</a>
@@ -338,9 +338,9 @@ if ($tab === 'applications') {
 
     <!-- TAB 1: STUDENT APPLICATIONS -->
     <?php if ($tab === 'applications'): ?>
-        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+        <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+                <table class="workspace-table w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-455">
                             <th class="p-5">Student Details</th>
@@ -429,9 +429,9 @@ if ($tab === 'applications') {
 
     <!-- TAB 2: SUBMITTED STUDENT DETAILS & LMS -->
     <?php elseif ($tab === 'details'): ?>
-        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm animate-fade-in">
+        <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm animate-fade-in">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+                <table class="workspace-table w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-455">
                             <th class="p-5">Student Name / Guardian</th>
@@ -513,9 +513,9 @@ if ($tab === 'applications') {
     <!-- TAB 3: MANAGE PROGRAMS -->
     <?php else: ?>
 
-        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+        <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+                <table class="workspace-table w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-455">
                             <th class="p-5">Banner</th>
@@ -580,7 +580,7 @@ if ($tab === 'applications') {
 
 <!-- Program Edit/Add Popup modal dialog -->
 <div id="program-form-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto animate-fade-in">
         
         <!-- Close button icon -->
         <button type="button" onclick="closeProgramModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
@@ -674,7 +674,7 @@ if ($tab === 'applications') {
 
 <!-- Custom Cover Letter View Modal -->
 <div id="details-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-lg w-full relative shadow-2xl space-y-4">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-lg w-full relative shadow-2xl space-y-4">
         <!-- Close icon button -->
         <button type="button" onclick="closeDetailsModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
@@ -697,7 +697,7 @@ if ($tab === 'applications') {
 
 <!-- Custom Unified Delete Confirmation Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <!-- Close icon button -->
         <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>

@@ -9,7 +9,7 @@ if (!isset($base_url)) {
 <!-- Toast Notification Container -->
 <div class="toast-container fixed bottom-6 left-6 z-[999] flex flex-col gap-3 max-w-sm pointer-events-none"></div>
 
-<div class="mt-12 pt-8 border-t border-slate-200 text-center flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-xs">
+<div class="admin-workspace-footer mt-12 pt-8 border-t border-slate-200 text-center flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-xs">
     <p>
         &copy; <span id="year"></span>
         <a href="<?php echo $base_url; ?>" class="hover:text-[#0066ff] transition-colors font-semibold">Dameosai</a>. All rights reserved.
@@ -52,6 +52,7 @@ if (!isset($base_url)) {
     </div>
 </div>
 
+<script defer src="<?php echo $base_url; ?>assets/js/admin-settings.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/js/admin-settings.js'); ?>"></script>
 <!-- Admin Panel JavaScript Actions (Standalone, zero public storefront bloat) -->
 <script src="<?php echo $base_url; ?>assets/js/admin.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/js/admin.js'); ?>"></script>
 <script>

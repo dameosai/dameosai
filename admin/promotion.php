@@ -131,11 +131,11 @@ $emails_array = array_map(function($sub) {
 $emails_list_str = implode(', ', $emails_array);
 ?>
 
-<div class="space-y-6">
-    <div class="flex justify-between items-center">
+<div class="admin-workspace space-y-6">
+    <div class="workspace-heading settings-heading flex justify-between items-center">
         <div>
             <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Campaigns</span>
-            <h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Promotions & Campaigns</h1>
+            <h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Promotions</h1>
             <p class="text-xs text-slate-500 mt-1">Manage newsletter subscribers, promo codes, and campaign metrics.</p>
         </div>
         
@@ -161,16 +161,16 @@ $emails_list_str = implode(', ', $emails_array);
     <?php endif; ?>
 
     <!-- Navigation Tabs -->
-    <div class="flex border-b border-slate-200">
+    <div class="workspace-tabs flex border-b border-slate-200">
         <a href="promotion?tab=subscribers" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'subscribers' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Newsletter Subscribers (<?php echo $tab === 'subscribers' ? $active_pagination['total'] : count($subscribers); ?>)</a>
         <a href="promotion?tab=coupons" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'coupons' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Promo Codes & Coupons (<?php echo $tab === 'coupons' ? $active_pagination['total'] : count($coupons); ?>)</a>
     </div>
 
     <!-- TAB 1: SUBSCRIBERS LIST -->
     <?php if ($tab === 'subscribers'): ?>
-        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+        <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+                <table class="workspace-table w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                             <th class="p-5 w-16">ID</th>
@@ -221,9 +221,9 @@ $emails_list_str = implode(', ', $emails_array);
 
     <!-- TAB 2: PROMO CODES -->
     <?php if ($tab === 'coupons'): ?>
-        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+        <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+                <table class="workspace-table w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                             <th class="p-5">Promo Code</th>
@@ -299,7 +299,7 @@ $emails_list_str = implode(', ', $emails_array);
 
 <!-- Modal 1: Delete Subscriber Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -325,7 +325,7 @@ $emails_list_str = implode(', ', $emails_array);
 
 <!-- Modal 2: Get Emails List Modal -->
 <div id="emails-list-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-lg w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-lg w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <button type="button" onclick="closeEmailsListModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -353,7 +353,7 @@ $emails_list_str = implode(', ', $emails_array);
 
 <!-- Modal 3: Add / Edit Promo Code Modal -->
 <div id="coupon-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-left animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-left animate-fade-in">
         <button type="button" onclick="closeCouponModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -398,7 +398,7 @@ $emails_list_str = implode(', ', $emails_array);
 
 <!-- Modal 4: Delete Coupon Modal -->
 <div id="delete-coupon-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <button type="button" onclick="closeDeleteCouponModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>

@@ -176,7 +176,6 @@ elseif ($tab === 'categories') $categories_list = $blog_pagination['items'];
 else $tags_list = $blog_pagination['items'];
 ?>
 
-<link rel="stylesheet" href="../assets/css/admin-settings.css?v=<?php echo filemtime(dirname(__DIR__) . '/assets/css/admin-settings.css'); ?>">
 <main class="settings-page blog-manager">
     <div class="space-y-6">
 

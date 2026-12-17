@@ -752,7 +752,6 @@ include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
 ?>
 
-<link rel="stylesheet" href="../assets/css/admin-settings.css?v=<?php echo filemtime(dirname(__DIR__) . '/assets/css/admin-settings.css'); ?>">
 <div class="settings-page space-y-6">
     <div class="settings-heading">
         <div>
@@ -1954,7 +1953,6 @@ document.addEventListener('click', function(e) {
     </div>
 </div>
 
-<script defer src="../assets/js/admin-settings.js?v=<?php echo filemtime(dirname(__DIR__) . '/assets/js/admin-settings.js'); ?>"></script>
 <?php
 include '../assets/php/admin_footer.php';
 ?>

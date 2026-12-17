@@ -116,13 +116,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-slate-800">
-    <div class="max-w-4xl mx-auto space-y-6">
+<main class="admin-workspace space-y-6">
+    <div class="mx-auto space-y-6">
         
         <!-- Header -->
-        <div class="flex justify-between items-center">
+        <div class="workspace-heading settings-heading flex justify-between items-center">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Admin Profile</h1>
+                <span class="workspace-eyebrow">Your account</span>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">My profile</h1>
                 <p class="text-xs text-slate-500 mt-1">Review and modify your administrator profile details or profile image directly.</p>
             </div>
             <!-- Edit Profile Button -->
@@ -147,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <!-- Left panel: Avatar card and upload form -->
-            <div class="bg-white border border-slate-200/50 p-8 rounded-2xl text-center space-y-5 shadow-sm relative group">
+            <div class="workspace-card bg-white border border-slate-200/50 p-8 rounded-2xl text-center space-y-5 shadow-sm relative group">
                 <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-500/20 shadow-inner">
                     <?php if (!empty($current_user['profile_image'])): ?>
                         <img src="<?php echo '../' . h($current_user['profile_image']); ?>" class="w-full h-full object-cover" alt="Avatar">
@@ -179,7 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <!-- Right panel: Editable Text Details form directly on the page -->
-            <div class="md:col-span-2 bg-white border border-slate-200/50 p-8 rounded-2xl shadow-sm space-y-6">
+            <div class="workspace-card md:col-span-2 bg-white border border-slate-200/50 p-8 rounded-2xl shadow-sm space-y-6">
                 <h3 class="font-heading font-bold text-lg text-slate-900 pb-3 border-b border-slate-100">Profile Credentials</h3>
                 
                 <form action="" method="POST" class="space-y-5">

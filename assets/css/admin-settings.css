@@ -18,6 +18,8 @@
 .settings-page .alert { font-size:13px; line-height:1.6; }
 .settings-select-trigger { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:44px; padding:11px 14px; border:1px solid #dbe3ed; border-radius:12px; background:#f8fafc; color:#1e293b; font-size:13px; text-align:left; cursor:pointer; }
 .settings-select-trigger span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.settings-select-chevron { width:7px; height:7px; flex-shrink:0; margin-right:3px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
+.settings-select-trigger[aria-expanded=true] .settings-select-chevron { transform:rotate(225deg); }
 .settings-select-trigger:focus-visible,.settings-select-trigger[aria-expanded=true] { outline:2px solid #0066ff; outline-offset:2px; }
 .settings-select-trigger:disabled { opacity:.5; cursor:not-allowed; }
 .settings-select-panel { position:fixed; z-index:10000; padding:6px; border:1px solid #dbe3ed; border-radius:14px; background:white; box-shadow:0 16px 50px #0f172a24; overflow:auto; }

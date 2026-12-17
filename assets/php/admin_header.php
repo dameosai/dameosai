@@ -62,6 +62,8 @@ $logo_path = $global_settings['logo_path'] ?? '';
     
     <!-- Custom CSS -->
     <link rel="stylesheet" href="<?php echo $base_url; ?>assets/css/style.css?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/css/style.css'); ?>" />
+    <link rel="stylesheet" href="<?php echo $base_url; ?>assets/css/admin-settings.css?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/css/admin-settings.css'); ?>" />
+    <link rel="stylesheet" href="<?php echo $base_url; ?>assets/css/admin-workspace.css?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/css/admin-workspace.css'); ?>" />
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
@@ -75,7 +77,7 @@ $logo_path = $global_settings['logo_path'] ?? '';
         window.isLoggedIn = true;
     </script>
 </head>
-<body class="bg-[#f8fafc] text-[#0a0a0a] font-sans min-h-screen">
+<body class="admin-modern bg-[#f8fafc] text-[#0a0a0a] font-sans min-h-screen">
 
     <!-- Skeleton Loading Overlay -->
     <div id="preloader" class="fixed inset-0 z-[9999] bg-[#f8fafc] transition-opacity duration-200 overflow-hidden p-6">

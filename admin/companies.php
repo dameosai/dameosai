@@ -249,11 +249,11 @@ if ($tab === 'team') {
 }
 ?>
 
-<main class="flex-grow ml-0 transition-all duration-300 min-h-screen text-slate-800">
-    <div class="max-w-7xl mx-auto space-y-6">
+<main class="admin-workspace space-y-6">
+    <div class="mx-auto space-y-6">
         
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="workspace-heading settings-heading flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Company directory</span>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">
@@ -275,7 +275,7 @@ if ($tab === 'team') {
         </div>
 
         <!-- Navigation Tabs headers -->
-        <div class="flex border-b border-slate-200">
+        <div class="workspace-tabs flex border-b border-slate-200">
             <a href="companies?tab=companies" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'companies' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Group Companies</a>
             <a href="companies?tab=team" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'team' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Founders & Board</a>
         </div>
@@ -295,10 +295,10 @@ if ($tab === 'team') {
         <?php endif; ?>
 
         <!-- Table Card -->
-        <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
+        <div class="workspace-card bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <?php if ($tab === 'team'): ?>
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="workspace-table w-full text-left border-collapse text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 border-b border-slate-100">
                                 <th class="py-4 px-6 font-semibold">Avatar</th>
@@ -373,7 +373,7 @@ if ($tab === 'team') {
                         </tbody>
                     </table>
                 <?php else: ?>
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="workspace-table w-full text-left border-collapse text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 border-b border-slate-100">
                                 <th class="py-4 px-6 font-semibold">Logo</th>
@@ -457,7 +457,7 @@ if ($tab === 'team') {
 
 <!-- Add/Edit Modal -->
 <div id="company-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         <!-- Modal Header -->
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
             <h3 id="modal-title" class="font-bold text-lg text-slate-900">Add Company Details</h3>
@@ -550,7 +550,7 @@ if ($tab === 'team') {
 
 <!-- Team Member Modal -->
 <div id="team-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 animate-fade-in font-text">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         <!-- Modal Header -->
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
             <h3 id="member-modal-title" class="font-bold text-lg text-slate-900">Add Team Member</h3>
@@ -625,7 +625,7 @@ if ($tab === 'team') {
 
 <!-- Custom Delete Member Confirmation Modal -->
 <div id="delete-member-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
         <button type="button" onclick="closeConfirmDeleteMemberModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
@@ -655,7 +655,7 @@ if ($tab === 'team') {
 
 <!-- Custom Delete Company Confirmation Modal -->
 <div id="delete-company-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
         <button type="button" onclick="closeConfirmDeleteCompanyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>

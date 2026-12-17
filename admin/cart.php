@@ -393,11 +393,11 @@ include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
 ?>
 
-<div class="space-y-6">
-    <div class="flex justify-between items-center">
+<div class="admin-workspace space-y-6">
+    <div class="workspace-heading settings-heading flex justify-between items-center">
         <div>
             <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Commerce</span>
-            <h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Cart & Orders Administration</h1>
+            <h1 class="font-heading font-extrabold text-2xl text-[#0a0a0a]">Carts &amp; orders</h1>
             <p class="text-xs text-slate-500 mt-1">Review active shopping carts, validate payments screenshot proofs, manage orders, and edit bank details.</p>
         </div>
     </div>
@@ -411,7 +411,7 @@ include '../assets/php/admin_sidebar.php';
     <?php endif; ?>
 
     <!-- Navigation Tabs (like Internship / Promotion page) -->
-    <div class="flex border-b border-slate-200">
+    <div class="workspace-tabs flex border-b border-slate-200">
         <a href="cart?tab=carts" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'carts' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Shopping Carts (<?php echo $tab === 'carts' ? $active_pagination['total'] : count($carts); ?>)</a>
         <a href="cart?tab=orders" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'orders' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Placed Orders (<?php echo $tab === 'orders' ? $active_pagination['total'] : count($orders); ?>)</a>
         <a href="cart?tab=bank" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'bank' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Company Bank Details</a>
@@ -419,9 +419,9 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 1: ACTIVE SHOPPING CARTS -->
     <?php if ($tab === 'carts'): ?>
-        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+        <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+                <table class="workspace-table w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                             <th class="p-5">User Details</th>
@@ -482,9 +482,9 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 2: ACTIVE PLACED ORDERS -->
     <?php if ($tab === 'orders'): ?>
-        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+        <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+                <table class="workspace-table w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                             <th class="p-5">Order No</th>
@@ -548,7 +548,7 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 3: COMPANY BANK DETAILS -->
     <?php if ($tab === 'bank'): ?>
-        <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm max-w-lg">
+        <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm max-w-lg">
             <h3 class="font-heading font-extrabold text-lg text-slate-900 border-b border-slate-100 pb-3">Update Bank Details</h3>
             <p class="text-xs text-slate-450 mt-1 font-light mb-4">These bank account coordinates are rendered to users on the checkout page.</p>
             
@@ -569,7 +569,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Modal 1: Cart Details Modal (Tab 1) -->
 <div id="cart-details-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
             <h3 class="font-bold text-slate-900 flex items-center gap-1.5">
                 <span class="iconify text-xl text-[#0066cc]" data-icon="solar:cart-bold"></span>
@@ -611,7 +611,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Modal 2: Placed Order Details & Update Status Modal (Tab 2) -->
 <div id="order-details-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
             <h3 class="font-bold text-slate-900 flex items-center gap-1.5">
                 <span class="iconify text-xl text-indigo-600" data-icon="solar:clipboard-list-bold"></span>

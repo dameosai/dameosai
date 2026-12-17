@@ -105,14 +105,14 @@ include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
 ?>
 
-<main class="flex-grow p-4 ml-0 transition-all duration-300 min-h-screen text-slate-800">
-    <div class="max-w-7xl mx-auto space-y-6">
+<main class="admin-workspace space-y-6">
+    <div class="mx-auto space-y-6">
         
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="workspace-heading settings-heading flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Service requests</span>
-                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">IT Services & Quotes</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Services &amp; quotes</h1>
                 <p class="text-xs text-slate-500 mt-1">Review custom software proposal quote requests or manage front-end IT service details.</p>
             </div>
             <?php if ($tab === 'services'): ?>
@@ -137,7 +137,7 @@ include '../assets/php/admin_sidebar.php';
         <?php endif; ?>
 
         <!-- Tabs Headers -->
-        <div class="flex border-b border-slate-200">
+        <div class="workspace-tabs flex border-b border-slate-200">
             <a href="?tab=quotes" class="px-5 py-3 border-b-2 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'quotes' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-400 hover:text-slate-650'; ?>">
                 Quote Requests inbox
             </a>
@@ -148,9 +148,9 @@ include '../assets/php/admin_sidebar.php';
 
         <?php if ($tab === 'quotes'): ?>
             <!-- Quotes list view -->
-            <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+            <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm border-collapse">
+                    <table class="workspace-table w-full text-left text-sm border-collapse">
                         <thead>
                             <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-450 text-xs">
                                 <th class="p-5">Sender</th>
@@ -208,9 +208,9 @@ include '../assets/php/admin_sidebar.php';
             <?php admin_render_pagination($quotes_pagination); ?>
         <?php else: ?>
             <!-- Custom Services plans management view -->
-            <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
+            <div class="workspace-card bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="workspace-table w-full text-left border-collapse text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 text-xs">
                                 <th class="py-4 px-6 font-semibold">Icon</th>
@@ -290,7 +290,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Delete Quote Request Confirmation Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
         <!-- Close icon button -->
         <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
@@ -321,7 +321,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Add / Edit Service Modal -->
 <div id="service-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
         
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
             <h3 id="modal-title" class="font-bold text-slate-900">Add Custom Service</h3>
@@ -369,7 +369,7 @@ include '../assets/php/admin_sidebar.php';
                 <div class="flex flex-col justify-end pb-3">
                     <label class="relative inline-flex items-center cursor-pointer select-none">
                         <input type="checkbox" name="status" id="form-status" value="1" checked class="sr-only peer">
-                        <div class="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        <div class="workspace-card w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
                         <span class="ml-3 text-xs font-semibold text-slate-500 uppercase tracking-widest font-display">Active</span>
                     </label>
                 </div>

@@ -1,0 +1,75 @@
+/* Shared workspace components for the administrator screens. */
+.admin-workspace { width:100%; max-width:1120px; margin-inline:auto; min-width:0; color:#0f172a; }
+.admin-workspace-footer { width:100%; max-width:1120px; margin-inline:auto; }
+.admin-workspace .workspace-heading { padding:28px; border:1px solid #dce7f7; border-radius:24px; background:linear-gradient(120deg,#eff6ff,#fff 75%); gap:20px; }
+.admin-workspace .workspace-heading:not(section) { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.admin-workspace .workspace-heading h1 { font-size:clamp(24px,3vw,32px); font-weight:750; letter-spacing:-.025em; line-height:1.25; color:#0f172a; }
+.admin-workspace .workspace-heading p { max-width:640px; margin-top:8px; color:#64748b; font-size:14px; line-height:1.7; }
+.workspace-eyebrow { display:inline-flex; padding:4px 12px; margin-bottom:8px; border:1px solid #0066ff30; border-radius:999px; background:#0066ff08; color:#0066ff; font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+.admin-workspace .workspace-heading > :last-child { min-width:0; }
+.admin-workspace .workspace-heading :is(a,button) { min-height:44px; border-radius:12px; box-shadow:none; }
+.workspace-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:12px 18px; border-radius:12px; background:#0066ff; color:white; font-size:13px; font-weight:600; }
+.workspace-primary:hover { background:#0052cc; color:white; }
+.admin-modern #admin-main-content .workspace-card { min-width:0; border-color:#e2e8f0; border-radius:20px; box-shadow:0 4px 20px #0f172a04; }
+.admin-workspace h2:not(.workspace-heading h2),.admin-workspace h3 { letter-spacing:-.015em; line-height:1.5; }
+.admin-workspace h3 { font-size:16px; font-weight:650; }
+.admin-workspace :is(.text-slate-450,.text-slate-455,.text-slate-550,.text-slate-650) { color:#64748b; }
+.admin-workspace :is(.text-slate-800,.text-slate-850) { color:#1e293b; }
+.admin-modern #admin-main-content :is(.bg-indigo-600,.bg-\[\#0066cc\]) { background-color:#0066ff; }
+.admin-modern #admin-main-content :is(.text-indigo-600,.text-indigo-650) { color:#0066ff; }
+.admin-modern #admin-main-content :is(.border-indigo-600,.border-indigo-500) { border-color:#0066ff; }
+.admin-modern #admin-main-content :is(.bg-indigo-50,.bg-indigo-100) { background-color:#eff6ff; }
+.admin-modern #admin-main-content :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),textarea,select) { min-height:44px; max-width:100%; border:1px solid #dbe3ed; border-radius:12px; padding:10px 13px; background:#f8fafc; color:#1e293b; font-size:13px; line-height:1.5; transition:border-color .15s,box-shadow .15s; }
+.admin-modern #admin-main-content textarea { min-height:100px; resize:vertical; }
+.admin-modern #admin-main-content :is(input,textarea,select):focus-visible { outline:2px solid #0066ff; outline-offset:2px; box-shadow:0 0 0 4px #0066ff0a; }
+.admin-modern #admin-main-content :is(input,textarea)[readonly] { background:#f1f5f9; color:#64748b; }
+.admin-modern #admin-main-content :is(input,button,select):disabled { cursor:not-allowed; opacity:.6; }
+.admin-modern #admin-main-content input:is([type=checkbox],[type=radio]) { accent-color:#0066ff; width:18px; height:18px; }
+.admin-modern #admin-main-content input[type=file] { max-width:100%; padding:10px; border:1px dashed #cbd5e1; border-radius:12px; background:#f8fafc; color:#64748b; font-size:12px; }
+.admin-modern #admin-main-content input[type=file]::file-selector-button { border:0; border-radius:8px; background:#eff6ff; padding:8px 12px; margin-right:10px; color:#0066ff; font-weight:600; cursor:pointer; }
+.admin-modern #admin-main-content form label:not(:has(input)) { font-size:12px; font-weight:600; color:#475569; text-transform:none; letter-spacing:.01em; line-height:1.6; }
+.admin-modern #admin-main-content :is(button[type=submit],.btn-primary) { min-height:42px; border-radius:12px; box-shadow:none; }
+.admin-modern #admin-main-content :is(a,button,summary):focus-visible { outline:2px solid #0066ff; outline-offset:3px; }
+.admin-workspace .workspace-table { width:100%; border-collapse:collapse; }
+.admin-workspace .workspace-table th { padding:14px 18px; background:#f8fafc; color:#64748b; font-size:10px; letter-spacing:.06em; font-weight:650; text-transform:uppercase; white-space:nowrap; border-bottom:1px solid #e2e8f0; }
+.admin-workspace .workspace-table td { padding:16px 18px; font-size:13px; line-height:1.6; vertical-align:middle; }
+.admin-workspace .workspace-table td :is(.text-\[9px\],.text-\[10px\]) { font-size:11px; }
+.admin-workspace .workspace-table tbody tr { border-bottom:1px solid #f1f5f9; transition:background .15s; }
+.admin-workspace .workspace-table tbody tr:last-child { border-bottom:0; }
+.admin-workspace .workspace-table tbody tr:hover { background:#f8fbff; }
+.admin-workspace .workspace-table td :is(a,button):has(.iconify) { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:36px; min-height:36px; padding:7px; border:1px solid #e2e8f0; border-radius:10px; }
+.admin-workspace .workspace-table td :is(a,button):has(.iconify):hover { border-color:#bfdbfe; }
+.admin-workspace .workspace-table td[colspan] { padding-block:36px; font-size:13px; color:#64748b; }
+.admin-workspace .alert { padding:16px 20px; border-radius:14px; font-size:13px; line-height:1.6; }
+.admin-workspace .workspace-tabs { display:flex; gap:6px; overflow-x:auto; padding:6px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:14px; }
+.admin-workspace .workspace-tabs > a { flex-shrink:0; padding:10px 16px; border:0; border-radius:10px; font-size:12px; text-transform:none; letter-spacing:normal; }
+.admin-workspace .workspace-tabs > a:is(.border-indigo-600,.border-\[\#0066ff\],.text-indigo-600,.text-\[\#0066ff\]) { background:#fff; color:#0066ff; box-shadow:0 1px 4px #0f172a08; }
+.workspace-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.workspace-metrics > .workspace-card { padding:22px; min-height:110px; }
+.workspace-metrics .text-lg { font-size:22px; overflow-wrap:anywhere; }
+.workspace-metrics .text-\[9px\] { font-size:11px; color:#64748b; letter-spacing:.03em; text-transform:none; }
+.workspace-dashboard > section { margin-bottom:24px; }
+.workspace-dashboard canvas { max-width:100%; }
+.workspace-project-layout { display:flex; flex-direction:column; gap:24px; min-width:0; }
+.workspace-project-layout > main { min-width:0; width:100%; }
+.workspace-project-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; width:100%; padding:20px; border:1px solid #e2e8f0; background:#fff; }
+.workspace-project-nav > div:first-child { grid-column:1/-1; padding-bottom:12px; }
+.workspace-project-nav > div:not(:first-child) { margin:0; padding-top:0; border-top:0; }
+.workspace-project-nav a { min-height:38px; }
+.admin-modern #admin-main-content [id$="-modal"] > .workspace-card { max-height:calc(100dvh - 32px); overflow-y:auto; }
+.admin-modern #admin-main-content [id$="-modal"] h3 { font-size:18px; letter-spacing:-.02em; }
+.admin-modern #admin-main-content [id$="-modal"] form button { min-height:42px; border-radius:12px; box-shadow:none; }
+.admin-modern #admin-main-content pre { max-width:100%; overflow:auto; border-radius:12px; }
+.admin-modern #admin-main-content .settings-select-trigger { min-width:110px; }
+@media(min-width:1440px) { .workspace-dashboard { max-width:1240px; } }
+@media(max-width:767px) {
+    .admin-workspace .workspace-heading { padding:22px; }
+    .admin-workspace .workspace-heading > div { max-width:100%; }
+    .admin-workspace .workspace-heading p { font-size:13px; }
+    .workspace-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .workspace-metrics > .workspace-card { flex-direction:column; align-items:flex-start; gap:12px; padding:16px; }
+    .workspace-project-nav { grid-template-columns:1fr; gap:16px; }
+    .admin-workspace .workspace-table { min-width:600px; }
+    .admin-workspace .workspace-table td { padding:14px; }
+}
+@media(prefers-reduced-motion:reduce) { .admin-workspace * { transition:none!important; } }

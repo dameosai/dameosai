@@ -42,12 +42,12 @@ include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
 ?>
 
-<div class="space-y-6 max-w-4xl">
+<div class="admin-workspace space-y-6">
     
-    <div class="flex justify-between items-center border-b border-slate-150 pb-4">
+    <div class="workspace-heading settings-heading flex justify-between items-center border-b border-slate-150 pb-4">
         <div>
             <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Tracking</span>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Google Analytics Integration</h1>
+            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Analytics</h1>
             <p class="text-xs text-slate-550 mt-1">Configure and manage Google Analytics site tags tracking across your client portals.</p>
         </div>
         
@@ -66,7 +66,7 @@ include '../assets/php/admin_sidebar.php';
     <?php endif; ?>
 
     <!-- Status Overview Panel -->
-    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
         <h3 class="font-heading font-bold text-base text-slate-900 border-b border-slate-100 pb-2">Tracking Status</h3>
         
         <div class="flex items-center gap-4">
@@ -91,7 +91,7 @@ include '../assets/php/admin_sidebar.php';
     </div>
 
     <!-- Instructions Panel -->
-    <div class="bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
         <h3 class="font-heading font-bold text-base text-slate-900 border-b border-slate-100 pb-2">How It Works</h3>
         <div class="text-xs text-slate-600 space-y-3 leading-relaxed font-light">
             <p>1. Ensure you have created a web data stream inside your <strong>Google Analytics 4 (GA4)</strong> property console.</p>
@@ -105,7 +105,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Configuration Modal -->
 <div id="analytics-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 class="font-bold text-slate-900">Configure Google Analytics</h3>
             <button onclick="closeAnalyticsModal()" type="button" class="text-slate-400 hover:text-slate-655 cursor-pointer">

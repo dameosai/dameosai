@@ -1,15 +1,23 @@
 /* Progressive enhancement: native selects remain the submitted source of truth. */
 (() => {
     function init() {
+        if (!document.querySelector('.admin-workspace, .settings-page')) return;
+        document.querySelectorAll('.admin-workspace .overflow-x-auto').forEach(region => {
+            if (!region.querySelector('table')) return;
+            region.tabIndex = 0;
+            region.setAttribute('role', 'region');
+            if (!region.hasAttribute('aria-label')) region.setAttribute('aria-label', 'Scrollable data table');
+        });
         let closeCurrent = () => {};
         document.querySelectorAll('#admin-main-content select').forEach((select, index) => {
-            if (select.multiple || select.size > 1) return;
+            if (select.multiple || select.size > 1 || select.dataset.uiEnhanced) return;
+            select.dataset.uiEnhanced = 'true';
             const trigger = document.createElement('button');
             trigger.type = 'button';
             trigger.className = 'settings-select-trigger';
             const label = document.createElement('span');
             const chevron = document.createElement('span');
-            chevron.textContent = '⌄';
+            chevron.className = 'settings-select-chevron';
             chevron.setAttribute('aria-hidden', 'true');
             trigger.append(label, chevron);
             const panel = document.createElement('div');
@@ -108,6 +116,12 @@
             select.addEventListener('change', sync);
             select.addEventListener('invalid', event => { event.preventDefault(); open(); });
             select.form?.addEventListener('reset', () => setTimeout(sync, 0));
+            // Edit dialogs assign select.value before opening; reflect that value
+            // without firing a change event or submitting an automatic-save form.
+            const dialog = select.closest('[role="dialog"], .fixed');
+            if (dialog) new MutationObserver(sync).observe(dialog, {attributes:true, attributeFilter:['class','style']});
+            new MutationObserver(sync).observe(select, {subtree:true, childList:true, attributes:true, attributeFilter:['disabled','selected','value']});
+            trigger.addEventListener('focus', sync);
             select.labels?.forEach(element => element.addEventListener('click', event => { event.preventDefault(); trigger.focus(); }));
             document.addEventListener('pointerdown', event => { if (!panel.contains(event.target) && !trigger.contains(event.target)) close(); });
             window.addEventListener('resize', () => close());

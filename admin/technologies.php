@@ -70,14 +70,14 @@ $technologies_pagination = admin_paginate_items($tech_items, 'technologies_page'
 $tech_items = $technologies_pagination['items'];
 ?>
 
-<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-slate-800">
-    <div class="max-w-7xl mx-auto space-y-6">
+<main class="admin-workspace space-y-6">
+    <div class="mx-auto space-y-6">
         
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="workspace-heading settings-heading flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Site content</span>
-                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Core Technology Stack</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Technologies</h1>
                 <p class="text-xs text-slate-500 mt-1">Manage the technologies listed in the main landing page scrolling marquee.</p>
             </div>
             <button onclick="openAddModal()" class="flex items-center gap-2 bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale">
@@ -100,9 +100,9 @@ $tech_items = $technologies_pagination['items'];
         <?php endif; ?>
 
         <!-- Table Card -->
-        <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
+        <div class="workspace-card bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
+                <table class="workspace-table w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 border-b border-slate-100">
                             <th class="py-4 px-6 font-semibold">Icon</th>
@@ -170,7 +170,7 @@ $tech_items = $technologies_pagination['items'];
 
 <!-- Add / Edit Modal -->
 <div id="tech-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden">
         
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 id="modal-title" class="font-bold text-slate-900">Add Technology</h3>
@@ -206,7 +206,7 @@ $tech_items = $technologies_pagination['items'];
                 <div class="flex flex-col justify-end pb-3">
                     <label class="relative inline-flex items-center cursor-pointer select-none">
                         <input type="checkbox" name="status" id="form-status" value="1" checked class="sr-only peer">
-                        <div class="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        <div class="workspace-card w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
                         <span class="ml-3 text-xs font-semibold text-slate-500 uppercase tracking-widest">Active</span>
                     </label>
                 </div>

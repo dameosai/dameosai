@@ -95,14 +95,14 @@ $users_pagination = admin_paginate_items($users, 'users_page');
 $users = $users_pagination['items'];
 ?>
 
-<main class="flex-grow ml-0 transition-all duration-300 min-h-screen text-slate-800">
-    <div class="max-w-7xl mx-auto space-y-6">
+<main class="admin-workspace space-y-6">
+    <div class="mx-auto space-y-6">
         
         <!-- Header -->
-        <div class="flex justify-between items-center">
+        <div class="workspace-heading settings-heading flex justify-between items-center">
             <div>
                 <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Accounts</span>
-                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Users Manager</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Users</h1>
                 <p class="text-xs text-slate-500 mt-1">Manage user account details, credentials, and privilege permissions.</p>
             </div>
         </div>
@@ -122,9 +122,9 @@ $users = $users_pagination['items'];
         <?php endif; ?>
 
         <!-- Users Table list -->
-        <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+        <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm border-collapse">
+                <table class="workspace-table w-full text-left text-sm border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-450 text-xs">
                             <th class="p-5">User ID</th>
@@ -187,7 +187,7 @@ $users = $users_pagination['items'];
 
 <!-- Custom Delete User Confirmation Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <!-- Close icon button -->
         <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
@@ -218,7 +218,7 @@ $users = $users_pagination['items'];
 
 <!-- Edit User Modal -->
 <div id="edit-user-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
         
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
             <h3 class="font-bold text-slate-900">Edit User Profile</h3>

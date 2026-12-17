@@ -98,14 +98,14 @@ $reviews_pagination = admin_paginate_items($reviews, 'reviews_page');
 $reviews = $reviews_pagination['items'];
 ?>
 
-<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-slate-800">
-    <div class="max-w-7xl mx-auto space-y-6">
+<main class="admin-workspace space-y-6">
+    <div class="mx-auto space-y-6">
         
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="workspace-heading settings-heading flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Community feedback</span>
-                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Customer Reviews</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Testimonials</h1>
                 <p class="text-xs text-slate-500 mt-1">Moderate testimonials submitted anonymously or create new manual reviews.</p>
             </div>
             <button onclick="openCustomReviewModal()" class="flex items-center gap-2 bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale">
@@ -128,7 +128,7 @@ $reviews = $reviews_pagination['items'];
         <?php endif; ?>
 
         <!-- Tabs Headers -->
-        <div class="flex border-b border-slate-200">
+        <div class="workspace-tabs flex border-b border-slate-200">
             <a href="?tab=pending" class="px-5 py-3 border-b-2 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'pending' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-400 hover:text-slate-650'; ?>">
                 Pending Moderation
             </a>
@@ -141,7 +141,7 @@ $reviews = $reviews_pagination['items'];
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <?php if (count($reviews) > 0): ?>
                 <?php foreach ($reviews as $rev): ?>
-                    <div class="bg-white border border-slate-200/60 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="workspace-card bg-white border border-slate-200/60 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-4">
                         <div class="space-y-3">
                             <div class="flex justify-between items-start gap-4">
                                 <div>
@@ -191,7 +191,7 @@ $reviews = $reviews_pagination['items'];
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
-                <div class="col-span-full bg-white border border-slate-200/60 rounded-2xl p-12 text-center text-slate-400">
+                <div class="workspace-card col-span-full bg-white border border-slate-200/60 rounded-2xl p-12 text-center text-slate-400">
                     No reviews in this list currently.
                 </div>
             <?php endif; ?>
@@ -202,7 +202,7 @@ $reviews = $reviews_pagination['items'];
 
 <!-- Add custom review Modal -->
 <div id="review-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden">
+    <div class="workspace-card bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden">
         
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 class="font-bold text-slate-900">Add Manual Review</h3>
@@ -248,7 +248,7 @@ $reviews = $reviews_pagination['items'];
                 <div class="flex flex-col justify-end pb-3">
                     <label class="relative inline-flex items-center cursor-pointer select-none">
                         <input type="checkbox" name="status" id="form-status" value="1" checked class="sr-only peer">
-                        <div class="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        <div class="workspace-card w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
                         <span class="ml-3 text-xs font-semibold text-slate-500 uppercase tracking-widest font-display">Approve?</span>
                     </label>
                 </div>
@@ -264,7 +264,7 @@ $reviews = $reviews_pagination['items'];
 
 <!-- Custom Delete Confirmation Modal -->
 <div id="delete-review-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
         <button type="button" onclick="closeDeleteReviewModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>

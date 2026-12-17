@@ -82,13 +82,13 @@ try {
 }
 ?>
 
-<div class="space-y-6 animate-fade-in">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+<div class="admin-workspace space-y-6">
+    <div class="workspace-heading settings-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div><span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Audit trail</span><h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Activity Logs</h1><p class="mt-1 text-xs text-slate-500">Review recent account, email, and system activity.</p></div>
         <span class="text-xs text-slate-500"><?php echo number_format($total_records); ?> records</span>
     </div>
     <!-- Log Filter Buttons header -->
-    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-white border border-slate-200/50 p-4 rounded-2xl shadow-sm gap-4">
+    <div class="workspace-card flex flex-col sm:flex-row sm:justify-between sm:items-center bg-white border border-slate-200/50 p-4 rounded-2xl shadow-sm gap-4">
         <div class="flex flex-wrap items-center gap-2">
             <a href="logs?filter=all" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all <?php echo $filter === 'all' ? 'bg-[#0066ff] text-white shadow-lg shadow-blue-600/20' : 'bg-slate-50 text-slate-650 hover:bg-slate-100' ?>">
                 All Logs
@@ -120,9 +120,9 @@ try {
     <?php endif; ?>
 
     <!-- Logs Table list -->
-    <div class="bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
+    <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
+            <table class="workspace-table w-full text-left text-xs border-collapse">
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400">
                         <th class="p-5">Log ID</th>
@@ -193,7 +193,7 @@ try {
 
 <!-- Log Details Modal Popup -->
 <div id="log-details-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
         <!-- Close icon button -->
         <button type="button" onclick="closeLogModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
@@ -221,7 +221,7 @@ try {
 
 <!-- Custom Clear Logs Confirmation Modal -->
 <div id="clear-logs-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center">
         <button type="button" onclick="closeClearLogsModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>

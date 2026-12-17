@@ -41,8 +41,8 @@ try {
 }
 ?>
 
-<main class="space-y-6 sm:space-y-8">
-    <section class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-end" aria-labelledby="inquiries-heading">
+<main class="admin-workspace space-y-6">
+    <section class="workspace-heading settings-heading grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-end" aria-labelledby="inquiries-heading">
         <div class="space-y-3">
             <span class="inline-flex items-center rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0066ff]">Contact inbox</span>
             <div>
@@ -50,7 +50,7 @@ try {
                 <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">Messages submitted through the public contact page. Reply to visitors by email or remove a message when it has been handled.</p>
             </div>
         </div>
-        <div class="flex items-center gap-4 rounded-2xl border border-[#0066ff]/15 bg-white p-4 shadow-sm">
+        <div class="workspace-card flex items-center gap-4 rounded-2xl border border-[#0066ff]/15 bg-white p-4 shadow-sm">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0066ff]/10 text-[#0066ff]"><span class="iconify text-2xl" data-icon="solar:letter-unread-bold" aria-hidden="true"></span></span>
             <div><p class="text-xs font-medium text-slate-500">Total messages</p><p class="mt-0.5 text-2xl font-bold leading-none text-[#0a0a0a]"><?php echo count($messages); ?></p></div>
         </div>
@@ -68,7 +68,7 @@ try {
     <section class="space-y-4" aria-label="Contact messages">
         <?php if (count($messages) > 0): ?>
             <?php foreach ($messages as $msg): ?>
-                <article class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
+                <article class="workspace-card overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
                     <div class="flex flex-col gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
                         <div class="flex min-w-0 items-start gap-3">
                             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0066ff]/10 font-bold text-[#0066ff]" aria-hidden="true"><?php echo h(strtoupper(substr(trim($msg['name']), 0, 1))); ?></span>
@@ -96,7 +96,7 @@ try {
                 </article>
             <?php endforeach; ?>
         <?php else: ?>
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <div class="workspace-card rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
                 <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#0066ff]/10 text-[#0066ff]"><span class="iconify text-2xl" data-icon="solar:letter-unread-bold" aria-hidden="true"></span></span>
                 <h2 class="font-heading text-lg font-bold text-[#0a0a0a]">Your inbox is clear</h2>
                 <p class="mt-1 text-sm text-slate-500">New messages from the contact page will appear here.</p>
@@ -107,7 +107,7 @@ try {
 
 <!-- Custom Delete Inquiry Confirmation Modal -->
 <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6 text-center animate-fade-in">
         <!-- Close icon button -->
         <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>

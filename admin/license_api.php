@@ -243,11 +243,11 @@ include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
 ?>
 
-<div class="space-y-6 animate-fade-in font-sans">
+<div class="admin-workspace space-y-6">
     <!-- Page Header Title -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div class="workspace-heading settings-heading flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="flex items-center gap-3">
-            <div><span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Developer tools</span><h1 class="text-2xl font-extrabold text-slate-900 font-heading">License Verification API</h1></div>
+            <div><span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Developer tools</span><h1 class="text-2xl font-extrabold text-slate-900 font-heading">License API</h1></div>
             <!-- Setup Guide Icon Button -->
             <button type="button" onclick="openSetupModal()" class="w-8 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 flex items-center justify-center text-indigo-600 border border-indigo-200/50 cursor-pointer transition-colors shadow-sm" title="How to Setup API">
                 <span class="iconify text-lg" data-icon="solar:info-circle-bold"></span>
@@ -276,7 +276,7 @@ include '../assets/php/admin_sidebar.php';
     <!-- Summary Metrics Dashboard Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- Card 1: Total Hits -->
-        <div class="bg-white border border-slate-200/50 p-5 rounded-3xl shadow-sm flex items-center gap-4">
+        <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-3xl shadow-sm flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl shrink-0">
                 <span class="iconify" data-icon="solar:checklist-bold"></span>
             </div>
@@ -287,7 +287,7 @@ include '../assets/php/admin_sidebar.php';
         </div>
 
         <!-- Card 2: Successful Verifications -->
-        <div class="bg-white border border-slate-200/50 p-5 rounded-3xl shadow-sm flex items-center gap-4">
+        <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-3xl shadow-sm flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl shrink-0">
                 <span class="iconify" data-icon="solar:shield-check-bold"></span>
             </div>
@@ -298,7 +298,7 @@ include '../assets/php/admin_sidebar.php';
         </div>
 
         <!-- Card 3: Failed Attempts -->
-        <div class="bg-white border border-slate-200/50 p-5 rounded-3xl shadow-sm flex items-center gap-4">
+        <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-3xl shadow-sm flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl shrink-0">
                 <span class="iconify" data-icon="solar:shield-warning-bold"></span>
             </div>
@@ -309,7 +309,7 @@ include '../assets/php/admin_sidebar.php';
         </div>
 
         <!-- Card 4: Generated API Keys Count -->
-        <div class="bg-white border border-slate-200/50 p-5 rounded-3xl shadow-sm flex items-center gap-4">
+        <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-3xl shadow-sm flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl shrink-0">
                 <span class="iconify" data-icon="solar:code-square-bold"></span>
             </div>
@@ -324,7 +324,7 @@ include '../assets/php/admin_sidebar.php';
     <div class="w-full space-y-6">
         
         <!-- API logs, Active Keys & API Keys Tab Card -->
-        <div class="bg-white border border-slate-200/50 rounded-3xl shadow-sm overflow-hidden flex flex-col">
+        <div class="workspace-card bg-white border border-slate-200/50 rounded-3xl shadow-sm overflow-hidden flex flex-col">
             
             <!-- Tab Headers -->
             <div class="flex border-b border-slate-200 bg-slate-50/50 overflow-x-auto scrollbar-none">
@@ -365,7 +365,7 @@ include '../assets/php/admin_sidebar.php';
                 <!-- Logs Table -->
                 <div class="border border-slate-200/50 rounded-2xl overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs border-collapse">
+                        <table class="workspace-table w-full text-left text-xs border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400 text-[10px]">
                                     <th class="p-4">Log ID</th>
@@ -460,7 +460,7 @@ include '../assets/php/admin_sidebar.php';
                 <!-- Active Keys Table -->
                 <div class="border border-slate-200/50 rounded-2xl overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs border-collapse">
+                        <table class="workspace-table w-full text-left text-xs border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400 text-[10px]">
                                     <th class="p-4">License Key</th>
@@ -530,7 +530,7 @@ include '../assets/php/admin_sidebar.php';
                 <!-- API Keys Table -->
                 <div class="border border-slate-200/50 rounded-2xl overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs border-collapse">
+                        <table class="workspace-table w-full text-left text-xs border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-200 bg-slate-50/50 font-bold uppercase tracking-wider text-slate-400 text-[10px]">
                                     <th class="p-4 w-16">Key ID</th>
@@ -590,7 +590,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Clear Verification Logs Modal Confirmation -->
 <div id="clear-logs-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-5 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-5 text-center">
         <div class="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto text-2xl">
             <span class="iconify" data-icon="solar:trash-can-bold"></span>
         </div>
@@ -609,7 +609,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Delink Domain Modal Confirmation -->
 <div id="delink-key-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-5 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-5 text-center">
         <div class="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto text-2xl">
             <span class="iconify" data-icon="solar:link-broken-bold"></span>
         </div>
@@ -627,7 +627,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Delete API Key Modal Confirmation -->
 <div id="delete-apikey-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-5 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-5 text-center">
         <div class="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto text-2xl">
             <span class="iconify" data-icon="solar:trash-can-bold"></span>
         </div>
@@ -645,7 +645,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Toggle API Key Modal Confirmation -->
 <div id="toggle-apikey-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-5 text-center">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-sm w-full relative shadow-2xl space-y-5 text-center">
         <div id="toggle-apikey-icon-container" class="w-14 h-14 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mx-auto text-2xl">
             <span class="iconify" data-icon="solar:power-bold"></span>
         </div>
@@ -663,7 +663,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- API Setup Instructions Modal Popup -->
 <div id="api-setup-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto text-left">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-2xl w-full relative shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto text-left">
         <!-- Close icon button -->
         <button type="button" onclick="closeSetupModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
@@ -693,7 +693,7 @@ include '../assets/php/admin_sidebar.php';
             <div class="space-y-2">
                 <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-455 font-bold">Required Parameters</span>
                 <div class="border border-slate-150 rounded-xl overflow-hidden">
-                    <table class="w-full border-collapse text-[11px] text-left">
+                    <table class="workspace-table w-full border-collapse text-[11px] text-left">
                         <thead>
                             <tr class="border-b border-slate-150 bg-slate-50/50 text-slate-455 font-bold uppercase tracking-wider text-[9px]">
                                 <th class="p-3 w-1/4">Parameter</th>
@@ -751,7 +751,7 @@ include '../assets/php/admin_sidebar.php';
 
 <!-- Inspect Log Details Modal Popup -->
 <div id="log-details-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 animate-fade-in font-sans">
-    <div class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-xl w-full relative shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto text-left">
+    <div class="workspace-card bg-white border border-slate-200/50 p-6 sm:p-8 rounded-3xl max-w-xl w-full relative shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto text-left">
         <!-- Close icon button -->
         <button type="button" onclick="closeLogModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
