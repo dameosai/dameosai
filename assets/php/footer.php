@@ -244,6 +244,7 @@ if (!isset($base_url)) {
     if (savedChoice) {
         try {
             var savedConsent = JSON.parse(savedChoice);
+            if (typeof window.dameosaiClarityConsent === 'function') window.dameosaiClarityConsent(savedConsent);
             if (savedConsent && typeof savedConsent === 'object' && typeof gtag === 'function') {
                 gtag('consent', 'update', savedConsent);
             }
@@ -338,6 +339,7 @@ if (!isset($base_url)) {
         }
         localStorage.setItem('dameosai_consent_mode', JSON.stringify(consentObj));
         if (typeof gtag === 'function') gtag('consent', 'update', consentObj);
+        if (typeof window.dameosaiClarityConsent === 'function') window.dameosaiClarityConsent(consentObj);
         if (shouldRequestConsent && !window.dameosaiAnalyticsConfigured && typeof gtag === 'function') {
             gtag('config', '<?php echo h($google_analytics_id ?? ''); ?>');
             window.dameosaiAnalyticsConfigured = true;

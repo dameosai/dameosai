@@ -7,6 +7,8 @@ require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 $settings_sections = [
+    'google-analytics' => ['Google Analytics', 'Configure GA4 website measurement.'],
+    'microsoft-clarity' => ['Microsoft Clarity', 'Configure session insights and heatmaps.'],
     'global' => ['General settings', 'Manage your brand, contact details and website availability.'],
     'social' => ['Social sign-in', 'Configure the providers your customers can use to sign in.'],
     'captcha' => ['Bot protection', 'Choose where verification protects your forms.'],
@@ -31,6 +33,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error_message = "Security token validation failed. Please refresh.";
     } 
     // Action 1: Save Global Site Configuration
+    elseif (isset($_POST['save_tracking_config'])) {
+        $provider = $_POST['tracking_provider'] ?? '';
+        $providers = [
+            'google-analytics' => ['google_analytics_id', '/^G-[A-Z0-9]{4,32}$/D'],
+            'microsoft-clarity' => ['microsoft_clarity_id', '/^[a-z0-9]{4,32}$/D'],
+        ];
+        $tracking_id = is_string($_POST['tracking_id'] ?? null) ? trim($_POST['tracking_id']) : '';
+        if (!is_string($provider) || !isset($providers[$provider])) {
+            $error_message = 'Invalid tracking provider.';
+        } else {
+            $tab = $provider;
+            [$key, $pattern] = $providers[$provider];
+            if ($tracking_id !== '' && !preg_match($pattern, $tracking_id)) {
+                $error_message = 'Enter a valid project ID, not a script or URL.';
+            } else {
+                try {
+                    $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+                    $stmt->execute([$key, $tracking_id, $tracking_id]);
+                    $success_message = $tracking_id === '' ? 'Tracking integration disabled.' : 'Tracking configuration saved.';
+                    log_activity('system', 'Updated tracking configuration', ['Provider' => $provider, 'Enabled' => $tracking_id !== '']);
+                } catch (PDOException $e) {
+                    $error_message = 'Unable to save tracking configuration. Please try again.';
+                }
+            }
+        }
+    }
     elseif (isset($_POST['save_global_config'])) {
         $site_name = trim($_POST['site_name'] ?? '');
         $site_url = trim($_POST['site_url'] ?? '');
@@ -767,6 +795,25 @@ include '../assets/php/admin_sidebar.php';
     <?php endif; ?>
     <?php if (!empty($success_message)): ?>
         <div class="alert alert-success text-xs p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl mb-4"><?php echo h($success_message); ?></div>
+    <?php endif; ?>
+
+    <?php if (in_array($tab, ['google-analytics', 'microsoft-clarity'], true)):
+        $is_google = $tab === 'google-analytics';
+        $tracking_key = $is_google ? 'google_analytics_id' : 'microsoft_clarity_id';
+    ?>
+    <section class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm">
+        <form method="POST" class="space-y-6">
+            <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+            <input type="hidden" name="save_tracking_config" value="1">
+            <input type="hidden" name="tracking_provider" value="<?php echo h($tab); ?>">
+            <div><label for="tracking-id" class="block text-sm font-semibold mb-2"><?php echo $is_google ? 'GA4 Measurement ID' : 'Clarity Project ID'; ?></label>
+            <input id="tracking-id" name="tracking_id" type="text" maxlength="34" autocomplete="off" spellcheck="false" class="w-full rounded-xl border border-slate-200 p-3" placeholder="<?php echo $is_google ? 'G-XXXXXXXXXX' : 'Clarity project ID'; ?>" value="<?php echo h($settings[$tracking_key] ?? ''); ?>">
+            <p class="text-sm text-slate-500 mt-2">Enter only the ID. Leave empty and save to disable this integration.</p></div>
+            <p class="text-sm text-slate-600"><?php echo $is_google ? 'Find your Measurement ID in Google Analytics > Admin > Data streams > Web. Google consent defaults to denied until visitor preferences are applied.' : 'Find your Project ID in Microsoft Clarity > Settings > Setup. Clarity loads only after analytics consent is granted.'; ?></p>
+            <p class="text-sm text-slate-500">Saving an ID does not verify data collection. Confirm incoming visits in your provider dashboard.</p>
+            <button type="submit" class="workspace-primary">Save configuration</button>
+        </form>
+    </section>
     <?php endif; ?>
 
     <!-- TAB 1: GLOBAL CONFIGURATION -->

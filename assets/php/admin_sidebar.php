@@ -40,6 +40,8 @@ $sidebar_groups = [
             ['setting?tab=captcha', 'Bot protection', 'captcha'], ['setting?tab=menus', 'Navigation menus', 'menus'],
             ['setting?tab=features', 'Feature highlights', 'features'], ['setting?tab=seo', 'Page SEO', 'seo'],
             ['setting?tab=robots', 'Crawlers & consent', 'robots'],
+            ['setting?tab=google-analytics', 'Google Analytics', 'google-analytics'],
+            ['setting?tab=microsoft-clarity', 'Microsoft Clarity', 'microsoft-clarity'],
         ]],
         ['logs', 'Activity logs', 'history'], ['profile', 'My profile', 'user-circle'],
     ],

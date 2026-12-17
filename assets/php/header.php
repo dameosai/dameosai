@@ -5,15 +5,11 @@
 // Include database configuration on every page
 require_once dirname(__DIR__, 2) . '/db/config.php';
 
-// Fetch Google Analytics Measurement ID
-$google_analytics_id = '';
-try {
-    $ga_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'google_analytics_id' LIMIT 1");
-    $ga_stmt->execute();
-    $google_analytics_id = $ga_stmt->fetchColumn() ?: '';
-} catch (PDOException $e) {
-    // Fail silently
-}
+// Reuse loaded settings; only validated provider IDs reach script contexts.
+$google_analytics_id = (string)($global_settings['google_analytics_id'] ?? '');
+if (!preg_match('/^G-[A-Z0-9]{4,32}$/D', $google_analytics_id)) $google_analytics_id = '';
+$microsoft_clarity_id = (string)($global_settings['microsoft_clarity_id'] ?? '');
+if (!preg_match('/^[a-z0-9]{4,32}$/D', $microsoft_clarity_id)) $microsoft_clarity_id = '';
 
 // Resolve app root so moved pages and clean routes use correct asset/link paths.
 if (!isset($base_url)) {
@@ -171,6 +167,30 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
     <script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo h($google_analytics_id); ?>"></script>
     <script>
       gtag('js', new Date());
+      gtag('config', <?php echo json_encode($google_analytics_id); ?>);
+      window.dameosaiAnalyticsConfigured = true;
+    </script>
+    <?php endif; ?>
+    <?php if ($microsoft_clarity_id !== ''): ?>
+    <script>
+    window.dameosaiClarityConsent = function(choice) {
+        const granted = choice && choice.analytics_storage === 'granted';
+        if (!granted && !window.clarity) return;
+        window.clarity = window.clarity || function() {
+            (window.clarity.q = window.clarity.q || []).push(arguments);
+        };
+        window.clarity('consentv2', {
+            analytics_Storage: granted ? 'granted' : 'denied',
+            ad_Storage: choice && choice.ad_storage === 'granted' ? 'granted' : 'denied'
+        });
+        if (granted && !window.dameosaiClarityLoaded) {
+            window.dameosaiClarityLoaded = true;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.clarity.ms/tag/' + <?php echo json_encode($microsoft_clarity_id); ?>;
+            document.head.appendChild(script);
+        }
+    };
     </script>
     <?php endif; ?>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
