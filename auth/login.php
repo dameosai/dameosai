@@ -186,20 +186,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 if (!empty($user['two_factor_method'])) {
                                     $email_code_sent = true;
                                     if ($user['two_factor_method'] === 'email') {
-                                        $otp = random_int(100000, 999999);
+                                        $otp = (string)random_int(1000, 9999);
                                         
                                         $subject = "Dameosai Two-Step Verification Code";
                                         $body_html = "
                                             <div style='font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;'>
                                                 <h2>Two-Step Verification</h2>
                                                 <p>Hello,</p>
-                                                <p>Please use the following verification code to complete your login request:</p>
+                                                <p>Please use the following 4-digit verification code to complete your login request:</p>
                                                 <div style='font-size: 24px; font-weight: bold; background-color: #f8fafc; padding: 12px; text-align: center; border-radius: 6px; letter-spacing: 4px; margin: 16px 0;'>" . $otp . "</div>
                                                 <p>This code is valid for 5 minutes. If you did not initiate this request, please secure your account.</p>
                                             </div>
                                         ";
                                         try {
-                                            $email_code_sent = send_smtp_email($user['email'], $subject, $body_html, 'no-reply@dameosai.com', 'Dameosai Security');
+                                            $no_reply_sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+                                            if ($no_reply_sender === '' || !filter_var($no_reply_sender, FILTER_VALIDATE_EMAIL)) {
+                                                throw new RuntimeException('SMTP_USER_NO_REPLY is missing or invalid.');
+                                            }
+                                            $email_code_sent = send_smtp_email($user['email'], $subject, $body_html, $no_reply_sender, 'Dameosai Security');
                                             if (!$email_code_sent) {
                                                 $error_message = 'We could not send your verification code. Please try again later.';
                                             }
@@ -353,7 +357,7 @@ try {
                         <h2 class="text-xl font-semibold text-[#1d1d1f] tracking-apple-tight font-display">Two-Step Verification</h2>
                         <p class="text-xs text-[#7a7a7a] mt-2 font-normal leading-relaxed">
                             <?php if ($_SESSION['mfa_method'] === 'email'): ?>
-                                We have sent a 6-digit code to your registered email address. Enter it below to proceed.
+                                We have sent a 4-digit code to your registered email address. Enter it below to proceed.
                             <?php else: ?>
                                 Enter the 6-digit verification code from your Authenticator app (Google or Microsoft Authenticator).
                             <?php endif; ?>
@@ -362,7 +366,7 @@ try {
 
                     <div class="space-y-2">
                         <label for="mfa-code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Verification Code</label>
-                        <input id="mfa-code" name="mfa_code" type="text" required placeholder="••••••" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" autofocus
+                        <input id="mfa-code" name="mfa_code" type="text" required placeholder="<?php echo $_SESSION['mfa_method'] === 'email' ? '••••' : '••••••'; ?>" maxlength="<?php echo $_SESSION['mfa_method'] === 'email' ? '4' : '6'; ?>" pattern="[0-9]{<?php echo $_SESSION['mfa_method'] === 'email' ? '4' : '6'; ?>}" inputmode="numeric" autocomplete="one-time-code" autofocus
                             class="w-full px-4 py-3 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-[#1d1d1f] focus:border-[#0066cc] outline-none text-center font-bold tracking-[8px] text-lg transition-colors placeholder:text-[#7a7a7a] placeholder:tracking-normal placeholder:font-normal">
                     </div>
 
