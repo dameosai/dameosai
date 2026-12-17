@@ -59,86 +59,6 @@ function validateEmail(email) {
     return re.test(String(email).toLowerCase());
 }
 
-// DNS-over-HTTPS & RDAP Email Domain Validation Service
-const domainCache = new Map();
-
-async function fetchDoHRecords(domain, recordType = "MX") {
-    try {
-        const cfUrl = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${recordType}`;
-        const res = await fetch(cfUrl, { headers: { accept: "application/dns-json" } });
-        if (res.ok) return await res.json();
-    } catch (e) {}
-
-    try {
-        const googleUrl = `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${recordType}`;
-        const res = await fetch(googleUrl);
-        if (res.ok) return await res.json();
-    } catch (e) {}
-    return null;
-}
-
-async function checkRdapRegistration(domain) {
-    try {
-        const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
-        if (res.status === 200) return true;
-        if (res.status === 404) return false;
-    } catch (e) {}
-    return null;
-}
-
-async function validateEmailDomain(emailVal) {
-    const emailStr = emailVal.trim().toLowerCase();
-    const basicRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-    if (!basicRegex.test(emailStr)) {
-        return { valid: false, message: "Please enter a valid email address." };
-    }
-    const parts = emailStr.split("@");
-    const domain = parts[1].trim();
-    if (domain === "localhost" || !domain.includes(".")) {
-        return { valid: false, message: "Please enter a valid email domain." };
-    }
-    if (domainCache.has(domain)) {
-        return domainCache.get(domain);
-    }
-
-    const mxData = await fetchDoHRecords(domain, "MX");
-    let result;
-    if (mxData) {
-        if (mxData.Status === 3) { // NXDOMAIN
-            result = { valid: false, message: "That email domain does not exist." };
-            domainCache.set(domain, result);
-            return result;
-        }
-        if (mxData.Status === 0) {
-            const hasMx = mxData.Answer && mxData.Answer.some(ans => ans.type === 15);
-            if (hasMx) {
-                result = { valid: true, message: "" };
-                domainCache.set(domain, result);
-                return result;
-            }
-            // Fallback: check for A record
-            const aData = await fetchDoHRecords(domain, "A");
-            const hasA = aData && aData.Status === 0 && aData.Answer && aData.Answer.length > 0;
-            if (!hasA) {
-                result = { valid: false, message: "That email domain does not accept email." };
-                domainCache.set(domain, result);
-                return result;
-            }
-        }
-    }
-
-    // Fallback: RDAP Registration check (successor to WHOIS)
-    const isRegistered = await checkRdapRegistration(domain);
-    if (isRegistered === false) {
-        result = { valid: false, message: "That domain is unregistered." };
-        domainCache.set(domain, result);
-        return result;
-    }
-
-    result = { valid: true, message: "" };
-    return result;
-}
-
 // Premium transition helper to smoothly animate step updates
 function transitionSteps(oldStepEl, newStepEl, callback) {
     if (oldStepEl === newStepEl) {
@@ -190,63 +110,6 @@ function initMultiStepSignup() {
     if (steps.length === 0) return;
 
     let currentStep = 1;
-
-    // DNS/RDAP validation state variables
-    let isDomainValidationPassed = false;
-    let isDomainValidating = false;
-    let lastValidatedEmail = '';
-    let domainValidationMessage = '';
-    let emailDebounceTimer = null;
-
-    const emailInput = document.getElementById("signup-email");
-
-    async function triggerDomainValidation(emailVal) {
-        const cleanEmail = emailVal.trim().toLowerCase();
-        if (!cleanEmail) {
-            isDomainValidationPassed = false;
-            domainValidationMessage = "Email address is required.";
-            return;
-        }
-        if (cleanEmail === lastValidatedEmail) return;
-
-        isDomainValidating = true;
-        clearAlert();
-        
-        const validationResult = await validateEmailDomain(cleanEmail);
-        isDomainValidating = false;
-        lastValidatedEmail = cleanEmail;
-        
-        if (validationResult.valid) {
-            isDomainValidationPassed = true;
-            domainValidationMessage = "";
-            if (emailInput) emailInput.classList.remove('error');
-            clearAlert();
-        } else {
-            isDomainValidationPassed = false;
-            domainValidationMessage = validationResult.message;
-            if (emailInput) emailInput.classList.add('error');
-            showAlert(validationResult.message);
-        }
-    }
-
-    if (emailInput) {
-        emailInput.addEventListener("input", () => {
-            clearTimeout(emailDebounceTimer);
-            isDomainValidationPassed = false;
-            emailDebounceTimer = setTimeout(() => {
-                if (validateEmail(emailInput.value.trim())) {
-                    triggerDomainValidation(emailInput.value.trim());
-                }
-            }, 600);
-        });
-
-        emailInput.addEventListener("blur", () => {
-            clearTimeout(emailDebounceTimer);
-            if (validateEmail(emailInput.value.trim())) {
-                triggerDomainValidation(emailInput.value.trim());
-            }
-        });
-    }
 
     // Define transition function locally
     function goToStep(step) {
@@ -307,14 +170,14 @@ function initMultiStepSignup() {
             firstName.classList.remove('error');
             lastName.classList.remove('error');
 
-            if (firstName.value.trim().length < 2 || firstName.value.trim().length > 15) {
+            if (firstName.value.trim().length < 1 || firstName.value.trim().length > 80) {
                 firstName.classList.add('error');
-                showAlert("First name must be between 2 and 15 characters.");
+                showAlert("First name must be between 1 and 80 characters.");
                 return false;
             }
-            if (lastName.value.trim().length < 2 || lastName.value.trim().length > 15) {
+            if (lastName.value.trim().length < 1 || lastName.value.trim().length > 80) {
                 lastName.classList.add('error');
-                showAlert("Last name must be between 2 and 15 characters.");
+                showAlert("Last name must be between 1 and 80 characters.");
                 return false;
             }
         } else if (step === 2) {
@@ -327,10 +190,10 @@ function initMultiStepSignup() {
             email.classList.remove('error');
             companyName.classList.remove('error');
 
-            const usernameRegExp = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,12}$/;
+            const usernameRegExp = /^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/;
             if (!usernameRegExp.test(username.value.trim())) {
                 username.classList.add('error');
-                showAlert("Username must be 6-12 characters long and contain both letters and digits.");
+                showAlert("Username must be 3-30 characters and use letters, numbers, dots, underscores, or hyphens.");
                 return false;
             }
             
@@ -340,18 +203,6 @@ function initMultiStepSignup() {
                 return false;
             }
 
-            if (isDomainValidating) {
-                email.classList.add('error');
-                showAlert("Validating email domain registration... Please wait.");
-                return false;
-            }
-
-            if (!isDomainValidationPassed) {
-                email.classList.add('error');
-                showAlert(domainValidationMessage || "Please enter an email address with a valid, registered domain.");
-                return false;
-            }
-            
             if (isCompany.checked && companyName.value.trim().length === 0) {
                 companyName.classList.add('error');
                 showAlert("Please enter your company name.");
@@ -423,11 +274,11 @@ function initMultiStepSignup() {
         pass.classList.remove('error');
         confirm.classList.remove('error');
 
-        const passwordRegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]{8,32}$/;
-        if (!passwordRegExp.test(pass.value)) {
+        const passwordBytes = new TextEncoder().encode(pass.value).length;
+        if (passwordBytes < 8 || passwordBytes > 72) {
             e.preventDefault();
             pass.classList.add('error');
-            showAlert("Password must be 8-32 characters long and contain at least one uppercase letter, one lowercase letter, and one digit.");
+            showAlert("Password must be between 8 and 72 bytes.");
             return;
         }
 

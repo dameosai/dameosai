@@ -36,10 +36,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $company_name = $is_company ? trim($_POST['company_name'] ?? '') : null;
         $password = $_POST['password'] ?? '';
         $confirm_password = $_POST['confirm_password'] ?? '';
+        $first_name_length = function_exists('mb_strlen') ? mb_strlen($first_name, 'UTF-8') : strlen($first_name);
+        $last_name_length = function_exists('mb_strlen') ? mb_strlen($last_name, 'UTF-8') : strlen($last_name);
         
         // Server-side validation
         if (empty($first_name) || empty($last_name) || empty($name) || empty($email) || empty($password) || empty($confirm_password)) {
             $error_message = "All fields are required.";
+        } elseif ($first_name_length > 80 || $last_name_length > 80) {
+            $error_message = "First and last names must be no longer than 80 characters.";
+        } elseif (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/', $name)) {
+            $error_message = "Username must be 3-30 characters and use letters, numbers, dots, underscores, or hyphens.";
         } elseif ($is_company && empty($company_name)) {
             $error_message = "Company name is required if registering on behalf of a company.";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -364,7 +370,7 @@ try {
             document.documentElement.classList.remove("dark");
         }
     </script>
-    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/auth.js?v=<?php echo (int)@filemtime(dirname(__DIR__) . '/assets/js/auth.js'); ?>"></script>
 
 <script>
 (function(){function initAuthMotion(){var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(window.AOS&&!reduced)window.AOS.init({duration:400,once:true,offset:20,easing:'ease-out-cubic'});if(reduced)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')});var skeleton=document.querySelector('.site-loading-skeleton');if(skeleton){requestAnimationFrame(function(){skeleton.classList.add('site-loading-skeleton-hidden');setTimeout(function(){skeleton.remove()},180)})}setTimeout(function(){if(!window.AOS)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')})},1200)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAuthMotion,{once:true});else initAuthMotion()})();
