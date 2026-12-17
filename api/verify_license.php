@@ -143,11 +143,12 @@ if (empty($normalized_domain)) {
 try {
     $api_check_stmt = $pdo->prepare("SELECT COUNT(*) FROM api_keys WHERE api_key = ? AND status = 'active'");
     $api_check_stmt->execute([$api_key]);
-    if ($api_check_stmt->fetchColumn() === 0) {
+    if ((int)$api_check_stmt->fetchColumn() === 0) {
         api_response('failed', 'Invalid or inactive API Key.', null, false);
     }
 } catch (PDOException $e) {
-    api_response('failed', 'Database error during API authorization: ' . $e->getMessage(), null, false);
+    error_log('License API authorization query failed: ' . $e->getMessage());
+    api_response('failed', 'Authorization could not be completed. Please try again later.', null, false);
 }
 
 // 8. Verify the license key in the database
@@ -176,8 +177,12 @@ try {
     // Case 1: First time activation (no domain is linked yet)
     if (empty($stored_domain)) {
         // Link this domain to the key
-        $update_stmt = $pdo->prepare("UPDATE product_keys SET domain = ? WHERE id = ?");
+        $update_stmt = $pdo->prepare("UPDATE product_keys SET domain = ? WHERE id = ? AND (domain IS NULL OR domain = '')");
         $update_stmt->execute([$normalized_domain, $key_record['id']]);
+
+        if ($update_stmt->rowCount() !== 1) {
+            api_response('failed', 'This license was activated by another request. Retry verification.');
+        }
         
         $details = [
             'license_key' => $license_key,

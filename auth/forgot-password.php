@@ -109,24 +109,40 @@ if (!empty($token)) {
             } elseif ($new_password !== $confirm_password) {
                 $error_message = "Passwords do not match.";
             } else {
-                // Update User password
-                $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
-                $stmt = $pdo->prepare("UPDATE users SET password = ?, failed_attempts = 0, locked_until = NULL WHERE email = ?");
-                $stmt->execute([$hashed_password, $email_to_reset]);
+                try {
+                    $pdo->beginTransaction();
+                    $consume_stmt = $pdo->prepare("SELECT email FROM password_resets WHERE token = ? AND expires_at > ? FOR UPDATE");
+                    $consume_stmt->execute([$token, $now]);
+                    $locked_reset = $consume_stmt->fetch();
+                    if (!$locked_reset) {
+                        $pdo->rollBack();
+                        $token_valid = false;
+                        $error_message = "This password reset token has already been used or expired. Please request a new one.";
+                    } else {
+                        $reset_email = $locked_reset['email'];
+                        $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
+                        $update_stmt = $pdo->prepare("UPDATE users SET password = ?, failed_attempts = 0, locked_until = NULL WHERE email = ?");
+                        $update_stmt->execute([$hashed_password, $reset_email]);
 
-                $stmt = $pdo->prepare("DELETE FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE email = ? LIMIT 1)");
-                $stmt->execute([$email_to_reset]);
-                
-                // Clear reset token
-                $stmt = $pdo->prepare("DELETE FROM password_resets WHERE email = ?");
-                $stmt->execute([$email_to_reset]);
-                
-                log_activity('auth', 'Password Reset Completed', "User Email: $email_to_reset");
-                
-                $_SESSION['toast_message'] = "Your password has been reset successfully! You can now sign in.";
-                $_SESSION['toast_type'] = "success";
-                header("Location: login");
-                exit;
+                        $session_stmt = $pdo->prepare("DELETE FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE email = ? LIMIT 1)");
+                        $session_stmt->execute([$reset_email]);
+                        $delete_stmt = $pdo->prepare("DELETE FROM password_resets WHERE token = ?");
+                        $delete_stmt->execute([$token]);
+                        $pdo->commit();
+
+                        log_activity('auth', 'Password Reset Completed', "User Email: $reset_email");
+                        $_SESSION['toast_message'] = "Your password has been reset successfully! You can now sign in.";
+                        $_SESSION['toast_type'] = "success";
+                        header("Location: login", true, 303);
+                        exit;
+                    }
+                } catch (Throwable $reset_error) {
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+                    error_log('Password reset transaction failed: ' . $reset_error->getMessage());
+                    $error_message = "We couldn’t reset your password right now. Please try again.";
+                }
             }
         }
     } else {
