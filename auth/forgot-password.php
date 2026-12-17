@@ -25,6 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
         $error_message = "Please enter a valid email address.";
     } else {
         // Check if email exists
+        [$email_local, $email_domain] = array_pad(explode('@', $email, 2), 2, '');
+        $masked_email = $email_domain !== ''
+            ? substr($email_local, 0, 1) . '***@' . $email_domain
+            : '[invalid address]';
         $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
         $stmt->execute([$email]);
         $user = $stmt->fetch();
@@ -66,19 +70,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
                     if (!$mail_sent) {
                         throw new RuntimeException('SMTP configuration is incomplete for password recovery.');
                     }
-                    log_activity('email', 'Sent Password Reset Email', "To: $email");
+                    log_activity('auth', 'Password Reset Email Sent', ['Recipient' => $masked_email]);
                     $success_message = "We’ve sent password reset instructions to your email address.";
             } catch (Throwable $e) {
-                    $mail_error_detail = $e->getPrevious() ? $e->getPrevious()->getMessage() : $e->getMessage();
-                    $mail_error_detail = preg_replace('/[\r\n]+/', ' ', (string)$mail_error_detail);
-                    log_activity('system', 'Failed to Send Password Reset Email', "To: $email\nSMTP diagnostic: " . $mail_error_detail);
-                    $pdo->prepare("DELETE FROM password_resets WHERE email = ? AND token = ?")->execute([$email, $token]);
-                    $error_message = "We couldn’t send the reset email right now. Please try again shortly.";
+                $mail_error_detail = $e->getPrevious()
+                    ? $e->getPrevious()->getMessage()
+                    : ($debug !== '' ? $debug : $e->getMessage());
+                $mail_error_detail = preg_replace('/[\r\n]+/', ' ', (string)$mail_error_detail);
+                log_activity('auth', 'Password Reset Email Delivery Failed', [
+                    'Recipient' => $masked_email,
+                    'Sender' => 'no-reply@dameosai.com',
+                    'Transport' => 'SMTP',
+                    'Diagnostic' => $mail_error_detail !== ''
+                        ? $mail_error_detail
+                        : 'The mailer did not provide diagnostic details.',
+                ]);
+                $pdo->prepare("DELETE FROM password_resets WHERE email = ? AND token = ?")->execute([$email, $token]);
+                $error_message = "We couldn’t send the reset email right now. Please try again shortly.";
             }
-            log_activity('auth', 'Password Reset Requested', "Email: $email");
+            log_activity('auth', 'Password Reset Requested', ['Email' => $masked_email]);
         } else {
             $error_message = "We couldn’t find an account with that email address. Check the address or create an account.";
-            log_activity('auth', 'Password Reset Requested', "Email: $email (Not Registered)");
+            log_activity('auth', 'Password Reset Requested', [
+                'Email' => $masked_email,
+                'Account Found' => false,
+            ]);
         }
     }
 }
