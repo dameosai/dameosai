@@ -812,10 +812,8 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
     $smtp_user = trim((string)($_ENV['SMTP_USER'] ?? ''));
     $smtp_pass = (string)($_ENV['SMTP_PASS'] ?? '');
 
-    // Prefer the selected mailbox as the SMTP login. Some providers reject a
-    // message when the authenticated account differs from the From address.
-    // A global SMTP_PASS remains a compatibility fallback when mailboxes share
-    // one password; SMTP_PASS_<PROFILE> takes precedence for separate accounts.
+    // SMTP_USER / SMTP_PASS are the primary mailbox credentials. SMTP_USER_*
+    // values below identify send-as aliases and must not replace the login.
     $sender_profiles = [
         'info@' => 'INFO',
         'services@' => 'SERVICES',
@@ -839,14 +837,10 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
     }
 
     if ($sender_profile !== null) {
-        $profile_user = trim((string)($_ENV['SMTP_LOGIN_' . $sender_profile]
-            ?? $_ENV['SMTP_USER_' . $sender_profile]
-            ?? ''));
+        $profile_user = trim((string)($_ENV['SMTP_LOGIN_' . $sender_profile] ?? ''));
         $profile_pass = (string)($_ENV['SMTP_PASS_' . $sender_profile] ?? '');
-        if ($profile_user !== '') {
+        if ($profile_user !== '' && trim($profile_pass) !== '') {
             $smtp_user = $profile_user;
-        }
-        if (trim($profile_pass) !== '') {
             $smtp_pass = $profile_pass;
         }
     }
