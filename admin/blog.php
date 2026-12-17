@@ -163,7 +163,7 @@ try {
 } catch (PDOException $e) {}
 ?>
 
-<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-[#0a0a0a]">
+<main class="flex-grow min-w-0 p-4 md:p-8 text-[#0a0a0a]">
     <div class="max-w-7xl mx-auto space-y-6">
 
         <!-- Header Banner Title -->
@@ -204,7 +204,8 @@ try {
                 <span><?php echo h($success_message); ?></span>
             </div>
         <?php endif; ?>
-<!-- Blog uses the main admin sidebar dropdown for navigation. -->
+        <!-- Blog uses the main admin sidebar dropdown for navigation. -->
+        <div class="min-w-0">
          <!-- TAB 1: BLOG PUBLICATIONS -->
                 <?php if ($tab === 'posts'): ?>
                     <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
@@ -386,7 +387,6 @@ try {
                     </div>
                 <?php endif; ?>
 
-            </div>
         </div>
     </div>
 </main>
