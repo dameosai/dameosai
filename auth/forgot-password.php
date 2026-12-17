@@ -84,6 +84,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
 }
 }
 
+// Post/Redirect/Get prevents browser refresh from resending a reset email.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && !isset($_POST['reset_submit'])) {
+    $notice_message = $error_message !== '' ? $error_message : $success_message;
+    $_SESSION['toast_message'] = $notice_message !== ''
+        ? $notice_message
+        : 'We could not process your password reset request. Please try again.';
+    $_SESSION['toast_type'] = $error_message !== '' ? 'error' : 'success';
+    header('Location: forgot-password', true, 303);
+    exit;
+}
+
 // Handle Password Reset Form (when token is in URL)
 $token = $_GET['token'] ?? '';
 $token_valid = false;
@@ -153,6 +164,17 @@ if (!empty($token)) {
     } else {
         $error_message = "This password reset token has expired or is invalid. Please request a new one.";
     }
+}
+
+// Invalid reset submissions also redirect so refresh never repeats a POST.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_submit'])) {
+    $_SESSION['toast_message'] = $error_message !== ''
+        ? $error_message
+        : 'We could not reset your password. Please try again.';
+    $_SESSION['toast_type'] = 'error';
+    $reset_target = $token !== '' ? 'forgot-password?token=' . rawurlencode($token) : 'forgot-password';
+    header('Location: ' . $reset_target, true, 303);
+    exit;
 }
 
 // Fetch favicon from settings
