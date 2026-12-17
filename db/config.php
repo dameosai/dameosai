@@ -845,6 +845,12 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
         }
     }
 
+    // Google displays app passwords in groups for readability; whitespace is
+    // formatting only and must not be sent as part of the SMTP credential.
+    if (strcasecmp($smtp_host, 'smtp.gmail.com') === 0) {
+        $smtp_pass = preg_replace('/\s+/', '', $smtp_pass);
+    }
+
     if ($smtp_host === '' || $smtp_user === '' || $smtp_pass === '') {
         $debug_out .= "Email delivery is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in the local environment.\n";
         error_log('Email delivery skipped because SMTP configuration is incomplete.');
@@ -891,6 +897,9 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
 
         // Recipients
         $mail->setFrom($final_from_email, $from_name);
+        // Keep the SMTP envelope aligned with the authenticated primary mailbox;
+        // the visible From address can still be one of its configured aliases.
+        $mail->Sender = $smtp_user;
         $mail->addAddress($to);
         $mail->addReplyTo($final_from_email, $from_name);
 

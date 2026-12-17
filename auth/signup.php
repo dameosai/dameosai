@@ -108,7 +108,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>';
                         
                         $debug = '';
-                        send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug);
+                        $activation_email_sent = send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug);
+                        if (!$activation_email_sent) {
+                            throw new RuntimeException('SMTP configuration is incomplete for account activation.');
+                        }
                         
                         // Store toast message and redirect
                         $_SESSION['toast_message'] = "Registration successful. An activation link has been sent to " . $email . ". Please check your inbox.";
