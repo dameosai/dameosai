@@ -812,8 +812,10 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
     $smtp_user = trim((string)($_ENV['SMTP_USER'] ?? ''));
     $smtp_pass = (string)($_ENV['SMTP_PASS'] ?? '');
 
-    // If a mailbox has its own password, authenticate as that mailbox rather
-    // than trying to send from it using another account's SMTP credentials.
+    // Prefer the selected mailbox as the SMTP login. Some providers reject a
+    // message when the authenticated account differs from the From address.
+    // A global SMTP_PASS remains a compatibility fallback when mailboxes share
+    // one password; SMTP_PASS_<PROFILE> takes precedence for separate accounts.
     $sender_profiles = [
         'info@' => 'INFO',
         'services@' => 'SERVICES',
@@ -837,15 +839,14 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
     }
 
     if ($sender_profile !== null) {
-        $profile_pass = trim((string)($_ENV['SMTP_PASS_' . $sender_profile] ?? ''));
-        if ($profile_pass !== '') {
-            $profile_user = trim((string)($_ENV['SMTP_LOGIN_' . $sender_profile]
-                ?? $_ENV['SMTP_USER_' . $sender_profile]
-                ?? ''));
-            if ($profile_user === '') {
-                throw new RuntimeException('The SMTP login for the selected sender is not configured.');
-            }
+        $profile_user = trim((string)($_ENV['SMTP_LOGIN_' . $sender_profile]
+            ?? $_ENV['SMTP_USER_' . $sender_profile]
+            ?? ''));
+        $profile_pass = (string)($_ENV['SMTP_PASS_' . $sender_profile] ?? '');
+        if ($profile_user !== '') {
             $smtp_user = $profile_user;
+        }
+        if (trim($profile_pass) !== '') {
             $smtp_pass = $profile_pass;
         }
     }
