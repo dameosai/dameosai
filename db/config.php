@@ -7,12 +7,41 @@
 @header_remove('X-Powered-By');
 @header_remove('Server');
 
-// 1. Load Environment Variables from .env
+// 1. Load runtime environment first, then use .env only for missing values.
+// Some PHP deployments expose variables through getenv()/$_SERVER but leave
+// $_ENV empty when variables_order does not include "E".
+$runtime_environment = getenv();
+if (is_array($runtime_environment)) {
+    foreach ($runtime_environment as $name => $value) {
+        if (is_string($name) && !array_key_exists($name, $_ENV)) {
+            $_ENV[$name] = (string)$value;
+        }
+    }
+}
+foreach ($_SERVER as $name => $value) {
+    if (is_string($name) && str_starts_with($name, 'SMTP_') && !array_key_exists($name, $_ENV)) {
+        $_ENV[$name] = (string)$value;
+    }
+}
+
 $prod_env_path = '/home/sites/31a/f/ff536b85a5/.env';
-$env_path = file_exists($prod_env_path) ? $prod_env_path : dirname(__DIR__) . '/.env';
+$configured_env_path = trim((string)($_ENV['DAMEOSAI_ENV_PATH'] ?? ''));
+$env_candidates = array_filter([
+    $configured_env_path,
+    $prod_env_path,
+    dirname(__DIR__) . '/.env',
+], static fn($path) => $path !== '');
+$env_path = '';
+foreach ($env_candidates as $candidate_path) {
+    if (is_file($candidate_path) && is_readable($candidate_path)) {
+        $env_path = $candidate_path;
+        break;
+    }
+}
 if (file_exists($env_path)) {
     $lines = file($env_path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
+        $line = preg_replace('/^\xEF\xBB\xBF/', '', $line);
         if (strpos(trim($line), '#') === 0) continue;
         $parts = explode('=', $line, 2);
         if (count($parts) === 2) {
@@ -22,8 +51,11 @@ if (file_exists($env_path)) {
             if (preg_match('/^"(.*)"$/', $value, $matches) || preg_match("/^'(.*)'$/", $value, $matches)) {
                 $value = $matches[1];
             }
-            $_ENV[$name] = $value;
-            putenv("{$name}={$value}");
+            // Process-level configuration takes precedence over .env values.
+            if (!array_key_exists($name, $_ENV)) {
+                $_ENV[$name] = $value;
+                putenv("{$name}={$value}");
+            }
         }
     }
 }
@@ -774,11 +806,49 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
     require_once __DIR__ . '/PHPMailer/src/PHPMailer.php';
     require_once __DIR__ . '/PHPMailer/src/SMTP.php';
 
-    $smtp_host = $_ENV['SMTP_HOST'] ?? '';
+    $smtp_host = trim((string)($_ENV['SMTP_HOST'] ?? ''));
     $smtp_port = (int)($_ENV['SMTP_PORT'] ?? 587);
-    $smtp_secure = $_ENV['SMTP_SECURE'] ?? 'tls';
-    $smtp_user = $_ENV['SMTP_USER'] ?? '';
-    $smtp_pass = $_ENV['SMTP_PASS'] ?? '';
+    $smtp_secure = strtolower(trim((string)($_ENV['SMTP_SECURE'] ?? 'tls')));
+    $smtp_user = trim((string)($_ENV['SMTP_USER'] ?? ''));
+    $smtp_pass = (string)($_ENV['SMTP_PASS'] ?? '');
+
+    // If a mailbox has its own password, authenticate as that mailbox rather
+    // than trying to send from it using another account's SMTP credentials.
+    $sender_profiles = [
+        'info@' => 'INFO',
+        'services@' => 'SERVICES',
+        'promotion@' => 'PROMOTION',
+        'internship@' => 'INTERNSHIP',
+        'learn@' => 'LEARNING',
+        'message@' => 'SUPPORT',
+        'support@' => 'SUPPORT',
+        'no-reply@' => 'NO_REPLY',
+    ];
+    $normalized_from = strtolower(trim((string)$from_email));
+    $sender_profile = null;
+    foreach ($sender_profiles as $local_part => $profile) {
+        $sender_key = 'SMTP_USER_' . $profile;
+        $configured_sender = strtolower(trim((string)($_ENV[$sender_key] ?? '')));
+        if (str_starts_with($normalized_from, $local_part)
+            || ($configured_sender !== '' && $normalized_from === $configured_sender)) {
+            $sender_profile = $profile;
+            break;
+        }
+    }
+
+    if ($sender_profile !== null) {
+        $profile_pass = trim((string)($_ENV['SMTP_PASS_' . $sender_profile] ?? ''));
+        if ($profile_pass !== '') {
+            $profile_user = trim((string)($_ENV['SMTP_LOGIN_' . $sender_profile]
+                ?? $_ENV['SMTP_USER_' . $sender_profile]
+                ?? ''));
+            if ($profile_user === '') {
+                throw new RuntimeException('The SMTP login for the selected sender is not configured.');
+            }
+            $smtp_user = $profile_user;
+            $smtp_pass = $profile_pass;
+        }
+    }
 
     if ($smtp_host === '' || $smtp_user === '' || $smtp_pass === '') {
         $debug_out .= "Email delivery is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in the local environment.\n";
@@ -786,22 +856,15 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
         return false;
     }
 
+    if ($smtp_port < 1 || $smtp_port > 65535 || !in_array($smtp_secure, ['', 'none', 'tls', 'starttls', 'ssl', 'smtps'], true)) {
+        throw new RuntimeException('The SMTP port or encryption mode is invalid.');
+    }
+
     // Determine dynamic From email based on mapped environment variables
-    $final_from_email = $from_email;
-    if (strpos($from_email, 'info@') !== false) {
-        $final_from_email = $_ENV['SMTP_USER_INFO'] ?? 'info@dameosai.com';
-    } elseif (strpos($from_email, 'services@') !== false) {
-        $final_from_email = $_ENV['SMTP_USER_SERVICES'] ?? 'info@dameosai.com';
-    } elseif (strpos($from_email, 'promotion@') !== false) {
-        $final_from_email = $_ENV['SMTP_USER_PROMOTION'] ?? 'promotion@dameosai.com';
-    } elseif (strpos($from_email, 'internship@') !== false) {
-        $final_from_email = $_ENV['SMTP_USER_INTERNSHIP'] ?? 'internship@dameosai.com';
-    } elseif (strpos($from_email, 'learn@') !== false) {
-        $final_from_email = $_ENV['SMTP_USER_LEARNING'] ?? 'learn@dameosai.com';
-    } elseif (strpos($from_email, 'message@') !== false || strpos($from_email, 'support@') !== false) {
-        $final_from_email = $_ENV['SMTP_USER_SUPPORT'] ?? 'support@dameosai.com';
-    } elseif (strpos($from_email, 'no-reply@') !== false) {
-        $final_from_email = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+    $final_from_email = trim((string)$from_email);
+    $sender_env_key = $sender_profile !== null ? 'SMTP_USER_' . $sender_profile : '';
+    if ($sender_env_key !== '' && !empty($_ENV[$sender_env_key])) {
+        $final_from_email = trim((string)$_ENV[$sender_env_key]);
     }
 
     if ($final_from_email === '' || !filter_var($final_from_email, FILTER_VALIDATE_EMAIL)) {
@@ -817,7 +880,11 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
         $mail->SMTPAuth   = true;
         $mail->Username   = $smtp_user;
         $mail->Password   = $smtp_pass;
-        $mail->SMTPSecure = strtolower($smtp_secure);
+        $mail->SMTPSecure = in_array($smtp_secure, ['tls', 'starttls'], true)
+            ? \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS
+            : (in_array($smtp_secure, ['ssl', 'smtps'], true)
+                ? \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
+                : '');
         $mail->Port       = $smtp_port;
         $mail->CharSet    = 'UTF-8';
 
@@ -848,12 +915,14 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
 
         $mail->send();
         return true;
-    } catch (\PHPMailer\PHPMailer\Exception $e) {
-        error_log('Email delivery failed: ' . $e->getMessage());
-        throw new Exception("Email delivery failed.");
-    } catch (Exception $e) {
-        error_log('Email delivery failed: ' . $e->getMessage());
-        throw new Exception("Email delivery failed.");
+    } catch (\Throwable $e) {
+        // Keep the transport reason in the server log while returning a generic
+        // exception to callers; never return SMTP replies or credentials to users.
+        $diagnostic = isset($mail) && $mail->ErrorInfo !== '' ? $mail->ErrorInfo : $e->getMessage();
+        $diagnostic = preg_replace('/[\r\n]+/', ' ', (string)$diagnostic);
+        error_log('Email delivery failed' . ($sender_profile ? ' for ' . strtolower($sender_profile) : '') . ': ' . $diagnostic);
+        $debug_out .= 'SMTP delivery failed. See the server PHP error log for the transport reason. ';
+        throw new RuntimeException('Email delivery failed.', 0, $e);
     }
 }
 
