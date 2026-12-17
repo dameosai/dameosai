@@ -189,11 +189,21 @@ if (!function_exists('is_admin_active')) {
                 </ul>
             </li>
             <li class="sidebar-section-divider" aria-hidden="true"><div class="mx-4 my-3 border-t border-slate-200/80"></div><p class="sidebar-label px-4 pb-1 text-[9px] font-bold uppercase tracking-[.16em] text-slate-400">Configuration</p></li>
+            <?php
+            $settings_links = ['global' => 'General settings', 'social' => 'Social sign-in', 'captcha' => 'Bot protection', 'menus' => 'Navigation menus', 'features' => 'Feature highlights', 'seo' => 'Page SEO', 'robots' => 'Crawlers & consent'];
+            $settings_open = $current_page === 'setting';
+            $settings_current = is_string($_GET['tab'] ?? null) && isset($settings_links[$_GET['tab']]) ? $_GET['tab'] : 'global';
+            ?>
             <li>
-                <a href="<?php echo $base_url; ?>admin/setting" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all <?php echo is_admin_active('setting', $current_page); ?>">
-                    <span class="iconify text-xl shrink-0" data-icon="solar:settings-bold"></span>
-                    <span class="sidebar-label">Portal Settings</span>
-                </a>
+                <button type="button" aria-controls="sidebar-settings-submenu" aria-expanded="<?php echo $settings_open ? 'true' : 'false'; ?>" onclick="const open = this.getAttribute('aria-expanded') !== 'true'; this.setAttribute('aria-expanded', String(open)); document.getElementById('sidebar-settings-submenu').classList.toggle('hidden', !open); this.querySelector('[data-chevron]').classList.toggle('rotate-180', open);" class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer <?php echo is_admin_active('setting', $current_page); ?>">
+                    <span class="flex items-center gap-3.5"><span class="iconify text-xl shrink-0" data-icon="solar:settings-bold"></span><span class="sidebar-label">Portal Settings</span></span>
+                    <span data-chevron class="iconify sidebar-label transition-transform <?php echo $settings_open ? 'rotate-180' : ''; ?>" data-icon="solar:alt-arrow-down-linear"></span>
+                </button>
+                <ul id="sidebar-settings-submenu" class="sidebar-submenu mt-1 ml-4 pl-3 border-l border-slate-200 space-y-1 <?php echo $settings_open ? '' : 'hidden'; ?>">
+                    <?php foreach ($settings_links as $settings_key => $settings_label): $settings_active = $settings_open && $settings_current === $settings_key; ?>
+                        <li><a href="<?php echo $base_url; ?>admin/setting?tab=<?php echo h($settings_key); ?>" <?php echo $settings_active ? 'aria-current="page"' : ''; ?> class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors <?php echo $settings_active ? 'text-[#0066ff] bg-[#eff6ff] font-semibold' : 'text-slate-600 hover:text-[#0066ff] hover:bg-slate-50'; ?>"><?php echo h($settings_label); ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
             </li>
         </ul>
     </nav>

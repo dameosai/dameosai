@@ -6,17 +6,28 @@ require_once dirname(__DIR__) . '/db/config.php';
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
-$tab = $_GET['tab'] ?? 'global';
-$selected_page = $_GET['page'] ?? 'index';
+$settings_sections = [
+    'global' => ['General settings', 'Manage your brand, contact details and website availability.'],
+    'social' => ['Social sign-in', 'Configure the providers your customers can use to sign in.'],
+    'captcha' => ['Bot protection', 'Choose where verification protects your forms.'],
+    'menus' => ['Navigation menus', 'Organize links in your website header and footer.'],
+    'features' => ['Feature highlights', 'Manage the highlights shown on your homepage.'],
+    'seo' => ['Page SEO', 'Control how individual pages appear in search results.'],
+    'robots' => ['Crawlers & consent', 'Manage crawler instructions and regional cookie consent.'],
+];
+$tab = is_string($_GET['tab'] ?? null) ? $_GET['tab'] : 'global';
+if (!isset($settings_sections[$tab])) $tab = 'global';
+$error_message = $_SESSION['admin_settings_error'] ?? '';
+$success_message = $_SESSION['admin_settings_success'] ?? '';
+unset($_SESSION['admin_settings_error'], $_SESSION['admin_settings_success']);
+$selected_page = is_string($_GET['page'] ?? null) ? $_GET['page'] : 'index';
 if (in_array($selected_page, ['login', 'signup', 'forgot-password', 'activate'])) {
     $selected_page = 'index';
     $error_message = "Metadata for authentication pages is not editable.";
 }
-$success_message = '';
-
 // Handle configurations update
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+    if (!is_string($_POST['csrf_token'] ?? null) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh.";
     } 
     // Action 1: Save Global Site Configuration
@@ -585,6 +596,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Return to a GET after saving or validation errors; refresh must not repeat writes.
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $_SESSION['admin_settings_error'] = $error_message ?? '';
+    $_SESSION['admin_settings_success'] = $success_message;
+    $return_query = http_build_query(['tab' => $tab, 'page' => $selected_page]);
+    header('Location: ' . app_base_url() . 'admin/setting?' . $return_query, true, 303);
+    exit;
+}
+
 // Fetch current configurations
 try {
     $stmt = $pdo->query("SELECT setting_key, setting_value FROM settings");
@@ -732,12 +752,13 @@ include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
 ?>
 
-<div class="space-y-6 max-w-4xl">
-    <div class="flex justify-between items-center pb-4 border-b border-slate-150">
+<link rel="stylesheet" href="../assets/css/admin-settings.css?v=<?php echo filemtime(dirname(__DIR__) . '/assets/css/admin-settings.css'); ?>">
+<div class="settings-page space-y-6">
+    <div class="settings-heading">
         <div>
             <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Configuration</span>
-            <h1 class="font-heading font-extrabold text-2xl text-slate-900">Portal & Settings Manager</h1>
-            <p class="text-xs text-slate-550 mt-1">Manage global system configurations, assets, social connections, and customize page metadata SEO tags.</p>
+            <h1 class="font-heading font-extrabold text-2xl text-slate-900"><?php echo h($settings_sections[$tab][0]); ?></h1>
+            <p class="text-xs text-slate-550 mt-1"><?php echo h($settings_sections[$tab][1]); ?></p>
         </div>
     </div>
 
@@ -748,17 +769,6 @@ include '../assets/php/admin_sidebar.php';
     <?php if (!empty($success_message)): ?>
         <div class="alert alert-success text-xs p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl mb-4"><?php echo h($success_message); ?></div>
     <?php endif; ?>
-
-    <!-- Tabs selector navigation (Separate buttons like Internship page) -->
-    <div class="flex border-b border-slate-200 gap-2 pb-px mb-6 overflow-x-auto">
-        <a href="setting?tab=global" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'global' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Global Configuration</a>
-        <a href="setting?tab=social" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'social' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Social Logins</a>
-        <a href="setting?tab=captcha" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'captcha' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">reCAPTCHA Security</a>
-        <a href="setting?tab=menus" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'menus' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Navigation Menus</a>
-        <a href="setting?tab=features" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'features' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Feature Highlights</a>
-        <a href="setting?tab=seo" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'seo' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Page SEO Metadata</a>
-        <a href="setting?tab=robots" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'robots' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-455 hover:text-slate-800' ?>">Crawlers & Consent</a>
-    </div>
 
     <!-- TAB 1: GLOBAL CONFIGURATION -->
     <?php if ($tab === 'global'): ?>
@@ -1610,6 +1620,7 @@ function openEditMenuModal(item) {
         document.getElementById('edit-menu-label').value = item.label;
         document.getElementById('edit-menu-url').value = item.url;
         document.getElementById('edit-menu-position').value = item.position;
+        document.getElementById('edit-menu-position').dispatchEvent(new Event('change', {bubbles: true}));
         document.getElementById('edit-menu-sort').value = item.sort_order;
         editMenuModal.classList.remove('hidden');
         editMenuModal.classList.add('flex');
@@ -1943,6 +1954,7 @@ document.addEventListener('click', function(e) {
     </div>
 </div>
 
+<script defer src="../assets/js/admin-settings.js?v=<?php echo filemtime(dirname(__DIR__) . '/assets/js/admin-settings.js'); ?>"></script>
 <?php
 include '../assets/php/admin_footer.php';
 ?>
