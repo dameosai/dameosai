@@ -67,14 +67,31 @@ $error_message = '';
 $success_message = '';
 
 $flash_notice = consume_auth_notice();
+$is_mfa_request = isset($_GET['mfa']);
 
 // Handle POST Login Submit
 try {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        $error_message = "Security token validation failed. Please refresh and try again.";
-        log_auth_event('User Login Failed', ['Stage' => 'CSRF validation', 'Reason' => 'Invalid CSRF token']);
-    } elseif (isset($_GET['mfa'])) {
+    $submitted_csrf = $_POST['csrf_token'] ?? null;
+    $csrf_valid = $is_mfa_request
+        ? verify_mfa_csrf_token($submitted_csrf)
+        : (is_string($submitted_csrf) && verify_csrf_token($submitted_csrf));
+    if (!$csrf_valid) {
+        $error_message = $is_mfa_request
+            ? 'Your verification session expired. Refresh this page and try again.'
+            : 'Security token validation failed. Please refresh and try again.';
+        log_auth_event('User Login Failed', [
+            'Stage' => $is_mfa_request ? 'MFA CSRF validation' : 'CSRF validation',
+            'Reason' => 'Session-bound form check did not match',
+            'Client Session Sent' => isset($_COOKIE[session_name()]),
+            'MFA Challenge Exists' => isset($_SESSION['mfa_user_id']),
+            'Stored Check Present' => $is_mfa_request
+                ? isset($_SESSION['mfa_csrf_token'])
+                : isset($_SESSION['csrf_token']),
+            'Submitted Check Present' => is_string($submitted_csrf) && $submitted_csrf !== '',
+            'Host' => (string)($_SERVER['HTTP_HOST'] ?? 'unknown'),
+        ]);
+    } elseif ($is_mfa_request) {
         if (!isset($_SESSION['mfa_user_id'])) {
             log_auth_event('MFA Verification Failed', ['Stage' => 'challenge lookup', 'Reason' => 'MFA session is missing']);
             header("Location: login");
@@ -118,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             unset($_SESSION['mfa_redirect_url']);
             unset($_SESSION['mfa_otp']);
             unset($_SESSION['mfa_otp_exp']);
+            unset($_SESSION['mfa_csrf_token']);
             
             login_user_session($user, $exp_duration, $redirect_url);
         } else {
@@ -270,10 +288,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         $_SESSION['mfa_method'] = $user['two_factor_method'];
                                         $_SESSION['mfa_exp_duration'] = $exp_duration;
                                         $_SESSION['mfa_redirect_url'] = $redirect_url;
+                                        $_SESSION['mfa_csrf_token'] = generate_mfa_csrf_token();
                                         if ($user['two_factor_method'] === 'email') {
                                             $_SESSION['mfa_otp'] = (string)$otp;
                                             $_SESSION['mfa_otp_exp'] = time() + 300;
                                         }
+                                        log_auth_event('Login MFA Challenge Started', [
+                                            'User ID' => (string)$user['id'],
+                                            'Method' => (string)$user['two_factor_method'],
+                                            'Email Code Sent' => $user['two_factor_method'] === 'email',
+                                        ]);
                                         header("Location: login?mfa=1" . (!empty($_GET['redirect']) ? '&redirect=' . urlencode($_GET['redirect']) : ''), true, 303);
                                         exit;
                                     }
@@ -425,7 +449,7 @@ try {
             <?php if (isset($_GET['mfa']) && isset($_SESSION['mfa_user_id'])): ?>
                 <!-- MFA Verification Form -->
                 <form id="mfa-form" method="POST" action="login?mfa=1<?php echo !empty($_GET['redirect']) ? '&redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-5">
-                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_mfa_csrf_token()); ?>">
                     <div class="text-center pb-2">
                         <span class="iconify text-4xl text-[#0066cc] mx-auto block animate-pulse mb-3" data-icon="solar:shield-keyhole-bold-duotone"></span>
                         <h2 class="text-xl font-semibold text-[#1d1d1f] tracking-apple-tight font-display">Two-Step Verification</h2>

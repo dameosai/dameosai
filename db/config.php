@@ -190,6 +190,16 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Auth pages contain session-bound CSRF and MFA fields; never cache those responses.
+$request_script = str_replace('\\', '/', strtolower((string)($_SERVER['SCRIPT_NAME'] ?? '')));
+if (preg_match('#(?:^|/)auth/[^/]+(?:\.php)?$#', $request_script)) {
+    header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('CDN-Cache-Control: no-store');
+    header('Cloudflare-CDN-Cache-Control: no-store');
+}
+
 // 4. Session Hijacking Protection (Regenerate session ID occasionally)
 if (!isset($_SESSION['created'])) {
     $_SESSION['created'] = time();
@@ -216,6 +226,20 @@ function verify_csrf_token($token) {
         return false;
     }
     return hash_equals($_SESSION['csrf_token'], $token);
+}
+
+function generate_mfa_csrf_token(): string {
+    if (empty($_SESSION['mfa_csrf_token'])) {
+        $_SESSION['mfa_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return (string)$_SESSION['mfa_csrf_token'];
+}
+
+function verify_mfa_csrf_token($token): bool {
+    if (!isset($_SESSION['mfa_csrf_token']) || !is_string($token) || $token === '') {
+        return false;
+    }
+    return hash_equals((string)$_SESSION['mfa_csrf_token'], $token);
 }
 
 // 7. JWT Authentication Helpers

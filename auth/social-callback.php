@@ -357,6 +357,7 @@ $oauth_stage = 'account lookup';
         $_SESSION['mfa_method'] = $user['two_factor_method'];
         $_SESSION['mfa_exp_duration'] = strtolower(trim($user['role'] ?? 'user')) === 'admin' ? 1800 : 86400;
         $_SESSION['mfa_redirect_url'] = $redirect;
+        $_SESSION['mfa_csrf_token'] = generate_mfa_csrf_token();
         unset($_SESSION['oauth_state'], $_SESSION['oauth_provider'], $_SESSION['oauth_action']);
         log_auth_event('Social Login MFA Challenge Started', [
             'User ID' => (string)$user['id'],
