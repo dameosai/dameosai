@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
                     $message_body = '
                         <div style="font-family: \'SF Pro Display\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; border: 1px solid #e0e0e0; border-radius: 18px; background: #ffffff;">
                             <div style="text-align: center; margin-bottom: 25px;">
-                                <h2 style="margin: 0; color: #1d1d1f; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">DAMEOSAI</h2>
+                                ' . auth_email_logo_html() . '
                             </div>
                             <h3 style="color: #1d1d1f; font-size: 18px; font-weight: 600; margin-top: 0; margin-bottom: 10px;">Password Reset Request</h3>
                             <p style="color: #515154; font-size: 14px; line-height: 1.5; margin-bottom: 20px;">You requested a password reset for your account. Click the button below to set a new password. This link is valid for 1 hour.</p>

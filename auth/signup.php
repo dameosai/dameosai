@@ -113,14 +113,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $message_body = '
                         <div style="font-family: \'Outfit\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; border: 1px solid #e0e0e0; border-radius: 18px; background-color: #ffffff;">
                             <div style="text-align: center; margin-bottom: 25px;">
-                                <h2 style="color: #0066cc; margin: 0; font-size: 24px; font-weight: bold; tracking-tight: -0.5px;">DAMEOSAI</h2>
-                                <p style="color: #7a7a7a; font-size: 12px; margin: 5px 0 0 0; text-transform: uppercase; tracking-widest: 1px;">Account Verification</p>
+                                ' . auth_email_logo_html() . '
+                                <p style="color: #7a7a7a; font-size: 12px; margin: 5px 0 0 0; text-transform: uppercase; letter-spacing: 1px;">Account Verification</p>
                             </div>
                             <hr style="border: 0; border-top: 1px solid #eeeeee;">
                             <div style="margin: 25px 0;">
                                 <p style="font-size: 16px; color: #1d1d1f; font-weight: 600;">Welcome ' . h($name) . ',</p>
                                 <p style="font-size: 14px; color: #333333; line-height: 1.6;">
-                                    Thank you for registering at Dameosai. To complete your registration and activate your developer account, please click the button below:
+                                    Thank you for registering at Dameosai. To complete your registration, click below. This secure activation link expires 24 hours after signup:
                                 </p>
                                 <div style="margin: 30px 0; text-align: center;">
                                     <a href="' . $activation_link . '" style="background-color: #10e36c; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; display: inline-block;">Activate Account</a>

@@ -238,15 +238,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         $otp = (string)random_int(100000, 999999);
                                         
                                         $subject = "Dameosai Two-Step Verification Code";
-                                        $body_html = "
-                                            <div style='font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;'>
-                                                <h2>Two-Step Verification</h2>
-                                                <p>Hello,</p>
-                                                <p>Please use the following 6-digit verification code to complete your login request:</p>
-                                                <div style='font-size: 24px; font-weight: bold; background-color: #f8fafc; padding: 12px; text-align: center; border-radius: 6px; letter-spacing: 4px; margin: 16px 0;'>" . $otp . "</div>
-                                                <p>This code is valid for 5 minutes. If you did not initiate this request, please secure your account.</p>
-                                            </div>
-                                        ";
+                                        $body_html = "<div style='font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:28px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#0a0a0a'>"
+                                            . auth_email_logo_html()
+                                            . "<h2 style='font-size:20px'>Two-Step Verification</h2><p>Hello,</p><p>Please use the following 6-digit verification code to complete your login request:</p><div style='font-size:24px;font-weight:bold;background:#f8fafc;color:#0066ff;padding:12px;text-align:center;border-radius:8px;letter-spacing:6px;margin:16px 0'>" . h($otp) . "</div><p style='color:#64748b'>This code is valid for 5 minutes. If you did not initiate this request, please secure your account.</p></div>";
                                         $mfa_mail_debug = '';
                                         try {
                                             $no_reply_sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));

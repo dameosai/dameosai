@@ -170,8 +170,11 @@ function get_client_ip(): string {
 $is_secure_conn = is_https_connection();
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Avoid collisions with PHPSESSID used by other applications on shared hosts.
+    session_name('DAMEOSAISESSID');
     // Prevent session ID passing in URL
     ini_set('session.use_only_cookies', 1);
+    ini_set('session.use_strict_mode', 1);
     // Protect session cookies from JavaScript access (XSS defense)
     ini_set('session.cookie_httponly', 1);
     // Use Lax SameSite for cookies
@@ -526,6 +529,33 @@ function get_setting($key, $default = null, $reload = false) {
         }
     }
     return $global_settings[$key] ?? $default;
+}
+
+/** Build a safe, absolute image URL for branded authentication emails. */
+function auth_email_logo_html(): string {
+    $site_name = trim((string)get_setting('site_name', 'Dameosai'));
+    if ($site_name === '') {
+        $site_name = 'Dameosai';
+    }
+    $logo_path = trim((string)get_setting('logo_path', ''));
+    $site_url = trim((string)($_ENV['SITE_URL'] ?? 'https://dameosai.com/'));
+    $site_parts = parse_url($site_url);
+    if (!is_array($site_parts) || empty($site_parts['host']) || !in_array(strtolower($site_parts['scheme'] ?? ''), ['https', 'http'], true)) {
+        $site_url = 'https://dameosai.com/';
+    }
+    $site_url = rtrim($site_url, '/') . '/';
+
+    if ($logo_path !== '' && !preg_match('#^(?:[a-z][a-z0-9+.-]*:|//|\\\\)#i', $logo_path)) {
+        $normalized = str_replace('\\', '/', ltrim($logo_path, '/'));
+        $segments = explode('/', $normalized);
+        if (!in_array('..', $segments, true) && is_file(dirname(__DIR__) . '/' . $normalized)) {
+            $encoded_path = implode('/', array_map('rawurlencode', $segments));
+            $logo_url = $site_url . $encoded_path;
+            return '<div style="text-align:center;margin:0 0 24px"><img src="' . h($logo_url) . '" alt="' . h($site_name) . '" style="display:inline-block;max-width:190px;max-height:64px;width:auto;height:auto;object-fit:contain"></div>';
+        }
+    }
+
+    return '<div style="text-align:center;margin:0 0 24px"><span style="color:#0066ff;font-size:24px;font-weight:700;letter-spacing:.04em">' . h($site_name) . '</span></div>';
 }
 
 function get_recaptcha_site_key() {
