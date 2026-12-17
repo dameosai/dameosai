@@ -2,78 +2,62 @@
    Dameosai - Admin Panel Core Interactions Script
    -------------------------------------------------- */
 
-// 1. Mobile Blocker System
-function checkMobileViewport() {
-    const mobileBlockId = "admin-mobile-blocker";
-    let blocker = document.getElementById(mobileBlockId);
-    
-    if (window.innerWidth < 1024) {
-        if (!blocker) {
-            blocker = document.createElement("div");
-            blocker.id = mobileBlockId;
-            blocker.className = "fixed inset-0 z-[9999] bg-slate-900 text-white flex flex-col justify-center items-center p-6 text-center backdrop-blur-md";
-            blocker.innerHTML = `
-                <div class="space-y-6 max-w-md">
-                    <span class="iconify text-[#0066ff] text-6xl mx-auto block animate-bounce" data-icon="solar:laptop-minimalistic-bold"></span>
-                    <h2 class="font-heading font-extrabold text-2xl tracking-tight">Admin Portal Locked</h2>
-                    <p class="text-slate-400 text-sm leading-relaxed font-light">
-                        Admin panel is only available on desktop devices. Please open this link on a PC or laptop monitor to manage settings.
-                    </p>
-                    <a href="../" class="inline-block bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-bold px-6 py-3 rounded-full transition-all shadow-lg shadow-[#0066ff]/20">
-                        Return to Homepage
-                    </a>
-                </div>
-            `;
-            document.body.appendChild(blocker);
-            document.body.classList.add("overflow-hidden");
-        }
-    } else {
-        if (blocker) {
-            blocker.remove();
-            document.body.classList.remove("overflow-hidden");
-        }
-    }
-}
-
-// 2. Collapsible Sidebar Logic
+// Responsive sidebar and native Blog/Settings disclosure menus.
 function initSidebarCollapse() {
-    const toggleBtn = document.getElementById("sidebar-toggle-btn");
-    const sidebar = document.getElementById("admin-sidebar");
-    const mainContent = document.getElementById("admin-main-content");
-
-    if (!toggleBtn || !sidebar || !mainContent) return;
-
-    toggleBtn.addEventListener("click", () => {
-        sidebar.classList.toggle("collapsed");
-        sidebar.classList.toggle("w-64");
-        sidebar.classList.toggle("w-20");
-
-        mainContent.classList.toggle("lg:pl-64");
-        mainContent.classList.toggle("lg:pl-20");
-
-        const toggleIcon = document.getElementById("sidebar-toggle-icon");
-        const isCollapsed = sidebar.classList.contains("collapsed");
-        if (toggleIcon) {
-            toggleIcon.setAttribute(
-                "data-icon",
-                isCollapsed ? "solar:round-alt-arrow-right-bold" : "solar:round-alt-arrow-left-bold"
-            );
-        }
-
-        localStorage.setItem("admin_sidebar_collapsed", isCollapsed ? "1" : "0");
-    });
-
-    if (localStorage.getItem("admin_sidebar_collapsed") === "1") {
-        sidebar.classList.add("collapsed");
-        sidebar.classList.remove("w-64");
-        sidebar.classList.add("w-20");
-        mainContent.classList.remove("lg:pl-64");
-        mainContent.classList.add("lg:pl-20");
-        const toggleIcon = document.getElementById("sidebar-toggle-icon");
-        if (toggleIcon) {
-            toggleIcon.setAttribute("data-icon", "solar:round-alt-arrow-right-bold");
-        }
+    const sidebar = document.getElementById('admin-sidebar');
+    const toggle = document.getElementById('sidebar-toggle-btn');
+    const main = document.getElementById('admin-main-content');
+    const mobileToggle = document.getElementById('admin-mobile-menu');
+    const backdrop = document.getElementById('admin-sidebar-backdrop');
+    if (!sidebar || !toggle || !main || !mobileToggle || !backdrop) return;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    let compact = false;
+    try { compact = localStorage.getItem('admin_sidebar_collapsed') === '1'; } catch (_) {}
+    function setCompact(value) {
+        compact = value;
+        sidebar.classList.toggle('collapsed', desktop.matches && compact);
+        main.classList.toggle('sidebar-compact', desktop.matches && compact);
+        toggle.setAttribute('aria-expanded', String(!desktop.matches || !compact));
+        const label = desktop.matches ? (compact ? 'Expand sidebar' : 'Collapse sidebar') : 'Close navigation';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
+        try { localStorage.setItem('admin_sidebar_collapsed', compact ? '1' : '0'); } catch (_) {}
     }
+    function setMobile(open, restoreFocus = false) {
+        sidebar.classList.toggle('mobile-open', open);
+        backdrop.hidden = !open;
+        document.body.classList.toggle('admin-nav-open', open);
+        mobileToggle.setAttribute('aria-expanded', String(open));
+        sidebar.inert = !desktop.matches && !open;
+        main.inert = !desktop.matches && open;
+        if (open) toggle.focus();
+        else if (restoreFocus) mobileToggle.focus();
+    }
+    toggle.addEventListener('click', () => desktop.matches ? setCompact(!compact) : setMobile(false, true));
+    mobileToggle.addEventListener('click', () => setMobile(true));
+    backdrop.addEventListener('click', () => setMobile(false, true));
+    sidebar.querySelectorAll('.admin-nav-disclosure').forEach(details => {
+        details.querySelector('summary').addEventListener('click', event => {
+            if (desktop.matches && compact) {
+                event.preventDefault();
+                setCompact(false);
+                details.open = true;
+            }
+        });
+    });
+    sidebar.addEventListener('keydown', event => {
+        if (desktop.matches || !sidebar.classList.contains('mobile-open')) return;
+        if (event.key === 'Escape') { event.preventDefault(); setMobile(false, true); }
+        if (event.key === 'Tab') {
+            const focusable = Array.from(sidebar.querySelectorAll('a,button,summary')).filter(el => el.getClientRects().length);
+            const first = focusable[0], last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+    });
+    function updateViewport() { setCompact(compact); setMobile(false); }
+    desktop.addEventListener('change', updateViewport);
+    updateViewport();
 }
 
 // 3. Light Theme Enforcer
@@ -259,8 +243,6 @@ function initInactivityLogout() {
 
 // DOM Initializer
 document.addEventListener("DOMContentLoaded", () => {
-    checkMobileViewport();
-    window.addEventListener("resize", checkMobileViewport);
 
     initSidebarCollapse();
     initAdminTheme();
