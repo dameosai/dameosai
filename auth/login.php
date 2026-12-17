@@ -184,15 +184,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                                 // Check if 2FA is active
                                 if (!empty($user['two_factor_method'])) {
-                                    $_SESSION['mfa_user_id'] = $user['id'];
-                                    $_SESSION['mfa_method'] = $user['two_factor_method'];
-                                    $_SESSION['mfa_exp_duration'] = $exp_duration;
-                                    $_SESSION['mfa_redirect_url'] = $redirect_url;
-                                    
+                                    $email_code_sent = true;
                                     if ($user['two_factor_method'] === 'email') {
                                         $otp = random_int(100000, 999999);
-                                        $_SESSION['mfa_otp'] = $otp;
-                                        $_SESSION['mfa_otp_exp'] = time() + 300; // 5 mins
                                         
                                         $subject = "Dameosai Two-Step Verification Code";
                                         $body_html = "
@@ -204,11 +198,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                 <p>This code is valid for 5 minutes. If you did not initiate this request, please secure your account.</p>
                                             </div>
                                         ";
-                                        send_smtp_email($user['email'], $subject, $body_html, 'no-reply@dameosai.com', 'Dameosai Security');
+                                        try {
+                                            $email_code_sent = send_smtp_email($user['email'], $subject, $body_html, 'no-reply@dameosai.com', 'Dameosai Security');
+                                            if (!$email_code_sent) {
+                                                $error_message = 'We could not send your verification code. Please try again later.';
+                                            }
+                                        } catch (Throwable $mail_error) {
+                                            error_log('Login email verification delivery failed: ' . $mail_error->getMessage());
+                                            $email_code_sent = false;
+                                            $error_message = 'We could not send your verification code. Please try again later.';
+                                        }
                                     }
-                                    
-                                    header("Location: login?mfa=1" . (!empty($_GET['redirect']) ? '&redirect=' . urlencode($_GET['redirect']) : ''));
-                                    exit;
+
+                                    if ($email_code_sent) {
+                                        $_SESSION['mfa_user_id'] = $user['id'];
+                                        $_SESSION['mfa_method'] = $user['two_factor_method'];
+                                        $_SESSION['mfa_exp_duration'] = $exp_duration;
+                                        $_SESSION['mfa_redirect_url'] = $redirect_url;
+                                        if ($user['two_factor_method'] === 'email') {
+                                            $_SESSION['mfa_otp'] = (string)$otp;
+                                            $_SESSION['mfa_otp_exp'] = time() + 300;
+                                        }
+                                        header("Location: login?mfa=1" . (!empty($_GET['redirect']) ? '&redirect=' . urlencode($_GET['redirect']) : ''), true, 303);
+                                        exit;
+                                    }
                                 } else {
                                     login_user_session($user, $exp_duration, $redirect_url);
                                 }
