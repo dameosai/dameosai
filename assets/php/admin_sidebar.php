@@ -50,12 +50,14 @@ if (!function_exists('is_admin_active')) {
                     <span class="sidebar-label">Dashboard</span>
                 </a>
             </li>
+            <li class="sidebar-section-divider" aria-hidden="true"><div class="mx-4 my-3 border-t border-slate-200/80"></div><p class="sidebar-label px-4 pb-1 text-[9px] font-bold uppercase tracking-[.16em] text-slate-400">People &amp; Support</p></li>
             <li>
                 <a href="<?php echo $base_url; ?>admin/user" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all <?php echo is_admin_active('user', $current_page); ?>">
                     <span class="iconify text-xl shrink-0" data-icon="solar:users-group-two-rounded-bold"></span>
                     <span class="sidebar-label">Users Manager</span>
                 </a>
             </li>
+            <li class="sidebar-section-divider" aria-hidden="true"><div class="mx-4 my-3 border-t border-slate-200/80"></div><p class="sidebar-label px-4 pb-1 text-[9px] font-bold uppercase tracking-[.16em] text-slate-400">Marketplace</p></li>
             <li>
                 <a href="<?php echo $base_url; ?>admin/services" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all <?php echo is_admin_active('services', $current_page); ?>">
                     <span class="iconify text-xl shrink-0" data-icon="solar:box-bold"></span>
@@ -122,6 +124,7 @@ if (!function_exists('is_admin_active')) {
                     <span class="sidebar-label">Companies CRUD</span>
                 </a>
             </li>
+            <li class="sidebar-section-divider" aria-hidden="true"><div class="mx-4 my-3 border-t border-slate-200/80"></div><p class="sidebar-label px-4 pb-1 text-[9px] font-bold uppercase tracking-[.16em] text-slate-400">Company &amp; Account</p></li>
             <li>
                 <a href="<?php echo $base_url; ?>admin/profile" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all <?php echo is_admin_active('profile', $current_page); ?>">
                     <span class="iconify text-xl shrink-0" data-icon="solar:user-bold"></span>
@@ -129,6 +132,7 @@ if (!function_exists('is_admin_active')) {
                 </a>
             </li>
 
+            <li class="sidebar-section-divider" aria-hidden="true"><div class="mx-4 my-3 border-t border-slate-200/80"></div><p class="sidebar-label px-4 pb-1 text-[9px] font-bold uppercase tracking-[.16em] text-slate-400">Insights &amp; Content</p></li>
             <li>
                 <a href="<?php echo $base_url; ?>admin/license_api" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all <?php echo is_admin_active('license_api', $current_page); ?>">
                     <span class="iconify text-xl shrink-0" data-icon="solar:key-bold"></span>
@@ -184,6 +188,7 @@ if (!function_exists('is_admin_active')) {
                     </li>
                 </ul>
             </li>
+            <li class="sidebar-section-divider" aria-hidden="true"><div class="mx-4 my-3 border-t border-slate-200/80"></div><p class="sidebar-label px-4 pb-1 text-[9px] font-bold uppercase tracking-[.16em] text-slate-400">Configuration</p></li>
             <li>
                 <a href="<?php echo $base_url; ?>admin/setting" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all <?php echo is_admin_active('setting', $current_page); ?>">
                     <span class="iconify text-xl shrink-0" data-icon="solar:settings-bold"></span>
