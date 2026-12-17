@@ -3,6 +3,7 @@
  * Dameosai - Social Media OAuth 2.0 Callback Handler
  */
 require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
 
 $provider = strtolower(trim($_GET['provider'] ?? ($_SESSION['oauth_provider'] ?? '')));
 $state = $_GET['state'] ?? '';
@@ -11,6 +12,7 @@ $error = $_GET['error'] ?? '';
 
 // Error from provider (e.g. user cancelled)
 if (!empty($error)) {
+    log_auth_event('Social Sign-in Cancelled', ['Provider' => $provider, 'Reason' => 'Provider denied or user cancelled']);
     $_SESSION['toast_message'] = "Social sign-in was cancelled or denied.";
     $_SESSION['toast_type'] = "info";
     header("Location: login");
@@ -21,6 +23,7 @@ if (!empty($error)) {
 $session_state = $_SESSION['oauth_state'] ?? '';
 if (empty($state) || empty($session_state) || !hash_equals($session_state, $state)
     || !hash_equals((string)($_SESSION['oauth_provider'] ?? ''), $provider)) {
+    log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'state validation', 'Reason' => 'OAuth state or provider mismatch']);
     $_SESSION['toast_message'] = "We couldn’t verify your sign-in request. Please try again.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
@@ -29,6 +32,7 @@ if (empty($state) || empty($session_state) || !hash_equals($session_state, $stat
 unset($_SESSION['oauth_state']);
 
 if (empty($code) || empty($provider) || !in_array($provider, ['google', 'github', 'facebook'])) {
+    log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'callback validation', 'Reason' => 'Provider response is incomplete or unsupported']);
     $_SESSION['toast_message'] = "The sign-in response was incomplete. Please try again.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
@@ -37,6 +41,7 @@ if (empty($code) || empty($provider) || !in_array($provider, ['google', 'github'
 
 $sp = get_social_provider($provider);
 if (!$sp || empty($sp['client_id']) || empty($sp['client_secret'])) {
+    log_auth_event('Social Sign-in Unavailable', ['Provider' => $provider, 'Reason' => 'Provider credentials are not configured']);
     $_SESSION['toast_message'] = ucfirst($provider) . " sign-in isn’t configured correctly. Please contact the administrator.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
@@ -52,7 +57,9 @@ if (!in_array($oauth_action, ['login', 'signup'], true)) {
 
 // Helper: HTTP request with cURL
 function oauth_curl($url, $method = 'GET', $data = [], $headers = []) {
+    global $provider, $oauth_stage;
     if (!function_exists('curl_init')) {
+        log_auth_event('Social Provider Request Failed', ['Provider' => $provider, 'Stage' => 'HTTP client initialization', 'Reason' => 'cURL extension is unavailable']);
         throw new RuntimeException('The cURL extension is required for social sign-in.');
     }
     $ch = curl_init();
@@ -80,6 +87,13 @@ function oauth_curl($url, $method = 'GET', $data = [], $headers = []) {
     curl_close($ch);
     if ($res === false || $status < 200 || $status >= 300) {
         error_log('OAuth provider request failed (HTTP ' . $status . '): ' . ($curl_error ?: 'non-success response'));
+        log_auth_event('Social Provider Request Failed', [
+            'Provider' => $provider,
+            'Stage' => $oauth_stage ?? 'OAuth HTTP request',
+            'Provider Host' => (string)(parse_url($url, PHP_URL_HOST) ?: 'unknown'),
+            'HTTP Status' => (string)$status,
+            'Transport Error' => $curl_error ?: 'Provider returned a non-success response',
+        ]);
         throw new RuntimeException('Social sign-in provider request failed.');
     }
     return $res;
@@ -91,9 +105,12 @@ $first_name = '';
 $last_name = '';
 $provider_uid = '';
 $profile_img = null;
+$oauth_stage = 'provider profile fetch';
 
+try {
 if ($provider === 'google') {
     // 1. Exchange code for access token
+    $oauth_stage = 'token exchange';
     $token_url = 'https://oauth2.googleapis.com/token';
     $token_data = [
         'code'          => $code,
@@ -107,6 +124,7 @@ if ($provider === 'google') {
     $access_token = $token_json['access_token'] ?? '';
 
     if (empty($access_token)) {
+        log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'token exchange', 'Reason' => 'Provider response contained no access token']);
         $_SESSION['toast_message'] = "Google sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
         header("Location: login");
@@ -114,6 +132,7 @@ if ($provider === 'google') {
     }
 
     // 2. Fetch User Profile
+    $oauth_stage = 'profile fetch';
     $userinfo_res = oauth_curl('https://www.googleapis.com/oauth2/v3/userinfo', 'GET', [], [
         'Authorization: Bearer ' . $access_token
     ]);
@@ -131,6 +150,7 @@ if ($provider === 'google') {
 
 } elseif ($provider === 'github') {
     // 1. Exchange code for access token
+    $oauth_stage = 'token exchange';
     $token_url = 'https://github.com/login/oauth/access_token';
     $token_data = [
         'code'          => $code,
@@ -145,6 +165,7 @@ if ($provider === 'google') {
     $access_token = $token_json['access_token'] ?? '';
 
     if (empty($access_token)) {
+        log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'token exchange', 'Reason' => 'Provider response contained no access token']);
         $_SESSION['toast_message'] = "GitHub sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
         header("Location: login");
@@ -152,6 +173,7 @@ if ($provider === 'google') {
     }
 
     // 2. Fetch User Profile
+    $oauth_stage = 'profile fetch';
     $headers = [
         'Authorization: Bearer ' . $access_token,
         'User-Agent: Dameosai-Platform-OAuth'
@@ -180,6 +202,7 @@ if ($provider === 'google') {
 
 } elseif ($provider === 'facebook') {
     // 1. Exchange code for access token
+    $oauth_stage = 'token exchange';
     $token_url = 'https://graph.facebook.com/v18.0/oauth/access_token';
     $token_data = [
         'code'          => $code,
@@ -192,6 +215,7 @@ if ($provider === 'google') {
     $access_token = $token_json['access_token'] ?? '';
 
     if (empty($access_token)) {
+        log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'token exchange', 'Reason' => 'Provider response contained no access token']);
         $_SESSION['toast_message'] = "Facebook sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
         header("Location: login");
@@ -199,6 +223,7 @@ if ($provider === 'google') {
     }
 
     // 2. Fetch User Profile
+    $oauth_stage = 'profile fetch';
     $userinfo_res = oauth_curl('https://graph.facebook.com/me', 'GET', [
         'fields'       => 'id,name,first_name,last_name,email,picture.type(large)',
         'access_token' => $access_token
@@ -214,6 +239,12 @@ if ($provider === 'google') {
 }
 
 if (empty($provider_uid) || empty($user_email)) {
+    log_auth_event('Social Sign-in Failed', [
+        'Provider' => $provider,
+        'Stage' => 'profile validation',
+        'Reason' => empty($provider_uid) ? 'Provider profile has no user identifier' : 'Verified email was not returned',
+        'Email' => $user_email,
+    ]);
     $_SESSION['toast_message'] = "We couldn’t retrieve a verified email from " . ucfirst($provider) . ". Please try another sign-in method.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
@@ -221,7 +252,7 @@ if (empty($provider_uid) || empty($user_email)) {
 }
 
 // 3. User Matching and Registration
-try {
+$oauth_stage = 'account lookup';
     // A. Check by provider and provider UID
     $stmt = $pdo->prepare("SELECT * FROM users WHERE oauth_provider = ? AND oauth_uid = ? LIMIT 1");
     $stmt->execute([$provider, $provider_uid]);
@@ -239,12 +270,22 @@ try {
             $update_stmt->execute([$provider, $provider_uid, $user['id']]);
             $user['oauth_provider'] = $provider;
             $user['oauth_uid'] = $provider_uid;
+            log_auth_event('Social Account Linked', [
+                'User ID' => (string)$user['id'],
+                'Email' => $user_email,
+                'Provider' => $provider,
+            ]);
         }
     }
 
     // C. If user does NOT exist, handle registration
     if (!$user) {
         if ($oauth_action !== 'signup' || empty($sp['enabled_signup'])) {
+            log_auth_event('Social Sign-up Blocked', [
+                'Provider' => $provider,
+                'Email' => $user_email,
+                'Reason' => 'No matching account and provider sign-up is disabled',
+            ]);
             $_SESSION['toast_message'] = "Account not found. Registration with " . ucfirst($provider) . " is currently disabled. Please sign up with an email and password.";
             $_SESSION['toast_type'] = "error";
             header("Location: login");
@@ -263,13 +304,18 @@ try {
 
         $insert_stmt = $pdo->prepare("INSERT INTO users (id, name, email, password, role, oauth_provider, oauth_uid, first_name, last_name, profile_image, status) VALUES (?, ?, ?, ?, 'user', ?, ?, ?, ?, ?, 'active')");
         $insert_stmt->execute([$user_id, $user_name, $user_email, $random_password, $provider, $provider_uid, $first_name, $last_name, $profile_img]);
+        $oauth_stage = 'social account creation';
 
         // Retrieve created user
         $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ? LIMIT 1");
         $stmt->execute([$user_id]);
         $user = $stmt->fetch();
 
-        log_activity('auth', 'User Registered Via Social OAuth', "Provider: $provider\nEmail: $user_email\nID: $user_id");
+        log_auth_event('User Registered Via Social OAuth', [
+            'Provider' => $provider,
+            'Email' => $user_email,
+            'User ID' => (string)$user_id,
+        ]);
     }
 
     // Check if account is active or locked
@@ -277,10 +323,16 @@ try {
         // Activate if verified by Google/OAuth
         $pdo->prepare("UPDATE users SET status = 'active', activation_token = NULL WHERE id = ?")->execute([$user['id']]);
         $user['status'] = 'active';
+        log_auth_event('User Account Activated Via Social OAuth', [
+            'User ID' => (string)$user['id'],
+            'Email' => (string)$user['email'],
+            'Provider' => $provider,
+        ]);
     }
 
     // Honor the account's configured MFA for social sign-ins too.
     if (!empty($user['two_factor_method'])) {
+        $oauth_stage = 'multi-factor challenge';
         $redirect = ($user['role'] === 'admin') ? '../admin/dashboard' : '../index';
         if ($user['two_factor_method'] === 'email') {
             $otp = (string)random_int(100000, 999999);
@@ -289,9 +341,15 @@ try {
                 throw new RuntimeException('SMTP_USER_NO_REPLY is missing or invalid.');
             }
             $body = '<p>Your 6-digit sign-in code is <strong>' . h($otp) . '</strong>. It expires in 5 minutes.</p>';
-            if (!send_smtp_email($user['email'], 'Dameosai Two-Step Verification Code', $body, $sender, 'Dameosai Security')) {
-                throw new RuntimeException('Email verification code delivery did not complete.');
+            $mfa_mail_debug = '';
+            if (!send_smtp_email($user['email'], 'Dameosai Two-Step Verification Code', $body, $sender, 'Dameosai Security', $mfa_mail_debug)) {
+                throw new RuntimeException($mfa_mail_debug !== '' ? $mfa_mail_debug : 'Email verification code delivery did not complete.');
             }
+            log_auth_event('MFA Email Delivered', [
+                'User ID' => (string)$user['id'],
+                'Recipient' => (string)$user['email'],
+                'Provider' => $provider,
+            ]);
             $_SESSION['mfa_otp'] = $otp;
             $_SESSION['mfa_otp_exp'] = time() + 300;
         }
@@ -300,6 +358,11 @@ try {
         $_SESSION['mfa_exp_duration'] = strtolower(trim($user['role'] ?? 'user')) === 'admin' ? 1800 : 86400;
         $_SESSION['mfa_redirect_url'] = $redirect;
         unset($_SESSION['oauth_state'], $_SESSION['oauth_provider'], $_SESSION['oauth_action']);
+        log_auth_event('Social Login MFA Challenge Started', [
+            'User ID' => (string)$user['id'],
+            'Method' => (string)$user['two_factor_method'],
+            'Provider' => $provider,
+        ]);
         header('Location: login?mfa=1', true, 303);
         exit;
     }
@@ -310,7 +373,12 @@ try {
     // Log user in
     $_SESSION['toast_message'] = "Welcome back, " . ($user['name'] ?? 'there') . "!";
     $_SESSION['toast_type'] = "success";
-    log_activity('auth', 'User Logged In Via Social OAuth', "Provider: $provider\nEmail: $user_email");
+    log_auth_event('Social OAuth Account Authenticated', [
+        'Provider' => $provider,
+        'Email' => $user_email,
+        'User ID' => (string)$user['id'],
+        'MFA' => 'not required',
+    ]);
 
     $redirect = ($user['role'] === 'admin') ? '../admin/dashboard' : '../index';
     login_user_session($user, 86400, $redirect);
@@ -318,6 +386,11 @@ try {
 } catch (Throwable $e) {
     $_SESSION['toast_message'] = "We couldn’t complete social sign-in right now. Please try again.";
     error_log('Social sign-in processing failed: ' . $e->getMessage());
+    log_auth_event('Social Sign-in Failed', [
+        'Provider' => $provider,
+        'Stage' => $oauth_stage ?? 'account processing',
+        'Email' => $user_email,
+    ], $e);
     $_SESSION['toast_type'] = "error";
     header("Location: login");
     exit;

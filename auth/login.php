@@ -4,11 +4,16 @@
  */
 require_once dirname(__DIR__) . '/db/config.php';
 require_once dirname(__DIR__) . '/assets/helper/notice.php';
+require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
 
 // Handle Logout
 if (isset($_GET['logout'])) {
     if ($current_user) {
-        log_activity('auth', 'User Logout', "User ID: {$current_user['id']}\nName: {$current_user['name']}\nEmail: {$current_user['email']}");
+        log_auth_event('User Logout', [
+            'User ID' => (string)$current_user['id'],
+            'Role' => (string)($current_user['role'] ?? 'user'),
+            'Email' => (string)($current_user['email'] ?? ''),
+        ]);
     }
     // Revoke server-side session token & clear JWT Cookie
     $logout_jwt = $_COOKIE[$jwt_cookie_name] ?? $_COOKIE['dameosai_jwt_token'] ?? null;
@@ -17,7 +22,9 @@ if (isset($_GET['logout'])) {
         if ($decoded_logout && !empty($decoded_logout['session_token'])) {
             try {
                 $pdo->prepare("DELETE FROM user_sessions WHERE session_token = ?")->execute([$decoded_logout['session_token']]);
-            } catch (PDOException $e) {}
+            } catch (PDOException $e) {
+                log_auth_event('Logout Session Revocation Failed', ['Stage' => 'session record deletion'], $e);
+            }
         }
     }
     clear_jwt_cookie();
@@ -62,11 +69,14 @@ $success_message = '';
 $flash_notice = consume_auth_notice();
 
 // Handle POST Login Submit
+try {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh and try again.";
+        log_auth_event('User Login Failed', ['Stage' => 'CSRF validation', 'Reason' => 'Invalid CSRF token']);
     } elseif (isset($_GET['mfa'])) {
         if (!isset($_SESSION['mfa_user_id'])) {
+            log_auth_event('MFA Verification Failed', ['Stage' => 'challenge lookup', 'Reason' => 'MFA session is missing']);
             header("Location: login");
             exit;
         }
@@ -77,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = $stmt->fetch();
         
         if (!$user) {
+            log_auth_event('MFA Verification Failed', ['Stage' => 'user lookup', 'Reason' => 'MFA account no longer exists']);
             header("Location: login");
             exit;
         }
@@ -93,6 +104,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         if ($mfa_valid) {
+            log_auth_event('MFA Verification Succeeded', [
+                'User ID' => (string)$user['id'],
+                'Method' => (string)($_SESSION['mfa_method'] ?? 'unknown'),
+            ]);
             $exp_duration = $_SESSION['mfa_exp_duration'];
             $redirect_url = $_SESSION['mfa_redirect_url'];
             
@@ -107,17 +122,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             login_user_session($user, $exp_duration, $redirect_url);
         } else {
             $error_message = "Invalid or expired verification code.";
+            log_auth_event('MFA Verification Failed', [
+                'User ID' => (string)$user['id'],
+                'Method' => (string)($_SESSION['mfa_method'] ?? 'unknown'),
+                'Reason' => 'Code invalid or expired',
+            ]);
         }
     } else {
         if (!verify_recaptcha('login')) {
             $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
-            log_activity('auth', 'User Login Failed', "Username/Email: " . ($_POST['username'] ?? '') . "\nReason: reCAPTCHA verification failed");
+            log_auth_event('User Login Failed', ['Stage' => 'reCAPTCHA validation', 'Reason' => 'Verification failed', 'Identity' => (string)($_POST['username'] ?? '')]);
         } else {
             $username = trim($_POST['username'] ?? '');
             $password = $_POST['password'] ?? '';
             
             if (empty($username) || empty($password)) {
                 $error_message = "Please enter both username/email and password.";
+                log_auth_event('User Login Failed', ['Stage' => 'input validation', 'Reason' => 'Username/email or password is missing']);
             } else {
                 // Query user by email or name
                 $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? OR name = ?");
@@ -132,6 +153,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $locked_seconds = strtotime($user['locked_until']) - time();
                         $locked_minutes = ceil($locked_seconds / 60);
                         $error_message = "This account is temporarily locked. Please try again in {$locked_minutes} minutes.";
+                        log_auth_event('User Login Blocked', [
+                            'User ID' => (string)$user['id'],
+                            'Identity' => $username,
+                            'Reason' => 'Account is locked',
+                            'Lock Expires' => (string)$user['locked_until'],
+                        ]);
                     } else {
                         // Verify Password
                         if (password_verify($password, $user['password'])) {
@@ -151,7 +178,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 if (!$allow_inactive_login) {
                                     $allow_login = false;
                                     $error_message = "Your account is not activated yet. Please check your email for the activation link.";
-                                    log_activity('auth', 'User Login Blocked', "Username/Email: $username\nReason: Account inactive");
+                                    log_auth_event('User Login Blocked', [
+                                        'User ID' => (string)$user['id'],
+                                        'Identity' => $username,
+                                        'Reason' => 'Account is inactive',
+                                    ]);
                                 }
                             }
                             
@@ -198,17 +229,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                 <p>This code is valid for 5 minutes. If you did not initiate this request, please secure your account.</p>
                                             </div>
                                         ";
+                                        $mfa_mail_debug = '';
                                         try {
                                             $no_reply_sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
                                             if ($no_reply_sender === '' || !filter_var($no_reply_sender, FILTER_VALIDATE_EMAIL)) {
                                                 throw new RuntimeException('SMTP_USER_NO_REPLY is missing or invalid.');
                                             }
-                                            $email_code_sent = send_smtp_email($user['email'], $subject, $body_html, $no_reply_sender, 'Dameosai Security');
+                                            $email_code_sent = send_smtp_email($user['email'], $subject, $body_html, $no_reply_sender, 'Dameosai Security', $mfa_mail_debug);
                                             if (!$email_code_sent) {
                                                 $error_message = 'We could not send your verification code. Please try again later.';
+                                                log_auth_event('MFA Email Delivery Failed', [
+                                                    'User ID' => (string)$user['id'],
+                                                    'Recipient' => (string)$user['email'],
+                                                    'Stage' => 'SMTP send returned false',
+                                                    'Diagnostic' => $mfa_mail_debug,
+                                                ]);
+                                            } else {
+                                                log_auth_event('MFA Email Delivered', [
+                                                    'User ID' => (string)$user['id'],
+                                                    'Recipient' => (string)$user['email'],
+                                                    'Method' => 'email',
+                                                ]);
                                             }
                                         } catch (Throwable $mail_error) {
                                             error_log('Login email verification delivery failed: ' . $mail_error->getMessage());
+                                            log_auth_event('MFA Email Delivery Failed', [
+                                                'User ID' => (string)$user['id'],
+                                                'Recipient' => (string)$user['email'],
+                                                'Sender' => (string)($_ENV['SMTP_USER_NO_REPLY'] ?? 'no-reply@dameosai.com'),
+                                                'Stage' => 'SMTP send exception',
+                                                'Diagnostic' => $mfa_mail_debug,
+                                            ], $mail_error);
                                             $email_code_sent = false;
                                             $error_message = 'We could not send your verification code. Please try again later.';
                                         }
@@ -227,6 +278,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         exit;
                                     }
                                 } else {
+                                    log_auth_event('Primary Credentials Verified', [
+                                        'User ID' => (string)$user['id'],
+                                        'Role' => (string)($user['role'] ?? 'user'),
+                                        'Second Factor' => 'none',
+                                    ]);
                                     login_user_session($user, $exp_duration, $redirect_url);
                                 }
                             }
@@ -239,7 +295,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 // Lock for 30 minutes
                                 $locked_until = date('Y-m-d H:i:s', time() + 1800);
                                 $error_message = "Too many failed attempts. Account locked for 30 minutes.";
-                                log_activity('auth', 'Account Locked Out', "Username/Email: $username");
+                                log_auth_event('Account Locked Out', [
+                                    'User ID' => (string)$user['id'],
+                                    'Identity' => $username,
+                                    'Failed Attempts' => (string)$failed_attempts,
+                                    'Lock Expires' => (string)$locked_until,
+                                ]);
                             } else {
                                 $attempts_left = 5 - $failed_attempts;
                                 $error_message = "Invalid password. {$attempts_left} attempts remaining before lockout.";
@@ -249,17 +310,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $stmt = $pdo->prepare("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?");
                             $stmt->execute([$failed_attempts, $locked_until, $user['id']]);
                             
-                            log_activity('auth', 'User Login Failed', "Username/Email: $username\nReason: Incorrect password");
+                            log_auth_event('User Login Failed', [
+                                'User ID' => (string)$user['id'],
+                                'Identity' => $username,
+                                'Reason' => 'Incorrect password',
+                                'Failed Attempts' => (string)$failed_attempts,
+                                'Attempts Remaining' => (string)max(0, 5 - $failed_attempts),
+                            ]);
                         }
                     }
                 } else {
                     // User not found
                     $error_message = "Invalid username or email address.";
-                    log_activity('auth', 'User Login Failed', "Username/Email: $username\nReason: User not found");
+                    log_auth_event('User Login Failed', [
+                        'Identity' => $username,
+                        'Reason' => 'Account not found',
+                    ]);
                 }
             }
         }
     }
+}
+} catch (Throwable $login_error) {
+    log_auth_event('Login Processing Failed', ['Stage' => isset($_GET['mfa']) ? 'MFA verification' : 'credential verification'], $login_error);
+    $error_message = 'We couldn’t complete sign-in right now. Please try again shortly.';
 }
 
 // Fetch favicon from settings
@@ -269,7 +343,7 @@ try {
     $fav_stmt->execute();
     $favicon_path = $fav_stmt->fetchColumn() ?: '';
 } catch (PDOException $e) {
-    // Fail silently
+    log_auth_event('Authentication Page Settings Lookup Failed', ['Stage' => 'favicon settings lookup'], $e);
 }
 ?>
 <!DOCTYPE html>

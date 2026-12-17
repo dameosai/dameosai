@@ -744,7 +744,13 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
         $sess_stmt = $pdo->prepare("INSERT INTO user_sessions (user_id, session_token, ip_address, user_agent, device_info, location) VALUES (?, ?, ?, ?, ?, ?)");
         $sess_stmt->execute([$user['id'], $session_token, $user_ip, $user_agent, $device, $location]);
         $_SESSION['user_session_id'] = (int)$pdo->lastInsertId();
-    } catch (PDOException $e) {}
+    } catch (PDOException $e) {
+        if (function_exists('log_auth_event')) {
+            log_auth_event('User Session Record Creation Failed', ['User ID' => (string)$user['id']], $e);
+        } else {
+            log_activity('auth', 'User Session Record Creation Failed', 'User ID: ' . $user['id'] . "\n" . $e->getMessage());
+        }
+    }
     
     // Generate JWT containing session_token
     $payload = [
@@ -791,6 +797,18 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
             </div>
         ";
         send_smtp_email($user['email'], $subject, $body_html, 'no-reply@dameosai.com', 'Dameosai Security');
+    }
+
+    if (function_exists('log_auth_event')) {
+        log_auth_event('User Login Succeeded', [
+            'User ID' => (string)$user['id'],
+            'Role' => (string)($user['role'] ?? 'user'),
+            'Session Duration Seconds' => (string)$exp_duration,
+            'Device' => $device,
+            'Location' => $location,
+        ]);
+    } else {
+        log_activity('auth', 'User Login Succeeded', 'User ID: ' . $user['id'] . "\nRole: " . ($user['role'] ?? 'user'));
     }
     
     if ($redirect_url) {

@@ -5,6 +5,9 @@
 
 RewriteEngine On
 
+# Runtime logs contain security and account metadata; keep them private over HTTP.
+RewriteRule ^logs(?:/|$) - [F,L,NC]
+
 # Preserve Authorization header for JWT / Bearer API requests behind Apache & Cloudflare
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

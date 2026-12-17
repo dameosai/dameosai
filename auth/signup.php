@@ -4,6 +4,7 @@
  */
 require_once dirname(__DIR__) . '/db/config.php';
 require_once dirname(__DIR__) . '/assets/helper/notice.php';
+require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
 
 // Redirect if already logged in
 if ($current_user) {
@@ -19,14 +20,23 @@ if ($current_user) {
 $error_message = '';
 $success_message = '';
 $flash_notice = consume_auth_notice();
+$registration_failure_logged = false;
 
 // Handle signup form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh and try again.";
+        log_auth_event('User Registration Failed', ['Stage' => 'CSRF validation', 'Reason' => 'Invalid CSRF token']);
+        $registration_failure_logged = true;
     } elseif (!verify_recaptcha('signup')) {
         $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
-        log_activity('auth', 'User Registration Failed', "Name: " . ($_POST['name'] ?? '') . "\nEmail: " . ($_POST['email'] ?? '') . "\nReason: reCAPTCHA verification failed");
+        log_auth_event('User Registration Failed', [
+            'Stage' => 'reCAPTCHA validation',
+            'Reason' => 'Verification failed',
+            'Email' => (string)($_POST['email'] ?? ''),
+            'Username' => (string)($_POST['name'] ?? ''),
+        ]);
+        $registration_failure_logged = true;
     } else {
         $first_name = trim($_POST['first_name'] ?? '');
         $last_name = trim($_POST['last_name'] ?? '');
@@ -62,24 +72,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$email]);
             if ($stmt->fetch()) {
                 $error_message = "An account with this email address already exists.";
-                log_activity('auth', 'User Registration Failed', "Name: $name\nEmail: $email\nReason: Email exists");
+                log_auth_event('User Registration Failed', [
+                    'Stage' => 'duplicate check',
+                    'Reason' => 'Email already exists',
+                    'Email' => $email,
+                    'Username' => $name,
+                ]);
+                $registration_failure_logged = true;
             } else {
                 // Check if name/username is taken
                 $stmt = $pdo->prepare("SELECT id FROM users WHERE name = ?");
                 $stmt->execute([$name]);
                 if ($stmt->fetch()) {
                     $error_message = "This username is already taken. Please choose another one.";
-                    log_activity('auth', 'User Registration Failed', "Name: $name\nEmail: $email\nReason: Username taken");
+                    log_auth_event('User Registration Failed', [
+                        'Stage' => 'duplicate check',
+                        'Reason' => 'Username already exists',
+                        'Email' => $email,
+                        'Username' => $name,
+                    ]);
+                    $registration_failure_logged = true;
                 } else {
                     // Securely hash password using bcrypt
                     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
                     $activation_token = bin2hex(random_bytes(32));
                     
                     // Insert into DB
+                    $account_created = false;
                     try {
                         $user_id = generate_user_id($pdo);
                         $stmt = $pdo->prepare("INSERT INTO users (id, name, email, password, role, first_name, last_name, company_name, status, activation_token) VALUES (?, ?, ?, ?, 'user', ?, ?, ?, 'inactive', ?)");
                         $stmt->execute([$user_id, $name, $email, $hashed_password, $first_name, $last_name, $company_name, $activation_token]);
+                        $account_created = true;
                         
                         // Send activation email
                         $site_url = rtrim((string)($_ENV['SITE_URL'] ?? 'https://dameosai.com/'), '/') . '/';
@@ -116,26 +140,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $debug = '';
                         $activation_email_sent = send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug);
                         if (!$activation_email_sent) {
-                            throw new RuntimeException('SMTP configuration is incomplete for account activation.');
+                            throw new RuntimeException($debug !== '' ? $debug : 'SMTP configuration is incomplete for account activation.');
                         }
+                        log_auth_event('Account Activation Email Sent', [
+                            'User ID' => (string)$user_id,
+                            'Recipient' => $email,
+                            'Sender' => 'no-reply@dameosai.com',
+                        ]);
                         
                         // Store toast message and redirect
                         $_SESSION['toast_message'] = "Registration successful. An activation link has been sent to " . $email . ". Please check your inbox.";
                         $_SESSION['toast_type'] = "success";
                         
-                        log_activity('auth', 'User Registration Success', "Name: $name\nEmail: $email");
+                        log_auth_event('User Registration Succeeded', [
+                            'User ID' => (string)$user_id,
+                            'Email' => $email,
+                            'Username' => $name,
+                            'Account Status' => 'inactive_pending_activation',
+                        ]);
                         
                         header("Location: login");
                         exit;
                     } catch (PDOException $e) {
+                        log_auth_event('User Registration Failed', [
+                            'Stage' => $account_created ? 'post-registration database operation' : 'account database insert',
+                            'Email' => $email,
+                            'Username' => $name,
+                        ], $e);
+                        $registration_failure_logged = true;
                         $error_message = "An error occurred during registration. Please try again later.";
                     } catch (Throwable $e) {
                         error_log('Signup activation email failed: ' . $e->getMessage());
+                        log_auth_event($account_created ? 'Account Activation Email Delivery Failed' : 'User Registration Failed', [
+                            'Stage' => $account_created ? 'activation email delivery' : 'registration processing',
+                            'User ID' => (string)($user_id ?? ''),
+                            'Recipient' => (string)($email ?? ''),
+                            'Sender' => 'no-reply@dameosai.com',
+                        ], $e);
+                        $registration_failure_logged = true;
                         $error_message = "Your account was created, but we could not send the activation email. Please contact support to activate it.";
                     }
                 }
             }
         }
+    }
+    if ($error_message !== '' && !$registration_failure_logged) {
+        log_auth_event('User Registration Failed', [
+            'Stage' => 'input validation or initial lookup',
+            'Reason' => $error_message,
+            'Email' => (string)($_POST['email'] ?? ''),
+            'Username' => (string)($_POST['name'] ?? ''),
+        ]);
     }
 }
 
@@ -146,7 +201,7 @@ try {
     $fav_stmt->execute();
     $favicon_path = $fav_stmt->fetchColumn() ?: '';
 } catch (PDOException $e) {
-    // Fail silently
+    log_auth_event('Authentication Page Settings Lookup Failed', ['Stage' => 'favicon settings lookup'], $e);
 }
 ?>
 <!DOCTYPE html>

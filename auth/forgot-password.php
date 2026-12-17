@@ -4,25 +4,30 @@
  */
 require_once dirname(__DIR__) . '/db/config.php';
 require_once dirname(__DIR__) . '/assets/helper/notice.php';
+require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
 
 $error_message = '';
 $success_message = '';
 $simulated_link = '';
 $flash_notice = consume_auth_notice();
 
+try {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh and try again.";
+        log_auth_event('Password Reset Failed', ['Stage' => 'CSRF validation', 'Reason' => 'Invalid CSRF token']);
     } elseif (!verify_recaptcha('forgot')) {
         $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
-        log_activity('auth', 'Password Reset Failed', "Email: " . ($_POST['email'] ?? '') . "\nReason: reCAPTCHA verification failed");
+        log_auth_event('Password Reset Failed', ['Stage' => 'reCAPTCHA validation', 'Reason' => 'Verification failed', 'Email' => (string)($_POST['email'] ?? '')]);
     } else {
         $email = trim($_POST['email'] ?? '');
     
     if (empty($email)) {
         $error_message = "Please enter your email address.";
+        log_auth_event('Password Reset Failed', ['Stage' => 'input validation', 'Reason' => 'Email is required']);
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error_message = "Please enter a valid email address.";
+        log_auth_event('Password Reset Failed', ['Stage' => 'input validation', 'Reason' => 'Email format is invalid']);
     } else {
         // Check if email exists
         [$email_local, $email_domain] = array_pad(explode('@', $email, 2), 2, '');
@@ -68,16 +73,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
                     $debug = '';
                     $mail_sent = send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Security', $debug);
                     if (!$mail_sent) {
-                        throw new RuntimeException('SMTP configuration is incomplete for password recovery.');
+                        throw new RuntimeException($debug !== '' ? $debug : 'SMTP configuration is incomplete for password recovery.');
                     }
-                    log_activity('auth', 'Password Reset Email Sent', ['Recipient' => $masked_email]);
+                    log_auth_event('Password Reset Email Sent', ['Recipient' => $masked_email, 'Sender' => 'no-reply@dameosai.com']);
                     $success_message = "We’ve sent password reset instructions to your email address.";
             } catch (Throwable $e) {
                 $mail_error_detail = $e->getPrevious()
                     ? $e->getPrevious()->getMessage()
                     : ($debug !== '' ? $debug : $e->getMessage());
                 $mail_error_detail = preg_replace('/[\r\n]+/', ' ', (string)$mail_error_detail);
-                log_activity('auth', 'Password Reset Email Delivery Failed', [
+                log_auth_event('Password Reset Email Delivery Failed', [
                     'Recipient' => $masked_email,
                     'Sender' => 'no-reply@dameosai.com',
                     'Transport' => 'SMTP',
@@ -88,16 +93,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
                 $pdo->prepare("DELETE FROM password_resets WHERE email = ? AND token = ?")->execute([$email, $token]);
                 $error_message = "We couldn’t send the reset email right now. Please try again shortly.";
             }
-            log_activity('auth', 'Password Reset Requested', ['Email' => $masked_email]);
+            log_auth_event('Password Reset Requested', ['Email' => $masked_email, 'Account Found' => true]);
         } else {
             $error_message = "We couldn’t find an account with that email address. Check the address or create an account.";
-            log_activity('auth', 'Password Reset Requested', [
+            log_auth_event('Password Reset Requested', [
                 'Email' => $masked_email,
                 'Account Found' => false,
             ]);
         }
     }
 }
+}
+} catch (Throwable $request_error) {
+    log_auth_event('Password Reset Processing Failed', ['Stage' => 'request processing'], $request_error);
+    $error_message = 'We couldn’t process your password reset request right now. Please try again shortly.';
 }
 
 // Post/Redirect/Get prevents browser refresh from resending a reset email.
@@ -119,9 +128,15 @@ $email_to_reset = '';
 if (!empty($token)) {
     // Check if token exists and is valid
     $now = date('Y-m-d H:i:s');
-    $stmt = $pdo->prepare("SELECT email FROM password_resets WHERE token = ? AND expires_at > ?");
-    $stmt->execute([$token, $now]);
-    $reset = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT email FROM password_resets WHERE token = ? AND expires_at > ?");
+        $stmt->execute([$token, $now]);
+        $reset = $stmt->fetch();
+    } catch (Throwable $lookup_error) {
+        $reset = false;
+        $error_message = 'We couldn’t verify this reset link right now. Please try again shortly.';
+        log_auth_event('Password Reset Token Lookup Failed', ['Stage' => 'token lookup'], $lookup_error);
+    }
     
     if ($reset) {
         $token_valid = true;
@@ -134,12 +149,16 @@ if (!empty($token)) {
             
             if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
                 $error_message = "Security token validation failed. Please refresh and try again.";
+                log_auth_event('Password Reset Failed', ['Stage' => 'new password CSRF validation', 'Reason' => 'Invalid CSRF token', 'Email' => $email_to_reset]);
             } elseif (strlen($new_password) < 8) {
                 $error_message = "Password must be at least 8 characters long.";
+                log_auth_event('Password Reset Failed', ['Stage' => 'new password validation', 'Reason' => 'Password is below the minimum length', 'Email' => $email_to_reset]);
             } elseif (strlen($new_password) > 72) {
                 $error_message = "Password must be no longer than 72 bytes.";
+                log_auth_event('Password Reset Failed', ['Stage' => 'new password validation', 'Reason' => 'Password exceeds the maximum byte length', 'Email' => $email_to_reset]);
             } elseif ($new_password !== $confirm_password) {
                 $error_message = "Passwords do not match.";
+                log_auth_event('Password Reset Failed', ['Stage' => 'new password validation', 'Reason' => 'Password confirmation does not match', 'Email' => $email_to_reset]);
             } else {
                 try {
                     $pdo->beginTransaction();
@@ -150,6 +169,7 @@ if (!empty($token)) {
                         $pdo->rollBack();
                         $token_valid = false;
                         $error_message = "This password reset token has already been used or expired. Please request a new one.";
+                        log_auth_event('Password Reset Token Rejected', ['Reason' => 'Token expired or already consumed during password update', 'Email' => $email_to_reset]);
                     } else {
                         $reset_email = $locked_reset['email'];
                         $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
@@ -162,7 +182,7 @@ if (!empty($token)) {
                         $delete_stmt->execute([$token]);
                         $pdo->commit();
 
-                        log_activity('auth', 'Password Reset Completed', "User Email: $reset_email");
+                        log_auth_event('Password Reset Completed', ['Email' => $reset_email]);
                         $_SESSION['toast_message'] = "Your password has been reset successfully! You can now sign in.";
                         $_SESSION['toast_type'] = "success";
                         header("Location: login", true, 303);
@@ -173,17 +193,25 @@ if (!empty($token)) {
                         $pdo->rollBack();
                     }
                     error_log('Password reset transaction failed: ' . $reset_error->getMessage());
+                    log_auth_event('Password Reset Failed', [
+                        'Stage' => 'password update transaction',
+                        'Email' => $email_to_reset,
+                    ], $reset_error);
                     $error_message = "We couldn’t reset your password right now. Please try again.";
                 }
             }
         }
     } else {
         $error_message = "This password reset token has expired or is invalid. Please request a new one.";
+        log_auth_event('Password Reset Token Rejected', ['Reason' => 'Invalid, expired, or consumed token']);
     }
 }
 
 // Invalid reset submissions also redirect so refresh never repeats a POST.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_submit'])) {
+    if ($token === '') {
+        log_auth_event('Password Reset Failed', ['Stage' => 'token validation', 'Reason' => 'Reset form submitted without a token']);
+    }
     $_SESSION['toast_message'] = $error_message !== ''
         ? $error_message
         : 'We could not reset your password. Please try again.';
@@ -200,7 +228,7 @@ try {
     $fav_stmt->execute();
     $favicon_path = $fav_stmt->fetchColumn() ?: '';
 } catch (PDOException $e) {
-    // Fail silently
+    log_auth_event('Authentication Page Settings Lookup Failed', ['Stage' => 'favicon settings lookup'], $e);
 }
 ?>
 <!DOCTYPE html>

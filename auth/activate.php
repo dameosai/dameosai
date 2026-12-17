@@ -4,26 +4,34 @@
  */
 require_once dirname(__DIR__) . '/db/config.php';
 require_once dirname(__DIR__) . '/assets/helper/notice.php';
+require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
 
 $token = trim($_GET['token'] ?? '');
 
 // Redirect if no token provided
 if (empty($token)) {
+    log_auth_event('Account Activation Rejected', ['Reason' => 'Missing activation token']);
     header("Location: ../index");
     exit;
 }
 
 // Find user with matching activation token
+$activation_lookup_failed = false;
 try {
     $stmt = $pdo->prepare("SELECT * FROM users WHERE activation_token = ? LIMIT 1");
     $stmt->execute([$token]);
     $user_row = $stmt->fetch();
 } catch (PDOException $e) {
     $user_row = false;
+    $activation_lookup_failed = true;
+    log_auth_event('Account Activation Lookup Failed', ['Stage' => 'token lookup'], $e);
 }
 
 // If token is invalid or expired
 if (!$user_row) {
+    if (!$activation_lookup_failed) {
+        log_auth_event('Account Activation Rejected', ['Reason' => 'Invalid, expired, or already consumed activation token']);
+    }
     $_SESSION['toast_message'] = "Invalid or expired account activation link.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
@@ -32,6 +40,10 @@ if (!$user_row) {
 
 // Check if user is already active
 if ($user_row['status'] === 'active') {
+    log_auth_event('Account Activation Already Complete', [
+        'User ID' => (string)$user_row['id'],
+        'Email' => (string)$user_row['email'],
+    ]);
     $_SESSION['toast_message'] = "Your account is already active. Please sign in.";
     $_SESSION['toast_type'] = "success";
     header("Location: login");
@@ -40,6 +52,11 @@ if ($user_row['status'] === 'active') {
 
 // Redirect to login if user is not currently logged in as the matching account
 if (!$current_user || (int)$current_user['id'] !== (int)$user_row['id']) {
+    log_auth_event('Account Activation Access Denied', [
+        'Target User ID' => (string)$user_row['id'],
+        'Authenticated User ID' => (string)($current_user['id'] ?? 'anonymous'),
+        'Reason' => 'Authenticated user does not match activation account',
+    ]);
     // Redirect to login page and preserve the activation target path
     $redirect_target = "activate?token=" . urlencode($token);
     header("Location: login?redirect=" . urlencode($redirect_target));
@@ -53,13 +70,22 @@ $flash_notice = consume_auth_notice();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_activation'])) {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh.";
+        log_auth_event('Account Activation Failed', [
+            'User ID' => (string)$user_row['id'],
+            'Stage' => 'CSRF validation',
+            'Reason' => 'Invalid CSRF token',
+        ]);
     } else {
         try {
             // Activate account and wipe the single-use token
             $act_stmt = $pdo->prepare("UPDATE users SET status = 'active', activation_token = NULL WHERE id = ?");
             $act_stmt->execute([$user_row['id']]);
             
-            log_activity('auth', 'User Account Activated', "User ID: {$user_row['id']}\nName: {$user_row['name']}\nEmail: {$user_row['email']}");
+            log_auth_event('User Account Activated', [
+                'User ID' => (string)$user_row['id'],
+                'Email' => (string)$user_row['email'],
+                'Role' => (string)$user_row['role'],
+            ]);
             
             // Set success toast and redirect based on role
             $_SESSION['toast_message'] = "Congratulations! Your account has been verified and activated successfully.";
@@ -72,6 +98,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_activation'])
             }
             exit;
         } catch (PDOException $e) {
+            log_auth_event('Account Activation Failed', [
+                'User ID' => (string)$user_row['id'],
+                'Stage' => 'database update',
+            ], $e);
             $error_message = "Failed to activate your account. Please try again later.";
         }
     }
@@ -84,7 +114,7 @@ try {
     $fav_stmt->execute();
     $favicon_path = $fav_stmt->fetchColumn() ?: '';
 } catch (PDOException $e) {
-    // Fail silently
+    log_auth_event('Authentication Page Settings Lookup Failed', ['Stage' => 'favicon settings lookup'], $e);
 }
 ?>
 <!DOCTYPE html>
