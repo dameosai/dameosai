@@ -451,6 +451,12 @@ function require_login() {
     }
 }
 
+// Device policy is a UI restriction, not a substitute for authorization.
+function admin_mobile_device() {
+    return ($_SERVER['HTTP_SEC_CH_UA_MOBILE'] ?? '') === '?1'
+        || preg_match('/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i', $_SERVER['HTTP_USER_AGENT'] ?? '') === 1;
+}
+
 // Helper: Enforce admin requirement
 function require_admin() {
     global $current_user, $jwt_cookie_name, $is_secure_conn;
@@ -464,6 +470,17 @@ function require_admin() {
         }
         $base = app_base_url();
         header("Location: " . $base . "index");
+        exit;
+    }
+
+    if (admin_mobile_device()) {
+        if ($expects_json) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'message' => 'Please use a desktop browser to access the admin panel.']);
+        } else {
+            header('Location: ' . app_base_url() . 'index', true, 303);
+        }
         exit;
     }
 

@@ -37,18 +37,40 @@ try {
     $ga_id = '';
 }
 
+// First-party order reporting; Google Analytics traffic is not imported here.
+$report_available = true;
+$monthly_sales = [];
+for ($i = 5; $i >= 0; $i--) {
+    $monthly_sales[date('Y-m', strtotime("first day of -$i month"))] = 0.0;
+}
+$order_statuses = [];
+try {
+    $report = $pdo->prepare("SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, SUM(grand_total) AS revenue
+        FROM orders WHERE status IN ('Approved', 'Completed') AND created_at >= ? GROUP BY month ORDER BY month");
+    $report->execute([array_key_first($monthly_sales) . '-01']);
+    foreach ($report->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        if (array_key_exists($row['month'], $monthly_sales)) $monthly_sales[$row['month']] = (float)$row['revenue'];
+    }
+    $order_statuses = $pdo->query("SELECT status, COUNT(*) AS total FROM orders GROUP BY status ORDER BY total DESC")->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $report_available = false;
+}
+$period_revenue = array_sum($monthly_sales);
+$total_orders = array_sum(array_column($order_statuses, 'total'));
+$chart_max = max(1, ...array_values($monthly_sales));
+
 $page_title = "Google Analytics Integration";
 include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
 ?>
 
-<div class="admin-workspace space-y-6">
+<div class="admin-workspace workspace-analytics space-y-6">
     
     <div class="workspace-heading settings-heading flex justify-between items-center border-b border-slate-150 pb-4">
         <div>
             <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Tracking</span>
             <h1 class="font-heading font-extrabold text-2xl text-slate-900">Analytics</h1>
-            <p class="text-xs text-slate-550 mt-1">Configure and manage Google Analytics site tags tracking across your client portals.</p>
+            <p class="text-xs text-slate-550 mt-1">Review order performance and manage your website tracking configuration.</p>
         </div>
         
         <!-- Separate Configuration Button (Matches Internship page styling) -->
@@ -65,30 +87,41 @@ include '../assets/php/admin_sidebar.php';
         <div class="alert alert-success text-xs p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl"><?php echo h($success_message); ?></div>
     <?php endif; ?>
 
-    <!-- Status Overview Panel -->
-    <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
-        <h3 class="font-heading font-bold text-base text-slate-900 border-b border-slate-100 pb-2">Tracking Status</h3>
-        
-        <div class="flex items-center gap-4">
-            <?php if (!empty($ga_id)): ?>
-                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
-                    <span class="iconify" data-icon="solar:check-circle-bold"></span>
+    <section class="dashboard-finance" aria-label="Analytics summary">
+        <article class="finance-card finance-card-primary"><div class="finance-card-top">Revenue / six months <span class="iconify" data-icon="solar:wallet-money-linear" aria-hidden="true"></span></div><div class="finance-value"><?php echo $report_available ? 'PKR ' . number_format($period_revenue) : 'Unavailable'; ?></div><div class="finance-card-bottom">Approved &amp; completed orders only</div></article>
+        <article class="finance-card"><div class="finance-card-top">Total orders <span class="iconify" data-icon="solar:bag-check-linear" aria-hidden="true"></span></div><div class="finance-value"><?php echo $report_available ? number_format($total_orders) : 'Unavailable'; ?></div><div class="finance-card-bottom">All statuses / all time</div></article>
+        <article class="finance-card"><div class="finance-card-top">Google Analytics <span class="iconify" data-icon="solar:chart-2-linear" aria-hidden="true"></span></div><div class="finance-value analytics-tracking-state"><?php echo $ga_id ? 'Configured' : 'Not configured'; ?></div><div class="finance-card-bottom"><?php echo $ga_id ? h($ga_id) : 'Add your GA4 Measurement ID'; ?> &middot; Data collection not verified</div></article>
+    </section>
+    <?php if (!$report_available): ?>
+    <p role="status" class="alert alert-error">Order reporting is temporarily unavailable. Please try again shortly.</p>
+    <?php else: ?>
+    <section class="analytics-charts" aria-label="Order reports">
+        <article class="finance-card">
+            <div class="dashboard-section-heading"><h2>Revenue performance</h2><span>PKR / last six months</span></div>
+            <p class="analytics-caption">Monthly revenue from approved and completed orders.</p>
+            <div class="analytics-bars" role="list" aria-label="Monthly revenue">
+            <?php foreach ($monthly_sales as $month => $revenue): ?>
+                <div class="analytics-bar-column" role="listitem">
+                    <span class="analytics-bar-value"><?php echo number_format($revenue); ?></span>
+                    <div class="analytics-bar-track"><div class="analytics-bar-fill" style="height:<?php echo max(0, min(100, $revenue / $chart_max * 100)); ?>%"></div></div>
+                    <span><?php echo date('M Y', strtotime($month . '-01')); ?></span>
                 </div>
-                <div>
-                    <strong class="text-slate-850 text-sm block">Google Analytics Active</strong>
-                    <span class="text-xs text-slate-450 font-mono mt-0.5">Tracking ID: <?php echo h($ga_id); ?></span>
-                </div>
-            <?php else: ?>
-                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-xl shrink-0">
-                    <span class="iconify" data-icon="solar:danger-bold"></span>
-                </div>
-                <div>
-                    <strong class="text-slate-850 text-sm block">Google Analytics Inactive</strong>
-                    <span class="text-xs text-slate-400 mt-0.5">No Measurement ID is currently configured for tracking.</span>
-                </div>
-            <?php endif; ?>
-        </div>
-    </div>
+            <?php endforeach; ?>
+            </div>
+            <?php if ($period_revenue == 0): ?><p class="analytics-caption">No approved or completed revenue recorded in this period.</p><?php endif; ?>
+        </article>
+        <article class="finance-card">
+            <div class="dashboard-section-heading"><h2>Order breakdown</h2><span>All time</span></div>
+            <p class="analytics-caption">Share of orders by current status.</p>
+            <div class="analytics-status-list">
+            <?php foreach ($order_statuses as $row): $share = $total_orders ? (int)$row['total'] / $total_orders * 100 : 0; ?>
+                <div><div class="analytics-status-label"><span><?php echo h($row['status'] ?: 'Unspecified'); ?></span><strong><?php echo number_format((int)$row['total']); ?> <small>(<?php echo round($share); ?>%)</small></strong></div><div class="analytics-status-track"><div style="width:<?php echo $share; ?>%"></div></div></div>
+            <?php endforeach; ?>
+            <?php if (!$order_statuses): ?><p class="analytics-caption">No orders recorded yet.</p><?php endif; ?>
+            </div>
+        </article>
+    </section>
+    <?php endif; ?>
 
     <!-- Instructions Panel -->
     <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm space-y-4">
@@ -97,7 +130,7 @@ include '../assets/php/admin_sidebar.php';
             <p>1. Ensure you have created a web data stream inside your <strong>Google Analytics 4 (GA4)</strong> property console.</p>
             <p>2. Retrieve your GA4 Measurement ID (in the format <code>G-XXXXXXXXXX</code>) from your Google Analytics Admin -> Data Streams settings panel.</p>
             <p>3. Click the <strong>"Configure Analytics ID"</strong> button above, paste the ID, and save.</p>
-            <p>4. The portal automatically injects the official Google Global Site Tag (<code>gtag.js</code>) scripting blocks into the global site header, mapping page views, clicks, and checkout events.</p>
+            <p>4. The portal automatically injects the official Google Global Site Tag (<code>gtag.js</code>) scripting blocks into the global site header, for configured page tracking. Verify incoming events in Google Analytics; these reports use your local order database.</p>
         </div>
     </div>
 
