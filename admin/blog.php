@@ -5,6 +5,7 @@
 $page_title = "Manage Blog & Insights";
 include '../assets/php/admin_header.php';
 include '../assets/php/admin_sidebar.php';
+require_once '../assets/php/admin_pagination.php';
 
 $error_message = '';
 $success_message = '';
@@ -161,22 +162,36 @@ try {
     $categories_list = $pdo->query("SELECT * FROM blog_categories ORDER BY name ASC")->fetchAll();
     $tags_list = $pdo->query("SELECT * FROM blog_tags ORDER BY name ASC")->fetchAll();
 } catch (PDOException $e) {}
+$blog_sections = [
+    'posts' => ['Blog posts', 'Create, organize and publish stories for your audience.'],
+    'categories' => ['Categories', 'Group your publications into clear, useful topics.'],
+    'tags' => ['Tags', 'Help readers discover related stories with descriptive labels.'],
+];
+$blog_totals = ['posts' => count($posts_list), 'categories' => count($categories_list), 'tags' => count($tags_list)];
+$published_count = count(array_filter($posts_list, static fn($post) => $post['status'] === 'published'));
+$draft_count = count(array_filter($posts_list, static fn($post) => $post['status'] === 'draft'));
+$blog_pagination = admin_paginate_items($tab === 'posts' ? $posts_list : ($tab === 'categories' ? $categories_list : $tags_list), 'list_page');
+if ($tab === 'posts') $posts_list = $blog_pagination['items'];
+elseif ($tab === 'categories') $categories_list = $blog_pagination['items'];
+else $tags_list = $blog_pagination['items'];
 ?>
 
-<main class="flex-grow min-w-0 p-4 md:p-8 text-[#0a0a0a]">
-    <div class="max-w-7xl mx-auto space-y-6">
+<link rel="stylesheet" href="../assets/css/admin-settings.css?v=<?php echo filemtime(dirname(__DIR__) . '/assets/css/admin-settings.css'); ?>">
+<main class="settings-page blog-manager">
+    <div class="space-y-6">
 
         <!-- Header Banner Title -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-200">
+        <div class="settings-heading flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-[#0a0a0a]">Blog &amp; Insights Manager</h1>
-                <p class="text-xs text-slate-500 mt-1">Manage publications, categories, tags, and per-post SEO settings.</p>
+                <span class="mb-2 inline-flex rounded-full border border-[#0066ff]/20 bg-[#0066ff]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#0066ff]">Content management</span>
+                <h1 class="font-bold text-[#0a0a0a]"><?php echo h($blog_sections[$tab][0]); ?></h1>
+                <p class="text-xs text-slate-500 mt-1"><?php echo h($blog_sections[$tab][1]); ?></p>
             </div>
 
             <div class="flex items-center gap-2">
                 <?php if ($tab === 'posts'): ?>
                     <a href="blog-editor" class="flex items-center gap-2 bg-[#0066ff] hover:bg-[#0052cc] text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all active-scale">
-                        <span class="iconify text-lg" data-icon="solar:pen-new-square-bold"></span> Create New Blog
+                        <span class="iconify text-lg" data-icon="solar:pen-new-square-bold"></span> Create post
                     </a>
                 <?php elseif ($tab === 'categories'): ?>
                     <button type="button" onclick="openAddCategoryModal()" class="flex items-center gap-2 bg-[#0066ff] hover:bg-[#0052cc] text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">
@@ -190,6 +205,13 @@ try {
             </div>
         </div>
 
+        <?php if ($tab === 'posts'): ?>
+        <div class="blog-overview" aria-label="Publication overview">
+            <?php foreach ([['All posts', $blog_totals['posts'], 'documents'], ['Published', $published_count, 'check-circle'], ['Drafts', $draft_count, 'pen-new-square']] as [$stat_label, $stat_value, $stat_icon]): ?>
+                <div class="blog-stat"><span class="blog-stat-icon iconify" data-icon="solar:<?php echo h($stat_icon); ?>-linear" aria-hidden="true"></span><div><p><?php echo h($stat_label); ?></p><strong><?php echo (int)$stat_value; ?></strong></div></div>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
         <!-- System Alerts -->
         <?php if (!empty($error_message)): ?>
             <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-xs flex items-start gap-3">
@@ -208,13 +230,14 @@ try {
         <div class="min-w-0">
          <!-- TAB 1: BLOG PUBLICATIONS -->
                 <?php if ($tab === 'posts'): ?>
-                    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
-                        <div class="overflow-x-auto">
+                    <div class="blog-panel bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
+                        <div class="blog-panel-heading"><div><h2><?php echo h($blog_sections[$tab][0]); ?></h2><p><?php echo $tab === 'posts' ? 'Manage content, publication status and search visibility.' : 'Keep labels clear and consistent across your publications.'; ?></p></div><span class="blog-total"><?php echo (int)$blog_totals[$tab]; ?> total</span></div>
+                        <div class="overflow-x-auto" role="region" aria-label="<?php echo h($blog_sections[$tab][0]); ?> table" tabindex="0">
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-[#f8fafc] text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
-                                        <th class="p-4">Featured Image</th>
-                                        <th class="p-4">Post Title &amp; Permalink</th>
+                                        <th class="p-4">Preview</th>
+                                        <th class="p-4">Title &amp; permalink</th>
                                         <th class="p-4">Category</th>
                                         <th class="p-4">Tags</th>
                                         <th class="p-4">Status</th>
@@ -229,7 +252,7 @@ try {
                                                 <td class="p-4">
                                                     <div class="w-16 h-10 rounded-lg overflow-hidden border border-slate-200/60 bg-slate-50 flex items-center justify-center p-0.5">
                                                         <?php if (!empty($post['image'])): ?>
-                                                            <img src="../<?php echo h($post['image']); ?>" class="max-h-full max-w-full object-cover rounded-md" onerror="this.style.display='none'">
+                                                            <img src="../<?php echo h($post['image']); ?>" alt="<?php echo h($post['title']); ?>" loading="lazy" class="max-h-full max-w-full object-cover rounded-md" onerror="this.style.display='none'">
                                                         <?php else: ?>
                                                             <span class="iconify text-xl text-[#0066ff]" data-icon="solar:gallery-bold"></span>
                                                         <?php endif; ?>
@@ -274,14 +297,14 @@ try {
                                                 </td>
                                                 <td class="p-4 text-slate-500 font-light"><?php echo date('M d, Y', strtotime($post['created_at'])); ?></td>
                                                 <td class="p-4 text-right">
-                                                    <div class="flex items-center justify-end gap-3">
-                                                        <a href="../blog/<?php echo h($post['slug']); ?><?php echo $post['status'] !== 'published' ? '?preview=1' : ''; ?>" target="_blank" class="text-slate-400 hover:text-[#0066ff] transition-colors" title="View Live">
+                                                    <div class="blog-row-actions">
+                                                        <a href="../blog/<?php echo h($post['slug']); ?><?php echo $post['status'] !== 'published' ? '?preview=1' : ''; ?>" target="_blank" rel="noopener" class="text-slate-400 hover:text-[#0066ff] transition-colors" title="View Live">
                                                             <span class="iconify text-base" data-icon="solar:eye-bold"></span>
                                                         </a>
                                                         <a href="blog-editor?id=<?php echo (int)$post['id']; ?>" class="text-[#0066ff] hover:text-[#0052cc] p-0.5 transition-colors" title="Edit Post & SEO">
                                                             <span class="iconify text-base" data-icon="solar:pen-bold"></span>
                                                         </a>
-                                                        <button type="button" onclick="openDeletePostModal(<?php echo (int)$post['id']; ?>, '<?php echo h(addslashes($post['title'])); ?>')" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer transition-colors" title="Delete Post">
+                                                        <button type="button" data-label="<?php echo h($post['title']); ?>" onclick="openDeletePostModal(<?php echo (int)$post['id']; ?>, this.dataset.label)" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer transition-colors" title="Delete Post">
                                                             <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
                                                         </button>
                                                     </div>
@@ -298,19 +321,21 @@ try {
                                 </tbody>
                             </table>
                         </div>
+                        <div class="blog-pagination"><?php admin_render_pagination($blog_pagination); ?></div>
                     </div>
                 <?php endif; ?>
 
                 <!-- TAB 2: BLOG CATEGORIES -->
                 <?php if ($tab === 'categories'): ?>
-                    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
-                        <div class="overflow-x-auto">
+                    <div class="blog-panel bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
+                        <div class="blog-panel-heading"><div><h2><?php echo h($blog_sections[$tab][0]); ?></h2><p><?php echo $tab === 'posts' ? 'Manage content, publication status and search visibility.' : 'Keep labels clear and consistent across your publications.'; ?></p></div><span class="blog-total"><?php echo (int)$blog_totals[$tab]; ?> total</span></div>
+                        <div class="overflow-x-auto" role="region" aria-label="<?php echo h($blog_sections[$tab][0]); ?> table" tabindex="0">
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-[#f8fafc] text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
                                         <th class="p-4">Category ID</th>
                                         <th class="p-4">Category Name</th>
-                                        <th class="p-4">Slug Identifier</th>
+                                        <th class="p-4">Slug</th>
                                         <th class="p-4 text-right">Actions</th>
                                     </tr>
                                 </thead>
@@ -322,11 +347,11 @@ try {
                                                 <td class="p-4 font-bold text-[#0a0a0a]"><?php echo h($cat['name']); ?></td>
                                                 <td class="p-4 text-slate-500"><code><?php echo h($cat['slug']); ?></code></td>
                                                 <td class="p-4 text-right">
-                                                    <div class="flex items-center justify-end gap-3">
-                                                        <button type="button" onclick='openEditCategoryModal(<?php echo json_encode($cat); ?>)' class="text-[#0066ff] hover:text-[#0052cc] p-0.5 cursor-pointer">
+                                                    <div class="blog-row-actions">
+                                                        <button type="button" aria-label="Edit category" title="Edit category" onclick='openEditCategoryModal(<?php echo h(json_encode($cat)); ?>)' class="text-[#0066ff] hover:text-[#0052cc] p-0.5 cursor-pointer">
                                                             <span class="iconify text-base" data-icon="solar:pen-bold"></span>
                                                         </button>
-                                                        <button type="button" onclick="openDeleteCategoryModal(<?php echo (int)$cat['id']; ?>, '<?php echo h(addslashes($cat['name'])); ?>')" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer">
+                                                        <button type="button" aria-label="Delete category" title="Delete category" data-label="<?php echo h($cat['name']); ?>" onclick="openDeleteCategoryModal(<?php echo (int)$cat['id']; ?>, this.dataset.label)" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer">
                                                             <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
                                                         </button>
                                                     </div>
@@ -341,19 +366,21 @@ try {
                                 </tbody>
                             </table>
                         </div>
+                        <div class="blog-pagination"><?php admin_render_pagination($blog_pagination); ?></div>
                     </div>
                 <?php endif; ?>
 
                 <!-- TAB 3: TAGS CLOUD -->
                 <?php if ($tab === 'tags'): ?>
-                    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
-                        <div class="overflow-x-auto">
+                    <div class="blog-panel bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
+                        <div class="blog-panel-heading"><div><h2><?php echo h($blog_sections[$tab][0]); ?></h2><p><?php echo $tab === 'posts' ? 'Manage content, publication status and search visibility.' : 'Keep labels clear and consistent across your publications.'; ?></p></div><span class="blog-total"><?php echo (int)$blog_totals[$tab]; ?> total</span></div>
+                        <div class="overflow-x-auto" role="region" aria-label="<?php echo h($blog_sections[$tab][0]); ?> table" tabindex="0">
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-[#f8fafc] text-slate-500 border-b border-slate-100 font-bold uppercase tracking-wider text-[10px]">
                                         <th class="p-4">Tag ID</th>
-                                        <th class="p-4">Tag Label Name</th>
-                                        <th class="p-4">Slug URL Tag</th>
+                                        <th class="p-4">Tag name</th>
+                                        <th class="p-4">Slug</th>
                                         <th class="p-4 text-right">Actions</th>
                                     </tr>
                                 </thead>
@@ -365,11 +392,11 @@ try {
                                                 <td class="p-4 font-bold text-[#0a0a0a]">#<?php echo h($tag['name']); ?></td>
                                                 <td class="p-4 text-slate-500"><code><?php echo h($tag['slug']); ?></code></td>
                                                 <td class="p-4 text-right">
-                                                    <div class="flex items-center justify-end gap-3">
-                                                        <button type="button" onclick='openEditTagModal(<?php echo json_encode($tag); ?>)' class="text-[#0066ff] hover:text-[#0052cc] p-0.5 cursor-pointer">
+                                                    <div class="blog-row-actions">
+                                                        <button type="button" aria-label="Edit tag" title="Edit tag" onclick='openEditTagModal(<?php echo h(json_encode($tag)); ?>)' class="text-[#0066ff] hover:text-[#0052cc] p-0.5 cursor-pointer">
                                                             <span class="iconify text-base" data-icon="solar:pen-bold"></span>
                                                         </button>
-                                                        <button type="button" onclick="openDeleteTagModal(<?php echo (int)$tag['id']; ?>, '<?php echo h(addslashes($tag['name'])); ?>')" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer">
+                                                        <button type="button" aria-label="Delete tag" title="Delete tag" data-label="<?php echo h($tag['name']); ?>" onclick="openDeleteTagModal(<?php echo (int)$tag['id']; ?>, this.dataset.label)" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer">
                                                             <span class="iconify text-base" data-icon="solar:trash-bin-trash-bold"></span>
                                                         </button>
                                                     </div>
@@ -384,6 +411,7 @@ try {
                                 </tbody>
                             </table>
                         </div>
+                        <div class="blog-pagination"><?php admin_render_pagination($blog_pagination); ?></div>
                     </div>
                 <?php endif; ?>
 
@@ -392,11 +420,11 @@ try {
 </main>
 
 <!-- Add/Edit Category Modal -->
-<div id="category-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs">
+<div id="category-modal" role="dialog" aria-modal="true" aria-label="Category details" class="blog-modal fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 class="font-bold text-[#0a0a0a] text-sm" id="category-modal-title">Add Category</h3>
-            <button onclick="closeCategoryModal()" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+            <button onclick="closeCategoryModal()" type="button" aria-label="Close dialog" class="text-slate-400 hover:text-slate-700 cursor-pointer">
                 <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
@@ -424,9 +452,9 @@ try {
 </div>
 
 <!-- Delete Category Modal -->
-<div id="delete-category-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs text-center">
+<div id="delete-category-modal" role="dialog" aria-modal="true" aria-label="Delete category" class="blog-modal fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs text-center">
     <div class="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6">
-        <button type="button" onclick="closeDeleteCategoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+        <button type="button" aria-label="Close dialog" onclick="closeDeleteCategoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
@@ -454,11 +482,11 @@ try {
 </div>
 
 <!-- Add/Edit Tag Modal -->
-<div id="tag-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs">
+<div id="tag-modal" role="dialog" aria-modal="true" aria-label="Tag details" class="blog-modal fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 class="font-bold text-[#0a0a0a] text-sm" id="tag-modal-title">Add Tag</h3>
-            <button onclick="closeTagModal()" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+            <button onclick="closeTagModal()" type="button" aria-label="Close dialog" class="text-slate-400 hover:text-slate-700 cursor-pointer">
                 <span class="iconify text-lg" data-icon="solar:close-circle-linear"></span>
             </button>
         </div>
@@ -486,9 +514,9 @@ try {
 </div>
 
 <!-- Delete Tag Modal -->
-<div id="delete-tag-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs text-center">
+<div id="delete-tag-modal" role="dialog" aria-modal="true" aria-label="Delete tag" class="blog-modal fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs text-center">
     <div class="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6">
-        <button type="button" onclick="closeDeleteTagModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+        <button type="button" aria-label="Close dialog" onclick="closeDeleteTagModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
@@ -516,9 +544,9 @@ try {
 </div>
 
 <!-- Delete Blog Post Modal -->
-<div id="delete-post-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs text-center">
+<div id="delete-post-modal" role="dialog" aria-modal="true" aria-label="Delete post" class="blog-modal fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-4 animate-fade-in text-xs text-center">
     <div class="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl space-y-6">
-        <button type="button" onclick="closeDeletePostModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+        <button type="button" aria-label="Close dialog" onclick="closeDeletePostModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
             <span class="iconify text-xl" data-icon="solar:close-circle-linear"></span>
         </button>
         
@@ -552,35 +580,54 @@ const tagModal = document.getElementById('tag-modal');
 const deleteTagModal = document.getElementById('delete-tag-modal');
 const deletePostModal = document.getElementById('delete-post-modal');
 
+const blogDialogTriggers = new WeakMap();
+function showBlogModal(modal) {
+    blogDialogTriggers.set(modal, document.activeElement);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    (modal.querySelector('input:not([type="hidden"])') || modal.querySelector('button'))?.focus();
+}
+function hideBlogModal(modal) {
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
+    blogDialogTriggers.get(modal)?.focus();
+}
+document.querySelectorAll('.blog-modal').forEach(modal => {
+    modal.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { event.preventDefault(); hideBlogModal(modal); }
+        if (event.key === 'Tab') {
+            const fields = Array.from(modal.querySelectorAll('button,input:not([type="hidden"]),a[href]')).filter(el => !el.disabled && el.getClientRects().length);
+            const first = fields[0], last = fields[fields.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+    });
+});
+
 function openAddCategoryModal() {
     document.getElementById('category-modal-title').textContent = 'Add Category';
     document.getElementById('category-id-input').value = '';
     document.getElementById('category-name').value = '';
     document.getElementById('category-slug').value = '';
-    categoryModal.classList.remove('hidden');
-    categoryModal.classList.add('flex');
+    showBlogModal(categoryModal);
 }
 function openEditCategoryModal(item) {
     document.getElementById('category-modal-title').textContent = 'Edit Category';
     document.getElementById('category-id-input').value = item.id;
     document.getElementById('category-name').value = item.name;
     document.getElementById('category-slug').value = item.slug;
-    categoryModal.classList.remove('hidden');
-    categoryModal.classList.add('flex');
+    showBlogModal(categoryModal);
 }
 function closeCategoryModal() {
-    categoryModal.classList.remove('flex');
-    categoryModal.classList.add('hidden');
+    hideBlogModal(categoryModal);
 }
 function openDeleteCategoryModal(id, name) {
     document.getElementById('delete-category-id-input').value = id;
     document.getElementById('delete-category-name').textContent = name;
-    deleteCategoryModal.classList.remove('hidden');
-    deleteCategoryModal.classList.add('flex');
+    showBlogModal(deleteCategoryModal);
 }
 function closeDeleteCategoryModal() {
-    deleteCategoryModal.classList.remove('flex');
-    deleteCategoryModal.classList.add('hidden');
+    hideBlogModal(deleteCategoryModal);
 }
 
 function openAddTagModal() {
@@ -588,41 +635,34 @@ function openAddTagModal() {
     document.getElementById('tag-id-input').value = '';
     document.getElementById('tag-name').value = '';
     document.getElementById('tag-slug').value = '';
-    tagModal.classList.remove('hidden');
-    tagModal.classList.add('flex');
+    showBlogModal(tagModal);
 }
 function openEditTagModal(item) {
     document.getElementById('tag-modal-title').textContent = 'Edit Tag';
     document.getElementById('tag-id-input').value = item.id;
     document.getElementById('tag-name').value = item.name;
     document.getElementById('tag-slug').value = item.slug;
-    tagModal.classList.remove('hidden');
-    tagModal.classList.add('flex');
+    showBlogModal(tagModal);
 }
 function closeTagModal() {
-    tagModal.classList.remove('flex');
-    tagModal.classList.add('hidden');
+    hideBlogModal(tagModal);
 }
 function openDeleteTagModal(id, name) {
     document.getElementById('delete-tag-id-input').value = id;
     document.getElementById('delete-tag-name').textContent = name;
-    deleteTagModal.classList.remove('hidden');
-    deleteTagModal.classList.add('flex');
+    showBlogModal(deleteTagModal);
 }
 function closeDeleteTagModal() {
-    deleteTagModal.classList.remove('flex');
-    deleteTagModal.classList.add('hidden');
+    hideBlogModal(deleteTagModal);
 }
 
 function openDeletePostModal(id, title) {
     document.getElementById('delete-post-id-input').value = id;
     document.getElementById('delete-post-title').textContent = title;
-    deletePostModal.classList.remove('hidden');
-    deletePostModal.classList.add('flex');
+    showBlogModal(deletePostModal);
 }
 function closeDeletePostModal() {
-    deletePostModal.classList.remove('flex');
-    deletePostModal.classList.add('hidden');
+    hideBlogModal(deletePostModal);
 }
 
 document.addEventListener('click', function(e) {

@@ -30,3 +30,41 @@
 .settings-select-empty { padding:12px; color:#64748b; font-size:13px; }
 @media(max-width:640px) { .settings-heading { padding:22px; } .settings-page > .bg-white { padding:20px; } .settings-page table { min-width:540px; } }
 @media(prefers-reduced-motion:reduce) { .settings-page * { transition:none!important; } }
+
+/* Blog management shares the Settings page visual system. */
+.blog-manager .settings-heading > div:last-child { flex-shrink:0; }
+.blog-manager .settings-heading :is(a,button) { min-height:44px; border-radius:12px; white-space:nowrap; }
+.blog-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.blog-stat { display:flex; align-items:center; gap:16px; border:1px solid #e2e8f0; border-radius:20px; padding:22px; background:#fff; }
+.blog-stat-icon { flex-shrink:0; box-sizing:content-box; font-size:24px; padding:12px; border-radius:14px; color:#0066ff; background:#eff6ff; }
+.blog-stat p { font-size:12px; color:#64748b; margin-bottom:4px; }
+.blog-stat strong { font-size:25px; font-weight:700; color:#0f172a; }
+.blog-panel { border-radius:20px; box-shadow:0 4px 20px #0f172a04; }
+.blog-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:24px; border-bottom:1px solid #e2e8f0; }
+.blog-panel-heading h2 { font-size:17px; font-weight:700; color:#0f172a; }
+.blog-panel-heading p { margin-top:4px; font-size:12px; line-height:1.6; color:#64748b; }
+.blog-total { flex-shrink:0; border:1px solid #dbeafe; border-radius:999px; padding:5px 10px; background:#eff6ff; color:#0066ff; font-size:11px; font-weight:600; }
+.blog-manager table th { padding:14px 20px; white-space:nowrap; }
+.blog-manager table td { padding:18px 20px; vertical-align:middle; }
+.blog-manager table td:nth-child(2) { min-width:220px; max-width:350px; overflow-wrap:anywhere; }
+.blog-manager table td:last-child { white-space:nowrap; }
+.blog-row-actions { display:flex; justify-content:flex-end; gap:6px; }
+.blog-row-actions :is(a,button) { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid #e2e8f0; border-radius:10px; background:white; flex-shrink:0; }
+.blog-row-actions :is(a,button):hover { background:#eff6ff; border-color:#bfdbfe; }
+.blog-manager :is(a,button):focus-visible,.blog-modal :is(input,button):focus-visible { outline:2px solid #0066ff; outline-offset:2px; }
+.blog-pagination { padding:0 20px 16px; border-top:1px solid #f1f5f9; }
+.blog-pagination > div { margin-top:12px; border:0; padding-inline:0; }
+.blog-modal { overflow-y:auto; }
+.blog-modal > div { max-height:calc(100dvh - 32px); overflow-y:auto; border-radius:20px; }
+.blog-modal label { font-size:12px; color:#475569; text-transform:none; letter-spacing:normal; }
+.blog-modal button { min-height:36px; }
+.blog-modal form button { border-radius:12px; min-height:44px; box-shadow:none; font-size:13px; }
+.blog-modal h3 { font-size:18px; }
+@media(max-width:640px) {
+    .blog-overview { gap:8px; }
+    .blog-stat { flex-direction:column; align-items:flex-start; gap:10px; padding:14px; border-radius:16px; }
+    .blog-stat-icon { font-size:20px; padding:8px; }
+    .blog-stat strong { font-size:22px; }
+    .blog-panel-heading { padding:20px; }
+    .blog-pagination nav { flex-wrap:wrap; }
+}
