@@ -42,7 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
             $stmt = $pdo->prepare("INSERT INTO password_resets (email, token, expires_at) VALUES (?, ?, ?)");
             $stmt->execute([$email, $token, $expires]);
             
-            $reset_link = ($_ENV['SITE_URL'] ?? 'https://dameosai.com/') . "auth/forgot-password?token=" . $token;
+            $site_url = rtrim((string)($_ENV['SITE_URL'] ?? 'https://dameosai.com/'), '/') . '/';
+            $reset_link = $site_url . "auth/forgot-password?token=" . rawurlencode($token);
             try {
                     $subject = "Reset Your Dameosai Password";
                     $message_body = '

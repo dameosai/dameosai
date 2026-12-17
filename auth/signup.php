@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt->execute([$user_id, $name, $email, $hashed_password, $first_name, $last_name, $company_name, $activation_token]);
                         
                         // Send activation email
-                        $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
+                        $site_url = rtrim((string)($_ENV['SITE_URL'] ?? 'https://dameosai.com/'), '/') . '/';
                         $activation_link = $site_url . "auth/activate?token=" . $activation_token;
                         
                         $subject = "Activate Your Dameosai Account";

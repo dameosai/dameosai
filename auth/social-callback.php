@@ -19,7 +19,8 @@ if (!empty($error)) {
 
 // Anti-CSRF State Token Validation
 $session_state = $_SESSION['oauth_state'] ?? '';
-if (empty($state) || empty($session_state) || !hash_equals($session_state, $state)) {
+if (empty($state) || empty($session_state) || !hash_equals($session_state, $state)
+    || !hash_equals((string)($_SESSION['oauth_provider'] ?? ''), $provider)) {
     $_SESSION['toast_message'] = "We couldn’t verify your sign-in request. Please try again.";
     $_SESSION['toast_type'] = "error";
     header("Location: login");
@@ -44,9 +45,16 @@ if (!$sp || empty($sp['client_id']) || empty($sp['client_secret'])) {
 
 $site_root = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
 $redirect_uri = !empty($sp['redirect_url']) ? $sp['redirect_url'] : rtrim($site_root, '/') . '/auth/social-callback?provider=' . $provider;
+$oauth_action = $_SESSION['oauth_action'] ?? 'login';
+if (!in_array($oauth_action, ['login', 'signup'], true)) {
+    $oauth_action = 'login';
+}
 
 // Helper: HTTP request with cURL
 function oauth_curl($url, $method = 'GET', $data = [], $headers = []) {
+    if (!function_exists('curl_init')) {
+        throw new RuntimeException('The cURL extension is required for social sign-in.');
+    }
     $ch = curl_init();
     if ($method === 'POST') {
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -62,11 +70,18 @@ function oauth_curl($url, $method = 'GET', $data = [], $headers = []) {
     curl_setopt($ch, CURLOPT_TIMEOUT, 10);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
     if (!empty($headers)) {
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
     }
     $res = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curl_error = curl_error($ch);
     curl_close($ch);
+    if ($res === false || $status < 200 || $status >= 300) {
+        error_log('OAuth provider request failed (HTTP ' . $status . '): ' . ($curl_error ?: 'non-success response'));
+        throw new RuntimeException('Social sign-in provider request failed.');
+    }
     return $res;
 }
 
@@ -106,6 +121,9 @@ if ($provider === 'google') {
 
     $provider_uid = $userinfo['sub'] ?? '';
     $user_email = strtolower(trim($userinfo['email'] ?? ''));
+    if (empty($userinfo['email_verified'])) {
+        $user_email = '';
+    }
     $user_name = trim($userinfo['name'] ?? '');
     $first_name = trim($userinfo['given_name'] ?? '');
     $last_name = trim($userinfo['family_name'] ?? '');
@@ -226,7 +244,7 @@ try {
 
     // C. If user does NOT exist, handle registration
     if (!$user) {
-        if (empty($sp['enabled_signup'])) {
+        if ($oauth_action !== 'signup' || empty($sp['enabled_signup'])) {
             $_SESSION['toast_message'] = "Account not found. Registration with " . ucfirst($provider) . " is currently disabled. Please sign up with an email and password.";
             $_SESSION['toast_type'] = "error";
             header("Location: login");
@@ -272,9 +290,9 @@ try {
     $redirect = ($user['role'] === 'admin') ? '../admin/dashboard' : '../index';
     login_user_session($user, 86400, $redirect);
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     $_SESSION['toast_message'] = "We couldn’t complete social sign-in right now. Please try again.";
-    log_activity('system', 'Social Login Database Error', $e->getMessage());
+    error_log('Social sign-in processing failed: ' . $e->getMessage());
     $_SESSION['toast_type'] = "error";
     header("Location: login");
     exit;
