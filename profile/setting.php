@@ -39,7 +39,10 @@ if (!$current_session_id && $current_session_token !== '') {
 
 $success_message = $_SESSION['flash_setting_success'] ?? '';
 unset($_SESSION['flash_setting_success']);
-$error_message = '';
+$error_message = $_SESSION['flash_setting_error'] ?? '';
+unset($_SESSION['flash_setting_error']);
+$reopen_authenticator_modal = !empty($_SESSION['setting_reopen_authenticator']);
+unset($_SESSION['setting_reopen_authenticator']);
 
 // Load preferences from DB for user notifications preferences
 $newsletter_pref = 1;
@@ -224,7 +227,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Confirm the emailed code before enabling email-based MFA.
     elseif (isset($_POST['verify_email_2fa'])) {
         $submitted_code = trim((string)($_POST['email_2fa_code'] ?? ''));
-        $valid_pending = (int)($_SESSION['pending_email_2fa_user'] ?? 0) === (int)$current_user['id']
+        $valid_pending = preg_match('/^[0-9]{6}$/', $submitted_code) === 1
+            && (int)($_SESSION['pending_email_2fa_user'] ?? 0) === (int)$current_user['id']
             && time() < (int)($_SESSION['pending_email_2fa_exp'] ?? 0)
             && hash_equals((string)($_SESSION['pending_email_2fa_code'] ?? ''), $submitted_code);
         if (!$valid_pending) {
@@ -281,6 +285,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Failed to disable Two-step verification: " . $e->getMessage();
         }
     }
+}
+// Redirect after every settings POST so refresh never resubmits a form.
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($error_message !== '') {
+        $_SESSION['flash_setting_error'] = $error_message;
+    } elseif (empty($_SESSION['flash_setting_success'])) {
+        $_SESSION['flash_setting_error'] = 'We could not process that settings request. Please try again.';
+    }
+    if (isset($_POST['verify_authenticator']) && $error_message !== '') {
+        $_SESSION['setting_reopen_authenticator'] = true;
+    }
+    header('Location: ' . app_base_url() . 'setting?tab=' . rawurlencode($tab), true, 303);
+    exit;
 }
 $devices_has_next = count($sessions) > $device_page_size;
 if ($devices_has_next) {
@@ -492,7 +509,12 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                     <input type="hidden" name="verify_email_2fa" value="1">
                                     <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                                     <label for="email-2fa-code" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-500">Enter the 6-digit email confirmation code</label>
-                                    <div class="flex flex-wrap gap-2"><input id="email-2fa-code" name="email_2fa_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required class="w-40 rounded-xl border border-slate-200 px-4 py-2 text-center font-mono tracking-[.3em] outline-none focus:border-indigo-500"><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Verify &amp; Enable</button></div>
+                                    <input type="hidden" name="email_2fa_code" data-otp-value>
+                                    <div class="flex flex-wrap items-center gap-2" data-otp-group aria-label="Six digit email confirmation code"><div class="flex gap-2">
+                                        <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
+                                            <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'email-2fa-code' : 'email-2fa-digit-' . $digit_index; ?>" aria-label="Email code digit <?php echo $digit_index + 1; ?>" autocomplete="<?php echo $digit_index === 0 ? 'one-time-code' : 'off'; ?>" class="h-11 w-10 rounded-xl border border-slate-200 bg-white text-center font-mono text-base font-bold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" data-otp-digit>
+                                        <?php endfor; ?>
+                                    </div><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Verify &amp; Enable</button></div>
                                     <p class="text-[10px] text-slate-500">Code expires in 10 minutes. Uncheck email verification to cancel setup.</p>
                                 </form>
                             <?php endif; ?>
@@ -589,8 +611,12 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 
                 <div class="space-y-1">
                     <label for="verification-code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">3. Confirm Code from App</label>
-                    <input id="verification-code" name="code" type="text" required placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="off"
-                        class="w-full px-4 py-2.5 rounded-full border border-slate-200 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] text-center font-bold tracking-widest focus:border-indigo-600">
+                <input type="hidden" name="code" data-otp-value>
+                <div class="flex justify-center gap-2" data-otp-group aria-label="Six digit authenticator code">
+                    <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
+                        <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'verification-code' : 'authenticator-digit-' . $digit_index; ?>" aria-label="Authenticator code digit <?php echo $digit_index + 1; ?>" autocomplete="off" class="h-11 w-10 rounded-xl border border-slate-200 bg-[#fafafc] text-center font-mono text-base font-bold text-slate-800 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" data-otp-digit>
+                    <?php endfor; ?>
+                </div>
                 </div>
                 
                 <button type="submit" class="w-full btn-primary py-2.5 rounded-full text-xs font-semibold cursor-pointer">Verify & Enable</button>
@@ -610,8 +636,54 @@ include dirname(__DIR__) . '/assets/php/header.php';
         if (modal) modal.classList.add('hidden');
     }
 
+    function initOtpGroups() {
+        document.querySelectorAll('[data-otp-group]').forEach((group) => {
+            const fields = Array.from(group.querySelectorAll('[data-otp-digit]'));
+            const hidden = group.closest('form')?.querySelector('[data-otp-value]');
+            if (!hidden || fields.length !== 6) return;
+            const sync = () => { hidden.value = fields.map((field) => field.value).join(''); };
+            const fill = (start, value) => {
+                const digits = value.replace(/\D/g, '').slice(0, fields.length);
+                digits.split('').forEach((digit, offset) => {
+                    if (fields[start + offset]) fields[start + offset].value = digit;
+                });
+                sync();
+                const next = fields.find((field) => !field.value);
+                (next || fields[fields.length - 1]).focus();
+            };
+            fields.forEach((field, index) => {
+                field.addEventListener('input', () => {
+                    const value = field.value.replace(/\D/g, '');
+                    field.value = '';
+                    fill(index, value);
+                });
+                field.addEventListener('keydown', (event) => {
+                    if (event.key === 'Backspace' && !field.value && fields[index - 1]) {
+                        fields[index - 1].value = '';
+                        fields[index - 1].focus();
+                        sync();
+                    } else if (event.key === 'ArrowLeft' && fields[index - 1]) {
+                        fields[index - 1].focus();
+                    } else if (event.key === 'ArrowRight' && fields[index + 1]) {
+                        fields[index + 1].focus();
+                    }
+                });
+                field.addEventListener('paste', (event) => {
+                    const pasted = event.clipboardData?.getData('text') || '';
+                    if (pasted) {
+                        event.preventDefault();
+                        fill(index, pasted);
+                    }
+                });
+            });
+            group.closest('form')?.addEventListener('submit', sync);
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         highlightActiveThemeCard();
+        initOtpGroups();
+        if (<?php echo $reopen_authenticator_modal ? 'true' : 'false'; ?>) openAuthModal();
     });
 
     function setThemePreference(mode) {

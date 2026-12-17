@@ -40,11 +40,16 @@ if (isset($_GET['logout'])) {
     }
     session_destroy();
     
-    // Re-start fresh session for notifications
+    // Start a brand-new anonymous session so the next account never inherits
+    // the prior user's session ID, CSRF token, or pending MFA state.
+    session_id('');
     session_start();
+    session_regenerate_id(true);
     $current_user = null;
     $_SESSION['toast_message'] = "Logged out successfully.";
     $_SESSION['toast_type'] = "success";
+    header('Location: login', true, 303);
+    exit;
 }
 
 // Redirect if already logged in
@@ -458,8 +463,13 @@ try {
 
                     <div class="space-y-2">
                         <label for="mfa-code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Verification Code</label>
-                        <input id="mfa-code" name="mfa_code" type="text" required placeholder="••••••" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" autofocus
-                            class="w-full px-4 py-3 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-[#1d1d1f] focus:border-[#0066cc] outline-none text-center font-bold tracking-[8px] text-lg transition-colors placeholder:text-[#7a7a7a] placeholder:tracking-normal placeholder:font-normal">
+                        <input type="hidden" name="mfa_code" data-otp-value>
+                        <div class="flex justify-center gap-2" data-otp-group aria-label="Six digit verification code">
+                            <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
+                                <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'mfa-code' : 'mfa-digit-' . $digit_index; ?>" aria-label="Verification digit <?php echo $digit_index + 1; ?>" autocomplete="<?php echo $digit_index === 0 ? 'one-time-code' : 'off'; ?>" <?php echo $digit_index === 0 ? 'autofocus' : ''; ?>
+                                    class="h-12 w-11 sm:h-14 sm:w-12 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-center text-lg font-bold text-[#1d1d1f] outline-none transition-colors focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/10" data-otp-digit>
+                            <?php endfor; ?>
+                        </div>
                     </div>
 
                     <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3.5 rounded-full text-sm transition-all active-scale cursor-pointer">Verify Code</button>
@@ -562,6 +572,40 @@ try {
     <!-- Scripts -->
     <script src="../assets/js/auth.js"></script>
     <script>
+        document.querySelectorAll('[data-otp-group]').forEach((group) => {
+            const fields = Array.from(group.querySelectorAll('[data-otp-digit]'));
+            const hidden = group.closest('form')?.querySelector('[data-otp-value]');
+            if (!hidden || fields.length !== 6) return;
+            const sync = () => { hidden.value = fields.map((field) => field.value).join(''); };
+            const fill = (start, value) => {
+                value.replace(/\D/g, '').slice(0, fields.length).split('').forEach((digit, offset) => {
+                    if (fields[start + offset]) fields[start + offset].value = digit;
+                });
+                sync();
+                (fields.find((field) => !field.value) || fields[fields.length - 1]).focus();
+            };
+            fields.forEach((field, index) => {
+                field.addEventListener('input', () => {
+                    const value = field.value.replace(/\D/g, '');
+                    field.value = '';
+                    fill(index, value);
+                });
+                field.addEventListener('keydown', (event) => {
+                    if (event.key === 'Backspace' && !field.value && fields[index - 1]) {
+                        fields[index - 1].value = '';
+                        fields[index - 1].focus();
+                        sync();
+                    } else if (event.key === 'ArrowLeft' && fields[index - 1]) fields[index - 1].focus();
+                    else if (event.key === 'ArrowRight' && fields[index + 1]) fields[index + 1].focus();
+                });
+                field.addEventListener('paste', (event) => {
+                    const pasted = event.clipboardData?.getData('text') || '';
+                    if (pasted) { event.preventDefault(); fill(index, pasted); }
+                });
+            });
+            group.closest('form')?.addEventListener('submit', sync);
+        });
+
         // Set local storage theme on body load
         const theme = localStorage.getItem("dameosai_theme") || "light";
         document.documentElement.setAttribute("data-theme", theme);
