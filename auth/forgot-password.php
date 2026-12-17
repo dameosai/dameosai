@@ -43,13 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
             $stmt->execute([$email, $token, $expires]);
             
             $reset_link = ($_ENV['SITE_URL'] ?? 'https://dameosai.com/') . "auth/forgot-password?token=" . $token;
-            // Generate a simulated link ONLY for local testing on XAMPP (not production)
-            if (strpos($_ENV['SITE_URL'] ?? '', 'localhost') !== false) {
-                $simulated_link = $reset_link;
-                $success_message = "Your password reset link is ready. Use the secure link below to continue.";
-            } else {
-                // Send actual email in production
-                try {
+            try {
                     $subject = "Reset Your Dameosai Password";
                     $message_body = '
                         <div style="font-family: \'SF Pro Display\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; border: 1px solid #e0e0e0; border-radius: 18px; background: #ffffff;">
@@ -70,11 +64,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
                     send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Security', $debug);
                     log_activity('email', 'Sent Password Reset Email', "To: $email");
                     $success_message = "We’ve sent password reset instructions to your email address.";
-                } catch (Exception $e) {
+            } catch (Throwable $e) {
                     log_activity('system', 'Failed to Send Password Reset Email', "To: $email\nError: " . $e->getMessage());
                     $pdo->prepare("DELETE FROM password_resets WHERE email = ?")->execute([$email]);
                     $error_message = "We couldn’t send the reset email right now. Please try again shortly.";
-                }
             }
             log_activity('auth', 'Password Reset Requested', "Email: $email");
         } else {

@@ -801,7 +801,11 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
     } elseif (strpos($from_email, 'message@') !== false || strpos($from_email, 'support@') !== false) {
         $final_from_email = $_ENV['SMTP_USER_SUPPORT'] ?? 'support@dameosai.com';
     } elseif (strpos($from_email, 'no-reply@') !== false) {
-        $final_from_email = $_ENV['SMTP_USER_NO_REPLY'] ?? 'no-reply@dameosai.com';
+        $final_from_email = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+    }
+
+    if ($final_from_email === '' || !filter_var($final_from_email, FILTER_VALIDATE_EMAIL)) {
+        throw new RuntimeException('The configured SMTP sender address is missing or invalid.');
     }
 
     try {

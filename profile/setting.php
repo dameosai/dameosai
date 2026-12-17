@@ -186,17 +186,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Action 4: Toggle/Enable Email 2FA
     elseif (isset($_POST['toggle_email_2fa'])) {
         $enable = isset($_POST['enable_email_2fa']) && $_POST['enable_email_2fa'] === '1';
-        $method = $enable ? 'email' : null;
-        try {
-            $upd_stmt = $pdo->prepare("UPDATE users SET two_factor_method = ?, two_factor_secret = NULL WHERE id = ?");
-            $upd_stmt->execute([$method, $current_user['id']]);
-            $success_message = $enable ? "Two-step verification via Email enabled successfully." : "Two-step verification disabled.";
-            $tfa_method = $method;
-            $_SESSION['flash_setting_success'] = $success_message;
-            header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
-            exit;
-        } catch (PDOException $e) {
-            $error_message = "Failed to update Two-step verification: " . $e->getMessage();
+        if ($enable) {
+            $email_code = (string)random_int(100000, 999999);
+            $debug = '';
+            try {
+                $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+                if ($sender === '' || !filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+                    throw new RuntimeException('SMTP_USER_NO_REPLY is missing or invalid.');
+                }
+                $sent = send_smtp_email($current_user['email'], 'Confirm Email Two-Step Verification', '<p>Your 6-digit confirmation code is <strong>' . h($email_code) . '</strong>. It expires in 10 minutes.</p>', $sender, 'Dameosai Security', $debug);
+                if (!$sent) {
+                    throw new RuntimeException('SMTP delivery was not completed.');
+                }
+                $_SESSION['pending_email_2fa_user'] = (int)$current_user['id'];
+                $_SESSION['pending_email_2fa_code'] = $email_code;
+                $_SESSION['pending_email_2fa_exp'] = time() + 600;
+                $_SESSION['flash_setting_success'] = 'We sent a confirmation code to your account email. Enter it below to enable email verification.';
+                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+                exit;
+            } catch (Throwable $e) {
+                error_log('Email two-step setup code delivery failed: ' . $e->getMessage());
+                $error_message = 'We could not send the confirmation code. Check your email settings and try again.';
+            }
+        } else {
+            try {
+                $upd_stmt = $pdo->prepare("UPDATE users SET two_factor_method = NULL, two_factor_secret = NULL WHERE id = ?");
+                $upd_stmt->execute([$current_user['id']]);
+                unset($_SESSION['pending_email_2fa_user'], $_SESSION['pending_email_2fa_code'], $_SESSION['pending_email_2fa_exp']);
+                $_SESSION['flash_setting_success'] = 'Two-step verification disabled.';
+                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+                exit;
+            } catch (PDOException $e) {
+                $error_message = 'Failed to update two-step verification.';
+            }
+        }
+    }
+    // Confirm the emailed code before enabling email-based MFA.
+    elseif (isset($_POST['verify_email_2fa'])) {
+        $submitted_code = trim((string)($_POST['email_2fa_code'] ?? ''));
+        $valid_pending = (int)($_SESSION['pending_email_2fa_user'] ?? 0) === (int)$current_user['id']
+            && time() < (int)($_SESSION['pending_email_2fa_exp'] ?? 0)
+            && hash_equals((string)($_SESSION['pending_email_2fa_code'] ?? ''), $submitted_code);
+        if (!$valid_pending) {
+            $error_message = 'The confirmation code is invalid or expired. Request a new code and try again.';
+        } else {
+            try {
+                $pdo->prepare("UPDATE users SET two_factor_method = 'email', two_factor_secret = NULL WHERE id = ?")->execute([$current_user['id']]);
+                unset($_SESSION['pending_email_2fa_user'], $_SESSION['pending_email_2fa_code'], $_SESSION['pending_email_2fa_exp']);
+                $_SESSION['flash_setting_success'] = 'Email two-step verification is now enabled.';
+                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+                exit;
+            } catch (PDOException $e) {
+                $error_message = 'Could not enable email two-step verification. Please try again.';
+            }
         }
     }
     // Action 5: Verify & Enable Authenticator App
@@ -440,11 +482,20 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                         <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                                             <span class="iconify text-base text-indigo-500" data-icon="solar:letter-bold"></span> Email Code Verification
                                         </h4>
-                                        <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Sends a secure 6-digit login verification passcode to your email.</p>
+                                        <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Confirm a code sent to your email, then enter a 6-digit code at each login.</p>
                                     </div>
                                     <input type="checkbox" name="enable_email_2fa" value="1" onchange="this.form.submit()" <?php echo $tfa_method === 'email' ? 'checked' : ''; ?> class="w-5 h-5 rounded cursor-pointer accent-indigo-600">
                                 </div>
                             </form>
+                            <?php if ((int)($_SESSION['pending_email_2fa_user'] ?? 0) === (int)$current_user['id'] && time() < (int)($_SESSION['pending_email_2fa_exp'] ?? 0)): ?>
+                                <form method="POST" action="setting?tab=twofactor" class="mt-4 border-t border-slate-200 pt-4 space-y-3">
+                                    <input type="hidden" name="verify_email_2fa" value="1">
+                                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                    <label for="email-2fa-code" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-500">Enter the 6-digit email confirmation code</label>
+                                    <div class="flex flex-wrap gap-2"><input id="email-2fa-code" name="email_2fa_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required class="w-40 rounded-xl border border-slate-200 px-4 py-2 text-center font-mono tracking-[.3em] outline-none focus:border-indigo-500"><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Verify &amp; Enable</button></div>
+                                    <p class="text-[10px] text-slate-500">Code expires in 10 minutes. Uncheck email verification to cancel setup.</p>
+                                </form>
+                            <?php endif; ?>
                         </div>
 
                         <!-- Option 2: SMS/WhatsApp -->

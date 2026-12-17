@@ -120,6 +120,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         exit;
                     } catch (PDOException $e) {
                         $error_message = "An error occurred during registration. Please try again later.";
+                    } catch (Throwable $e) {
+                        error_log('Signup activation email failed: ' . $e->getMessage());
+                        $error_message = "Your account was created, but we could not send the activation email. Please contact support to activate it.";
                     }
                 }
             }
