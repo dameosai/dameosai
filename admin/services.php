@@ -559,71 +559,7 @@ include '../assets/php/admin_sidebar.php';
         <!-- ============================================== -->
         <!-- SUB-SIDEBAR NAVIGATION PANEL -->
         <!-- ============================================== -->
-        <aside class="workspace-project-nav workspace-card">
-            <div class="px-2 pb-3 border-b border-slate-100">
-                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Project workspace</h2>
-            </div>
 
-            <!-- SECTION 1: PROJECTS -->
-            <div class="space-y-1">
-                <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                    <span class="flex items-center gap-1.5"><span class="iconify text-sm text-indigo-500" data-icon="solar:box-bold"></span> Projects</span>
-                    <span class="text-[10px] bg-indigo-50 text-indigo-600 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($services); ?></span>
-                </div>
-                <a href="services?section=projects&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'view') ? 'bg-indigo-50 text-indigo-600 font-bold border border-indigo-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:eye-bold"></span> View Products</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-                <a href="services?section=projects&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'add') ? 'bg-indigo-50 text-indigo-600 font-bold border border-indigo-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:add-circle-bold"></span> Add Product</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-                <a href="services?section=projects&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'projects' && $view === 'edit') ? 'bg-indigo-50 text-indigo-600 font-bold border border-indigo-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:pen-new-square-bold"></span> Edit Products</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-            </div>
-
-            <!-- SECTION 2: MANAGE CATEGORIES -->
-            <div class="space-y-1 pt-3 border-t border-slate-100">
-                <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                    <span class="flex items-center gap-1.5"><span class="iconify text-sm text-amber-500" data-icon="solar:folder-with-files-bold"></span> Categories</span>
-                    <span class="text-[10px] bg-amber-50 text-amber-600 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($db_categories); ?></span>
-                </div>
-                <a href="services?section=categories&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'view') ? 'bg-amber-50 text-amber-700 font-bold border border-amber-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:eye-bold"></span> View Categories</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-                <a href="services?section=categories&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'add') ? 'bg-amber-50 text-amber-700 font-bold border border-amber-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:add-circle-bold"></span> Add Category</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-                <a href="services?section=categories&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'categories' && $view === 'edit') ? 'bg-amber-50 text-amber-700 font-bold border border-amber-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:pen-new-square-bold"></span> Edit Categories</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-            </div>
-
-            <!-- SECTION 3: MANAGE TECH STACKS -->
-            <div class="space-y-1 pt-3 border-t border-slate-100">
-                <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                    <span class="flex items-center gap-1.5"><span class="iconify text-sm text-cyan-500" data-icon="solar:code-square-bold"></span> Tech Stacks</span>
-                    <span class="text-[10px] bg-cyan-50 text-cyan-600 px-1.5 py-0.2 rounded-full font-mono"><?php echo count($db_stacks); ?></span>
-                </div>
-                <a href="services?section=stacks&view=view" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'view') ? 'bg-cyan-50 text-cyan-700 font-bold border border-cyan-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:eye-bold"></span> View Stacks</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-                <a href="services?section=stacks&view=add" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'add') ? 'bg-cyan-50 text-cyan-700 font-bold border border-cyan-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:add-circle-bold"></span> Add Tech Stack</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-                <a href="services?section=stacks&view=edit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all <?php echo ($section === 'stacks' && $view === 'edit') ? 'bg-cyan-50 text-cyan-700 font-bold border border-cyan-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'; ?>">
-                    <span class="flex items-center gap-2"><span class="iconify text-base" data-icon="solar:pen-new-square-bold"></span> Edit Tech Stacks</span>
-                    <span class="iconify text-xs opacity-60" data-icon="solar:alt-arrow-right-linear"></span>
-                </a>
-            </div>
-        </aside>
 
         <!-- ============================================== -->
         <!-- MAIN CONTENT AREA -->

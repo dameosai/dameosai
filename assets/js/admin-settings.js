@@ -10,7 +10,7 @@
         });
         let closeCurrent = () => {};
         document.querySelectorAll('#admin-main-content select').forEach((select, index) => {
-            if (select.multiple || select.size > 1 || select.dataset.uiEnhanced) return;
+            if (select.multiple || select.size > 1 || select.dataset.uiEnhanced || select.closest('#wp-toolbar')) return;
             select.dataset.uiEnhanced = 'true';
             const trigger = document.createElement('button');
             trigger.type = 'button';

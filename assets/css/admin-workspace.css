@@ -73,3 +73,18 @@
     .admin-workspace .workspace-table td { padding:14px; }
 }
 @media(prefers-reduced-motion:reduce) { .admin-workspace * { transition:none!important; } }
+
+/* Publication studio */
+.workspace-editor #blog-editor-form { max-width:none; }
+.workspace-editor .workspace-card { padding:24px; }
+.workspace-editor #wp-toolbar { gap:5px; padding:8px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; }
+.workspace-editor #wp-toolbar button { min-width:34px; min-height:34px; border-radius:8px; }
+.workspace-editor #wp-toolbar button:hover { background:#eaf2ff; color:#0066ff; }
+.workspace-editor #wp-visual-editor { min-height:480px; padding:28px; background:#fff; color:#1e293b; font-family:Inter,Arial,sans-serif; font-size:16px; line-height:1.85; border:1px solid #e2e8f0; border-radius:14px; overflow-wrap:anywhere; }
+.workspace-editor #wp-visual-editor:focus { outline:2px solid #0066ff; outline-offset:2px; }
+.workspace-editor #wp-html-editor { min-height:480px; padding:24px; font-family:Consolas,monospace; font-size:13px; line-height:1.8; }
+.workspace-editor #wp-visual-editor img { max-width:100%; height:auto; border-radius:12px; }
+.workspace-editor #wp-category-list label,.workspace-editor #wp-tags-list label { padding:8px; border-radius:8px; }
+.workspace-editor #wp-category-list label:hover,.workspace-editor #wp-tags-list label:hover { background:#eff6ff; }
+.workspace-editor button { border-radius:10px; }
+@media(max-width:640px) { .workspace-editor .workspace-card { padding:18px; } .workspace-editor #wp-visual-editor { padding:18px; min-height:360px; } }

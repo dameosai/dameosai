@@ -304,8 +304,9 @@ include '../assets/php/admin_sidebar.php';
 .wp-editor-canvas img { max-width: 100%; border-radius: 0.75rem; margin: 0.75rem 0; }
 </style>
 
-<main class="flex-grow p-4 md:p-8 ml-0 transition-all duration-300 min-h-screen text-[#0a0a0a]">
-    <form id="blog-editor-form" action="" method="POST" enctype="multipart/form-data" class="max-w-7xl mx-auto space-y-6">
+<main class="admin-workspace workspace-editor space-y-6">
+    <header class="workspace-heading settings-heading"><div><span class="workspace-eyebrow">Content studio</span><h1><?php echo $post_id > 0 ? 'Edit publication' : 'Create publication'; ?></h1><p>Shape your story, refine its search appearance and publish when you are ready.</p></div></header>
+    <form id="blog-editor-form" action="" method="POST" enctype="multipart/form-data" class="space-y-6">
         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
         <input type="hidden" name="save_post" value="1">
         <input type="hidden" name="post_id" value="<?php echo (int)$post_id; ?>">
@@ -313,7 +314,7 @@ include '../assets/php/admin_sidebar.php';
         <input type="hidden" name="remove_image" id="remove-image-input" value="0">
 
         <!-- WordPress-Style Top Bar -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div class="flex flex-wrap items-center gap-3">
                 <a href="blog?tab=posts" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-[#f8fafc] hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors">
                     <span class="iconify text-base" data-icon="solar:arrow-left-linear"></span>
@@ -373,7 +374,7 @@ include '../assets/php/admin_sidebar.php';
             <div class="xl:col-span-8 space-y-6">
 
                 <!-- 1. Title & Permalink Card -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-4">
                     <input type="text" name="title" id="wp-post-title" required value="<?php echo h($val_title); ?>" placeholder="Add blog title..." class="w-full text-2xl sm:text-3xl font-extrabold text-[#0a0a0a] placeholder:text-slate-300 border-0 outline-none bg-transparent tracking-tight">
 
                     <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -388,7 +389,7 @@ include '../assets/php/admin_sidebar.php';
                 </div>
 
                 <!-- 2. Lightweight WordPress-Style Visual / HTML Editor -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+                <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
                     <!-- Editor Top Bar: Toolbar + Mode Switcher -->
                     <div class="bg-[#f8fafc] border-b border-slate-200/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                         <div id="wp-toolbar" class="flex flex-wrap items-center gap-1">
@@ -471,7 +472,7 @@ include '../assets/php/admin_sidebar.php';
                 </div>
 
                 <!-- 3. Excerpt / Summary Card -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-3">
+                <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-3">
                     <div class="flex items-center justify-between">
                         <label for="wp-post-summary" class="font-bold text-xs uppercase tracking-wider text-[#0a0a0a]">Excerpt / Summary</label>
                         <button type="button" onclick="autoFillSummary()" class="text-[11px] font-semibold text-[#0066ff] hover:underline cursor-pointer">Auto-fill from content</button>
@@ -480,7 +481,7 @@ include '../assets/php/admin_sidebar.php';
                 </div>
 
                 <!-- 4. SEO Configuration Card (Directly Below Blog Writing) -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-5">
+                <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-5">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                         <div class="flex items-center gap-2.5">
                             <span class="w-9 h-9 rounded-xl bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-lg">
@@ -541,7 +542,7 @@ include '../assets/php/admin_sidebar.php';
             <div class="xl:col-span-4 space-y-6 xl:sticky xl:top-6">
 
                 <!-- Publish Panel -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
+                <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
                     <h3 class="font-bold text-sm text-[#0a0a0a] flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="iconify text-base text-[#0066ff]" data-icon="solar:rocket-bold"></span> Publish Settings
                     </h3>
@@ -562,7 +563,7 @@ include '../assets/php/admin_sidebar.php';
                 </div>
 
                 <!-- Category Panel (with Inline Quick-Add) -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
+                <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
                     <h3 class="font-bold text-sm text-[#0a0a0a] flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="iconify text-base text-[#0066ff]" data-icon="solar:folder-with-files-bold"></span> Category
                     </h3>
@@ -585,7 +586,7 @@ include '../assets/php/admin_sidebar.php';
                 </div>
 
                 <!-- Tags Panel (with Inline Quick-Add) -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
+                <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
                     <h3 class="font-bold text-sm text-[#0a0a0a] flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="iconify text-base text-[#0066ff]" data-icon="solar:tag-bold"></span> Tags
                     </h3>
@@ -604,7 +605,7 @@ include '../assets/php/admin_sidebar.php';
                 </div>
 
                 <!-- Featured Image Panel -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
+                <div class="workspace-card bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
                     <h3 class="font-bold text-sm text-[#0a0a0a] flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="iconify text-base text-[#0066ff]" data-icon="solar:gallery-bold"></span> Featured Image
                     </h3>

@@ -20,7 +20,7 @@ $sidebar_groups = [
         ['dashboard', 'Dashboard', 'widget-2'], ['analytics', 'Analytics', 'chart-2'],
     ],
     'Marketplace' => [
-        ['services', 'Projects', 'box'], ['service_quotes', 'Services & quotes', 'checklist'],
+        ['services', 'Projects', 'box', [['services?section=projects&view=view', 'All projects', 'projects-view'], ['services?section=projects&view=add', 'Add projects', 'projects-add'], ['services?section=projects&view=edit', 'Edit projects', 'projects-edit'], ['services?section=categories&view=view', 'All categories', 'categories-view'], ['services?section=categories&view=add', 'Add categories', 'categories-add'], ['services?section=categories&view=edit', 'Edit categories', 'categories-edit'], ['services?section=stacks&view=view', 'All tech stacks', 'stacks-view'], ['services?section=stacks&view=add', 'Add tech stacks', 'stacks-add'], ['services?section=stacks&view=edit', 'Edit tech stacks', 'stacks-edit']]], ['service_quotes', 'Services & quotes', 'checklist'],
         ['cart', 'Shopping carts', 'cart'], ['promotion', 'Promotions', 'ticket-sale'], ['license_api', 'License API', 'key'],
     ],
     'People & learning' => [
@@ -71,6 +71,11 @@ $sidebar_groups = [
                         $children = $item[3] ?? [];
                         $active = $current_page === $route || ($route === 'blog' && $current_page === 'blog-editor');
                         $active_tab = $sidebar_tab;
+                        if ($route === 'services') {
+                            $project_section = is_string($_GET['section'] ?? null) && in_array($_GET['section'], ['projects','categories','stacks'], true) ? $_GET['section'] : 'projects';
+                            $project_view = is_string($_GET['view'] ?? null) && in_array($_GET['view'], ['view','add','edit'], true) ? $_GET['view'] : 'view';
+                            $active_tab = $project_section . '-' . $project_view;
+                        }
                         if ($route === 'blog') $active_tab = $current_page === 'blog-editor' ? 'editor' : (in_array($sidebar_tab, ['posts','categories','tags'], true) ? $sidebar_tab : 'posts');
                         if ($route === 'setting' && !in_array($active_tab, array_column($children, 2), true)) $active_tab = 'global';
                     ?>
