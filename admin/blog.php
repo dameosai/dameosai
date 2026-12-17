@@ -204,55 +204,8 @@ try {
                 <span><?php echo h($success_message); ?></span>
             </div>
         <?php endif; ?>
-
-        <!-- 2-Column Blog Sub-Sidebar + Content Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-            <!-- Left Blog Sub-Sidebar -->
-            <aside class="lg:col-span-3 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-2 lg:sticky lg:top-6">
-                <div class="px-3 pb-2 border-b border-slate-100">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Blog Sub-Menu</span>
-                </div>
-
-                <nav class="space-y-1 text-xs">
-                    <a href="blog?tab=posts" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold transition-colors <?php echo $tab === 'posts' ? 'bg-[#eff6ff] text-[#0066ff]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a]'; ?>">
-                        <span class="flex items-center gap-2.5">
-                            <span class="iconify text-base" data-icon="solar:documents-bold"></span>
-                            <span>All Publications</span>
-                        </span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] <?php echo $tab === 'posts' ? 'bg-[#0066ff] text-white' : 'bg-slate-100 text-slate-500'; ?>"><?php echo count($posts_list); ?></span>
-                    </a>
-
-                    <a href="blog-editor" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-slate-600 hover:bg-[#eff6ff] hover:text-[#0066ff] transition-colors">
-                        <span class="flex items-center gap-2.5">
-                            <span class="iconify text-base text-[#0066ff]" data-icon="solar:pen-new-square-bold"></span>
-                            <span>Create Blog</span>
-                        </span>
-                        <span class="iconify text-sm text-slate-400" data-icon="solar:alt-arrow-right-linear"></span>
-                    </a>
-
-                    <a href="blog?tab=categories" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold transition-colors <?php echo $tab === 'categories' ? 'bg-[#eff6ff] text-[#0066ff]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a]'; ?>">
-                        <span class="flex items-center gap-2.5">
-                            <span class="iconify text-base" data-icon="solar:folder-with-files-bold"></span>
-                            <span>Categories</span>
-                        </span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] <?php echo $tab === 'categories' ? 'bg-[#0066ff] text-white' : 'bg-slate-100 text-slate-500'; ?>"><?php echo count($categories_list); ?></span>
-                    </a>
-
-                    <a href="blog?tab=tags" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold transition-colors <?php echo $tab === 'tags' ? 'bg-[#eff6ff] text-[#0066ff]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a]'; ?>">
-                        <span class="flex items-center gap-2.5">
-                            <span class="iconify text-base" data-icon="solar:tag-bold"></span>
-                            <span>Tags Cloud</span>
-                        </span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] <?php echo $tab === 'tags' ? 'bg-[#0066ff] text-white' : 'bg-slate-100 text-slate-500'; ?>"><?php echo count($tags_list); ?></span>
-                    </a>
-                </nav>
-            </aside>
-
-            <!-- Right Main Content -->
-            <div class="lg:col-span-9 min-w-0">
-
-                <!-- TAB 1: BLOG PUBLICATIONS -->
+<!-- Blog uses the main admin sidebar dropdown for navigation. -->
+         <!-- TAB 1: BLOG PUBLICATIONS -->
                 <?php if ($tab === 'posts'): ?>
                     <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden text-xs">
                         <div class="overflow-x-auto">
