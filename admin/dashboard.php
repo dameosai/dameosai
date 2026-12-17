@@ -11,6 +11,7 @@ $sales_filter = $_GET['sales_filter'] ?? '30days';
 $sales_labels = [];
 $sales_data = [];
 $total_sales_period = 0;
+$approved_orders = 0;
 
 // Fetch metrics from Database using PDO
 try {
@@ -22,6 +23,8 @@ try {
     
     // Total approved sales revenue
     $total_sales_revenue = $pdo->query("SELECT SUM(grand_total) FROM orders WHERE status IN ('Approved', 'Completed')")->fetchColumn() ?: 0;
+
+    $approved_orders = (int)$pdo->query("SELECT COUNT(*) FROM orders WHERE status IN ('Approved', 'Completed')")->fetchColumn();
 
     // Query categories distribution for doughnut representation
     $cat_stmt = $pdo->query("SELECT category, COUNT(*) as count FROM services GROUP BY category");
@@ -131,6 +134,7 @@ try {
     }
 
 } catch (PDOException $e) {
+    $approved_orders = 0;
     $total_users = $total_services = $total_messages = $total_internships = $total_carts = $total_sales_revenue = 0;
     $cat_labels = $cat_counts = [];
     $recent_messages = [];
@@ -153,73 +157,41 @@ function uppercase_cat($cat) {
     <div><span class="workspace-eyebrow">Workspace overview</span><h1>Dashboard</h1><p>Monitor sales, customers and the latest activity across your website.</p></div>
     <a href="services?section=projects&amp;view=add" class="workspace-primary"><span class="iconify" data-icon="solar:add-circle-linear" aria-hidden="true"></span> Add project</a>
 </header>
-<!-- Metrics Summary Grid -->
-<section class="workspace-metrics">
-    <!-- Total Revenue -->
-    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
-            <span class="iconify" data-icon="solar:card-transfer-bold"></span>
-        </div>
-        <div>
-            <div class="text-lg font-extrabold text-slate-900 tracking-tight">Rs. <?php echo number_format($total_sales_revenue); ?></div>
-            <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Total Sales</div>
-        </div>
-    </div>
-
-    <!-- Total Users -->
-    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-650 flex items-center justify-center text-xl shrink-0">
-            <span class="iconify" data-icon="solar:users-group-two-rounded-bold"></span>
-        </div>
-        <div>
-            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_users; ?></div>
-            <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Total Users</div>
-        </div>
-    </div>
-    
-    <!-- Total Services -->
-    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center text-xl shrink-0">
-            <span class="iconify" data-icon="solar:box-bold"></span>
-        </div>
-        <div>
-            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_services; ?></div>
-            <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Catalog</div>
-        </div>
-    </div>
-    
-    <!-- Total Messages -->
-    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-500 flex items-center justify-center text-xl shrink-0">
-            <span class="iconify" data-icon="solar:letter-bold"></span>
-        </div>
-        <div>
-            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_messages; ?></div>
-            <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Inquiries</div>
-        </div>
-    </div>
-
-    <!-- Total Internships -->
-    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-xl shrink-0">
-            <span class="iconify" data-icon="solar:square-academic-cap-bold"></span>
-        </div>
-        <div>
-            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_internships; ?></div>
-            <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Interns</div>
-        </div>
-    </div>
-
-    <!-- Total Cart requests -->
-    <div class="workspace-card bg-white border border-slate-200/50 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
-        <div class="w-12 h-12 rounded-xl bg-pink-100 text-pink-500 flex items-center justify-center text-xl shrink-0">
-            <span class="iconify" data-icon="solar:bag-bold"></span>
-        </div>
-        <div>
-            <div class="text-lg font-extrabold text-slate-900 tracking-tight"><?php echo $total_carts; ?></div>
-            <div class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Carts</div>
-        </div>
-    </div>
+<section class="dashboard-finance" aria-label="Financial overview">
+<?php
+$finance_cards = [
+ ['Total revenue', 'PKR ' . number_format($total_sales_revenue), 'Approved & completed orders', 'wallet-money-linear'],
+ ['Successful orders', number_format($approved_orders), 'All-time approved & completed orders', 'bag-check-linear'],
+ ['Average order value', 'PKR ' . number_format($approved_orders ? $total_sales_revenue / $approved_orders : 0), 'Revenue per successful order', 'chart-2-linear']
+];
+foreach ($finance_cards as $index => [$label, $value, $description, $icon]): ?>
+<article class="finance-card <?php echo $index === 0 ? 'finance-card-primary' : ''; ?>">
+ <div class="finance-card-top"><span><?php echo h($label); ?></span><span class="iconify" data-icon="solar:<?php echo h($icon); ?>" aria-hidden="true"></span></div>
+ <div class="finance-value"><?php echo h($value); ?></div>
+ <div class="finance-card-bottom"><?php echo h($description); ?></div>
+</article>
+<?php endforeach; ?>
+</section>
+<section aria-labelledby="business-overview">
+<div class="dashboard-section-heading"><h2 id="business-overview">Business overview</h2><span>All-time totals</span></div>
+<div class="dashboard-stat-grid">
+<?php
+$overview_cards = [
+ ['Registered users', $total_users, 'users-group-rounded-linear', 'user', 'Customer accounts'],
+ ['Catalog items', $total_services, 'box-linear', 'services?section=projects&view=view', 'Products & services'],
+ ['Contact messages', $total_messages, 'letter-linear', 'messages', 'Customer inquiries'],
+ ['Internship applications', $total_internships, 'square-academic-cap-linear', 'internship', 'Applications received'],
+ ['Cart entries', $total_carts, 'cart-large-linear', 'cart', 'Items across customer carts']
+];
+foreach ($overview_cards as [$label, $value, $icon, $url, $description]): ?>
+<a class="dashboard-stat" href="<?php echo h($url); ?>">
+ <div class="dashboard-stat-top"><span class="iconify" data-icon="solar:<?php echo h($icon); ?>" aria-hidden="true"></span><span aria-hidden="true">&nearr;</span></div>
+ <span class="dashboard-stat-label"><?php echo h($label); ?></span>
+ <strong><?php echo number_format((int)$value); ?></strong>
+ <span class="dashboard-stat-description"><?php echo h($description); ?></span>
+</a>
+<?php endforeach; ?>
+</div>
 </section>
 
 <!-- Visual Charts Section -->
@@ -235,7 +207,7 @@ function uppercase_cat($cat) {
             
             <!-- Filters form -->
             <form method="GET" action="" class="flex items-center gap-2">
-                <select name="sales_filter" onchange="this.form.submit()" class="text-[10px] font-bold uppercase tracking-wider bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none text-slate-600 focus:border-indigo-500">
+                <select aria-label="Sales reporting period" name="sales_filter" onchange="this.form.submit()" class="text-[10px] font-bold uppercase tracking-wider bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none text-slate-600 focus:border-indigo-500">
                     <option value="7days" <?php echo $sales_filter === '7days' ? 'selected' : ''; ?>>Last 7 Days</option>
                     <option value="30days" <?php echo $sales_filter === '30days' ? 'selected' : ''; ?>>Last 30 Days</option>
                     <option value="this_month" <?php echo $sales_filter === 'this_month' ? 'selected' : ''; ?>>This Month</option>
