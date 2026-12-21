@@ -560,7 +560,7 @@ if ($tab === 'applications') {
                                             </button>
                                             <!-- Delete icon button -->
                                             <button type="button" onclick="openDeleteModal('<?php echo $prog['id']; ?>', '<?php echo h(addslashes($prog['title'])); ?>', 'program')" class="text-red-550 hover:text-red-700 p-1 cursor-pointer" title="Delete Program">
-                                                <span class="iconify text-lg" data-icon="solar:trash-can-bold"></span>
+                                                <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold" aria-hidden="true"></span>
                                             </button>
                                         </div>
                                     </td>
