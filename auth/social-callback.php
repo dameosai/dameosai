@@ -352,6 +352,13 @@ $oauth_stage = 'account lookup';
             ]);
             $_SESSION['mfa_otp'] = $otp;
             $_SESSION['mfa_otp_exp'] = time() + 300;
+        } elseif ($user['two_factor_method'] === 'whatsapp') {
+            $otp = (string)random_int(100000, 999999);
+            if (empty($user['phone']) || !send_whatsapp_verification_code((string)$user['phone'], $otp)) {
+                throw new RuntimeException('WhatsApp verification code delivery did not complete.');
+            }
+            $_SESSION['mfa_otp'] = $otp;
+            $_SESSION['mfa_otp_exp'] = time() + 300;
         }
         $_SESSION['mfa_user_id'] = $user['id'];
         $_SESSION['mfa_method'] = $user['two_factor_method'];

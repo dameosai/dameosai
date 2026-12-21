@@ -4,6 +4,9 @@
  */
 require_once dirname(__DIR__) . '/db/config.php';
 require_login(); // Route guard: enforce user login
+$phone_stmt = $pdo->prepare('SELECT phone FROM users WHERE id = ?');
+$phone_stmt->execute([$current_user['id']]);
+$current_user['phone'] = $phone_stmt->fetchColumn() ?: '';
 
 $page_title = "My Profile";
 $error_message = '';
@@ -50,9 +53,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $first_name = trim($_POST['first_name'] ?? '');
         $last_name = trim($_POST['last_name'] ?? '');
         $company_name = trim($_POST['company_name'] ?? '');
+        $phone = trim($_POST['phone'] ?? '');
+        $phone = preg_replace('/[\s().-]+/', '', $phone);
         
         if (empty($name) || empty($email)) {
             $error_message = "Username and email fields cannot be empty.";
+        } elseif ($phone !== '' && preg_match('/^\+?[0-9]{8,15}$/', $phone) !== 1) {
+            $error_message = "Enter a valid phone number with country code.";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error_message = "Please enter a valid email address.";
         } else {
@@ -63,13 +70,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error_message = "This email is already in use by another user.";
             } else {
                 try {
-                    $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ?, first_name = ?, last_name = ?, company_name = ? WHERE id = ?");
-                    $stmt->execute([$name, $email, $first_name ?: null, $last_name ?: null, $company_name ?: null, $current_user['id']]);
+                    $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ?, phone = ?, first_name = ?, last_name = ?, company_name = ? WHERE id = ?");
+                    $stmt->execute([$name, $email, $phone ?: null, $first_name ?: null, $last_name ?: null, $company_name ?: null, $current_user['id']]);
                     
                     $success_message = "Profile details updated successfully.";
                     // Update session/current user data cache
                     $current_user['name'] = $name;
                     $current_user['email'] = $email;
+                    $current_user['phone'] = $phone;
                     $current_user['first_name'] = $first_name;
                     $current_user['last_name'] = $last_name;
                     $current_user['company_name'] = $company_name;
@@ -273,6 +281,12 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         </div>
 
                         <div class="space-y-1">
+                            <label for="form-phone" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Mobile number</label>
+                            <input type="tel" id="form-phone" name="phone" value="<?php echo h($current_user['phone'] ?? ''); ?>" placeholder="+923001234567" autocomplete="tel" readonly class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc]/60 text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors cursor-not-allowed">
+                            <p class="text-[10px] text-slate-500">Include your country code. Used for WhatsApp sign-in codes.</p>
+                        </div>
+
+                        <div class="space-y-1">
                             <label for="form-company-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Company Name</label>
                             <input type="text" id="form-company-name" name="company_name" value="<?php echo h($current_user['company_name']); ?>" placeholder="e.g. Dameosai Client" readonly
                                 class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc]/60 text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] cursor-not-allowed">
@@ -300,7 +314,8 @@ const originalProfileValues = {
     email: "<?php echo h(addslashes($current_user['email'])); ?>",
     first_name: "<?php echo h(addslashes($current_user['first_name'])); ?>",
     last_name: "<?php echo h(addslashes($current_user['last_name'])); ?>",
-    company_name: "<?php echo h(addslashes($current_user['company_name'])); ?>"
+    company_name: "<?php echo h(addslashes($current_user['company_name'])); ?>",
+    phone: "<?php echo h(addslashes($current_user['phone'] ?? '')); ?>"
 };
 
 const profileInputs = [
@@ -308,7 +323,8 @@ const profileInputs = [
     document.getElementById('form-email'),
     document.getElementById('form-first-name'),
     document.getElementById('form-last-name'),
-    document.getElementById('form-company-name')
+    document.getElementById('form-company-name'),
+    document.getElementById('form-phone')
 ];
 
 const editTrigger = document.getElementById('edit-profile-trigger');

@@ -60,6 +60,39 @@ if (file_exists($env_path)) {
     }
 }
 
+// WhatsApp Cloud API sender for account verification codes.
+function send_whatsapp_verification_code(string $phone, string $code): bool {
+    $version = trim((string)($_ENV['WHATSAPP_API_VERSION'] ?? ''));
+    $token = trim((string)($_ENV['WHATSAPP_ACCESS_TOKEN'] ?? ''));
+    $phone_id = trim((string)($_ENV['WHATSAPP_PHONE_NUMBER_ID'] ?? ''));
+    $template = trim((string)($_ENV['WHATSAPP_TEMPLATE_NAME'] ?? ''));
+    $language = trim((string)($_ENV['WHATSAPP_TEMPLATE_LANGUAGE'] ?? 'en_US'));
+    $recipient = preg_replace('/\D+/', '', $phone);
+    if (!function_exists('curl_init') || $version === '' || $token === '' || $phone_id === '' || $template === '' || strlen($recipient) < 8 || strlen($recipient) > 15) {
+        return false;
+    }
+    $payload = json_encode([
+        'messaging_product' => 'whatsapp', 'to' => $recipient, 'type' => 'template',
+        'template' => ['name' => $template, 'language' => ['code' => $language], 'components' => [[
+            'type' => 'body', 'parameters' => [['type' => 'text', 'text' => $code]],
+        ], [
+            'type' => 'button', 'sub_type' => 'url', 'index' => '0',
+            'parameters' => [['type' => 'text', 'text' => $code]],
+        ]]],
+    ], JSON_UNESCAPED_SLASHES);
+    if ($payload === false) return false;
+    $curl = curl_init('https://graph.facebook.com/' . rawurlencode($version) . '/' . rawurlencode($phone_id) . '/messages');
+    curl_setopt_array($curl, [
+        CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 12,
+        CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token, 'Content-Type: application/json'],
+    ]);
+    $response = curl_exec($curl);
+    $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    curl_close($curl);
+    return is_string($response) && $status >= 200 && $status < 300;
+}
+
 // Set default values if not defined in .env
 $db_host = $_ENV['DB_HOST'] ?? 'localhost';
 $db_port = $_ENV['DB_PORT'] ?? '3306';
@@ -80,6 +113,8 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false, // Critical for SQL injection defense
     ];
     $pdo = new PDO($dsn, $db_user, $db_pass, $options);
+    $phone_column = $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'phone'")->fetchColumn();
+    if (!(int)$phone_column) { $pdo->exec("ALTER TABLE users ADD COLUMN phone VARCHAR(30) NULL AFTER email"); }
 } catch (PDOException $e) {
     error_log('Database connection error: ' . $e->getMessage());
     http_response_code(503);

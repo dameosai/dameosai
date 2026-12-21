@@ -21,9 +21,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $first_name = trim($_POST['first_name'] ?? '');
         $last_name = trim($_POST['last_name'] ?? '');
         $company_name = trim($_POST['company_name'] ?? '');
+        $phone = trim($_POST['phone'] ?? '');
+        $phone = preg_replace('/[\s().-]+/', '', $phone);
         
         if (empty($name) || empty($email)) {
             $error_message = "Username and email fields cannot be empty.";
+        } elseif ($phone !== '' && preg_match('/^\+?[0-9]{8,15}$/', $phone) !== 1) {
+            $error_message = "Enter a valid phone number with country code.";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error_message = "Please enter a valid email address.";
         } else {
@@ -34,14 +38,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error_message = "This email is already in use by another user.";
             } else {
                 try {
-                    $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ?, first_name = ?, last_name = ?, company_name = ? WHERE id = ?");
-                    $stmt->execute([$name, $email, $first_name ?: null, $last_name ?: null, $company_name ?: null, $current_user['id']]);
+                    $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ?, phone = ?, first_name = ?, last_name = ?, company_name = ? WHERE id = ?");
+                    $stmt->execute([$name, $email, $phone ?: null, $first_name ?: null, $last_name ?: null, $company_name ?: null, $current_user['id']]);
                     
                     $success_message = "Profile details updated successfully.";
                     
                     // Update cache variables for session/layout
                     $current_user['name'] = $name;
                     $current_user['email'] = $email;
+                    $current_user['phone'] = $phone;
                     $current_user['first_name'] = $first_name;
                     $current_user['last_name'] = $last_name;
                     $current_user['company_name'] = $company_name;
@@ -212,6 +217,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 class="w-full bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
                         </div>
 
+                        <div class="space-y-1.5">
+                            <label for="form-phone" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Mobile number</label>
+                            <input type="tel" name="phone" id="form-phone" value="<?php echo h($current_user['phone'] ?? ''); ?>" placeholder="+923001234567" autocomplete="tel" readonly class="w-full bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
+                            <p class="text-[10px] text-slate-500">Include country code. Used for WhatsApp sign-in codes.</p>
+                        </div>
+
                         <div class="sm:col-span-2 space-y-1.5">
                             <label for="form-company-name" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Company Name</label>
                             <input type="text" name="company_name" id="form-company-name" value="<?php echo h($current_user['company_name']); ?>" placeholder="e.g. Dameosai Devs" readonly
@@ -237,7 +248,8 @@ const originalProfileValues = {
     email: "<?php echo h(addslashes($current_user['email'])); ?>",
     first_name: "<?php echo h(addslashes($current_user['first_name'])); ?>",
     last_name: "<?php echo h(addslashes($current_user['last_name'])); ?>",
-    company_name: "<?php echo h(addslashes($current_user['company_name'])); ?>"
+    company_name: "<?php echo h(addslashes($current_user['company_name'])); ?>",
+    phone: "<?php echo h(addslashes($current_user['phone'] ?? '')); ?>"
 };
 
 const profileInputs = [
@@ -245,7 +257,8 @@ const profileInputs = [
     document.getElementById('form-email'),
     document.getElementById('form-first-name'),
     document.getElementById('form-last-name'),
-    document.getElementById('form-company-name')
+    document.getElementById('form-company-name'),
+    document.getElementById('form-phone')
 ];
 
 const editTrigger = document.getElementById('edit-profile-trigger');

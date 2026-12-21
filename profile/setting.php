@@ -52,13 +52,14 @@ $tfa_method = null;
 $tfa_secret = null;
 
 try {
-    $pref_stmt = $pdo->prepare("SELECT newsletter_enabled, security_alerts_enabled, email, two_factor_method, two_factor_secret FROM users WHERE id = ?");
+    $pref_stmt = $pdo->prepare("SELECT newsletter_enabled, security_alerts_enabled, email, phone, two_factor_method, two_factor_secret FROM users WHERE id = ?");
     $pref_stmt->execute([$current_user['id']]);
     $user_prefs = $pref_stmt->fetch();
     if ($user_prefs) {
         $newsletter_pref = (int)$user_prefs['newsletter_enabled'];
         $alerts_pref = (int)$user_prefs['security_alerts_enabled'];
         $user_email = $user_prefs['email'];
+        $user_phone = trim((string)($user_prefs['phone'] ?? ''));
         $tfa_method = $user_prefs['two_factor_method'];
         $tfa_secret = $user_prefs['two_factor_secret'];
     }
@@ -244,6 +245,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error_message = 'Could not enable email two-step verification. Please try again.';
             }
         }
+    }
+    // WhatsApp MFA enrollment: send and verify a code on the saved account number.
+    elseif (isset($_POST['enable_whatsapp_2fa'])) {
+        $phone = trim((string)($user_phone ?? ''));
+        if ($phone === '') {
+            $error_message = 'Add and save a mobile number in your profile before enabling WhatsApp verification.';
+        } else {
+            $setup_code = (string)random_int(100000, 999999);
+            if (send_whatsapp_verification_code($phone, $setup_code)) {
+                $_SESSION['pending_whatsapp_user'] = (string)$current_user['id'];
+                $_SESSION['pending_whatsapp_code_hash'] = password_hash($setup_code, PASSWORD_DEFAULT);
+                $_SESSION['pending_whatsapp_exp'] = time() + 600;
+                $_SESSION['flash_setting_success'] = 'A WhatsApp confirmation code was sent to your saved number.';
+                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+                exit;
+            }
+            error_log('WhatsApp MFA enrollment delivery failed.');
+            $error_message = 'We could not send a WhatsApp code. Check the saved number and try again.';
+        }
+    }
+    elseif (isset($_POST['verify_whatsapp_2fa'])) {
+        $submitted_code = trim((string)($_POST['whatsapp_2fa_code'] ?? ''));
+        $pending_hash = (string)($_SESSION['pending_whatsapp_code_hash'] ?? '');
+        $valid = preg_match('/^[0-9]{6}$/', $submitted_code) === 1
+            && hash_equals((string)($_SESSION['pending_whatsapp_user'] ?? ''), (string)$current_user['id'])
+            && time() < (int)($_SESSION['pending_whatsapp_exp'] ?? 0)
+            && $pending_hash !== '' && password_verify($submitted_code, $pending_hash);
+        if ($valid) {
+            $pdo->prepare("UPDATE users SET two_factor_method = 'whatsapp', two_factor_secret = NULL WHERE id = ?")->execute([$current_user['id']]);
+            unset($_SESSION['pending_whatsapp_user'], $_SESSION['pending_whatsapp_code_hash'], $_SESSION['pending_whatsapp_exp']);
+            $_SESSION['flash_setting_success'] = 'WhatsApp two-step verification is now enabled.';
+            header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+            exit;
+        }
+        $error_message = 'The WhatsApp confirmation code is invalid or expired. Request a new code.';
     }
     // Action 5: Verify & Enable Authenticator App
     elseif (isset($_POST['verify_authenticator'])) {
@@ -520,17 +556,29 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             <?php endif; ?>
                         </div>
 
-                        <!-- Option 2: SMS/WhatsApp -->
-                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/20 opacity-55 cursor-not-allowed">
-                            <div class="flex items-center justify-between gap-4">
+                        <!-- Option 2: WhatsApp -->
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div>
-                                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                                        <span class="iconify text-base text-slate-450" data-icon="solar:phone-bold"></span> SMS / WhatsApp OTP <span class="text-[9px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full ml-1 font-semibold uppercase">Coming Soon</span>
-                                    </h4>
-                                    <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Receive validation codes directly on your mobile device via SMS text messages.</p>
+                                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><span class="iconify text-base text-emerald-600" data-icon="solar:phone-bold" aria-hidden="true"></span> WhatsApp verification</h4>
+                                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Send sign-in codes to the mobile number saved in your profile: <?php echo $user_phone !== '' ? h($user_phone) : 'No number saved'; ?>.</p>
                                 </div>
-                                <input type="checkbox" disabled class="w-5 h-5 rounded cursor-not-allowed">
+                                <?php if ($tfa_method === 'whatsapp'): ?>
+                                    <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">Enabled</span>
+                                <?php else: ?>
+                                    <form method="POST" action="setting?tab=twofactor">
+                                        <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                        <button type="submit" name="enable_whatsapp_2fa" value="1" <?php echo $user_phone === '' ? 'disabled' : ''; ?> class="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">Verify number</button>
+                                    </form>
+                                <?php endif; ?>
                             </div>
+                            <?php if ((string)($_SESSION['pending_whatsapp_user'] ?? '') === (string)$current_user['id'] && time() < (int)($_SESSION['pending_whatsapp_exp'] ?? 0)): ?>
+                                <form method="POST" action="setting?tab=twofactor" class="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+                                    <input type="hidden" name="verify_whatsapp_2fa" value="1"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                    <label class="block text-[10px] font-semibold uppercase tracking-widest text-slate-500">Confirmation code<input name="whatsapp_2fa_code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required class="mt-1 block w-44 rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"></label>
+                                    <button class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">Enable WhatsApp MFA</button>
+                                </form>
+                            <?php endif; ?>
                         </div>
 
                         <!-- Option 3: Authenticator App -->

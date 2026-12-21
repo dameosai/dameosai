@@ -119,6 +119,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!empty($_SESSION['mfa_otp']) && time() < (int)($_SESSION['mfa_otp_exp'] ?? 0) && hash_equals((string)$_SESSION['mfa_otp'], $mfa_code)) {
                 $mfa_valid = true;
             }
+        } elseif ($_SESSION['mfa_method'] === 'whatsapp') {
+            if (!empty($_SESSION['mfa_otp']) && time() < (int)($_SESSION['mfa_otp_exp'] ?? 0) && hash_equals((string)$_SESSION['mfa_otp'], $mfa_code)) $mfa_valid = true;
         } elseif ($_SESSION['mfa_method'] === 'authenticator') {
             if (!empty($user['two_factor_secret']) && verify_totp_code($user['two_factor_secret'], $mfa_code)) {
                 $mfa_valid = true;
@@ -282,13 +284,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         }
                                     }
 
+                                    if ($user['two_factor_method'] === 'whatsapp') {
+                                        $otp = (string)random_int(100000, 999999);
+                                        $email_code_sent = !empty($user['phone']) && send_whatsapp_verification_code((string)$user['phone'], $otp);
+                                        if (!$email_code_sent) $error_message = 'We could not send your WhatsApp verification code. Please try again later.';
+                                    }
+
                                     if ($email_code_sent) {
                                         $_SESSION['mfa_user_id'] = $user['id'];
                                         $_SESSION['mfa_method'] = $user['two_factor_method'];
                                         $_SESSION['mfa_exp_duration'] = $exp_duration;
                                         $_SESSION['mfa_redirect_url'] = $redirect_url;
                                         $_SESSION['mfa_csrf_token'] = generate_mfa_csrf_token();
-                                        if ($user['two_factor_method'] === 'email') {
+                                        if (in_array($user['two_factor_method'], ['email', 'whatsapp'], true)) {
                                             $_SESSION['mfa_otp'] = (string)$otp;
                                             $_SESSION['mfa_otp_exp'] = time() + 300;
                                         }
@@ -453,10 +461,10 @@ try {
                         <span class="iconify text-4xl text-[#0066cc] mx-auto block animate-pulse mb-3" data-icon="solar:shield-keyhole-bold-duotone"></span>
                         <h2 class="text-xl font-semibold text-[#1d1d1f] tracking-apple-tight font-display">Two-Step Verification</h2>
                         <p class="text-xs text-[#7a7a7a] mt-2 font-normal leading-relaxed">
-                            <?php if ($_SESSION['mfa_method'] === 'email'): ?>
-                                We have sent a 6-digit code to your registered email address. Enter it below to proceed.
+                            <?php if (in_array($_SESSION['mfa_method'], ['email', 'whatsapp'], true)): ?>
+                                <?php echo $_SESSION['mfa_method'] === 'whatsapp' ? 'We sent a 6-digit code to your saved WhatsApp number. Enter it below to proceed.' : 'We sent a 6-digit code to your registered email address. Enter it below to proceed.'; ?>
                             <?php else: ?>
-                                Enter the 6-digit verification code from your Authenticator app (Google or Microsoft Authenticator).
+                                Enter the 6-digit code sent to your email or WhatsApp, or from your Authenticator app.
                             <?php endif; ?>
                         </p>
                     </div>
