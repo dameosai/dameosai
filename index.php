@@ -115,8 +115,9 @@ unset($product);
             <h2 class="font-display font-semibold text-3xl md:text-[40px] text-[#0a0a0a] tracking-apple-tight mt-2 leading-[1.10]">Tools to move your work forward</h2>
         </div>
         
-        <!-- Grid list of featured products -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Featured product carousel -->
+        <div class="home-products-carousel" data-products-carousel>
+            <div class="home-products-track" id="home-products-track" tabindex="0" aria-label="Featured digital products">
             <?php if (count($featured_projects) > 0): ?>
                 <?php foreach ($featured_projects as $product): 
                     $is_free = (($product['pricing_type'] ?? '') === 'free') || ((float)($product['original_price'] ?? 0) <= 0 && (float)($product['price'] ?? 0) <= 0);
@@ -129,9 +130,9 @@ unset($product);
                     }
                 ?>
                     <!-- store-utility-card -->
-                    <article class="mm-bento-card bg-white border border-slate-200/80 rounded-[18px] overflow-hidden flex flex-col h-full group p-5 hover:shadow-md transition-all duration-300 shadow-sm">
-                        <a href="projects/<?php echo h(slugify($product['title'])); ?>" class="relative aspect-square bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4" aria-label="View <?php echo h($product['title']); ?>">
-                            <img src="<?php echo h($product['image']); ?>" alt="" width="640" height="640" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-500 shadow-apple-product rounded-[12px]">
+                    <article class="home-product-slide mm-bento-card bg-white border border-slate-200/80 rounded-[18px] overflow-hidden flex flex-col group p-4 sm:p-5 hover:shadow-md transition-all duration-300 shadow-sm">
+                        <a href="projects/<?php echo h(slugify($product['title'])); ?>" class="relative aspect-[4/3] bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 sm:p-6" aria-label="View <?php echo h($product['title']); ?>">
+                            <img src="<?php echo h($product['image']); ?>" alt="" width="640" height="640" loading="lazy" decoding="async" class="h-full w-full object-contain group-hover:scale-[1.02] transition-transform duration-500 shadow-apple-product rounded-[12px]">
                             <div class="absolute top-2 left-2 z-10">
                                 <span class="bg-[#0066ff] text-white text-[9px] font-bold px-2 py-0.5 rounded-full"><?php echo !empty($product['best_seller']) ? 'Popular' : 'Featured'; ?></span>
                             </div>
@@ -168,10 +169,18 @@ unset($product);
                                 <?php endif; ?>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 <?php endforeach; ?>
             <?php else: ?>
-                <div class="col-span-full text-center py-12 text-slate-400">No featured services found.</div>
+                <div class="w-full text-center py-12 text-slate-400">No featured services found.</div>
+            <?php endif; ?>
+            </div>
+            <?php if (count($featured_projects) > 1): ?>
+                <div class="home-products-dots" role="group" aria-label="Choose a featured product">
+                    <?php foreach ($featured_projects as $index => $product): ?>
+                        <button type="button" class="home-products-dot<?php echo $index === 0 ? ' is-active' : ''; ?>" data-slide-to="<?php echo $index; ?>" aria-label="Show product <?php echo $index + 1; ?>: <?php echo h($product['title']); ?>" aria-current="<?php echo $index === 0 ? 'true' : 'false'; ?>"></button>
+                    <?php endforeach; ?>
+                </div>
             <?php endif; ?>
         </div>
     </div>
@@ -351,4 +360,37 @@ unset($product);
 
 </main>
 
+
+<script>
+(() => {
+    const carousel = document.querySelector('[data-products-carousel]');
+    const track = carousel?.querySelector('.home-products-track');
+    const dots = [...(carousel?.querySelectorAll('[data-slide-to]') || [])];
+    if (!track || dots.length < 2) return;
+    const slides = [...track.querySelectorAll('.home-product-slide')];
+    const activate = (index, scroll = false) => {
+        dots.forEach((dot, i) => {
+            const active = i === index;
+            dot.classList.toggle('is-active', active);
+            dot.setAttribute('aria-current', active ? 'true' : 'false');
+        });
+        if (scroll && slides[index]) track.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
+    };
+    dots.forEach((dot, index) => dot.addEventListener('click', () => activate(index, true)));
+    let frame = 0;
+    track.addEventListener('scroll', () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+            const center = track.scrollLeft + track.clientWidth / 2;
+            let nearest = 0, distance = Infinity;
+            slides.forEach((slide, index) => {
+                const slideCenter = slide.offsetLeft - slides[0].offsetLeft + slide.offsetWidth / 2;
+                const nextDistance = Math.abs(slideCenter - center);
+                if (nextDistance < distance) { nearest = index; distance = nextDistance; }
+            });
+            activate(nearest);
+        });
+    }, { passive: true });
+})();
+</script>
 <?php include 'assets/php/footer.php'; ?>
