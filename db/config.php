@@ -69,6 +69,7 @@ function send_whatsapp_verification_code(string $phone, string $code): bool {
     $language = trim((string)($_ENV['WHATSAPP_TEMPLATE_LANGUAGE'] ?? 'en_US'));
     $recipient = preg_replace('/\D+/', '', $phone);
     if (!function_exists('curl_init') || $version === '' || $token === '' || $phone_id === '' || $template === '' || strlen($recipient) < 8 || strlen($recipient) > 15) {
+        error_log('WhatsApp Cloud API delivery unavailable: cURL, API settings, template, or recipient is invalid.');
         return false;
     }
     $payload = json_encode([
@@ -88,9 +89,26 @@ function send_whatsapp_verification_code(string $phone, string $code): bool {
         CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token, 'Content-Type: application/json'],
     ]);
     $response = curl_exec($curl);
+    $transport_error = curl_error($curl);
     $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
     curl_close($curl);
-    return is_string($response) && $status >= 200 && $status < 300;
+    if (!is_string($response) || $status < 200 || $status >= 300) {
+        $meta = is_string($response) ? json_decode($response, true) : null;
+        $meta_error = is_array($meta) ? ($meta['error'] ?? []) : [];
+        error_log('WhatsApp Cloud API delivery failed: HTTP ' . $status
+            . ', Meta code ' . (int)($meta_error['code'] ?? 0)
+            . ', type ' . preg_replace('/[^A-Za-z0-9_]/', '', (string)($meta_error['type'] ?? 'unknown'))
+            . ($transport_error !== '' ? ', transport ' . preg_replace('/[^A-Za-z0-9 _.-]/', '', $transport_error) : ''));
+        if (function_exists('log_activity')) {
+            log_activity('auth', 'WhatsApp Verification Delivery Failed', [
+                'HTTP Status' => $status,
+                'Meta Error Code' => (int)($meta_error['code'] ?? 0),
+                'Meta Error Type' => (string)($meta_error['type'] ?? 'unknown'),
+            ]);
+        }
+        return false;
+    }
+    return true;
 }
 
 // Set default values if not defined in .env
@@ -435,7 +453,7 @@ if ($active_jwt) {
             clear_jwt_cookie();
         } else {
             // Fetch fresh user data from database to ensure up-to-date role/details
-            $stmt = $pdo->prepare("SELECT id, name, email, role, profile_image, first_name, last_name, company_name, failed_attempts, locked_until FROM users WHERE id = ?");
+            $stmt = $pdo->prepare("SELECT id, name, email, phone, role, profile_image, first_name, last_name, company_name, failed_attempts, locked_until FROM users WHERE id = ?");
             $stmt->execute([$decoded['id']]);
             $db_user = $stmt->fetch();
             if ($db_user) {
@@ -458,7 +476,7 @@ if ($active_jwt) {
 // Session fallback authentication if cookie wasn't provided or blocked
 if (!$current_user && !empty($_SESSION['user_id'])) {
     try {
-        $stmt = $pdo->prepare("SELECT id, name, email, role, profile_image, first_name, last_name, company_name, failed_attempts, locked_until FROM users WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT id, name, email, phone, role, profile_image, first_name, last_name, company_name, failed_attempts, locked_until FROM users WHERE id = ?");
         $stmt->execute([$_SESSION['user_id']]);
         $db_user = $stmt->fetch();
         if ($db_user) {
@@ -1080,13 +1098,11 @@ function log_activity($log_type, $action, $details = '') {
             @mkdir($logs_dir, 0755, true);
         }
         
-        // Determine file name
-        $log_file = 'system.log';
-        if ($log_type === 'auth') {
-            $log_file = 'auth.log';
-        } elseif ($log_type === 'email' || ($current_user && $current_user['role'] === 'admin')) {
-            $log_file = 'admin.log';
-        }
+        // Keep a complete system stream and append relevant events to module logs.
+        $log_files = ['system.log'];
+        $request_path = strtolower((string)(parse_url($_SERVER['SCRIPT_NAME'] ?? '', PHP_URL_PATH) ?: ''));
+        if ($log_type === 'auth' || str_contains($request_path, '/auth/')) $log_files[] = 'auth.log';
+        if ($log_type === 'email' || str_contains($request_path, '/admin/') || (($current_user['role'] ?? '') === 'admin')) $log_files[] = 'admin.log';
         
         $timestamp = date('Y-m-d H:i:s');
         $username = $current_user['name'] ?? 'System';
@@ -1098,7 +1114,11 @@ function log_activity($log_type, $action, $details = '') {
         }
         $log_entry .= str_repeat('-', 80) . "\n";
         
-        @file_put_contents($logs_dir . '/' . $log_file, $log_entry, FILE_APPEND | LOCK_EX);
+        foreach (array_unique($log_files) as $log_file) {
+            if (@file_put_contents($logs_dir . '/' . $log_file, $log_entry, FILE_APPEND | LOCK_EX) === false) {
+                error_log('Activity log write failed for ' . $log_file . '.');
+            }
+        }
     } catch (Exception $file_ex) {
         // Fallback silently if file writing fails
     }
@@ -1109,10 +1129,22 @@ function log_activity($log_type, $action, $details = '') {
         $stmt->execute([$log_type, $action, $details_str, $ip, $user_id]);
         return true;
     } catch (PDOException $db_ex) {
-        // Fail silently if database insertion fails
+        error_log('Activity log database insert failed: ' . $db_ex->getCode());
         return false;
     }
 }
+
+// Record every dynamic PHP module request, even when it has no explicit action log.
+register_shutdown_function(static function (): void {
+    $path = (string)(parse_url($_SERVER['SCRIPT_NAME'] ?? '', PHP_URL_PATH) ?: '');
+    if ($path === '' || str_ends_with(strtolower($path), '.log')) return;
+    log_activity('system', 'Module Request', [
+        'Module' => basename($path),
+        'Path' => $path,
+        'Method' => strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')),
+        'HTTP Status' => http_response_code() ?: 200,
+    ]);
+});
 
 /**
  * Generate clean URL slugs from text

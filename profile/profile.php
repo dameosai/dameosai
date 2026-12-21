@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         if (empty($name) || empty($email)) {
             $error_message = "Username and email fields cannot be empty.";
-        } elseif ($phone !== '' && preg_match('/^\+?[0-9]{8,15}$/', $phone) !== 1) {
+        } elseif ($phone !== '' && preg_match('/^\+[1-9][0-9]{7,14}$/', $phone) !== 1) {
             $error_message = "Enter a valid phone number with country code.";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error_message = "Please enter a valid email address.";
