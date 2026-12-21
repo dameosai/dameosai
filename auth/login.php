@@ -298,7 +298,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         $_SESSION['mfa_csrf_token'] = generate_mfa_csrf_token();
                                         if (in_array($user['two_factor_method'], ['email', 'whatsapp'], true)) {
                                             $_SESSION['mfa_otp'] = (string)$otp;
-                                            $_SESSION['mfa_otp_exp'] = time() + 300;
+                                            $_SESSION['mfa_otp_exp'] = time() + ($user['two_factor_method'] === 'whatsapp' ? max(1, min(60, (int)($_ENV['WHATSAPP_OTP_EXPIRY_MINUTES'] ?? 10))) * 60 : 300);
                                         }
                                         log_auth_event('Login MFA Challenge Started', [
                                             'User ID' => (string)$user['id'],

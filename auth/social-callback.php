@@ -358,7 +358,7 @@ $oauth_stage = 'account lookup';
                 throw new RuntimeException('WhatsApp verification code delivery did not complete.');
             }
             $_SESSION['mfa_otp'] = $otp;
-            $_SESSION['mfa_otp_exp'] = time() + 300;
+            $_SESSION['mfa_otp_exp'] = time() + max(1, min(60, (int)($_ENV['WHATSAPP_OTP_EXPIRY_MINUTES'] ?? 10))) * 60;
         }
         $_SESSION['mfa_user_id'] = $user['id'];
         $_SESSION['mfa_method'] = $user['two_factor_method'];

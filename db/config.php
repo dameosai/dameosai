@@ -79,13 +79,17 @@ function send_whatsapp_verification_code(string $phone, string $code): bool {
     $phone_id = trim((string)($_ENV['WHATSAPP_PHONE_NUMBER_ID'] ?? ''));
     $template = trim((string)($_ENV['WHATSAPP_TEMPLATE_NAME'] ?? ''));
     $language = trim((string)($_ENV['WHATSAPP_TEMPLATE_LANGUAGE'] ?? 'en_US'));
+    $expiry_minutes = max(1, min(60, (int)($_ENV['WHATSAPP_OTP_EXPIRY_MINUTES'] ?? 10)));
     $recipient = preg_replace('/\D+/', '', $phone);
     if (!function_exists('curl_init') || $version === '' || $token === '' || $phone_id === '' || $template === '' || strlen($recipient) < 8 || strlen($recipient) > 15) {
         error_log('WhatsApp Cloud API delivery unavailable: cURL, API settings, template, or recipient is invalid.');
         return false;
     }
     $template_components = [[
-        'type' => 'body', 'parameters' => [['type' => 'text', 'text' => $code]],
+        'type' => 'body', 'parameters' => [
+            ['type' => 'text', 'text' => $code],
+            ['type' => 'text', 'text' => (string)$expiry_minutes],
+        ],
     ]];
     // Most recovery templates have a body placeholder only. Authentication
     // templates with a copy-code button can opt in through the environment.
@@ -1149,7 +1153,9 @@ function log_activity($log_type, $action, $details = '') {
 // Record every dynamic PHP module request, even when it has no explicit action log.
 register_shutdown_function(static function (): void {
     $path = (string)(parse_url($_SERVER['SCRIPT_NAME'] ?? '', PHP_URL_PATH) ?: '');
-    if ($path === '' || str_ends_with(strtolower($path), '.log')) return;
+    $is_ajax = isset($_GET['ajax'])
+        || strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
+    if ($path === '' || str_ends_with(strtolower($path), '.log') || $is_ajax) return;
     log_activity('system', 'Module Request', [
         'Module' => basename($path),
         'Path' => $path,
