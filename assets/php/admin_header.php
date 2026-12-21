@@ -45,6 +45,12 @@ $logo_path = $global_settings['logo_path'] ?? '';
         <link rel="icon" type="image/png" href="<?php echo $base_url . h($favicon_path); ?>" />
     <?php endif; ?>
     <title><?php echo isset($page_title) ? h($page_title) . " - " . h($site_name) . " Admin" : h($site_name) . " - Admin Control Panel"; ?></title>
+    <?php if (in_array($current_page, ['learning', 'internship', 'services'], true)): ?>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+        <link rel="stylesheet" href="<?php echo h($base_url); ?>assets/css/admin-date-picker.css">
+        <script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+        <script defer src="<?php echo h($base_url); ?>assets/js/admin-date-picker.js"></script>
+    <?php endif; ?>
     
     <!-- Sreda Font & Google Fonts Fallback -->
     <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />

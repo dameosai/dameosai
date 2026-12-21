@@ -428,7 +428,7 @@ if ($tab === 'positions') {
                 <!-- Last Date to Apply -->
                 <div class="space-y-1">
                     <label for="pos-last-date" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Date to Apply <span class="text-red-500">*</span></label>
-                    <input type="date" id="pos-last-date" name="last_date" min="<?php echo date('Y-m-d'); ?>" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all h-[46px] cursor-pointer">
+                    <input type="date" data-admin-picker="date" id="pos-last-date" name="last_date" min="<?php echo date('Y-m-d'); ?>" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all h-[46px] cursor-pointer">
                 </div>
             </div>
 
@@ -536,7 +536,7 @@ function openAddPositionModal() {
     document.getElementById('pos-title').value = '';
     document.getElementById('pos-desc').value = '';
     document.getElementById('pos-duration').value = '';
-    document.getElementById('pos-last-date').value = '';
+    setAdminDateValue('pos-last-date', '');
     document.getElementById('pos-compensation-type').value = '';
     document.getElementById('pos-image').value = '';
     document.getElementById('pos-image-file-name').textContent = 'Choose banner image (optional)';
@@ -555,7 +555,7 @@ function openEditPositionModal(position) {
     document.getElementById('pos-title').value = position.title;
     document.getElementById('pos-desc').value = position.description;
     document.getElementById('pos-duration').value = position.duration;
-    document.getElementById('pos-last-date').value = position.last_date || '';
+    setAdminDateValue('pos-last-date', position.last_date || '');
     document.getElementById('pos-compensation-type').value = position.compensation_type || 'unpaid';
     document.getElementById('pos-image').required = false;
     

@@ -1,0 +1,22 @@
+.flatpickr-calendar {
+    border: 1px solid #dbeafe;
+    border-radius: 18px;
+    box-shadow: 0 22px 55px rgba(15, 23, 42, .18);
+    font-family: Inter, sans-serif;
+    overflow: hidden;
+}
+
+.flatpickr-calendar.arrowTop::before,
+.flatpickr-calendar.arrowTop::after { display: none; }
+
+.flatpickr-months { padding: 10px 8px 0; }
+.flatpickr-months .flatpickr-month { color: #0f172a; }
+.flatpickr-weekday { color: #64748b; font-weight: 700; }
+.flatpickr-day { border-radius: 10px; }
+.flatpickr-day:hover { background: #dbeafe; border-color: #dbeafe; }
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover { background: #0066ff; border-color: #0066ff; }
+.flatpickr-time { border-top: 1px solid #e2e8f0; }
+
+input.flatpickr-input[readonly] { cursor: pointer; }
+input.flatpickr-input:focus-visible { outline: 3px solid #bfdbfe; outline-offset: 2px; }

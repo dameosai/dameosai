@@ -621,7 +621,7 @@ if ($tab === 'applications') {
                 <!-- Last Date to Apply -->
                 <div class="space-y-1">
                     <label for="prog-last-date" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Date to Apply</label>
-                    <input type="date" id="prog-last-date" name="last_date" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]">
+                    <input type="date" data-admin-picker="date" id="prog-last-date" name="last_date" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]">
                 </div>
             </div>
 
@@ -646,7 +646,7 @@ if ($tab === 'applications') {
             <!-- Discount End Time -->
             <div class="space-y-1">
                 <label for="prog-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Timer End Time (Discount Limit)</label>
-                <input type="datetime-local" id="prog-discount-end" name="discount_end_time" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]">
+                <input type="datetime-local" data-admin-picker="datetime" id="prog-discount-end" name="discount_end_time" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]">
                 <p class="text-[10px] text-slate-400 mt-1 font-light">Set this to trigger a real-time countdown timer banner on the learning page details/apply view.</p>
             </div>
 
@@ -738,9 +738,9 @@ function openAddProgramModal() {
     document.getElementById('prog-image').required = false;
     document.getElementById('prog-orig-price').value = '';
     document.getElementById('prog-disc-price').value = '';
-    document.getElementById('prog-discount-end').value = '';
+    setAdminDateValue('prog-discount-end', '');
     document.getElementById('prog-seats').value = 50;
-    document.getElementById('prog-last-date').value = '';
+    setAdminDateValue('prog-last-date', '');
     
     document.getElementById('program-modal-title').textContent = 'Register New Academy Track';
     document.getElementById('modal-program-image-preview-container').classList.add('hidden');
@@ -761,20 +761,10 @@ function openEditProgramModal(program) {
     document.getElementById('prog-orig-price').value = program.original_price || 0;
     document.getElementById('prog-disc-price').value = program.discounted_price || 0;
     
-    if (program.discount_end_time) {
-        let dt = new Date(program.discount_end_time);
-        let year = dt.getFullYear();
-        let month = String(dt.getMonth() + 1).padStart(2, '0');
-        let day = String(dt.getDate()).padStart(2, '0');
-        let hours = String(dt.getHours()).padStart(2, '0');
-        let minutes = String(dt.getMinutes()).padStart(2, '0');
-        document.getElementById('prog-discount-end').value = `${year}-${month}-${day}T${hours}:${minutes}`;
-    } else {
-        document.getElementById('prog-discount-end').value = '';
-    }
+    setAdminDateValue('prog-discount-end', program.discount_end_time || '');
     
     document.getElementById('prog-seats').value = program.total_seats || 50;
-    document.getElementById('prog-last-date').value = program.last_date || '';
+    setAdminDateValue('prog-last-date', program.last_date || '');
     
     document.getElementById('program-modal-title').textContent = 'Modify Program Parameters';
     

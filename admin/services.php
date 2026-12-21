@@ -922,7 +922,7 @@ include '../assets/php/admin_sidebar.php';
                                     </div>
                                     <div class="space-y-1">
                                         <label for="add-srv-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Limit Timer</label>
-                                        <input type="datetime-local" id="add-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
+                                        <input type="datetime-local" data-admin-picker="datetime" id="add-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
                                     </div>
                                 </div>
                             </div>
@@ -1270,7 +1270,7 @@ include '../assets/php/admin_sidebar.php';
                     </div>
                     <div class="space-y-1">
                         <label for="modal-srv-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Limit Timer</label>
-                        <input type="datetime-local" id="modal-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
+                        <input type="datetime-local" data-admin-picker="datetime" id="modal-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
                     </div>
                 </div>
             </div>
@@ -1868,17 +1868,7 @@ function openEditServiceModal(service) {
     document.getElementById('modal-srv-original-price').value = (pricingType === 'free') ? '0' : service.original_price;
     document.getElementById('modal-srv-discounted-price').value = service.discounted_price || '';
     
-    if (service.discount_end_time) {
-        let dt = new Date(service.discount_end_time);
-        let year = dt.getFullYear();
-        let month = String(dt.getMonth() + 1).padStart(2, '0');
-        let day = String(dt.getDate()).padStart(2, '0');
-        let hours = String(dt.getHours()).padStart(2, '0');
-        let minutes = String(dt.getMinutes()).padStart(2, '0');
-        document.getElementById('modal-srv-discount-end').value = `${year}-${month}-${day}T${hours}:${minutes}`;
-    } else {
-        document.getElementById('modal-srv-discount-end').value = '';
-    }
+    setAdminDateValue('modal-srv-discount-end', service.discount_end_time || '');
 
     // Check pre-selected tech stacks
     const activeStacks = (service.tech_stack || '').split(',').map(s => s.trim().toLowerCase());
