@@ -72,6 +72,12 @@ if (is_dir($central_log_dir) && is_writable($central_log_dir)) {
     ini_set('error_log', $central_log_dir . DIRECTORY_SEPARATOR . $request_log_file);
 }
 
+function ensure_learning_details_token_columns(PDO $pdo): void {
+    $columns = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'learning_applications' AND COLUMN_NAME IN ('details_token_hash', 'details_token_expires_at')")->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('details_token_hash', $columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_hash CHAR(64) NULL");
+    if (!in_array('details_token_expires_at', $columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
+}
+
 // WhatsApp Cloud API sender for account verification codes.
 function send_whatsapp_verification_code(string $phone, string $code, string $purpose = 'password_recovery'): bool {
     $version = trim((string)($_ENV['WHATSAPP_API_VERSION'] ?? ''));

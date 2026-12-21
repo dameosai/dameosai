@@ -4,9 +4,7 @@
  */
 require_once dirname(__DIR__) . '/db/config.php';
 
-$token_columns = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'learning_applications' AND COLUMN_NAME IN ('details_token_hash', 'details_token_expires_at')")->fetchAll(PDO::FETCH_COLUMN);
-if (!in_array('details_token_hash', $token_columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_hash CHAR(64) NULL");
-if (!in_array('details_token_expires_at', $token_columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
+ensure_learning_details_token_columns($pdo);
 
 $error_message = '';
 $success_message = $_SESSION['flash_learning_details_success'] ?? '';
