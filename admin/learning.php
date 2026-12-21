@@ -5,6 +5,10 @@
 require_once dirname(__DIR__) . '/db/config.php';
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
+$token_columns = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'learning_applications' AND COLUMN_NAME IN ('details_token_hash', 'details_token_expires_at')")->fetchAll(PDO::FETCH_COLUMN);
+if (!in_array('details_token_hash', $token_columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_hash CHAR(64) NULL");
+if (!in_array('details_token_expires_at', $token_columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
+
 
 $error_message = '';
 $success_message = '';
@@ -30,109 +34,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $app_info = $app_stmt->fetch();
                 
                 if ($app_info) {
-                    $stmt = $pdo->prepare("UPDATE learning_applications SET status = ? WHERE id = ?");
-                    $stmt->execute([$new_status, $app_id]);
-                    
-                    $learn_email = $_ENV['SMTP_USER_LEARNING'] ?? 'learn@dameosai.com';
-                    $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
-                    
-                    // 1. Status: Reviewed - Ask for Personal Details
-                    if ($new_status === 'reviewed') {
-                        $token = sha1($app_info['email'] . 'lms_details');
-                        $details_url = $site_url . "learning-details?app=" . $app_id . "&token=" . $token;
-                        
-                        $subject_email = "Application Reviewed - Personal Details Required";
-                        $message_body = '
-                        <div style="font-family: \'Outfit\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; border: 1px solid #e0e0e0; border-radius: 18px; background-color: #ffffff;">
-                            <div style="text-align: center; margin-bottom: 25px;">
-                                <h2 style="color: #0066cc; margin: 0; font-size: 24px; font-weight: bold;">DAMEOSAI</h2>
-                                <p style="color: #7a7a7a; font-size: 12px; margin: 5px 0 0 0; text-transform: uppercase; tracking-widest: 1px;">Learning Portal</p>
-                            </div>
-                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
-                            <div style="margin: 25px 0; font-size: 14px; color: #333333; line-height: 1.6;">
-                                <p>Dear <strong>' . h($app_info['name']) . '</strong>,</p>
-                                <p>We are pleased to inform you that your application for the program track <strong>' . h($app_info['program_title']) . '</strong> has been **reviewed**.</p>
-                                <p>To finalize your academic onboarding, our coordinators require additional personal credentials. Please click the link below to securely submit your details:</p>
-                                
-                                <div style="text-align: center; margin: 30px 0;">
-                                    <a href="' . $details_url . '" style="background-color: #0066cc; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 9999px; font-weight: bold; display: inline-block;">Submit Personal Details</a>
-                                </div>
-                                
-                                <p style="font-size: 12px; color: #7a7a7a; margin-top: 15px;">You will need to provide: First name, last name, date of birth, residential/permanent addresses, CNIC, and father/guardian name.</p>
-                            </div>
-                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
-                            <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
-                                <p>Thank you for choosing Dameosai!</p>
-                            </div>
-                        </div>';
-                        
-                        $debug_out = '';
-                        send_smtp_email($app_info['email'], $subject_email, $message_body, $learn_email, 'Dameosai Learning', $debug_out);
-                    }
-                    // 2. Status: Accepted - Auto-generate credentials & Send Approval email
-                    elseif ($new_status === 'accepted') {
-                        // Use student's original email from application instead of creating a new one
-                        $lms_email = $app_info['email'];
-                        
-                        // Generate 8-character random password containing upper, lower, special char, and number
-                        $uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-                        $lowercase = 'abcdefghijklmnopqrstuvwxyz';
-                        $numbers = '0123456789';
-                        $special = '!@#$%^&*()_+-=[]{}|;:,.<>?';
-
-                        $password_chars = [];
-                        $password_chars[] = $uppercase[rand(0, strlen($uppercase) - 1)];
-                        $password_chars[] = $lowercase[rand(0, strlen($lowercase) - 1)];
-                        $password_chars[] = $numbers[rand(0, strlen($numbers) - 1)];
-                        $password_chars[] = $special[rand(0, strlen($special) - 1)];
-
-                        $all_chars = $uppercase . $lowercase . $numbers . $special;
-                        for ($i = 0; $i < 4; $i++) {
-                            $password_chars[] = $all_chars[rand(0, strlen($all_chars) - 1)];
+                    if ($new_status === $app_info['status']) {
+                        $success_message = 'Application status is already ' . $new_status . '.';
+                    } elseif ($new_status === 'accepted' && empty($app_info['details_submitted'])) {
+                        $error_message = 'Personal details must be submitted before approval.';
+                    } elseif ($new_status === 'reviewed' && !empty($app_info['details_submitted'])) {
+                        $error_message = 'Personal details were already submitted.';
+                    } else {
+                        $learn_email = trim((string)($_ENV['SMTP_USER_LEARNING'] ?? ''));
+                        $subject_email = '';
+                        $body_content = '';
+                        $update = $pdo->prepare("UPDATE learning_applications SET status = ? WHERE id = ?");
+                        $update->execute([$new_status, $app_id]);
+                        if ($new_status === 'reviewed') {
+                            $token = bin2hex(random_bytes(32));
+                            $expires = date('Y-m-d H:i:s', time() + 7 * 86400);
+                            $pdo->prepare("UPDATE learning_applications SET details_token_hash = ?, details_token_expires_at = ? WHERE id = ?")
+                                ->execute([hash('sha256', $token), $expires, $app_id]);
+                            $details_url = rtrim(app_base_url(), '/') . '/learning-details?app=' . $app_id . '&token=' . rawurlencode($token);
+                            $subject_email = 'You are shortlisted — complete your learning details';
+                            $body_content = '<p>Your application for <strong>' . h($app_info['program_title']) . '</strong> has been shortlisted.</p><p>Please submit your personal details using this secure, one-use link within 7 days:</p><p><a href="' . h($details_url) . '" style="display:inline-block;background:#0066ff;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Enter personal details</a></p>';
+                        } elseif ($new_status === 'rejected') {
+                            $pdo->prepare("UPDATE learning_applications SET details_token_hash = NULL, details_token_expires_at = NULL WHERE id = ?")->execute([$app_id]);
+                            $subject_email = 'Update on your Dameosai Learning application';
+                            $body_content = '<p>Your application for <strong>' . h($app_info['program_title']) . '</strong> was not selected at this time.</p><p>Thank you for your interest in Dameosai Learning.</p>';
+                        } elseif ($new_status === 'accepted') {
+                            $lms_email = $app_info['email'];
+                            $lms_pass = (string)($app_info['lms_password'] ?? '');
+                            if ($lms_pass === '') $lms_pass = bin2hex(random_bytes(12));
+                            $pdo->prepare("UPDATE learning_applications SET lms_email = ?, lms_password = ?, details_token_hash = NULL, details_token_expires_at = NULL WHERE id = ?")
+                                ->execute([$lms_email, $lms_pass, $app_id]);
+                            $subject_email = 'Your Dameosai Learning application is approved';
+                            $body_content = '<p>Your application for <strong>' . h($app_info['program_title']) . '</strong> has been approved.</p><p>Your LMS access details are below:</p><div style="background:#eff6ff;padding:18px;border-radius:12px"><p><strong>URL:</strong> <a href="https://lms.dameosai.com">lms.dameosai.com</a></p><p><strong>Email:</strong> ' . h($lms_email) . '</p><p><strong>Password:</strong> ' . h($lms_pass) . '</p></div>';
+                        } else {
+                            $pdo->prepare("UPDATE learning_applications SET details_token_hash = NULL, details_token_expires_at = NULL WHERE id = ?")->execute([$app_id]);
                         }
-
-                        shuffle($password_chars);
-                        $lms_pass = implode('', $password_chars);
-                        
-                        // Save credentials to database
-                        $upd_stmt = $pdo->prepare("UPDATE learning_applications SET lms_email = ?, lms_password = ? WHERE id = ?");
-                        $upd_stmt->execute([$lms_email, $lms_pass, $app_id]);
-                        
-                        $subject_email = "Application Approved - LMS Login Credentials";
-                        $message_body = '
-                        <div style="font-family: \'Outfit\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; border: 1px solid #e0e0e0; border-radius: 18px; background-color: #ffffff;">
-                            <div style="text-align: center; margin-bottom: 25px;">
-                                <h2 style="color: #0066cc; margin: 0; font-size: 24px; font-weight: bold;">DAMEOSAI</h2>
-                                <p style="color: #7a7a7a; font-size: 12px; margin: 5px 0 0 0; text-transform: uppercase; tracking-widest: 1px;">LMS Portal</p>
-                            </div>
-                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
-                            <div style="margin: 25px 0; font-size: 14px; color: #333333; line-height: 1.6;">
-                                <p>Dear <strong>' . h($app_info['name']) . '</strong>,</p>
-                                <p>Congratulations! Your application for the program track <strong>' . h($app_info['program_title']) . '</strong> has been **approved**.</p>
-                                <p>Your student account has been created on our LMS platform. Use the credentials below to log in:</p>
-                                
-                                <div style="background-color: #fafafc; border: 1px solid #e0e0e0; padding: 20px; border-radius: 12px; font-family: monospace; margin: 20px 0;">
-                                    <strong style="color: #7a7a7a; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 5px;">LMS Login Coordinates</strong>
-                                    <div style="font-size: 13px; color: #1d1d1f; margin-bottom: 5px;"><strong>LMS Email:</strong> ' . h($lms_email) . '</div>
-                                    <div style="font-size: 13px; color: #1d1d1f;"><strong>LMS Password:</strong> ' . h($lms_pass) . '</div>
-                                </div>
-                                
-                                <div style="text-align: center; margin: 30px 0;">
-                                    <a href="https://lms.dameosai.com" style="background-color: #0066cc; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 9999px; font-weight: bold; display: inline-block;">Access LMS Platform</a>
-                                </div>
-                            </div>
-                            <hr style="border: 0; border-top: 1px solid #eeeeee;">
-                            <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
-                                <p>Thank you for choosing Dameosai!</p>
-                            </div>
-                        </div>';
-                        
-                        $debug_out = '';
-                        send_smtp_email($app_info['email'], $subject_email, $message_body, $learn_email, 'Dameosai Learning', $debug_out);
+                        if ($subject_email !== '') {
+                            $message_body = '<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:30px;border:1px solid #dbeafe;border-radius:18px;color:#0f172a">' . auth_email_logo_html() . '<h2 style="color:#0066ff">Learning application update</h2><p>Hello ' . h($app_info['name']) . ',</p>' . $body_content . '<p style="color:#64748b">Dameosai Learning Team</p></div>';
+                            $debug_out = '';
+                            try { $sent = filter_var($learn_email, FILTER_VALIDATE_EMAIL) && send_smtp_email($app_info['email'], $subject_email, $message_body, $learn_email, 'Dameosai Learning', $debug_out); }
+                            catch (Throwable $mail_error) { $sent = false; error_log('Learning status email failed: ' . $mail_error->getMessage()); }
+                            if (!$sent) $error_message = 'Status updated, but the notification email could not be sent.';
+                        }
+                        if ($error_message === '') $success_message = 'Application status updated successfully.';
+                        log_activity('system', 'Updated Learning Application Status', "Application ID: $app_id\nStatus: $new_status");
                     }
-                    
-                    $success_message = "Application status updated successfully.";
-                    log_activity('system', 'Updated Learning Application Status', "Application ID: $app_id\nStatus: $new_status");
                 } else {
                     $error_message = "Application record not found.";
                 }

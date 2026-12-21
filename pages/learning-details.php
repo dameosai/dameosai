@@ -4,6 +4,10 @@
  */
 require_once dirname(__DIR__) . '/db/config.php';
 
+$token_columns = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'learning_applications' AND COLUMN_NAME IN ('details_token_hash', 'details_token_expires_at')")->fetchAll(PDO::FETCH_COLUMN);
+if (!in_array('details_token_hash', $token_columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_hash CHAR(64) NULL");
+if (!in_array('details_token_expires_at', $token_columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
+
 $error_message = '';
 $success_message = $_SESSION['flash_learning_details_success'] ?? '';
 unset($_SESSION['flash_learning_details_success']);
@@ -23,10 +27,10 @@ if ($app_id > 0) {
 
 // Verify secure token to prevent tampering
 $is_valid_token = false;
-if ($app && $token && sha1($app['email'] . 'lms_details') === $token) {
+if ($app && preg_match('/^[a-f0-9]{64}$/', $token) && $app['status'] === 'reviewed' && empty($app['details_submitted']) && !empty($app['details_token_hash']) && hash_equals((string)$app['details_token_hash'], hash('sha256', $token)) && !empty($app['details_token_expires_at']) && strtotime($app['details_token_expires_at']) > time()) {
     $is_valid_token = true;
 } else {
-    $error_message = "Invalid or expired verification link. Please check your email coordinates.";
+    if ($success_message === '') $error_message = "Invalid, expired, or already used personal-details link.";
 }
 
 // Handle details submission POST request
@@ -89,13 +93,17 @@ if ($is_valid_token && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (empty($error_message)) {
                 try {
-                    $stmt = $pdo->prepare("UPDATE learning_applications SET first_name = ?, last_name = ?, dob = ?, residential_address = ?, permanent_address = ?, cnic = ?, guardian_name = ?, gender = ?, blood_group = ?, profile_image = ?, details_submitted = 1 WHERE id = ?");
-                    $stmt->execute([$first_name, $last_name, $dob, $residential_address, $permanent_address, $cnic, $guardian_name, $gender, $blood_group, $profile_image_path, $app_id]);
-                    
-                    log_activity('system', 'Student Submitted Learning Details', "Application ID: $app_id\nName: $first_name $last_name\nCNIC: $cnic");
-                    $_SESSION['flash_learning_details_success'] = "Your onboarding details have been submitted successfully. Our coordinators are preparing your LMS login coordinates.";
-                    header('Location: ' . app_base_url() . 'learning-details?app=' . $app_id . '&token=' . rawurlencode($token), true, 303);
-                    exit;
+                    $stmt = $pdo->prepare("UPDATE learning_applications SET first_name = ?, last_name = ?, dob = ?, residential_address = ?, permanent_address = ?, cnic = ?, guardian_name = ?, gender = ?, blood_group = ?, profile_image = ?, details_submitted = 1, details_token_hash = NULL, details_token_expires_at = NULL WHERE id = ? AND status = 'reviewed' AND details_submitted = 0 AND details_token_hash = ? AND details_token_expires_at > NOW()");
+                    $stmt->execute([$first_name, $last_name, $dob, $residential_address, $permanent_address, $cnic, $guardian_name, $gender, $blood_group, $profile_image_path, $app_id, hash('sha256', $token)]);
+                    if ($stmt->rowCount() !== 1) {
+                        @unlink($dest_path);
+                        $error_message = 'This link was already used or expired.';
+                    } else {
+                        log_activity('system', 'Student Submitted Learning Details', "Application ID: $app_id");
+                        $_SESSION['flash_learning_details_success'] = "Your personal details have been submitted successfully.";
+                        header('Location: ' . app_base_url() . 'learning-details', true, 303);
+                        exit;
+                    }
                 } catch (PDOException $e) {
                     $error_message = "Failed to store details in the database: " . $e->getMessage();
                 }
