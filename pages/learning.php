@@ -32,12 +32,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send_
     }
     $name = trim((string)($_POST['name'] ?? ''));
     $email = trim((string)($_POST['email'] ?? ''));
-    $mobile = preg_replace('/[\s().-]+/', '', trim((string)($_POST['mobile'] ?? '')));
+    $mobile = trim((string)($_POST['mobile'] ?? ''));
     $program_id = (int)($_POST['program_id'] ?? 0);
     $cover_letter = trim((string)($_POST['cover_letter'] ?? ''));
     $channel = (string)($_POST['verification_channel'] ?? '');
-    if ($name === '' || strlen($name) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/^\+[1-9][0-9]{7,14}$/', $mobile) !== 1 || !in_array($channel, ['email', 'whatsapp', 'both'], true) || strlen($cover_letter) > 10000) {
-        echo json_encode(['success' => false, 'message' => 'Enter your name, valid email and international mobile number, then choose where to receive codes.']); exit;
+    if ($name === '' || strlen($name) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/^[1-9][0-9]{7,14}$/', $mobile) !== 1 || !in_array($channel, ['email', 'whatsapp', 'both'], true) || strlen($cover_letter) > 10000) {
+        echo json_encode(['success' => false, 'message' => 'Enter your name, valid email and mobile number with country code, then choose where to receive codes.']); exit;
     }
     try { $program = learning_open_program($pdo, $program_id); } catch (PDOException $e) { $program = null; }
     if (!$program) { echo json_encode(['success' => false, 'message' => 'This course is no longer accepting applications.']); exit; }
@@ -348,8 +348,8 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                 <div class="space-y-1">
                     <label for="apply-mobile" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Mobile Number <span class="text-red-500">*</span></label>
-                    <input type="tel" id="apply-mobile" name="mobile" autocomplete="tel" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors" placeholder="+923001234567" required>
-                    <p class="text-[10px] text-slate-500">Use international format with country code.</p>
+                    <input type="tel" id="apply-mobile" name="mobile" autocomplete="tel" inputmode="numeric" pattern="[1-9][0-9]{7,14}" title="Enter country code and mobile number using digits only, for example 923144968013" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors" placeholder="923144968013" required>
+                    <p class="text-[10px] text-slate-500">Use country code and digits only, for example 923144968013.</p>
                 </div>
 
                 <!-- Program Selector dropdown -->
@@ -571,8 +571,8 @@ async function goToStep2() {
     const mobile = document.getElementById("apply-mobile");
     const program = document.getElementById("apply-program-select");
     if (!name.reportValidity() || !email.reportValidity() || !mobile.reportValidity() || !program.reportValidity()) return;
-    if (!/^\+[1-9][0-9]{7,14}$/.test(mobile.value.replace(/[\s().-]+/g, ''))) {
-        learningError("Enter your mobile number with country code, for example +923001234567."); return;
+    if (!/^[1-9][0-9]{7,14}$/.test(mobile.value)) {
+        learningError("Enter your mobile number with country code, for example 923144968013."); return;
     }
     let recaptcha = "";
     if (typeof grecaptcha !== 'undefined') recaptcha = grecaptcha.getResponse();
@@ -587,7 +587,8 @@ async function goToStep2() {
     data.set("verification_channel", channel);
     data.set("g-recaptcha-response", recaptcha);
     try {
-        const response = await fetch("learning.php", { method: "POST", body: data });
+        const response = await fetch(window.location.href, { method: "POST", body: data });
+        if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("The server returned an invalid response. Refresh and try again.");
         const result = await response.json();
         if (!result.success) throw new Error(result.message || "Unable to send codes.");
         appOriginalPrice = result.original_price;
@@ -620,7 +621,8 @@ async function verifyAndGoToStep3() {
     data.set("email_code", emailCode);
     data.set("whatsapp_code", whatsappCode);
     try {
-        const response = await fetch("learning.php", { method: "POST", body: data });
+        const response = await fetch(window.location.href, { method: "POST", body: data });
+        if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("The server returned an invalid response. Refresh and try again.");
         const result = await response.json();
         if (!result.success) throw new Error(result.message || "Codes could not be verified.");
         document.getElementById("step-3-bank-details").textContent = appBankDetails;
