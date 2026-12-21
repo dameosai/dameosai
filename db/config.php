@@ -91,9 +91,9 @@ function send_whatsapp_verification_code(string $phone, string $code): bool {
             ['type' => 'text', 'text' => (string)$expiry_minutes],
         ],
     ]];
-    // Most recovery templates have a body placeholder only. Authentication
-    // templates with a copy-code button can opt in through the environment.
-    if (filter_var($_ENV['WHATSAPP_TEMPLATE_OTP_BUTTON'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+    // The configured authentication template requires a URL OTP button.
+    // Body-only templates can disable it with WHATSAPP_TEMPLATE_OTP_BUTTON=false.
+    if (filter_var($_ENV['WHATSAPP_TEMPLATE_OTP_BUTTON'] ?? true, FILTER_VALIDATE_BOOLEAN)) {
         $template_components[] = [
             'type' => 'button', 'sub_type' => 'url', 'index' => '0',
             'parameters' => [['type' => 'text', 'text' => $code]],
