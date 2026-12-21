@@ -34,6 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($app_info) {
                     if ($new_status === $app_info['status']) {
                         $success_message = 'Application status is already ' . $new_status . '.';
+                    } elseif ($app_info['status'] === 'accepted') {
+                        $error_message = 'Approved applications cannot have their status changed.';
                     } elseif ($new_status === 'accepted' && empty($app_info['details_submitted'])) {
                         $error_message = 'Personal details must be submitted before approval.';
                     } elseif ($new_status === 'reviewed' && !empty($app_info['details_submitted'])) {
@@ -340,7 +342,7 @@ if ($tab === 'applications') {
                                             <form method="POST" action="" class="inline-block">
                                                 <input type="hidden" name="update_application_status_id" value="<?php echo $app['id']; ?>">
                                                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                                                <select name="status" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-[10px] font-semibold rounded-lg px-2 py-1 cursor-pointer text-slate-700">
+                                                <select name="status" onchange="this.form.submit()" <?php echo $app['status'] === 'accepted' ? 'disabled title="Approved applications are locked"' : ''; ?> class="bg-slate-50 border border-slate-200 text-[10px] font-semibold rounded-lg px-2 py-1 cursor-pointer text-slate-700 disabled:cursor-not-allowed disabled:opacity-60">
                                                     <option value="pending" <?php echo $app['status'] === 'pending' ? 'selected' : ''; ?>>Pending</option>
                                                     <option value="reviewed" <?php echo $app['status'] === 'reviewed' ? 'selected' : ''; ?>>Reviewed</option>
                                                     <option value="accepted" <?php echo $app['status'] === 'accepted' ? 'selected' : ''; ?>>Accepted</option>
