@@ -348,8 +348,8 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                 <div class="space-y-1">
                     <label for="apply-mobile" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Mobile Number <span class="text-red-500">*</span></label>
-                    <input type="tel" id="apply-mobile" name="mobile" autocomplete="tel" inputmode="numeric" pattern="[1-9][0-9]{7,14}" title="Enter country code and mobile number using digits only, for example 923144968013" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors" placeholder="923144968013" required>
-                    <p class="text-[10px] text-slate-500">Use country code and digits only, for example 923144968013.</p>
+                    <input type="tel" id="apply-mobile" name="mobile" autocomplete="tel" inputmode="numeric" pattern="[1-9][0-9]{7,14}" title="Enter country code and mobile number using digits only, for example 923001234567" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors" placeholder="923001234567" required>
+                    <p class="text-[10px] text-slate-500">Use country code and digits only, for example 923001234567.</p>
                 </div>
 
                 <!-- Program Selector dropdown -->
@@ -572,7 +572,7 @@ async function goToStep2() {
     const program = document.getElementById("apply-program-select");
     if (!name.reportValidity() || !email.reportValidity() || !mobile.reportValidity() || !program.reportValidity()) return;
     if (!/^[1-9][0-9]{7,14}$/.test(mobile.value)) {
-        learningError("Enter your mobile number with country code, for example 923144968013."); return;
+        learningError("Enter your mobile number with country code, for example 923001234567."); return;
     }
     let recaptcha = "";
     if (typeof grecaptcha !== 'undefined') recaptcha = grecaptcha.getResponse();
