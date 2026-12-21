@@ -359,10 +359,11 @@ if ($tab === 'applications') {
                                     <td class="p-5">
                                         <div class="font-bold text-slate-900"><?php echo h($app['name']); ?></div>
                                         <div class="text-slate-400 mt-0.5"><?php echo h($app['email']); ?></div>
+                                        <?php if (!empty($app['mobile'])): ?><div class="text-slate-400 mt-0.5"><?php echo h($app['mobile']); ?></div><?php endif; ?>
                                     </td>
                                     <td class="p-5 font-semibold text-slate-750"><?php echo h($app['program_title']); ?></td>
                                     <td class="p-5">
-                                        <button type="button" onclick="openDetailsModal('<?php echo h(addslashes($app['name'])); ?>', '<?php echo h(addslashes($app['cover_letter'])); ?>')" class="text-indigo-600 hover:underline font-semibold cursor-pointer">View Statement</button>
+                                        <?php if (trim((string)$app['cover_letter']) !== ''): ?><button type="button" onclick="openDetailsModal('<?php echo h(addslashes($app['name'])); ?>', '<?php echo h(addslashes($app['cover_letter'])); ?>')" class="text-indigo-600 hover:underline font-semibold cursor-pointer">View Statement</button><?php else: ?><span class="text-slate-400">Not provided</span><?php endif; ?>
                                     </td>
                                     <td class="p-5">
                                         <?php if (!empty($app['payment_screenshot'])): ?>

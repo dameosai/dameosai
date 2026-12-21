@@ -8,215 +8,131 @@ $error_message = '';
 $success_message = $_SESSION['flash_learning_success'] ?? '';
 unset($_SESSION['flash_learning_success']);
 
-// Handle AJAX send verification code (Step 1)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'send_code') {
-    header('Content-Type: application/json');
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        echo json_encode(['success' => false, 'message' => 'Security validation failed. Please refresh and try again.']);
-        exit;
+// Keep enrollment fields in sync with the learning application table.
+$learning_columns = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'learning_applications' AND COLUMN_NAME IN ('mobile', 'verification_channel', 'payment_method')")->fetchAll(PDO::FETCH_COLUMN);
+foreach (['mobile' => 'VARCHAR(30) NULL', 'verification_channel' => 'VARCHAR(12) NULL', 'payment_method' => 'VARCHAR(20) NULL'] as $column => $definition) {
+    if (!in_array($column, $learning_columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN $column $definition");
+}
+
+function learning_open_program(PDO $pdo, int $program_id): ?array {
+    $stmt = $pdo->prepare("SELECT * FROM learning_programs WHERE id = ? AND (last_date IS NULL OR last_date >= CURRENT_DATE()) LIMIT 1");
+    $stmt->execute([$program_id]);
+    $program = $stmt->fetch();
+    if (!$program) return null;
+    $seats = (int)($program['total_seats'] ?: 50);
+    $count = $pdo->prepare("SELECT COUNT(*) FROM learning_applications WHERE program_id = ? AND status IN ('pending', 'reviewed', 'accepted')");
+    $count->execute([$program_id]);
+    return (int)$count->fetchColumn() < $seats ? $program : null;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send_code') {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '') || !verify_recaptcha('learning')) {
+        echo json_encode(['success' => false, 'message' => 'Security validation failed. Refresh and try again.']); exit;
     }
-    
-    // reCAPTCHA verification (except if local/disabled)
-    if (!verify_recaptcha('learning')) {
-        echo json_encode(['success' => false, 'message' => 'reCAPTCHA verification failed. Please verify you are not a robot.']);
-        exit;
-    }
-    
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
+    $name = trim((string)($_POST['name'] ?? ''));
+    $email = trim((string)($_POST['email'] ?? ''));
+    $mobile = preg_replace('/[\s().-]+/', '', trim((string)($_POST['mobile'] ?? '')));
     $program_id = (int)($_POST['program_id'] ?? 0);
-    $cover_letter = trim($_POST['cover_letter'] ?? '');
-
-    if (empty($name) || empty($email) || $program_id <= 0 || empty($cover_letter)) {
-        echo json_encode(['success' => false, 'message' => 'All fields are required.']);
-        exit;
+    $cover_letter = trim((string)($_POST['cover_letter'] ?? ''));
+    $channel = (string)($_POST['verification_channel'] ?? '');
+    if ($name === '' || strlen($name) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/^\+[1-9][0-9]{7,14}$/', $mobile) !== 1 || !in_array($channel, ['email', 'whatsapp', 'both'], true) || strlen($cover_letter) > 10000) {
+        echo json_encode(['success' => false, 'message' => 'Enter your name, valid email and international mobile number, then choose where to receive codes.']); exit;
     }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        echo json_encode(['success' => false, 'message' => 'Please enter a valid email address.']);
-        exit;
+    try { $program = learning_open_program($pdo, $program_id); } catch (PDOException $e) { $program = null; }
+    if (!$program) { echo json_encode(['success' => false, 'message' => 'This course is no longer accepting applications.']); exit; }
+
+    $email_code = in_array($channel, ['email', 'both'], true) ? (string)random_int(100000, 999999) : null;
+    $whatsapp_code = in_array($channel, ['whatsapp', 'both'], true) ? (string)random_int(100000, 999999) : null;
+    if ($email_code !== null) {
+        $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+        $body = auth_mfa_email_html($email_code, 'Use this code to verify your application for ' . $program['title']);
+        if ($channel === 'both') $body = str_replace('valid for 5 minutes', 'valid for 10 minutes', $body);
+        $debug = '';
+        try { $sent = filter_var($sender, FILTER_VALIDATE_EMAIL) && send_smtp_email($email, 'Dameosai Learning Application Code', $body, $sender, 'Dameosai Learning', $debug); }
+        catch (Throwable $e) { $sent = false; error_log('Learning verification email failed: ' . $e->getMessage()); }
+        if (!$sent) { echo json_encode(['success' => false, 'message' => 'We could not send the email code. Try again shortly.']); exit; }
     }
-
-    // Verify program exists and fetch its details
-    try {
-        $stmt = $pdo->prepare("SELECT * FROM learning_programs WHERE id = ?");
-        $stmt->execute([$program_id]);
-        $program = $stmt->fetch();
-    } catch (PDOException $e) {
-        $program = false;
+    if ($whatsapp_code !== null && !send_whatsapp_verification_code($mobile, $whatsapp_code)) {
+        echo json_encode(['success' => false, 'message' => 'We could not send the WhatsApp code. Check your number and try again.']); exit;
     }
-
-    if (!$program) {
-        echo json_encode(['success' => false, 'message' => 'Selected learning track is invalid.']);
-        exit;
-    }
-
-    // Generate 6 digit verification code
-    $verification_code = strval(rand(100000, 999999));
-
-    // Determine active price
     $active_price = $program['original_price'];
-    if (!empty($program['discount_end_time']) && strtotime($program['discount_end_time']) > time() && $program['discounted_price'] > 0 && $program['discounted_price'] < $program['original_price']) {
-        $active_price = $program['discounted_price'];
-    }
-
-    // Store in Session for verification in Step 2
+    $has_discount = !empty($program['discount_end_time']) && strtotime($program['discount_end_time']) > time() && $program['discounted_price'] > 0 && $program['discounted_price'] < $program['original_price'];
+    if ($has_discount) $active_price = $program['discounted_price'];
     $_SESSION['learning_app'] = [
-        'name' => $name,
-        'email' => $email,
-        'program_id' => $program_id,
-        'cover_letter' => $cover_letter,
-        'verification_code' => $verification_code,
-        'price' => $active_price
+        'name' => $name, 'email' => $email, 'mobile' => $mobile, 'program_id' => $program_id,
+        'cover_letter' => $cover_letter, 'channel' => $channel,
+        'email_hash' => $email_code !== null ? password_hash($email_code, PASSWORD_DEFAULT) : null,
+        'whatsapp_hash' => $whatsapp_code !== null ? password_hash($whatsapp_code, PASSWORD_DEFAULT) : null,
+        'expires' => time() + ($whatsapp_code !== null ? 600 : 300), 'attempts' => 0, 'verified' => false, 'price' => $active_price,
     ];
-
-    // Send SMTP Email
-    $subject = "Your Dameosai Academy Verification Code";
-    $message_body = '
-    <div style="font-family: \'Outfit\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; border: 1px solid #e0e0e0; border-radius: 18px; background-color: #ffffff;">
-        <div style="text-align: center; margin-bottom: 25px;">
-            <h2 style="color: #0066cc; margin: 0; font-size: 24px; font-weight: bold; tracking-tight: -0.5px;">DAMEOSAI ACADEMY</h2>
-            <p style="color: #7a7a7a; font-size: 12px; margin: 5px 0 0 0; text-transform: uppercase; tracking-widest: 1px;">Application Verification</p>
-        </div>
-        <hr style="border: 0; border-top: 1px solid #eeeeee;">
-        <div style="margin: 25px 0; text-align: center;">
-            <p style="font-size: 16px; color: #1d1d1f; font-weight: 600; text-align: left;">Hello ' . h($name) . ',</p>
-            <p style="font-size: 14px; color: #333333; line-height: 1.6; text-align: left;">
-                Thank you for applying to the <strong>' . h($program['title']) . '</strong> course. To complete Step 1 of your application, please use the following 6-digit verification code:
-            </p>
-            <div style="margin: 30px auto; background-color: #f5f5f7; border-radius: 12px; padding: 15px 30px; display: inline-block; border: 1px dashed #0066cc;">
-                <span style="font-size: 32px; font-weight: 800; color: #0066cc; letter-spacing: 5px;">' . $verification_code . '</span>
-            </div>
-            <p style="font-size: 12px; color: #7a7a7a; text-align: left;">
-                This code will expire shortly. Please do not share this code with anyone.
-            </p>
-        </div>
-        <hr style="border: 0; border-top: 1px solid #eeeeee;">
-        <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
-            <p>Thank you for choosing Dameosai!</p>
-            <p style="font-size: 10px; margin-top: 5px;">This is an automated email from an unmonitored mailbox. Please do not reply directly.</p>
-        </div>
-    </div>';
-
-    $debug = '';
-    $mail_sent = send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Academy', $debug);
-
-    if ($mail_sent) {
-        // Fetch Bank Details
-        $bank_details = 'Bank Details Unavailable';
-        $bank_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
-        $bank_stmt->execute();
-        $bank_row = $bank_stmt->fetch();
-        if ($bank_row) {
-            $bank_details = $bank_row['setting_value'];
-        }
-
-        $has_discount = false;
-        if (!empty($program['discount_end_time']) && strtotime($program['discount_end_time']) > time() && $program['discounted_price'] > 0 && $program['discounted_price'] < $program['original_price']) {
-            $has_discount = true;
-        }
-
-        echo json_encode([
-            'success' => true,
-            'message' => 'Verification code sent successfully.',
-            'original_price' => number_format($program['original_price'], 2),
-            'discounted_price' => number_format($program['discounted_price'], 2),
-            'has_discount' => $has_discount,
-            'bank_details' => $bank_details
-        ]);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Failed to send verification code. Please check your email configuration.']);
-    }
+    $bank_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
+    $bank_stmt->execute();
+    echo json_encode(['success' => true, 'original_price' => number_format((float)$program['original_price'], 2), 'discounted_price' => number_format((float)$active_price, 2), 'has_discount' => $has_discount, 'bank_details' => (string)($bank_stmt->fetchColumn() ?: 'Bank details unavailable')]);
     exit;
 }
 
-// Handle AJAX verify code (Step 2)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'verify_code') {
-    header('Content-Type: application/json');
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        echo json_encode(['success' => false, 'message' => 'Security validation failed. Please refresh and try again.']);
-        exit;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'verify_code') {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) { echo json_encode(['success' => false, 'message' => 'Security validation failed.']); exit; }
+    $app = $_SESSION['learning_app'] ?? null;
+    if (!$app || time() >= (int)($app['expires'] ?? 0) || (int)($app['attempts'] ?? 0) >= 5) {
+        echo json_encode(['success' => false, 'message' => 'The verification session expired. Start again.']); exit;
     }
-    
-    $code = trim($_POST['code'] ?? '');
-    $session_data = $_SESSION['learning_app'] ?? null;
-    
-    if (!$session_data) {
-        echo json_encode(['success' => false, 'message' => 'Session expired. Please start over from Step 1.']);
-    } elseif (empty($code)) {
-        echo json_encode(['success' => false, 'message' => 'Verification code is required.']);
-    } elseif ($code !== $session_data['verification_code']) {
-        echo json_encode(['success' => false, 'message' => 'The verification code you entered is incorrect.']);
-    } else {
-        echo json_encode(['success' => true]);
-    }
-    exit;
+    $email_code = trim((string)($_POST['email_code'] ?? ''));
+    $whatsapp_code = trim((string)($_POST['whatsapp_code'] ?? ''));
+    $email_ok = !in_array($app['channel'], ['email', 'both'], true) || (preg_match('/^[0-9]{6}$/', $email_code) === 1 && password_verify($email_code, (string)$app['email_hash']));
+    $whatsapp_ok = !in_array($app['channel'], ['whatsapp', 'both'], true) || (preg_match('/^[0-9]{6}$/', $whatsapp_code) === 1 && password_verify($whatsapp_code, (string)$app['whatsapp_hash']));
+    $_SESSION['learning_app']['attempts']++;
+    if (!$email_ok || !$whatsapp_ok) { echo json_encode(['success' => false, 'message' => 'One or more codes are incorrect. Please try again.']); exit; }
+    $_SESSION['learning_app']['verified'] = true;
+    echo json_encode(['success' => true]); exit;
 }
 
-// Handle final enrollment application submission (Step 3 POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_learning_verify'])) {
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        $error_message = "Security validation failed. Please refresh and try again.";
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        $error_message = 'Security validation failed. Refresh and try again.';
     } else {
-        $code_entered = trim($_POST['verification_code'] ?? '');
-        $session_data = $_SESSION['learning_app'] ?? null;
-
-        if (!$session_data) {
-            $error_message = "Application session expired. Please start over from Step 1.";
-        } elseif (empty($code_entered)) {
-            $error_message = "Verification code is required.";
-        } elseif ($code_entered !== $session_data['verification_code']) {
-            $error_message = "The 6-digit verification code you entered is incorrect.";
+        $app = $_SESSION['learning_app'] ?? null;
+        if (!$app || empty($app['verified']) || time() >= (int)($app['expires'] ?? 0)) {
+            $error_message = 'Application verification expired. Start again.';
+        } elseif (($_POST['payment_method'] ?? '') !== 'bank') {
+            $error_message = 'Select bank transfer to complete the application.';
+        } elseif (!learning_open_program($pdo, (int)$app['program_id'])) {
+            $error_message = 'This course is no longer accepting applications.';
+        } elseif (!isset($_FILES['screenshot']) || $_FILES['screenshot']['error'] !== UPLOAD_ERR_OK || $_FILES['screenshot']['size'] > 5 * 1024 * 1024) {
+            $error_message = 'Upload a payment screenshot or PDF up to 5 MB.';
         } else {
-            // Upload screenshot
-            $screenshot_path = null;
-            if (isset($_FILES['screenshot']) && $_FILES['screenshot']['error'] === UPLOAD_ERR_OK) {
-                $file_tmp = $_FILES['screenshot']['tmp_name'];
-                $file_name = basename($_FILES['screenshot']['name']);
-                $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
-                
-                $allowed_exts = ['jpg', 'jpeg', 'png', 'pdf'];
-                if (!in_array($file_ext, $allowed_exts)) {
-                    $error_message = "Only JPG, JPEG, PNG, and PDF files are allowed for the payment screenshot.";
-                } else {
-                    $upload_dir = dirname(__DIR__) . '/uploads/learning/';
-                    if (!is_dir($upload_dir)) {
-                        mkdir($upload_dir, 0777, true);
-                    }
-                    
-                    $new_filename = uniqid('learning_ss_', true) . '.' . $file_ext;
-                    $screenshot_path = 'uploads/learning/' . $new_filename;
-                    
-                    if (!move_uploaded_file($file_tmp, $upload_dir . $new_filename)) {
-                        $error_message = "Failed to upload payment screenshot. Please try again.";
-                        $screenshot_path = null;
-                    }
-                }
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['screenshot']['tmp_name']);
+            $extension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'application/pdf' => 'pdf'][$mime] ?? null;
+            if ($extension === null) {
+                $error_message = 'Only JPG, PNG, or PDF payment proof is accepted.';
             } else {
-                $error_message = "Payment screenshot is required to complete Step 2.";
-            }
-
-            if (empty($error_message)) {
-                // Insert into DB
-                try {
-                    $stmt = $pdo->prepare("INSERT INTO learning_applications (program_id, name, email, cover_letter, payment_screenshot, verification_code, is_verified, status) VALUES (?, ?, ?, ?, ?, ?, 1, 'pending')");
-                    $stmt->execute([
-                        $session_data['program_id'],
-                        $session_data['name'],
-                        $session_data['email'],
-                        $session_data['cover_letter'],
-                        $screenshot_path,
-                        $session_data['verification_code']
-                    ]);
-                    
-                    log_activity('system', 'Received Verified Learning Program Application', "Applicant: {$session_data['name']} ({$session_data['email']})\nProgram ID: {$session_data['program_id']}");
-                    
-                    // Clear Session
-                    unset($_SESSION['learning_app']);
-                    $_SESSION['flash_learning_success'] = "Your enrollment application has been submitted successfully! We will review your payment and application details soon.";
-                    header('Location: ' . app_base_url() . 'learning', true, 303);
-                    exit;
-                } catch (PDOException $e) {
-                    $error_message = "A database error occurred during submission. Please try again later.";
+                $upload_dir = dirname(__DIR__) . '/uploads/learning/';
+                if (!is_dir($upload_dir)) @mkdir($upload_dir, 0755, true);
+                $file_name = 'payment_' . bin2hex(random_bytes(12)) . '.' . $extension;
+                $screenshot_path = 'uploads/learning/' . $file_name;
+                if (!move_uploaded_file($_FILES['screenshot']['tmp_name'], $upload_dir . $file_name)) {
+                    $error_message = 'Could not save the payment proof. Try again.';
+                } else {
+                    try {
+                        $stmt = $pdo->prepare("INSERT INTO learning_applications (program_id, name, email, mobile, cover_letter, payment_screenshot, verification_channel, payment_method, verification_code, is_verified, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'bank', NULL, 1, 'pending')");
+                        $stmt->execute([$app['program_id'], $app['name'], $app['email'], $app['mobile'], $app['cover_letter'], $screenshot_path, $app['channel']]);
+                        unset($_SESSION['learning_app']);
+                        log_activity('system', 'Received Verified Learning Program Application', 'Application ID: ' . $pdo->lastInsertId());
+                        $learning_sender = trim((string)($_ENV['SMTP_USER_LEARNING'] ?? 'learn@dameosai.com'));
+                        if (filter_var($learning_sender, FILTER_VALIDATE_EMAIL)) {
+                            $thanks_body = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:32px;border:1px solid #dbeafe;border-radius:20px;background:#fff;color:#0f172a">' . auth_email_logo_html() . '<span style="display:inline-block;padding:6px 12px;border-radius:20px;background:#eff6ff;color:#0066ff;font-size:12px;font-weight:bold">APPLICATION RECEIVED</span><h1 style="font-size:26px;margin:18px 0 10px">Thank you for applying, ' . h($app['name']) . '!</h1><p style="line-height:1.7;color:#475569">We received your learning application and bank transfer proof. Our team will review your details and contact you by email.</p><p style="color:#64748b;font-size:13px">Dameosai Learning Team</p></div>';
+                            try { $debug = ''; send_smtp_email($app['email'], 'Thank you for applying to Dameosai Learning', $thanks_body, $learning_sender, 'Dameosai Learning', $debug); }
+                            catch (Throwable $e) { error_log('Learning thank-you email failed: ' . $e->getMessage()); }
+                        }
+                        $_SESSION['flash_learning_success'] = 'Application submitted. Thank you for applying!';
+                        header('Location: ' . app_base_url() . 'learning', true, 303); exit;
+                    } catch (PDOException $e) {
+                        @unlink($upload_dir . $file_name);
+                        error_log('Learning application insert failed: ' . $e->getMessage());
+                        $error_message = 'Could not submit the application. Try again.';
+                    }
                 }
             }
         }
@@ -227,8 +143,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_learning_verify
 try {
     $stmt = $pdo->query("SELECT * FROM learning_programs ORDER BY id ASC");
     $programs = $stmt->fetchAll();
+    $open_programs = [];
+    foreach ($programs as $candidate) {
+        if (learning_open_program($pdo, (int)$candidate['id'])) $open_programs[] = $candidate;
+    }
 } catch (PDOException $e) {
     $programs = [];
+    $open_programs = [];
     $error_message = "Failed to load learning programs: " . $e->getMessage();
 }
 
@@ -376,7 +297,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                 <?php if ($is_closed): ?>
                                     <button disabled class="bg-slate-100 text-slate-400 font-semibold px-4 py-1.5 rounded-full text-xs cursor-not-allowed shadow-none">Closed</button>
                                 <?php else: ?>
-                                    <button onclick="openApplyModal(<?php echo $program['id']; ?>, '<?php echo h($program['title']); ?>')" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale cursor-pointer">Apply Now</button>
+                                    <button onclick="openApplyModal(<?php echo (int)$program['id']; ?>)" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale cursor-pointer">Apply Now</button>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -415,37 +336,56 @@ include dirname(__DIR__) . '/assets/php/header.php';
             <div id="step-1-container" class="space-y-4">
                 <!-- Full Name field -->
                 <div class="space-y-1">
-                    <label for="apply-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name</label>
+                    <label for="apply-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name <span class="text-red-500">*</span></label>
                     <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
                 </div>
                 
                 <!-- Email field -->
                 <div class="space-y-1">
-                    <label for="apply-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
+                    <label for="apply-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address <span class="text-red-500">*</span></label>
                     <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                </div>
+
+                <div class="space-y-1">
+                    <label for="apply-mobile" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Mobile Number <span class="text-red-500">*</span></label>
+                    <input type="tel" id="apply-mobile" name="mobile" autocomplete="tel" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors" placeholder="+923001234567" required>
+                    <p class="text-[10px] text-slate-500">Use international format with country code.</p>
                 </div>
 
                 <!-- Program Selector dropdown -->
                 <div class="space-y-1">
-                    <label for="apply-program-select" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Selected Learning Track</label>
-                    <select id="apply-program-select" name="program_id" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors h-[46px]" required>
-                        <option value="" disabled selected class="dark:bg-[#1d1d1f]">Select Track</option>
-                        <?php foreach ($programs as $prog): 
+                    <label for="apply-program-select" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Learning Course <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                    <select id="apply-program-select" name="program_id" class="appearance-none w-full px-4 pr-11 py-3 rounded-2xl border border-slate-200 bg-white text-sm font-medium outline-none text-[#1d1d1f] focus:border-[#0066ff] focus:ring-4 focus:ring-blue-100 transition-all shadow-sm" required>
+                        <option value="" disabled selected>Select an open course</option>
+                        <?php foreach ($open_programs as $prog):
                             $active_price = $prog['original_price'];
                             if (!empty($prog['discount_end_time']) && strtotime($prog['discount_end_time']) > time() && $prog['discounted_price'] > 0 && $prog['discounted_price'] < $prog['original_price']) {
                                 $active_price = $prog['discounted_price'];
                             }
                         ?>
-                            <option value="<?php echo $prog['id']; ?>" class="dark:bg-[#1d1d1f]" data-price="<?php echo number_format($active_price, 2); ?>"><?php echo h($prog['title']); ?> (<?php echo number_format($active_price, 2); ?> PKR)</option>
+                            <option value="<?php echo (int)$prog['id']; ?>"><?php echo h($prog['title']); ?> · <?php echo number_format($active_price, 2); ?> PKR</option>
                         <?php endforeach; ?>
                     </select>
+                    <span class="iconify pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-blue-600" data-icon="solar:alt-arrow-down-linear"></span>
+                    </div>
+                    <?php if (!$open_programs): ?><p class="text-xs text-amber-700">No courses are currently accepting applications.</p><?php endif; ?>
                 </div>
 
                 <!-- Statement / Cover Letter text box -->
                 <div class="space-y-1">
-                    <label for="apply-cover" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Statement of Purpose / Cover Letter</label>
-                    <textarea id="apply-cover" name="cover_letter" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Describe why you want to join this program..." required><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
+                    <label for="apply-cover" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Statement of Purpose / Cover Letter <span class="normal-case tracking-normal font-normal">(optional)</span></label>
+                    <textarea id="apply-cover" name="cover_letter" rows="4" maxlength="10000" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Tell us why you want to join..."><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
                 </div>
+
+                <fieldset class="space-y-2">
+                    <legend class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">Send verification code via <span class="text-red-500">*</span></legend>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-semibold cursor-pointer hover:border-blue-400"><input type="radio" name="verification_channel" value="email" checked class="accent-blue-600"> Email</label>
+                        <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-semibold cursor-pointer hover:border-blue-400"><input type="radio" name="verification_channel" value="whatsapp" class="accent-blue-600"> WhatsApp</label>
+                        <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-semibold cursor-pointer hover:border-blue-400"><input type="radio" name="verification_channel" value="both" class="accent-blue-600"> Both</label>
+                    </div>
+                </fieldset>
 
                 <?php if (is_recaptcha_enabled('learning')): ?>
                 <!-- Google reCAPTCHA widget -->
@@ -455,21 +395,23 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <?php endif; ?>
 
                 <button type="button" id="next-btn" onclick="goToStep2()" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold w-full py-3.5 rounded-full transition-all active-scale mt-2 text-sm cursor-pointer shadow-sm flex items-center justify-center gap-2">
-                    <span>Next: Email Verification & Payment</span>
+                    <span>Next: Verify contact</span>
                     <span class="iconify" data-icon="solar:arrow-right-bold"></span>
                 </button>
             </div>
 
             <!-- STEP 2 CONTAINER (Initially Hidden) -->
             <div id="step-2-container" class="hidden space-y-4">
-                <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] block">Verify Email Code</span>
-
-                <!-- Code input -->
-                <div class="space-y-1">
-                    <label for="verification_code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">6-Digit Verification Code</label>
-                    <input type="text" id="verification_code" name="verification_code" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a] text-center tracking-[4px] font-bold" placeholder="123456" maxlength="6">
-                    <p class="text-[9px] text-[#7a7a7a] mt-1 text-center">We sent a 6-digit confirmation code to your email. Enter it above to continue.</p>
+                <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] block">Verify your contact details</span>
+                <?php foreach (['email' => 'Email', 'whatsapp' => 'WhatsApp'] as $kind => $label): ?>
+                <div id="<?php echo $kind; ?>-code-group" class="hidden space-y-2 rounded-2xl border border-blue-100 bg-blue-50/40 p-4">
+                    <label class="block text-xs font-semibold text-slate-800"><?php echo $label; ?> code <span class="text-red-500">*</span></label>
+                    <div class="flex justify-center gap-2" data-otp-group="<?php echo $kind; ?>">
+                        <?php for ($digit = 0; $digit < 6; $digit++): ?><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="<?php echo $label; ?> digit <?php echo $digit + 1; ?>" class="otp-digit w-10 h-12 sm:w-12 rounded-xl border border-slate-200 bg-white text-center text-lg font-bold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none"><?php endfor; ?>
+                    </div>
+                    <p class="text-[10px] text-slate-500">Enter the six digit code sent to your <?php echo strtolower($label); ?>.</p>
                 </div>
+                <?php endforeach; ?>
 
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="backToStep1()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3.5 px-4 rounded-full transition-all active-scale text-sm cursor-pointer w-1/3 flex items-center justify-center gap-1">
@@ -501,7 +443,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                 <!-- Payment Method Radios -->
                 <div class="space-y-2">
-                    <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Select Payment Method</label>
+                    <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Select Payment Method <span class="text-red-500">*</span></label>
                     <div class="grid grid-cols-1 gap-2">
                         <!-- Bank Transfer Radio Option -->
                         <label class="flex items-center gap-3 p-3.5 rounded-xl border border-[#0066cc] bg-[#0066ff]/5 cursor-pointer transition-all">
@@ -530,8 +472,8 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 
                 <!-- Payment Receipt Upload Screenshot Field -->
                 <div id="payment-screenshot-box" class="space-y-1">
-                    <label for="screenshot" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Upload Payment Screenshot / Proof</label>
-                    <input type="file" id="screenshot" name="screenshot" accept="image/*,.pdf" class="w-full px-4 py-2.5 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#7a7a7a] focus:border-[#0066cc] transition-colors">
+                    <label for="screenshot" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Upload Payment Screenshot / Proof <span class="text-red-500">*</span></label>
+                    <input type="file" id="screenshot" name="screenshot" accept="image/jpeg,image/png,application/pdf" class="w-full px-4 py-2.5 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#7a7a7a] focus:border-[#0066cc] transition-colors">
                     <p class="text-[9px] text-[#7a7a7a] mt-1">Upload a screenshot of your digital transaction receipt or paper deposit slip.</p>
                 </div>
 
@@ -542,7 +484,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <span>Back</span>
                     </button>
                     <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-3.5 px-4 rounded-full transition-all active-scale text-sm cursor-pointer flex-1">
-                        Confirm & Submit
+                        Submit Application
                     </button>
                 </div>
             </div>
@@ -551,10 +493,10 @@ include dirname(__DIR__) . '/assets/php/header.php';
 </div>
 
 <script>
-function openApplyModal(programId, programTitle) {
+function openApplyModal(programId) {
     const modal = document.getElementById("apply-modal");
     const select = document.getElementById("apply-program-select");
-    if (modal && select) {
+    if (modal && select && [...select.options].some(option => option.value === String(programId))) {
         select.value = programId;
         backToStep1(); // Always start on Step 1
         modal.classList.remove("hidden");
@@ -576,173 +518,120 @@ let appDiscountedPrice = "";
 let appHasDiscount = false;
 let appBankDetails = "";
 
-function backToStep1() {
-    document.getElementById("step-1-container").classList.remove("hidden");
-    document.getElementById("step-2-container").classList.add("hidden");
-    document.getElementById("step-3-container").classList.add("hidden");
-    document.getElementById("modal-subtitle").innerText = "Step 1: Tell us about your background and coding career goals.";
-    document.getElementById("verification_code").removeAttribute("required");
-    document.getElementById("screenshot").removeAttribute("required");
+function showLearningStep(step) {
+    for (let i = 1; i <= 3; i++) document.getElementById("step-" + i + "-container").classList.toggle("hidden", i !== step);
+    document.getElementById("screenshot").required = step === 3;
+    document.getElementById("modal-subtitle").innerText = [
+        "", "Step 1: Your details and preferred verification method.",
+        "Step 2: Enter the code sent to your selected contact method.",
+        "Step 3: Transfer the course fee and upload proof of payment."
+    ][step];
+    document.getElementById("step-1-error").classList.add("hidden");
 }
-
-function backToStep2() {
-    document.getElementById("step-3-container").classList.add("hidden");
-    document.getElementById("step-2-container").classList.remove("hidden");
-    document.getElementById("modal-subtitle").innerText = "Step 2: Enter verification code to verify email address.";
-    document.getElementById("screenshot").removeAttribute("required");
+function backToStep1() { showLearningStep(1); }
+function backToStep2() { showLearningStep(2); }
+function learningError(message) {
+    const box = document.getElementById("step-1-error");
+    box.textContent = message;
+    box.classList.remove("hidden");
 }
-
-function goToStep2() {
-    const name = document.getElementById("apply-name").value.trim();
-    const email = document.getElementById("apply-email").value.trim();
-    const programId = document.getElementById("apply-program-select").value;
-    const coverLetter = document.getElementById("apply-cover").value.trim();
-    const csrfToken = document.getElementById("csrf_token").value;
-    const errorBox = document.getElementById("step-1-error");
-    const nextBtn = document.getElementById("next-btn");
-
-    errorBox.classList.add("hidden");
-    errorBox.innerText = "";
-
-    if (!name || !email || !programId || !coverLetter) {
-        errorBox.innerText = "Please fill in all details first.";
-        errorBox.classList.remove("hidden");
-        return;
+function learningCode(kind) {
+    return [...document.querySelectorAll('[data-otp-group="' + kind + '"] .otp-digit')].map(input => input.value).join("");
+}
+function learningBusy(button, busy, label) {
+    button.disabled = busy;
+    button.textContent = busy ? label : button.dataset.label;
+}
+document.querySelectorAll('[data-otp-group]').forEach(group => {
+    const inputs = [...group.querySelectorAll('.otp-digit')];
+    inputs.forEach((input, index) => {
+        input.addEventListener('input', () => {
+            input.value = input.value.replace(/\D/g, '').slice(-1);
+            if (input.value && index < 5) inputs[index + 1].focus();
+        });
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Backspace' && !input.value && index > 0) inputs[index - 1].focus();
+            if (event.key === 'ArrowLeft' && index > 0) inputs[index - 1].focus();
+            if (event.key === 'ArrowRight' && index < 5) inputs[index + 1].focus();
+        });
+        input.addEventListener('paste', event => {
+            const digits = (event.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+            if (!digits) return;
+            event.preventDefault();
+            digits.split('').forEach((digit, offset) => { if (inputs[index + offset]) inputs[index + offset].value = digit; });
+            inputs[Math.min(index + digits.length, 5)].focus();
+        });
+    });
+});
+async function goToStep2() {
+    const form = document.getElementById("learning-application-form");
+    const channel = form.querySelector('input[name="verification_channel"]:checked')?.value;
+    const name = document.getElementById("apply-name");
+    const email = document.getElementById("apply-email");
+    const mobile = document.getElementById("apply-mobile");
+    const program = document.getElementById("apply-program-select");
+    if (!name.reportValidity() || !email.reportValidity() || !mobile.reportValidity() || !program.reportValidity()) return;
+    if (!/^\+[1-9][0-9]{7,14}$/.test(mobile.value.replace(/[\s().-]+/g, ''))) {
+        learningError("Enter your mobile number with country code, for example +923001234567."); return;
     }
-
-    // Get reCAPTCHA response (only enforce if not bypassable)
     let recaptcha = "";
-    if (typeof grecaptcha !== 'undefined') {
-        recaptcha = grecaptcha.getResponse();
-        // Check local environment or disabled flag
-        const isBypass = <?php echo !is_recaptcha_enabled('learning') ? 'true' : 'false'; ?>;
-        if (!recaptcha && !isBypass) {
-            errorBox.innerText = "Please complete the reCAPTCHA verification.";
-            errorBox.classList.remove("hidden");
-            return;
-        }
+    if (typeof grecaptcha !== 'undefined') recaptcha = grecaptcha.getResponse();
+    if (<?php echo is_recaptcha_enabled('learning') ? 'true' : 'false'; ?> && !recaptcha) {
+        learningError("Complete the reCAPTCHA verification."); return;
     }
-
-    // Show loading state
-    nextBtn.disabled = true;
-    const originalText = nextBtn.innerHTML;
-    nextBtn.innerHTML = `<span class="iconify animate-spin" data-icon="line-md:loading-loop"></span> Sending Code...`;
-
-    // Make AJAX request
-    const formData = new FormData();
-    formData.append("action", "send_code");
-    formData.append("name", name);
-    formData.append("email", email);
-    formData.append("program_id", programId);
-    formData.append("cover_letter", coverLetter);
-    formData.append("csrf_token", csrfToken);
-    formData.append("g-recaptcha-response", recaptcha);
-
-    fetch("learning.php", {
-        method: "POST",
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        nextBtn.disabled = false;
-        nextBtn.innerHTML = originalText;
-
-        if (data.success) {
-            // Save data for Step 3
-            appOriginalPrice = data.original_price;
-            appDiscountedPrice = data.discounted_price;
-            appHasDiscount = data.has_discount;
-            appBankDetails = data.bank_details;
-
-            // Success: Switch to Step 2
-            document.getElementById("step-1-container").classList.add("hidden");
-            document.getElementById("step-2-container").classList.remove("hidden");
-            document.getElementById("modal-subtitle").innerText = "Step 2: Enter verification code to verify email address.";
-            
-            document.getElementById("verification_code").setAttribute("required", "required");
-        } else {
-            errorBox.innerText = data.message;
-            errorBox.classList.remove("hidden");
-            // Reset reCAPTCHA on failure
-            if (typeof grecaptcha !== 'undefined') {
-                grecaptcha.reset();
-            }
+    const button = document.getElementById("next-btn");
+    button.dataset.label ||= button.textContent;
+    learningBusy(button, true, "Sending codes…");
+    const data = new FormData(form);
+    data.set("action", "send_code");
+    data.set("verification_channel", channel);
+    data.set("g-recaptcha-response", recaptcha);
+    try {
+        const response = await fetch("learning.php", { method: "POST", body: data });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message || "Unable to send codes.");
+        appOriginalPrice = result.original_price;
+        appDiscountedPrice = result.discounted_price;
+        appHasDiscount = result.has_discount;
+        appBankDetails = result.bank_details;
+        for (const kind of ["email", "whatsapp"]) {
+            document.getElementById(kind + "-code-group").classList.toggle("hidden", channel !== kind && channel !== "both");
+            document.querySelectorAll('[data-otp-group="' + kind + '"] .otp-digit').forEach(input => input.value = "");
         }
-    })
-    .catch(error => {
-        nextBtn.disabled = false;
-        nextBtn.innerHTML = originalText;
-        errorBox.innerText = "Connection lost. Please try again.";
-        errorBox.classList.remove("hidden");
-    });
+        showLearningStep(2);
+        document.querySelector('#step-2-container:not(.hidden) .otp-digit')?.focus();
+    } catch (error) {
+        learningError(error.message || "Connection lost. Please try again.");
+        if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
+    } finally { learningBusy(button, false); }
 }
-
-function verifyAndGoToStep3() {
-    const code = document.getElementById("verification_code").value.trim();
-    const csrfToken = document.getElementById("csrf_token").value;
-    const errorBox = document.getElementById("step-1-error");
-    const nextBtn = document.getElementById("step-2-next-btn");
-
-    errorBox.classList.add("hidden");
-    errorBox.innerText = "";
-
-    if (!code || code.length !== 6) {
-        errorBox.innerText = "Please enter the valid 6-digit code first.";
-        errorBox.classList.remove("hidden");
-        return;
+async function verifyAndGoToStep3() {
+    const channel = document.querySelector('input[name="verification_channel"]:checked').value;
+    const emailCode = learningCode("email"), whatsappCode = learningCode("whatsapp");
+    if ((channel !== "whatsapp" && !/^\d{6}$/.test(emailCode)) || (channel !== "email" && !/^\d{6}$/.test(whatsappCode))) {
+        learningError("Enter each six digit verification code."); return;
     }
-
-    nextBtn.disabled = true;
-    const originalText = nextBtn.innerHTML;
-    nextBtn.innerHTML = `<span class="iconify animate-spin" data-icon="line-md:loading-loop"></span> Verifying...`;
-
-    const formData = new FormData();
-    formData.append("action", "verify_code");
-    formData.append("code", code);
-    formData.append("csrf_token", csrfToken);
-
-    fetch("learning.php", {
-        method: "POST",
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        nextBtn.disabled = false;
-        nextBtn.innerHTML = originalText;
-
-        if (data.success) {
-            // Switch to Step 3
-            document.getElementById("step-2-container").classList.add("hidden");
-            document.getElementById("step-3-container").classList.remove("hidden");
-            document.getElementById("modal-subtitle").innerText = "Step 3: Select payment method and upload receipt.";
-            
-            // Populate step 3 data
-            document.getElementById("step-3-bank-details").innerText = appBankDetails;
-            document.getElementById("step-3-discounted-price").innerText = appDiscountedPrice;
-            
-            const origPriceSpan = document.getElementById("step-3-original-price");
-            if (appHasDiscount) {
-                origPriceSpan.innerText = appOriginalPrice + " PKR";
-                origPriceSpan.parentElement.classList.remove("hidden");
-            } else {
-                origPriceSpan.innerText = "";
-                origPriceSpan.parentElement.classList.add("hidden");
-            }
-            
-            document.getElementById("screenshot").setAttribute("required", "required");
-        } else {
-            errorBox.innerText = data.message;
-            errorBox.classList.remove("hidden");
-        }
-    })
-    .catch(error => {
-        nextBtn.disabled = false;
-        nextBtn.innerHTML = originalText;
-        errorBox.innerText = "Connection lost. Please try again.";
-        errorBox.classList.remove("hidden");
-    });
+    const button = document.getElementById("step-2-next-btn");
+    button.dataset.label ||= button.textContent;
+    learningBusy(button, true, "Verifying…");
+    const data = new FormData();
+    data.set("action", "verify_code");
+    data.set("csrf_token", document.getElementById("csrf_token").value);
+    data.set("email_code", emailCode);
+    data.set("whatsapp_code", whatsappCode);
+    try {
+        const response = await fetch("learning.php", { method: "POST", body: data });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message || "Codes could not be verified.");
+        document.getElementById("step-3-bank-details").textContent = appBankDetails;
+        document.getElementById("step-3-discounted-price").textContent = appDiscountedPrice;
+        const original = document.getElementById("step-3-original-price");
+        original.textContent = appOriginalPrice + " PKR";
+        original.parentElement.classList.toggle("hidden", !appHasDiscount);
+        showLearningStep(3);
+    } catch (error) { learningError(error.message || "Connection lost. Please try again."); }
+    finally { learningBusy(button, false); }
 }
-
 // Close modal when clicking outside form box
 document.getElementById("apply-modal").addEventListener("click", function(e) {
     if (e.target === this) {
