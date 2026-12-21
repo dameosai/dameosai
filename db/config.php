@@ -60,6 +60,18 @@ if (file_exists($env_path)) {
     }
 }
 
+// Keep runtime and activity logs outside the public project directory.
+$central_log_dir = rtrim(trim((string)($_ENV['DAMEOSAI_LOG_DIR'] ?? '/home/sites/31a/f/ff536b85a5/logs')), '/\\');
+if (!is_dir($central_log_dir)) {
+    @mkdir($central_log_dir, 0750, true);
+}
+$request_path_for_log = strtolower((string)(parse_url($_SERVER['SCRIPT_NAME'] ?? '', PHP_URL_PATH) ?: ''));
+$request_log_file = str_contains($request_path_for_log, '/auth/') ? 'auth.log'
+    : (str_contains($request_path_for_log, '/admin/') ? 'admin.log' : 'system.log');
+if (is_dir($central_log_dir) && is_writable($central_log_dir)) {
+    ini_set('error_log', $central_log_dir . DIRECTORY_SEPARATOR . $request_log_file);
+}
+
 // WhatsApp Cloud API sender for account verification codes.
 function send_whatsapp_verification_code(string $phone, string $code): bool {
     $version = trim((string)($_ENV['WHATSAPP_API_VERSION'] ?? ''));
@@ -72,14 +84,20 @@ function send_whatsapp_verification_code(string $phone, string $code): bool {
         error_log('WhatsApp Cloud API delivery unavailable: cURL, API settings, template, or recipient is invalid.');
         return false;
     }
-    $payload = json_encode([
-        'messaging_product' => 'whatsapp', 'to' => $recipient, 'type' => 'template',
-        'template' => ['name' => $template, 'language' => ['code' => $language], 'components' => [[
-            'type' => 'body', 'parameters' => [['type' => 'text', 'text' => $code]],
-        ], [
+    $template_components = [[
+        'type' => 'body', 'parameters' => [['type' => 'text', 'text' => $code]],
+    ]];
+    // Most recovery templates have a body placeholder only. Authentication
+    // templates with a copy-code button can opt in through the environment.
+    if (filter_var($_ENV['WHATSAPP_TEMPLATE_OTP_BUTTON'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+        $template_components[] = [
             'type' => 'button', 'sub_type' => 'url', 'index' => '0',
             'parameters' => [['type' => 'text', 'text' => $code]],
-        ]]],
+        ];
+    }
+    $payload = json_encode([
+        'messaging_product' => 'whatsapp', 'to' => $recipient, 'type' => 'template',
+        'template' => ['name' => $template, 'language' => ['code' => $language], 'components' => $template_components],
     ], JSON_UNESCAPED_SLASHES);
     if ($payload === false) return false;
     $curl = curl_init('https://graph.facebook.com/' . rawurlencode($version) . '/' . rawurlencode($phone_id) . '/messages');
@@ -100,10 +118,13 @@ function send_whatsapp_verification_code(string $phone, string $code): bool {
             . ', type ' . preg_replace('/[^A-Za-z0-9_]/', '', (string)($meta_error['type'] ?? 'unknown'))
             . ($transport_error !== '' ? ', transport ' . preg_replace('/[^A-Za-z0-9 _.-]/', '', $transport_error) : ''));
         if (function_exists('log_activity')) {
+            $meta_details = (string)($meta_error['error_data']['details'] ?? '');
+            $meta_details = preg_replace('/\b[0-9]{6,15}\b/', '[REDACTED]', $meta_details);
             log_activity('auth', 'WhatsApp Verification Delivery Failed', [
                 'HTTP Status' => $status,
                 'Meta Error Code' => (int)($meta_error['code'] ?? 0),
                 'Meta Error Type' => (string)($meta_error['type'] ?? 'unknown'),
+                'Meta Error Details' => substr($meta_details, 0, 300),
             ]);
         }
         return false;
@@ -1093,16 +1114,9 @@ function log_activity($log_type, $action, $details = '') {
     
     // 1. Write to local log files (Manual Logging)
     try {
-        $logs_dir = dirname(__DIR__) . '/logs';
-        if (!is_dir($logs_dir)) {
-            @mkdir($logs_dir, 0755, true);
-        }
-        
-        // Keep a complete system stream and append relevant events to module logs.
-        $log_files = ['system.log'];
-        $request_path = strtolower((string)(parse_url($_SERVER['SCRIPT_NAME'] ?? '', PHP_URL_PATH) ?: ''));
-        if ($log_type === 'auth' || str_contains($request_path, '/auth/')) $log_files[] = 'auth.log';
-        if ($log_type === 'email' || str_contains($request_path, '/admin/') || (($current_user['role'] ?? '') === 'admin')) $log_files[] = 'admin.log';
+        global $central_log_dir, $request_log_file;
+        $logs_dir = $central_log_dir;
+        if (!is_dir($logs_dir)) @mkdir($logs_dir, 0750, true);
         
         $timestamp = date('Y-m-d H:i:s');
         $username = $current_user['name'] ?? 'System';
@@ -1114,10 +1128,8 @@ function log_activity($log_type, $action, $details = '') {
         }
         $log_entry .= str_repeat('-', 80) . "\n";
         
-        foreach (array_unique($log_files) as $log_file) {
-            if (@file_put_contents($logs_dir . '/' . $log_file, $log_entry, FILE_APPEND | LOCK_EX) === false) {
-                error_log('Activity log write failed for ' . $log_file . '.');
-            }
+        if (@file_put_contents($logs_dir . DIRECTORY_SEPARATOR . $request_log_file, $log_entry, FILE_APPEND | LOCK_EX) === false) {
+            error_log('Activity log write failed for ' . $request_log_file . '.');
         }
     } catch (Exception $file_ex) {
         // Fallback silently if file writing fails
