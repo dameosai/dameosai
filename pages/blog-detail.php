@@ -124,10 +124,6 @@ include dirname(__DIR__) . '/assets/php/header.php';
         
         <?php if ($post): ?>
             <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-                <div class="detail-content-skeleton" data-detail-skeleton aria-hidden="true">
-                    <div class="detail-skeleton-copy"><span class="site-skeleton-block site-skeleton-line site-skeleton-line-short"></span><span class="site-skeleton-block detail-skeleton-heading"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-medium"></span><span class="site-skeleton-block detail-skeleton-media"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span></div>
-                    <div class="detail-skeleton-sidebar"><span class="site-skeleton-block detail-skeleton-panel"></span><span class="site-skeleton-block detail-skeleton-panel"></span></div>
-                </div>
                 
                 <!-- Left: Post Content -->
                 <article data-aos="fade-up" class="lg:col-span-8 space-y-8 bg-white border border-slate-200/80 rounded-[18px] p-5 sm:p-8 shadow-sm">
@@ -276,20 +272,6 @@ include dirname(__DIR__) . '/assets/php/header.php';
             </div>
             
             <script>
-                // Reveal server-rendered article content even if animation scripts fail.
-                (function () {
-                    function revealArticle() {
-                        document.querySelectorAll('[data-detail-skeleton]').forEach(function (skeleton) {
-                            skeleton.remove();
-                        });
-                    }
-                    if (document.readyState === 'loading') {
-                        document.addEventListener('DOMContentLoaded', revealArticle, { once: true });
-                    } else {
-                        revealArticle();
-                    }
-                    window.setTimeout(revealArticle, 500);
-                })();
             function copyPostLink() {
                 const url = window.location.href;
                 navigator.clipboard.writeText(url).then(function() {

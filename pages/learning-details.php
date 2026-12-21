@@ -120,6 +120,8 @@ include dirname(__DIR__) . '/assets/php/header.php';
         <div class="detail-content-skeleton detail-content-skeleton-single" data-detail-skeleton aria-hidden="true">
             <div class="detail-skeleton-copy"><span class="site-skeleton-block site-skeleton-line site-skeleton-line-short"></span><span class="site-skeleton-block detail-skeleton-heading"></span><span class="site-skeleton-block site-skeleton-line site-skeleton-line-long"></span><span class="site-skeleton-block detail-skeleton-form-row"></span><span class="site-skeleton-block detail-skeleton-form-row"></span><span class="site-skeleton-block detail-skeleton-form-row"></span><span class="site-skeleton-block detail-skeleton-action"></span></div>
         </div>
+        <noscript><style>[data-detail-skeleton]{display:none!important}[data-learning-detail-content]{display:block!important}</style></noscript>
+        <div data-learning-detail-content hidden>
         
         <?php if (!empty($error_message) && !$is_valid_token): ?>
             <!-- Error Banner for Invalid Token -->
@@ -294,8 +296,24 @@ include dirname(__DIR__) . '/assets/php/header.php';
 				<?php endif; ?>
         <?php endif; ?>
         
+        </div>
     </div>
 </section>
+
+<script>
+(() => {
+    const reveal = () => {
+        const content = document.querySelector('[data-learning-detail-content]');
+        const skeleton = document.querySelector('[data-detail-skeleton]');
+        if (content) content.hidden = false;
+        if (skeleton) skeleton.remove();
+    };
+    const start = performance.now();
+    const onReady = () => window.setTimeout(reveal, Math.max(0, 350 - (performance.now() - start)));
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady, { once: true });
+    else onReady();
+})();
+</script>
 
 
 
