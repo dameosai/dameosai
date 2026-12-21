@@ -285,7 +285,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                                     if ($user['two_factor_method'] === 'whatsapp') {
                                         $otp = (string)random_int(100000, 999999);
-                                        $email_code_sent = !empty($user['two_factor_whatsapp_phone']) && send_whatsapp_verification_code((string)$user['two_factor_whatsapp_phone'], $otp);
+                                        $email_code_sent = !empty($user['two_factor_whatsapp_phone']) && send_whatsapp_verification_code((string)$user['two_factor_whatsapp_phone'], $otp, 'mfa_login');
                                         if (!$email_code_sent) $error_message = 'We could not send your WhatsApp verification code. Please try again later.';
                                     }
 
@@ -297,7 +297,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         $_SESSION['mfa_csrf_token'] = generate_mfa_csrf_token();
                                         if (in_array($user['two_factor_method'], ['email', 'whatsapp'], true)) {
                                             $_SESSION['mfa_otp'] = (string)$otp;
-                                            $_SESSION['mfa_otp_exp'] = time() + ($user['two_factor_method'] === 'whatsapp' ? max(1, min(60, (int)($_ENV['WHATSAPP_OTP_EXPIRY_MINUTES'] ?? 10))) * 60 : 300);
+                                            $_SESSION['mfa_otp_exp'] = time() + ($user['two_factor_method'] === 'whatsapp' ? 600 : 300);
                                         }
                                         log_auth_event('Login MFA Challenge Started', [
                                             'User ID' => (string)$user['id'],

@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send_
         catch (Throwable $e) { $sent = false; error_log('Learning verification email failed: ' . $e->getMessage()); }
         if (!$sent) { echo json_encode(['success' => false, 'message' => 'We could not send the email code. Try again shortly.']); exit; }
     }
-    if ($whatsapp_code !== null && !send_whatsapp_verification_code($mobile, $whatsapp_code)) {
+    if ($whatsapp_code !== null && !send_whatsapp_verification_code($mobile, $whatsapp_code, 'learning')) {
         echo json_encode(['success' => false, 'message' => 'We could not send the WhatsApp code. Check your number and try again.']); exit;
     }
     $active_price = $program['original_price'];
@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'resen
         catch (Throwable $e) { $sent = false; error_log('Learning resend email failed: ' . $e->getMessage()); }
         if (!$sent) { echo json_encode(['success' => false, 'message' => 'Could not resend the email code. Try again.']); exit; }
     }
-    if ($whatsapp_code !== null && !send_whatsapp_verification_code($app['mobile'], $whatsapp_code)) {
+    if ($whatsapp_code !== null && !send_whatsapp_verification_code($app['mobile'], $whatsapp_code, 'learning')) {
         echo json_encode(['success' => false, 'message' => 'Could not resend the WhatsApp code. Try again.']); exit;
     }
     $_SESSION['learning_app']['email_hash'] = $email_code !== null ? password_hash($email_code, PASSWORD_DEFAULT) : null;

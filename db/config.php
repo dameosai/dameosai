@@ -73,11 +73,17 @@ if (is_dir($central_log_dir) && is_writable($central_log_dir)) {
 }
 
 // WhatsApp Cloud API sender for account verification codes.
-function send_whatsapp_verification_code(string $phone, string $code): bool {
+function send_whatsapp_verification_code(string $phone, string $code, string $purpose = 'password_recovery'): bool {
     $version = trim((string)($_ENV['WHATSAPP_API_VERSION'] ?? ''));
     $token = trim((string)($_ENV['WHATSAPP_ACCESS_TOKEN'] ?? ''));
     $phone_id = trim((string)($_ENV['WHATSAPP_PHONE_NUMBER_ID'] ?? ''));
-    $template = trim((string)($_ENV['WHATSAPP_TEMPLATE_NAME'] ?? ''));
+    $usecase_text = [
+        'learning' => 'your learning application',
+        'mfa_setup' => 'two-step verification setup',
+        'mfa_login' => 'your sign-in',
+    ][$purpose] ?? null;
+    if ($purpose !== 'password_recovery' && $usecase_text === null) return false;
+    $template = $usecase_text === null ? trim((string)($_ENV['WHATSAPP_TEMPLATE_NAME'] ?? '')) : 'otp_usecase';
     $language = trim((string)($_ENV['WHATSAPP_TEMPLATE_LANGUAGE'] ?? 'en_US'));
     $support_contact = trim((string)($_ENV['WHATSAPP_SUPPORT_CONTACT'] ?? ''));
     $expiry_minutes = max(1, min(60, (int)($_ENV['WHATSAPP_OTP_EXPIRY_MINUTES'] ?? 10)));
@@ -86,16 +92,14 @@ function send_whatsapp_verification_code(string $phone, string $code): bool {
         error_log('WhatsApp Cloud API delivery unavailable: cURL, API settings, support contact, template, or recipient is invalid.');
         return false;
     }
-    $template_components = [[
-        'type' => 'body', 'parameters' => [
-            ['type' => 'text', 'text' => $code],
-            ['type' => 'text', 'text' => $support_contact],
-            ['type' => 'text', 'text' => (string)$expiry_minutes],
-        ],
-    ]];
+    $body_parameters = [['type' => 'text', 'text' => $code]];
+    if ($usecase_text !== null) $body_parameters[] = ['type' => 'text', 'text' => $usecase_text];
+    $body_parameters[] = ['type' => 'text', 'text' => $support_contact];
+    if ($usecase_text === null) $body_parameters[] = ['type' => 'text', 'text' => (string)$expiry_minutes];
+    $template_components = [['type' => 'body', 'parameters' => $body_parameters]];
     // The configured authentication template requires a URL OTP button.
     // Body-only templates can disable it with WHATSAPP_TEMPLATE_OTP_BUTTON=false.
-    if (filter_var($_ENV['WHATSAPP_TEMPLATE_OTP_BUTTON'] ?? true, FILTER_VALIDATE_BOOLEAN)) {
+    if ($usecase_text === null && filter_var($_ENV['WHATSAPP_TEMPLATE_OTP_BUTTON'] ?? true, FILTER_VALIDATE_BOOLEAN)) {
         $template_components[] = [
             'type' => 'button', 'sub_type' => 'url', 'index' => '0',
             'parameters' => [['type' => 'text', 'text' => $code]],

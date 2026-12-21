@@ -257,11 +257,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = 'Add and save a mobile number in your profile first.';
         } else {
             $setup_code = (string)random_int(100000, 999999);
-            if (send_whatsapp_verification_code($phone, $setup_code)) {
+            if (send_whatsapp_verification_code($phone, $setup_code, 'mfa_setup')) {
                 $_SESSION['pending_whatsapp_user'] = (string)$current_user['id'];
                 $_SESSION['pending_whatsapp_phone'] = $phone;
                 $_SESSION['pending_whatsapp_code_hash'] = password_hash($setup_code, PASSWORD_DEFAULT);
-                $_SESSION['pending_whatsapp_exp'] = time() + max(1, min(60, (int)($_ENV['WHATSAPP_OTP_EXPIRY_MINUTES'] ?? 10))) * 60;
+                $_SESSION['pending_whatsapp_exp'] = time() + 600;
                 $_SESSION['pending_whatsapp_attempts'] = 0;
                 $_SESSION['flash_setting_success'] = 'A WhatsApp confirmation code was sent to your saved number.';
                 header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
