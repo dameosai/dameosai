@@ -83,7 +83,9 @@ function send_whatsapp_verification_code(string $phone, string $code, string $pu
         'mfa_login' => 'your sign-in',
     ][$purpose] ?? null;
     if ($purpose !== 'password_recovery' && $usecase_text === null) return false;
-    $template = $usecase_text === null ? trim((string)($_ENV['WHATSAPP_TEMPLATE_NAME'] ?? '')) : 'otp_usecase';
+    $template = $usecase_text === null
+        ? trim((string)($_ENV['WHATSAPP_TEMPLATE_NAME'] ?? ''))
+        : trim((string)($_ENV['WHATSAPP_USECASE_TEMPLATE_NAME'] ?? ''));
     $language = trim((string)($_ENV['WHATSAPP_TEMPLATE_LANGUAGE'] ?? 'en_US'));
     $support_contact = trim((string)($_ENV['WHATSAPP_SUPPORT_CONTACT'] ?? ''));
     $expiry_minutes = max(1, min(60, (int)($_ENV['WHATSAPP_OTP_EXPIRY_MINUTES'] ?? 10)));
