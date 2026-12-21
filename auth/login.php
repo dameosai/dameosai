@@ -114,6 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         
+        $mfa_method_current = hash_equals((string)($user['two_factor_method'] ?? ''), (string)($_SESSION['mfa_method'] ?? ''));
         $mfa_valid = false;
         if ($_SESSION['mfa_method'] === 'email') {
             if (!empty($_SESSION['mfa_otp']) && time() < (int)($_SESSION['mfa_otp_exp'] ?? 0) && hash_equals((string)$_SESSION['mfa_otp'], $mfa_code)) {
@@ -127,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         
-        if ($mfa_valid) {
+        if ($mfa_valid && $mfa_method_current) {
             log_auth_event('MFA Verification Succeeded', [
                 'User ID' => (string)$user['id'],
                 'Method' => (string)($_SESSION['mfa_method'] ?? 'unknown'),
@@ -245,28 +246,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         $otp = (string)random_int(100000, 999999);
                                         
                                         $subject = "Dameosai Two-Step Verification Code";
-                                        $body_html = "<div style='font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:28px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#0a0a0a'>"
-                                            . auth_email_logo_html()
-                                            . "<h2 style='font-size:20px'>Two-Step Verification</h2><p>Hello,</p><p>Please use the following 6-digit verification code to complete your login request:</p><div style='font-size:24px;font-weight:bold;background:#f8fafc;color:#0066ff;padding:12px;text-align:center;border-radius:8px;letter-spacing:6px;margin:16px 0'>" . h($otp) . "</div><p style='color:#64748b'>This code is valid for 5 minutes. If you did not initiate this request, please secure your account.</p></div>";
+                                        $body_html = auth_mfa_email_html($otp);
                                         $mfa_mail_debug = '';
                                         try {
                                             $no_reply_sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
                                             if ($no_reply_sender === '' || !filter_var($no_reply_sender, FILTER_VALIDATE_EMAIL)) {
                                                 throw new RuntimeException('SMTP_USER_NO_REPLY is missing or invalid.');
                                             }
-                                            $email_code_sent = send_smtp_email($user['email'], $subject, $body_html, $no_reply_sender, 'Dameosai Security', $mfa_mail_debug);
+                                            $email_code_sent = send_smtp_email((string)$user['two_factor_email'], $subject, $body_html, $no_reply_sender, 'Dameosai Security', $mfa_mail_debug);
                                             if (!$email_code_sent) {
                                                 $error_message = 'We could not send your verification code. Please try again later.';
                                                 log_auth_event('MFA Email Delivery Failed', [
                                                     'User ID' => (string)$user['id'],
-                                                    'Recipient' => (string)$user['email'],
+                                                    'Recipient' => (string)($user['two_factor_email'] ?? ''),
                                                     'Stage' => 'SMTP send returned false',
                                                     'Diagnostic' => $mfa_mail_debug,
                                                 ]);
                                             } else {
                                                 log_auth_event('MFA Email Delivered', [
                                                     'User ID' => (string)$user['id'],
-                                                    'Recipient' => (string)$user['email'],
+                                                    'Recipient' => (string)($user['two_factor_email'] ?? ''),
                                                     'Method' => 'email',
                                                 ]);
                                             }
@@ -274,7 +273,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             error_log('Login email verification delivery failed: ' . $mail_error->getMessage());
                                             log_auth_event('MFA Email Delivery Failed', [
                                                 'User ID' => (string)$user['id'],
-                                                'Recipient' => (string)$user['email'],
+                                                'Recipient' => (string)($user['two_factor_email'] ?? ''),
                                                 'Sender' => (string)($_ENV['SMTP_USER_NO_REPLY'] ?? 'no-reply@dameosai.com'),
                                                 'Stage' => 'SMTP send exception',
                                                 'Diagnostic' => $mfa_mail_debug,
@@ -286,7 +285,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                                     if ($user['two_factor_method'] === 'whatsapp') {
                                         $otp = (string)random_int(100000, 999999);
-                                        $email_code_sent = !empty($user['phone']) && send_whatsapp_verification_code((string)$user['phone'], $otp);
+                                        $email_code_sent = !empty($user['two_factor_whatsapp_phone']) && send_whatsapp_verification_code((string)$user['two_factor_whatsapp_phone'], $otp);
                                         if (!$email_code_sent) $error_message = 'We could not send your WhatsApp verification code. Please try again later.';
                                     }
 

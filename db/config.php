@@ -158,6 +158,15 @@ try {
     $pdo = new PDO($dsn, $db_user, $db_pass, $options);
     $phone_column = $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'phone'")->fetchColumn();
     if (!(int)$phone_column) { $pdo->exec("ALTER TABLE users ADD COLUMN phone VARCHAR(30) NULL AFTER email"); }
+    $mfa_columns = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME IN ('two_factor_email', 'two_factor_whatsapp_phone')")->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('two_factor_email', $mfa_columns, true)) {
+        $pdo->exec("ALTER TABLE users ADD COLUMN two_factor_email VARCHAR(100) NULL AFTER two_factor_method");
+        $pdo->exec("UPDATE users SET two_factor_email = email WHERE two_factor_method = 'email'");
+    }
+    if (!in_array('two_factor_whatsapp_phone', $mfa_columns, true)) {
+        $pdo->exec("ALTER TABLE users ADD COLUMN two_factor_whatsapp_phone VARCHAR(30) NULL AFTER two_factor_email");
+        $pdo->exec("UPDATE users SET two_factor_whatsapp_phone = phone WHERE two_factor_method = 'whatsapp'");
+    }
 } catch (PDOException $e) {
     error_log('Database connection error: ' . $e->getMessage());
     http_response_code(503);
@@ -651,6 +660,14 @@ function auth_email_logo_html(): string {
     }
 
     return '<div style="text-align:center;margin:0 0 24px"><span style="color:#0066ff;font-size:24px;font-weight:700;letter-spacing:.04em">' . h($site_name) . '</span></div>';
+}
+
+function auth_mfa_email_html(string $code, string $message = 'Use this 6-digit code to complete your sign-in'): string {
+    return '<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:28px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#0a0a0a">'
+        . auth_email_logo_html()
+        . '<h2 style="font-size:20px">Two-Step Verification</h2><p>' . h($message) . ':</p>'
+        . '<div style="font-size:24px;font-weight:bold;background:#f8fafc;color:#0066ff;padding:12px;text-align:center;border-radius:8px;letter-spacing:6px;margin:16px 0">' . h($code) . '</div>'
+        . '<p style="color:#64748b">This code is valid for 5 minutes. If you did not request it, secure your account.</p></div>';
 }
 
 function get_recaptcha_site_key() {

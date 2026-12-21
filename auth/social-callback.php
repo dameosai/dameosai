@@ -340,21 +340,21 @@ $oauth_stage = 'account lookup';
             if ($sender === '' || !filter_var($sender, FILTER_VALIDATE_EMAIL)) {
                 throw new RuntimeException('SMTP_USER_NO_REPLY is missing or invalid.');
             }
-            $body = '<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:28px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#0a0a0a">' . auth_email_logo_html() . '<h2 style="font-size:20px">Two-Step Verification</h2><p>Your 6-digit sign-in code is <strong style="font-size:24px;letter-spacing:4px;color:#0066ff">' . h($otp) . '</strong>.</p><p style="color:#64748b">It expires in 5 minutes. If you did not request it, secure your account.</p></div>';
+            $body = auth_mfa_email_html($otp);
             $mfa_mail_debug = '';
-            if (!send_smtp_email($user['email'], 'Dameosai Two-Step Verification Code', $body, $sender, 'Dameosai Security', $mfa_mail_debug)) {
+            if (!send_smtp_email((string)$user['two_factor_email'], 'Dameosai Two-Step Verification Code', $body, $sender, 'Dameosai Security', $mfa_mail_debug)) {
                 throw new RuntimeException($mfa_mail_debug !== '' ? $mfa_mail_debug : 'Email verification code delivery did not complete.');
             }
             log_auth_event('MFA Email Delivered', [
                 'User ID' => (string)$user['id'],
-                'Recipient' => (string)$user['email'],
+                'Recipient' => (string)($user['two_factor_email'] ?? ''),
                 'Provider' => $provider,
             ]);
             $_SESSION['mfa_otp'] = $otp;
             $_SESSION['mfa_otp_exp'] = time() + 300;
         } elseif ($user['two_factor_method'] === 'whatsapp') {
             $otp = (string)random_int(100000, 999999);
-            if (empty($user['phone']) || !send_whatsapp_verification_code((string)$user['phone'], $otp)) {
+            if (empty($user['two_factor_whatsapp_phone']) || !send_whatsapp_verification_code((string)$user['two_factor_whatsapp_phone'], $otp)) {
                 throw new RuntimeException('WhatsApp verification code delivery did not complete.');
             }
             $_SESSION['mfa_otp'] = $otp;

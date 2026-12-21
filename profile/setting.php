@@ -48,11 +48,21 @@ unset($_SESSION['setting_reopen_authenticator']);
 $newsletter_pref = 1;
 $alerts_pref = 1;
 $user_email = $current_user['email'];
+$user_phone = trim((string)($current_user['phone'] ?? ''));
 $tfa_method = null;
 $tfa_secret = null;
+$verified_email = '';
+$verified_whatsapp_phone = '';
+
+function next_enabled_mfa_method(string $email, string $whatsapp_phone, ?string $authenticator_secret): ?string {
+    if ($email !== '') return 'email';
+    if ($whatsapp_phone !== '') return 'whatsapp';
+    if (!empty($authenticator_secret)) return 'authenticator';
+    return null;
+}
 
 try {
-    $pref_stmt = $pdo->prepare("SELECT newsletter_enabled, security_alerts_enabled, email, phone, two_factor_method, two_factor_secret FROM users WHERE id = ?");
+    $pref_stmt = $pdo->prepare("SELECT newsletter_enabled, security_alerts_enabled, email, phone, two_factor_method, two_factor_email, two_factor_whatsapp_phone, two_factor_secret FROM users WHERE id = ?");
     $pref_stmt->execute([$current_user['id']]);
     $user_prefs = $pref_stmt->fetch();
     if ($user_prefs) {
@@ -62,6 +72,8 @@ try {
         $user_phone = trim((string)($user_prefs['phone'] ?? ''));
         $tfa_method = $user_prefs['two_factor_method'];
         $tfa_secret = $user_prefs['two_factor_secret'];
+        $verified_email = trim((string)($user_prefs['two_factor_email'] ?? ''));
+        $verified_whatsapp_phone = trim((string)($user_prefs['two_factor_whatsapp_phone'] ?? ''));
     }
 } catch (PDOException $e) {}
 
@@ -187,76 +199,70 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-    // Action 4: Toggle/Enable Email 2FA
-    elseif (isset($_POST['toggle_email_2fa'])) {
-        $enable = isset($_POST['enable_email_2fa']) && $_POST['enable_email_2fa'] === '1';
-        if ($enable) {
-            $email_code = (string)random_int(100000, 999999);
+    // Enroll each method independently; two_factor_method chooses the sign-in challenge.
+    elseif (isset($_POST['start_email_2fa'])) {
+        $email_code = (string)random_int(100000, 999999);
+        try {
+            $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+            if ($sender === '' || !filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+                throw new RuntimeException('SMTP sender is unavailable.');
+            }
             $debug = '';
-            try {
-                $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
-                if ($sender === '' || !filter_var($sender, FILTER_VALIDATE_EMAIL)) {
-                    throw new RuntimeException('SMTP_USER_NO_REPLY is missing or invalid.');
-                }
-                $sent = send_smtp_email($current_user['email'], 'Confirm Email Two-Step Verification', '<p>Your 6-digit confirmation code is <strong>' . h($email_code) . '</strong>. It expires in 10 minutes.</p>', $sender, 'Dameosai Security', $debug);
-                if (!$sent) {
-                    throw new RuntimeException('SMTP delivery was not completed.');
-                }
-                $_SESSION['pending_email_2fa_user'] = (int)$current_user['id'];
-                $_SESSION['pending_email_2fa_code'] = $email_code;
-                $_SESSION['pending_email_2fa_exp'] = time() + 600;
-                $_SESSION['flash_setting_success'] = 'We sent a confirmation code to your account email. Enter it below to enable email verification.';
-                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
-                exit;
-            } catch (Throwable $e) {
-                error_log('Email two-step setup code delivery failed: ' . $e->getMessage());
-                $error_message = 'We could not send the confirmation code. Check your email settings and try again.';
+            if (!send_smtp_email($user_email, 'Dameosai Two-Step Verification Code', auth_mfa_email_html($email_code, 'Use this 6-digit code to enable email verification'), $sender, 'Dameosai Security', $debug)) {
+                throw new RuntimeException('SMTP delivery did not complete.');
             }
-        } else {
-            try {
-                $upd_stmt = $pdo->prepare("UPDATE users SET two_factor_method = NULL, two_factor_secret = NULL WHERE id = ?");
-                $upd_stmt->execute([$current_user['id']]);
-                unset($_SESSION['pending_email_2fa_user'], $_SESSION['pending_email_2fa_code'], $_SESSION['pending_email_2fa_exp']);
-                $_SESSION['flash_setting_success'] = 'Two-step verification disabled.';
-                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
-                exit;
-            } catch (PDOException $e) {
-                $error_message = 'Failed to update two-step verification.';
-            }
+            $_SESSION['pending_email_2fa_user'] = (string)$current_user['id'];
+            $_SESSION['pending_email_2fa_email'] = $user_email;
+            $_SESSION['pending_email_2fa_hash'] = password_hash($email_code, PASSWORD_DEFAULT);
+            $_SESSION['pending_email_2fa_exp'] = time() + 300;
+            $_SESSION['pending_email_2fa_attempts'] = 0;
+            $_SESSION['flash_setting_success'] = 'We sent a confirmation code to your account email.';
+            header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+            exit;
+        } catch (Throwable $e) {
+            error_log('Email two-step setup code delivery failed: ' . $e->getMessage());
+            $error_message = 'We could not send the confirmation code. Please try again.';
         }
     }
-    // Confirm the emailed code before enabling email-based MFA.
+    elseif (isset($_POST['disable_email_2fa'])) {
+        $next_method = $tfa_method === 'email' ? next_enabled_mfa_method('', $verified_whatsapp_phone, $tfa_secret) : $tfa_method;
+        $pdo->prepare('UPDATE users SET two_factor_email = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
+        unset($_SESSION['pending_email_2fa_user'], $_SESSION['pending_email_2fa_email'], $_SESSION['pending_email_2fa_hash'], $_SESSION['pending_email_2fa_exp'], $_SESSION['pending_email_2fa_attempts']);
+        $_SESSION['flash_setting_success'] = 'Email verification disabled.';
+        header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+        exit;
+    }
     elseif (isset($_POST['verify_email_2fa'])) {
         $submitted_code = trim((string)($_POST['email_2fa_code'] ?? ''));
         $valid_pending = preg_match('/^[0-9]{6}$/', $submitted_code) === 1
-            && (int)($_SESSION['pending_email_2fa_user'] ?? 0) === (int)$current_user['id']
+            && hash_equals((string)($_SESSION['pending_email_2fa_user'] ?? ''), (string)$current_user['id'])
+            && hash_equals((string)($_SESSION['pending_email_2fa_email'] ?? ''), (string)$user_email)
             && time() < (int)($_SESSION['pending_email_2fa_exp'] ?? 0)
-            && hash_equals((string)($_SESSION['pending_email_2fa_code'] ?? ''), $submitted_code);
-        if (!$valid_pending) {
-            $error_message = 'The confirmation code is invalid or expired. Request a new code and try again.';
-        } else {
-            try {
-                $pdo->prepare("UPDATE users SET two_factor_method = 'email', two_factor_secret = NULL WHERE id = ?")->execute([$current_user['id']]);
-                unset($_SESSION['pending_email_2fa_user'], $_SESSION['pending_email_2fa_code'], $_SESSION['pending_email_2fa_exp']);
-                $_SESSION['flash_setting_success'] = 'Email two-step verification is now enabled.';
-                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
-                exit;
-            } catch (PDOException $e) {
-                $error_message = 'Could not enable email two-step verification. Please try again.';
-            }
+            && (int)($_SESSION['pending_email_2fa_attempts'] ?? 0) < 5
+            && password_verify($submitted_code, (string)($_SESSION['pending_email_2fa_hash'] ?? ''));
+        if ($valid_pending) {
+            $selected = $tfa_method ?: 'email';
+            $pdo->prepare('UPDATE users SET two_factor_email = ?, two_factor_method = ? WHERE id = ?')->execute([$user_email, $selected, $current_user['id']]);
+            unset($_SESSION['pending_email_2fa_user'], $_SESSION['pending_email_2fa_email'], $_SESSION['pending_email_2fa_hash'], $_SESSION['pending_email_2fa_exp'], $_SESSION['pending_email_2fa_attempts']);
+            $_SESSION['flash_setting_success'] = 'Email verification enabled. Choose your preferred sign-in method below.';
+            header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+            exit;
         }
+        $_SESSION['pending_email_2fa_attempts'] = (int)($_SESSION['pending_email_2fa_attempts'] ?? 0) + 1;
+        $error_message = 'The email code is invalid or expired. Request a new code.';
     }
-    // WhatsApp MFA enrollment: send and verify a code on the saved account number.
     elseif (isset($_POST['enable_whatsapp_2fa'])) {
-        $phone = trim((string)($user_phone ?? ''));
+        $phone = trim((string)$user_phone);
         if ($phone === '') {
-            $error_message = 'Add and save a mobile number in your profile before enabling WhatsApp verification.';
+            $error_message = 'Add and save a mobile number in your profile first.';
         } else {
             $setup_code = (string)random_int(100000, 999999);
             if (send_whatsapp_verification_code($phone, $setup_code)) {
                 $_SESSION['pending_whatsapp_user'] = (string)$current_user['id'];
+                $_SESSION['pending_whatsapp_phone'] = $phone;
                 $_SESSION['pending_whatsapp_code_hash'] = password_hash($setup_code, PASSWORD_DEFAULT);
                 $_SESSION['pending_whatsapp_exp'] = time() + max(1, min(60, (int)($_ENV['WHATSAPP_OTP_EXPIRY_MINUTES'] ?? 10))) * 60;
+                $_SESSION['pending_whatsapp_attempts'] = 0;
                 $_SESSION['flash_setting_success'] = 'A WhatsApp confirmation code was sent to your saved number.';
                 header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
                 exit;
@@ -265,60 +271,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = 'We could not send a WhatsApp code. Check the saved number and try again.';
         }
     }
+    elseif (isset($_POST['disable_whatsapp_2fa'])) {
+        $next_method = $tfa_method === 'whatsapp' ? next_enabled_mfa_method($verified_email, '', $tfa_secret) : $tfa_method;
+        $pdo->prepare('UPDATE users SET two_factor_whatsapp_phone = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
+        unset($_SESSION['pending_whatsapp_user'], $_SESSION['pending_whatsapp_phone'], $_SESSION['pending_whatsapp_code_hash'], $_SESSION['pending_whatsapp_exp'], $_SESSION['pending_whatsapp_attempts']);
+        $_SESSION['flash_setting_success'] = 'WhatsApp verification disabled.';
+        header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+        exit;
+    }
     elseif (isset($_POST['verify_whatsapp_2fa'])) {
         $submitted_code = trim((string)($_POST['whatsapp_2fa_code'] ?? ''));
-        $pending_hash = (string)($_SESSION['pending_whatsapp_code_hash'] ?? '');
+        $pending_phone = (string)($_SESSION['pending_whatsapp_phone'] ?? '');
         $valid = preg_match('/^[0-9]{6}$/', $submitted_code) === 1
             && hash_equals((string)($_SESSION['pending_whatsapp_user'] ?? ''), (string)$current_user['id'])
+            && $pending_phone !== '' && hash_equals($pending_phone, (string)$user_phone)
             && time() < (int)($_SESSION['pending_whatsapp_exp'] ?? 0)
-            && $pending_hash !== '' && password_verify($submitted_code, $pending_hash);
+            && (int)($_SESSION['pending_whatsapp_attempts'] ?? 0) < max(1, (int)($_ENV['WHATSAPP_OTP_MAX_ATTEMPTS'] ?? 5))
+            && password_verify($submitted_code, (string)($_SESSION['pending_whatsapp_code_hash'] ?? ''));
         if ($valid) {
-            $pdo->prepare("UPDATE users SET two_factor_method = 'whatsapp', two_factor_secret = NULL WHERE id = ?")->execute([$current_user['id']]);
-            unset($_SESSION['pending_whatsapp_user'], $_SESSION['pending_whatsapp_code_hash'], $_SESSION['pending_whatsapp_exp']);
-            $_SESSION['flash_setting_success'] = 'WhatsApp two-step verification is now enabled.';
+            $selected = $tfa_method ?: 'whatsapp';
+            $pdo->prepare('UPDATE users SET two_factor_whatsapp_phone = ?, two_factor_method = ? WHERE id = ?')->execute([$pending_phone, $selected, $current_user['id']]);
+            unset($_SESSION['pending_whatsapp_user'], $_SESSION['pending_whatsapp_phone'], $_SESSION['pending_whatsapp_code_hash'], $_SESSION['pending_whatsapp_exp'], $_SESSION['pending_whatsapp_attempts']);
+            $_SESSION['flash_setting_success'] = 'WhatsApp verification enabled. Choose your preferred sign-in method below.';
             header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
             exit;
         }
-        $error_message = 'The WhatsApp confirmation code is invalid or expired. Request a new code.';
+        $_SESSION['pending_whatsapp_attempts'] = (int)($_SESSION['pending_whatsapp_attempts'] ?? 0) + 1;
+        $error_message = 'The WhatsApp code is invalid or expired. Request a new code.';
     }
-    // Action 5: Verify & Enable Authenticator App
     elseif (isset($_POST['verify_authenticator'])) {
-        $code = trim($_POST['code'] ?? '');
-        $temp_secret = $_SESSION['temp_2fa_secret'] ?? '';
-        
-        if (empty($temp_secret)) {
-            $error_message = "Setup session expired. Please refresh the page and try again.";
+        $code = trim((string)($_POST['code'] ?? ''));
+        $temp_secret = (string)($_SESSION['temp_2fa_secret'] ?? '');
+        if ($temp_secret === '') {
+            $error_message = 'Setup session expired. Refresh the page and try again.';
         } elseif (verify_totp_code($temp_secret, $code)) {
-            try {
-                $upd_stmt = $pdo->prepare("UPDATE users SET two_factor_method = 'authenticator', two_factor_secret = ? WHERE id = ?");
-                $upd_stmt->execute([$temp_secret, $current_user['id']]);
-                unset($_SESSION['temp_2fa_secret']);
-                $success_message = "Authenticator App configured and enabled successfully!";
-                $tfa_method = 'authenticator';
-                $tfa_secret = $temp_secret;
-                $_SESSION['flash_setting_success'] = $success_message;
-                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
-                exit;
-            } catch (PDOException $e) {
-                $error_message = "Failed to save Authenticator settings: " . $e->getMessage();
-            }
-        } else {
-            $error_message = "Invalid 6-digit confirmation code. Please scan the QR code again and verify your app output.";
-        }
-    }
-    // Action 6: Disable Two-Step Authentication
-    elseif (isset($_POST['disable_2fa'])) {
-        try {
-            $upd_stmt = $pdo->prepare("UPDATE users SET two_factor_method = NULL, two_factor_secret = NULL WHERE id = ?");
-            $upd_stmt->execute([$current_user['id']]);
-            $success_message = "Two-step verification disabled successfully.";
-            $tfa_method = null;
-            $tfa_secret = null;
-            $_SESSION['flash_setting_success'] = $success_message;
+            $selected = $tfa_method ?: 'authenticator';
+            $pdo->prepare('UPDATE users SET two_factor_secret = ?, two_factor_method = ? WHERE id = ?')->execute([$temp_secret, $selected, $current_user['id']]);
+            unset($_SESSION['temp_2fa_secret']);
+            $_SESSION['flash_setting_success'] = 'Authenticator enabled. Choose your preferred sign-in method below.';
             header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
             exit;
-        } catch (PDOException $e) {
-            $error_message = "Failed to disable Two-step verification: " . $e->getMessage();
+        } else {
+            $error_message = 'Invalid 6-digit authenticator code. Please try again.';
+        }
+    }
+    elseif (isset($_POST['disable_2fa'])) {
+        $next_method = $tfa_method === 'authenticator' ? next_enabled_mfa_method($verified_email, $verified_whatsapp_phone, null) : $tfa_method;
+        $pdo->prepare('UPDATE users SET two_factor_secret = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
+        $_SESSION['flash_setting_success'] = 'Authenticator disabled.';
+        header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+        exit;
+    }
+    elseif (isset($_POST['select_2fa_method'])) {
+        $selected = trim((string)($_POST['selected_2fa_method'] ?? ''));
+        $enabled = [
+            'email' => $verified_email !== '',
+            'whatsapp' => $verified_whatsapp_phone !== '',
+            'authenticator' => !empty($tfa_secret),
+        ];
+        if (empty($enabled[$selected])) {
+            $error_message = 'Set up that verification method before selecting it.';
+        } else {
+            $pdo->prepare('UPDATE users SET two_factor_method = ? WHERE id = ?')->execute([$selected, $current_user['id']]);
+            $_SESSION['flash_setting_success'] = 'Sign-in verification method updated.';
+            header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+            exit;
         }
     }
 }
@@ -525,87 +542,97 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     </div>
 
                     <div class="space-y-5">
-                        <!-- Option 1: Email Code -->
-                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/20">
-                            <form method="POST" action="">
-                                <input type="hidden" name="toggle_email_2fa" value="1">
-                                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                                <div class="flex items-center justify-between gap-4">
-                                    <div>
-                                        <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                                            <span class="iconify text-base text-indigo-500" data-icon="solar:letter-bold"></span> Email Code Verification
-                                        </h4>
-                                        <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Confirm a code sent to your email, then enter a 6-digit code at each login.</p>
-                                    </div>
-                                    <input type="checkbox" name="enable_email_2fa" value="1" onchange="this.form.submit()" <?php echo $tfa_method === 'email' ? 'checked' : ''; ?> class="w-5 h-5 rounded cursor-pointer accent-indigo-600">
+                        <!-- Email verification -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/30 p-4">
+                            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                                <div>
+                                    <h4 class="flex items-center gap-2 text-sm font-semibold text-slate-900"><span class="iconify text-indigo-600" data-icon="solar:letter-bold" aria-hidden="true"></span>Email code <?php if ($verified_email !== ''): ?><span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-700">Set up</span><?php endif; ?></h4>
+                                    <p class="mt-1 text-xs text-slate-500">Verified address: <?php echo $verified_email !== '' ? h($verified_email) : 'None'; ?>. Current account email: <?php echo h($user_email); ?>.</p>
                                 </div>
-                            </form>
-                            <?php if ((int)($_SESSION['pending_email_2fa_user'] ?? 0) === (int)$current_user['id'] && time() < (int)($_SESSION['pending_email_2fa_exp'] ?? 0)): ?>
-                                <form method="POST" action="setting?tab=twofactor" class="mt-4 border-t border-slate-200 pt-4 space-y-3">
-                                    <input type="hidden" name="verify_email_2fa" value="1">
-                                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
-                                    <label for="email-2fa-code" class="block text-[10px] font-semibold uppercase tracking-widest text-slate-500">Enter the 6-digit email confirmation code</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <?php if ($verified_email === '' || $verified_email !== $user_email): ?>
+                                        <form method="POST" action="setting?tab=twofactor"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>"><button type="submit" name="start_email_2fa" value="1" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Verify email</button></form>
+                                    <?php endif; ?>
+                                    <?php if ($verified_email !== ''): ?>
+                                        <form method="POST" action="setting?tab=twofactor"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>"><button type="submit" name="disable_email_2fa" value="1" class="rounded-xl border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Disable</button></form>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <?php if ((string)($_SESSION['pending_email_2fa_user'] ?? '') === (string)$current_user['id'] && time() < (int)($_SESSION['pending_email_2fa_exp'] ?? 0)): ?>
+                                <form method="POST" action="setting?tab=twofactor" class="mt-4 border-t border-slate-200 pt-4">
+                                    <input type="hidden" name="verify_email_2fa" value="1"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                    <label for="email-2fa-code" class="block text-xs font-semibold text-slate-700">Enter the 6-digit email code</label>
                                     <input type="hidden" name="email_2fa_code" data-otp-value>
-                                    <div class="flex flex-wrap items-center gap-2" data-otp-group aria-label="Six digit email confirmation code"><div class="flex gap-2">
+                                    <div class="mt-3 flex flex-wrap items-center gap-3"><div class="flex gap-2" data-otp-group role="group" aria-label="Six digit email confirmation code">
                                         <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
-                                            <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'email-2fa-code' : 'email-2fa-digit-' . $digit_index; ?>" aria-label="Email code digit <?php echo $digit_index + 1; ?>" autocomplete="<?php echo $digit_index === 0 ? 'one-time-code' : 'off'; ?>" class="h-11 w-10 rounded-xl border border-slate-200 bg-white text-center font-mono text-base font-bold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" data-otp-digit>
+                                            <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'email-2fa-code' : 'email-2fa-digit-' . $digit_index; ?>" aria-label="Email code digit <?php echo $digit_index + 1; ?>" autocomplete="<?php echo $digit_index === 0 ? 'one-time-code' : 'off'; ?>" class="h-11 w-9 rounded-xl border border-slate-200 bg-white text-center font-mono text-base font-bold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:w-10" data-otp-digit>
                                         <?php endfor; ?>
-                                    </div><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Verify &amp; Enable</button></div>
-                                    <p class="text-[10px] text-slate-500">Code expires in 10 minutes. Uncheck email verification to cancel setup.</p>
+                                    </div><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Confirm email</button></div>
+                                    <p class="mt-2 text-xs text-slate-500">Code expires in 5 minutes.</p>
                                 </form>
                             <?php endif; ?>
                         </div>
 
-                        <!-- Option 2: WhatsApp -->
-                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <!-- WhatsApp verification -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/30 p-4">
+                            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                                 <div>
-                                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><span class="iconify text-base text-emerald-600" data-icon="solar:phone-bold" aria-hidden="true"></span> WhatsApp verification</h4>
-                                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Send sign-in codes to the mobile number saved in your profile: <?php echo $user_phone !== '' ? h($user_phone) : 'No number saved'; ?>.</p>
+                                    <h4 class="flex items-center gap-2 text-sm font-semibold text-slate-900"><span class="iconify text-emerald-600" data-icon="solar:phone-bold" aria-hidden="true"></span>WhatsApp code <?php if ($verified_whatsapp_phone !== ''): ?><span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-700">Set up</span><?php endif; ?></h4>
+                                    <p class="mt-1 text-xs text-slate-500">Verified number: <?php echo $verified_whatsapp_phone !== '' ? h($verified_whatsapp_phone) : 'None'; ?>. Saved profile number: <?php echo $user_phone !== '' ? h($user_phone) : 'None'; ?>.</p>
                                 </div>
-                                <?php if ($tfa_method === 'whatsapp'): ?>
-                                    <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">Enabled</span>
-                                <?php else: ?>
-                                    <form method="POST" action="setting?tab=twofactor">
-                                        <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
-                                        <button type="submit" name="enable_whatsapp_2fa" value="1" <?php echo $user_phone === '' ? 'disabled' : ''; ?> class="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">Verify number</button>
-                                    </form>
-                                <?php endif; ?>
+                                <div class="flex flex-wrap gap-2">
+                                    <?php if ($verified_whatsapp_phone === '' || $verified_whatsapp_phone !== $user_phone): ?>
+                                        <form method="POST" action="setting?tab=twofactor"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>"><button type="submit" name="enable_whatsapp_2fa" value="1" <?php echo $user_phone === '' ? 'disabled' : ''; ?> class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">Verify number</button></form>
+                                    <?php endif; ?>
+                                    <?php if ($verified_whatsapp_phone !== ''): ?>
+                                        <form method="POST" action="setting?tab=twofactor"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>"><button type="submit" name="disable_whatsapp_2fa" value="1" class="rounded-xl border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Disable</button></form>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                             <?php if ((string)($_SESSION['pending_whatsapp_user'] ?? '') === (string)$current_user['id'] && time() < (int)($_SESSION['pending_whatsapp_exp'] ?? 0)): ?>
-                                <form method="POST" action="setting?tab=twofactor" class="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+                                <form method="POST" action="setting?tab=twofactor" class="mt-4 border-t border-slate-200 pt-4">
                                     <input type="hidden" name="verify_whatsapp_2fa" value="1"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
-                                    <label class="block text-[10px] font-semibold uppercase tracking-widest text-slate-500">Confirmation code<input name="whatsapp_2fa_code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required class="mt-1 block w-44 rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"></label>
-                                    <button class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">Enable WhatsApp MFA</button>
+                                    <label for="whatsapp-2fa-code" class="block text-xs font-semibold text-slate-700">Enter the 6-digit WhatsApp code</label>
+                                    <input type="hidden" name="whatsapp_2fa_code" data-otp-value>
+                                    <div class="mt-3 flex flex-wrap items-center gap-3"><div class="flex gap-2" data-otp-group role="group" aria-label="Six digit WhatsApp confirmation code">
+                                        <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
+                                            <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'whatsapp-2fa-code' : 'whatsapp-2fa-digit-' . $digit_index; ?>" aria-label="WhatsApp code digit <?php echo $digit_index + 1; ?>" autocomplete="<?php echo $digit_index === 0 ? 'one-time-code' : 'off'; ?>" class="h-11 w-9 rounded-xl border border-slate-200 bg-white text-center font-mono text-base font-bold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:w-10" data-otp-digit>
+                                        <?php endfor; ?>
+                                    </div><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Confirm WhatsApp</button></div>
                                 </form>
                             <?php endif; ?>
                         </div>
 
-                        <!-- Option 3: Authenticator App -->
-                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/20">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <!-- Authenticator app -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/30 p-4">
+                            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                                 <div>
-                                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                                        <span class="iconify text-base text-indigo-500" data-icon="solar:shield-keyhole-bold"></span> Authenticator App
-                                    </h4>
-                                    <p class="text-[11px] text-slate-450 mt-1 font-light leading-relaxed">Generate verification codes using any TOTP application (e.g. Google Authenticator, Microsoft Authenticator).</p>
+                                    <h4 class="flex items-center gap-2 text-sm font-semibold text-slate-900"><span class="iconify text-indigo-600" data-icon="solar:shield-keyhole-bold" aria-hidden="true"></span>Authenticator app <?php if (!empty($tfa_secret)): ?><span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-700">Set up</span><?php endif; ?></h4>
+                                    <p class="mt-1 text-xs text-slate-500">Generate codes with Google Authenticator or Microsoft Authenticator.</p>
                                 </div>
-                                
-                                <?php if ($tfa_method === 'authenticator'): ?>
-                                    <form method="POST" action="" class="flex items-center">
-                                        <input type="hidden" name="disable_2fa" value="1">
-                                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                                        <button type="submit" class="px-4 py-2 rounded-xl text-[10px] font-bold border border-red-200 text-red-650 hover:bg-red-50 transition-colors cursor-pointer">
-                                            Disable Authenticator
-                                        </button>
-                                    </form>
+                                <?php if (!empty($tfa_secret)): ?>
+                                    <form method="POST" action="setting?tab=twofactor"><input type="hidden" name="disable_2fa" value="1"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>"><button type="submit" class="rounded-xl border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Disable</button></form>
                                 <?php else: ?>
-                                    <button onclick="openAuthModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-bold shadow-md shadow-indigo-600/10 transition-all cursor-pointer">
-                                        Setup Authenticator
-                                    </button>
+                                    <button type="button" onclick="openAuthModal()" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Set up app</button>
                                 <?php endif; ?>
                             </div>
                         </div>
+
+                        <?php if ($verified_email !== '' || $verified_whatsapp_phone !== '' || !empty($tfa_secret)): ?>
+                            <form method="POST" action="setting?tab=twofactor" class="rounded-xl border border-blue-200 bg-blue-50/50 p-4">
+                                <input type="hidden" name="select_2fa_method" value="1"><input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                <fieldset>
+                                    <legend class="text-sm font-semibold text-slate-900">Choose the method used at sign-in</legend>
+                                    <p class="mt-1 text-xs text-slate-500">You can keep all three methods set up. One method sends or generates the code for each sign-in.</p>
+                                    <div class="mt-3 flex flex-wrap gap-3">
+                                        <?php if ($verified_email !== ''): ?><label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800"><input type="radio" name="selected_2fa_method" value="email" <?php echo $tfa_method === 'email' ? 'checked' : ''; ?> required> Email</label><?php endif; ?>
+                                        <?php if ($verified_whatsapp_phone !== ''): ?><label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800"><input type="radio" name="selected_2fa_method" value="whatsapp" <?php echo $tfa_method === 'whatsapp' ? 'checked' : ''; ?> required> WhatsApp</label><?php endif; ?>
+                                        <?php if (!empty($tfa_secret)): ?><label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800"><input type="radio" name="selected_2fa_method" value="authenticator" <?php echo $tfa_method === 'authenticator' ? 'checked' : ''; ?> required> Authenticator</label><?php endif; ?>
+                                    </div>
+                                </fieldset>
+                                <button type="submit" class="mt-4 rounded-xl bg-[#0066ff] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0052cc]">Save sign-in method</button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <?php endif; ?>
@@ -616,7 +643,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 </section>
 
 <!-- Authenticator Setup Modal -->
-<?php if ($tab === 'twofactor' && $tfa_method !== 'authenticator'): ?>
+<?php if ($tab === 'twofactor' && empty($tfa_secret)): ?>
     <?php
     $email_encoded = rawurlencode($current_user['email']);
     $secret_encoded = rawurlencode($_SESSION['temp_2fa_secret']);
@@ -660,7 +687,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <div class="space-y-1">
                     <label for="verification-code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">3. Confirm Code from App</label>
                 <input type="hidden" name="code" data-otp-value>
-                <div class="flex justify-center gap-2" data-otp-group aria-label="Six digit authenticator code">
+                <div class="flex justify-center gap-2" data-otp-group role="group" aria-label="Six digit authenticator code">
                     <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
                         <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'verification-code' : 'authenticator-digit-' . $digit_index; ?>" aria-label="Authenticator code digit <?php echo $digit_index + 1; ?>" autocomplete="off" class="h-11 w-10 rounded-xl border border-slate-200 bg-[#fafafc] text-center font-mono text-base font-bold text-slate-800 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" data-otp-digit>
                     <?php endfor; ?>
