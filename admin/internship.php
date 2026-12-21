@@ -6,6 +6,10 @@ require_once dirname(__DIR__) . '/db/config.php';
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
+// Add compensation classification for existing installations.
+$compensation_column = $pdo->query("SHOW COLUMNS FROM internship_positions LIKE 'compensation_type'")->fetch();
+if (!$compensation_column) $pdo->exec("ALTER TABLE internship_positions ADD COLUMN compensation_type ENUM('paid','unpaid') NOT NULL DEFAULT 'unpaid'");
+
 $error_message = '';
 $success_message = '';
 
@@ -87,11 +91,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $description = trim($_POST['description'] ?? '');
         $duration = trim($_POST['duration'] ?? '');
         $last_date = trim($_POST['last_date'] ?? '');
-        $original_price = floatval($_POST['original_price'] ?? 0);
-        $discounted_price = floatval($_POST['discounted_price'] ?? 0);
+        $compensation_type = (string)($_POST['compensation_type'] ?? '');
         $existing_image = $_POST['existing_image'] ?? '';
+        $deadline = DateTimeImmutable::createFromFormat('!Y-m-d', $last_date);
 
-        if (empty($title) || empty($description) || empty($duration)) {
+        if ($title === '' || $description === '' || $duration === '' || !in_array($compensation_type, ['paid', 'unpaid'], true) || !$deadline || $deadline->format('Y-m-d') !== $last_date || $last_date < date('Y-m-d')) {
             $error_message = "Please fill in all required fields.";
         } else {
             $image_path = $existing_image;
@@ -130,17 +134,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (empty($error_message)) {
                 try {
-                    $db_last_date = !empty($last_date) ? $last_date : null;
+                    $db_last_date = $last_date;
                     if ($prog_id > 0) {
                         // Update existing track
-                        $stmt = $pdo->prepare("UPDATE internship_positions SET title = ?, description = ?, duration = ?, image = ?, last_date = ?, original_price = ?, discounted_price = ? WHERE id = ?");
-                        $stmt->execute([$title, $description, $duration, $image_path ?: null, $db_last_date, $original_price, $discounted_price, $prog_id]);
+                        $stmt = $pdo->prepare("UPDATE internship_positions SET title = ?, description = ?, duration = ?, image = ?, last_date = ?, compensation_type = ?, original_price = 0, discounted_price = 0 WHERE id = ?");
+                        $stmt->execute([$title, $description, $duration, $image_path ?: null, $db_last_date, $compensation_type, $prog_id]);
                         $success_message = "Internship position updated successfully.";
                         log_activity('system', 'Updated Internship Position', "Position ID: $prog_id\nTitle: $title");
                     } else {
                         // Insert new track
-                        $stmt = $pdo->prepare("INSERT INTO internship_positions (title, description, duration, image, last_date, original_price, discounted_price) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                        $stmt->execute([$title, $description, $duration, $image_path ?: null, $db_last_date, $original_price, $discounted_price]);
+                        $stmt = $pdo->prepare("INSERT INTO internship_positions (title, description, duration, image, last_date, compensation_type, original_price, discounted_price) VALUES (?, ?, ?, ?, ?, ?, 0, 0)");
+                        $stmt->execute([$title, $description, $duration, $image_path ?: null, $db_last_date, $compensation_type]);
                         $success_message = "Internship position added successfully.";
                         log_activity('system', 'Created Internship Position', "Title: $title");
                     }
@@ -328,7 +332,7 @@ if ($tab === 'positions') {
                             <th class="p-5">Banner</th>
                             <th class="p-5">Title</th>
                             <th class="p-5">Duration</th>
-                            <th class="p-5">Pricing</th>
+                            <th class="p-5">Type</th>
                             <th class="p-5">Last Date to Apply</th>
                             <th class="p-5">Date Created</th>
                             <th class="p-5 text-right">Actions</th>
@@ -349,14 +353,7 @@ if ($tab === 'positions') {
                                     </td>
                                     <td class="p-5 font-bold text-slate-900 text-sm"><?php echo h($prog['title']); ?></td>
                                     <td class="p-5 font-semibold text-slate-700"><?php echo h($prog['duration']); ?></td>
-                                    <td class="p-5 text-slate-700 font-semibold">
-                                        <?php if ($prog['discounted_price'] < $prog['original_price'] && $prog['discounted_price'] > 0): ?>
-                                            <span class="line-through text-rose-500 mr-1"><?php echo number_format($prog['original_price'], 2); ?></span>
-                                            <span class="text-emerald-600 font-bold"><?php echo number_format($prog['discounted_price'], 2); ?></span> PKR
-                                        <?php else: ?>
-                                            <span><?php echo number_format($prog['original_price'], 2); ?></span> PKR
-                                        <?php endif; ?>
-                                    </td>
+                                    <td class="p-5"><span class="inline-flex rounded-full px-3 py-1 text-xs font-bold <?php echo $prog['compensation_type'] === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'; ?>"><?php echo h(ucfirst($prog['compensation_type'])); ?></span></td>
                                     <td class="p-5 font-semibold text-slate-700">
                                         <?php echo !empty($prog['last_date']) ? h(date('Y-m-d', strtotime($prog['last_date']))) : '<span class="text-slate-400 italic">No deadline</span>'; ?>
                                     </td>
@@ -411,48 +408,50 @@ if ($tab === 'positions') {
 
             <!-- Position Title -->
             <div class="space-y-1">
-                <label for="pos-title" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Position Title</label>
-                <input type="text" id="pos-title" name="title" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter position title" required>
+                <label for="pos-title" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Position Title <span class="text-red-500">*</span></label>
+                <input type="text" id="pos-title" name="title" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Enter position title" required>
             </div>
 
             <!-- Position Description -->
             <div class="space-y-1">
-                <label for="pos-desc" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Detailed Description</label>
-                <textarea id="pos-desc" name="description" rows="5" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter position description" required></textarea>
+                <label for="pos-desc" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Detailed Description <span class="text-red-500">*</span></label>
+                <textarea id="pos-desc" name="description" rows="5" class="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Enter position description" required></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Duration -->
                 <div class="space-y-1">
-                    <label for="pos-duration" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Duration (e.g. 12 Weeks)</label>
-                    <input type="text" id="pos-duration" name="duration" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 12 Weeks" required>
+                    <label for="pos-duration" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Duration (e.g. 12 Weeks) <span class="text-red-500">*</span></label>
+                    <input type="text" id="pos-duration" name="duration" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="e.g. 12 Weeks" required>
                 </div>
 
                 <!-- Last Date to Apply -->
                 <div class="space-y-1">
-                    <label for="pos-last-date" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Date to Apply</label>
-                    <input type="date" id="pos-last-date" name="last_date" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors h-[46px] cursor-pointer">
+                    <label for="pos-last-date" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Date to Apply <span class="text-red-500">*</span></label>
+                    <input type="date" id="pos-last-date" name="last_date" min="<?php echo date('Y-m-d'); ?>" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all h-[46px] cursor-pointer">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Original Price -->
-                <div class="space-y-1">
-                    <label for="pos-original-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Original Price (PKR)</label>
-                    <input type="number" step="0.01" id="pos-original-price" name="original_price" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 15000.00" required>
-                </div>
-
-                <!-- Discounted Price -->
-                <div class="space-y-1">
-                    <label for="pos-discounted-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discounted Price (PKR)</label>
-                    <input type="number" step="0.01" id="pos-discounted-price" name="discounted_price" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="e.g. 12000.00" required>
+            <div class="space-y-1">
+                <label for="pos-compensation-type" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Internship Type <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <select id="pos-compensation-type" name="compensation_type" required class="appearance-none w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 pr-11 text-sm font-semibold text-slate-900 shadow-sm outline-none transition-all focus:border-blue-600 focus:ring-4 focus:ring-blue-100">
+                        <option value="" disabled selected>Select internship type</option>
+                        <option value="paid">Paid internship</option>
+                        <option value="unpaid">Unpaid internship</option>
+                    </select>
+                    <span class="iconify pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-blue-600" data-icon="solar:alt-arrow-down-linear"></span>
                 </div>
             </div>
 
             <!-- Position Image Upload -->
             <div class="space-y-2">
-                <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Position Banner Image (JPG, PNG, WEBP)</label>
-                <input type="file" id="pos-image" name="position_image" class="w-full px-4 py-2.5 border border-dashed border-[#e0e0e0] bg-[#fafafc] rounded-xl text-xs focus:outline-none file:mr-4 file:py-1 file:px-2 file:border-0 file:text-xs file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc] hover:file:opacity-80 transition-all">
+                <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Position Banner Image (optional · JPG, PNG, WEBP)</label>
+                <label for="pos-image" class="flex items-center gap-3 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/50 p-4 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors focus-within:ring-4 focus-within:ring-blue-100">
+                    <span class="iconify text-xl text-blue-600" data-icon="solar:gallery-add-bold"></span>
+                    <span id="pos-image-file-name" class="text-xs font-semibold text-slate-700">Choose banner image (optional)</span>
+                    <input type="file" id="pos-image" name="position_image" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                </label>
             </div>
 
             <!-- Current image preview container -->
@@ -528,6 +527,9 @@ if ($tab === 'positions') {
 </div>
 
 <script>
+document.getElementById("pos-image").addEventListener("change", function () {
+    document.getElementById("pos-image-file-name").textContent = this.files?.[0]?.name || "Choose banner image (optional)";
+});
 function openAddPositionModal() {
     document.getElementById('modal-position-id').value = 0;
     document.getElementById('modal-existing-image').value = '';
@@ -535,9 +537,9 @@ function openAddPositionModal() {
     document.getElementById('pos-desc').value = '';
     document.getElementById('pos-duration').value = '';
     document.getElementById('pos-last-date').value = '';
-    document.getElementById('pos-original-price').value = '';
-    document.getElementById('pos-discounted-price').value = '';
-    document.getElementById('pos-image').required = false;
+    document.getElementById('pos-compensation-type').value = '';
+    document.getElementById('pos-image').value = '';
+    document.getElementById('pos-image-file-name').textContent = 'Choose banner image (optional)';
     
     document.getElementById('position-modal-title').textContent = 'Register New Internship Track';
     document.getElementById('modal-position-image-preview-container').classList.add('hidden');
@@ -554,8 +556,7 @@ function openEditPositionModal(position) {
     document.getElementById('pos-desc').value = position.description;
     document.getElementById('pos-duration').value = position.duration;
     document.getElementById('pos-last-date').value = position.last_date || '';
-    document.getElementById('pos-original-price').value = position.original_price;
-    document.getElementById('pos-discounted-price').value = position.discounted_price;
+    document.getElementById('pos-compensation-type').value = position.compensation_type || 'unpaid';
     document.getElementById('pos-image').required = false;
     
     document.getElementById('position-modal-title').textContent = 'Modify Position Parameters';

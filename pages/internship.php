@@ -8,6 +8,9 @@ $error_message = '';
 $success_message = $_SESSION['flash_internship_success'] ?? '';
 unset($_SESSION['flash_internship_success']);
 
+$compensation_column = $pdo->query("SHOW COLUMNS FROM internship_positions LIKE 'compensation_type'")->fetch();
+if (!$compensation_column) $pdo->exec("ALTER TABLE internship_positions ADD COLUMN compensation_type ENUM('paid','unpaid') NOT NULL DEFAULT 'unpaid'");
+
 // Handle Career/Internship application upload
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
     // CSRF verification
@@ -19,14 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
         $name = trim($_POST['name'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $phone = trim($_POST['phone'] ?? '');
-        $position = trim($_POST['position'] ?? '');
+        $position_id = (int)($_POST['position'] ?? 0);
+        $position = '';
         $cover_letter = trim($_POST['cover_letter'] ?? '');
         
         // Basic fields check
-        if (empty($name) || empty($email) || empty($phone) || empty($position)) {
+        if (empty($name) || empty($email) || empty($phone) || $position_id < 1) {
             $error_message = "All core fields are required.";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error_message = "Please enter a valid email address.";
+        } elseif (!($position_stmt = $pdo->prepare("SELECT title FROM internship_positions WHERE id = ? AND last_date >= CURRENT_DATE() LIMIT 1")) || !$position_stmt->execute([$position_id]) || !($position = (string)$position_stmt->fetchColumn())) {
+            $error_message = "This internship is no longer accepting applications.";
         } elseif (!isset($_FILES['resume']) || $_FILES['resume']['error'] !== UPLOAD_ERR_OK) {
             $error_message = "Please upload your resume file.";
         } else {
@@ -103,8 +109,10 @@ include dirname(__DIR__) . '/assets/php/header.php';
 try {
     $stmt = $pdo->query("SELECT * FROM internship_positions ORDER BY id ASC");
     $internships_list = $stmt->fetchAll();
+    $open_internships = array_values(array_filter($internships_list, static fn($item) => !empty($item['last_date']) && $item['last_date'] >= date('Y-m-d')));
 } catch (PDOException $e) {
     $internships_list = [];
+    $open_internships = [];
     $error_message = "Failed to load internship tracks: " . $e->getMessage();
 }
 ?>
@@ -173,15 +181,8 @@ try {
                                         <span>Duration: <strong class="font-semibold text-[#1d1d1f]"><?php echo h($internship['duration']); ?></strong></span>
                                     </div>
                                     <div class="flex items-center gap-1.5 text-xs text-[#7a7a7a]">
-                                        <span class="iconify text-base text-[#10e36c]" data-icon="solar:tag-price-bold"></span>
-                                        <span>Fee: 
-                                            <?php if ($internship['discounted_price'] < $internship['original_price'] && $internship['discounted_price'] > 0): ?>
-                                                <span class="line-through text-rose-500 mr-1"><?php echo number_format($internship['original_price'], 2); ?> PKR</span>
-                                                <strong class="font-semibold text-[#1d1d1f]"><?php echo number_format($internship['discounted_price'], 2); ?> PKR</strong>
-                                            <?php else: ?>
-                                                <strong class="font-semibold text-[#1d1d1f]"><?php echo number_format($internship['original_price'], 2); ?> PKR</strong>
-                                            <?php endif; ?>
-                                        </span>
+                                        <span class="iconify text-base text-[#10e36c]" data-icon="solar:wallet-money-bold"></span>
+                                        <span class="font-semibold text-[#1d1d1f]"><?php echo ($internship['compensation_type'] ?? 'unpaid') === 'paid' ? 'Paid internship' : 'Unpaid internship'; ?></span>
                                     </div>
                                     <?php if (!empty($internship['last_date'])): ?>
                                         <div class="flex items-center gap-1.5 text-xs text-[#7a7a7a]">
@@ -192,15 +193,12 @@ try {
                                 </div>
                                 
                                 <?php 
-                                $is_expired = false;
-                                if (!empty($internship['last_date'])) {
-                                    $is_expired = (strtotime($internship['last_date']) < strtotime(date('Y-m-d')));
-                                }
+                                $is_expired = empty($internship['last_date']) || $internship['last_date'] < date('Y-m-d');
                                 if ($is_expired):
                                 ?>
                                     <button disabled class="bg-[#f8fafc] text-[#7a7a7a] font-semibold px-4 py-1.5 rounded-full text-xs cursor-not-allowed border border-slate-200/80 shrink-0">Closed</button>
                                 <?php else: ?>
-                                    <button onclick="openApplyModal('<?php echo h($internship['title']); ?>')" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale cursor-pointer shrink-0">Apply</button>
+                                    <button onclick="openApplyModal(<?php echo (int)$internship['id']; ?>)" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale cursor-pointer shrink-0">Apply</button>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -242,43 +240,51 @@ try {
             
             <!-- Full Name field -->
             <div class="space-y-1">
-                <label for="apply-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name</label>
-                <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                <label for="apply-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name <span class="text-red-500">*</span></label>
+                <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
             </div>
             
             <!-- Email field -->
             <div class="space-y-1">
-                <label for="apply-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                <label for="apply-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address <span class="text-red-500">*</span></label>
+                <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
             </div>
 
             <!-- Contact Number field -->
             <div class="space-y-1">
-                <label for="apply-phone" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Contact Number</label>
-                <input type="text" id="apply-phone" name="phone" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter phone number" required value="<?php echo isset($_POST['phone']) ? h($_POST['phone']) : ''; ?>">
+                <label for="apply-phone" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Contact Number <span class="text-red-500">*</span></label>
+                <input type="text" id="apply-phone" name="phone" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Enter phone number" required value="<?php echo isset($_POST['phone']) ? h($_POST['phone']) : ''; ?>">
             </div>
 
             <!-- Position Selector dropdown -->
             <div class="space-y-1">
-                <label for="apply-position-select" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Selected Position Track</label>
-                <select id="apply-position-select" name="position" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors h-[46px]" required>
-                    <option value="" disabled selected class="dark:bg-[#1d1d1f]">Select Position</option>
-                    <?php foreach ($internships_list as $internship): ?>
-                        <option value="<?php echo h($internship['title']); ?>" class="dark:bg-[#1d1d1f]"><?php echo h($internship['title']); ?></option>
-                    <?php endforeach; ?>
-                </select>
+                <label for="apply-position-select" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Internship Position <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <select id="apply-position-select" name="position" class="appearance-none w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 pr-11 text-sm font-semibold text-slate-900 shadow-sm outline-none transition-all focus:border-blue-600 focus:ring-4 focus:ring-blue-100" required>
+                        <option value="" disabled selected>Select an open internship</option>
+                        <?php foreach ($open_internships as $internship): ?>
+                            <option value="<?php echo (int)$internship['id']; ?>"><?php echo h($internship['title']); ?> · <?php echo ($internship['compensation_type'] ?? 'unpaid') === 'paid' ? 'Paid' : 'Unpaid'; ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span class="iconify pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-blue-600" data-icon="solar:alt-arrow-down-linear"></span>
+                </div>
             </div>
 
             <!-- Resume File Upload -->
             <div class="space-y-1 font-text">
                 <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Upload Resume (PDF, DOC, DOCX - Max 5MB)</label>
-                <input type="file" id="applicant-resume" name="resume" class="w-full px-4 py-2.5 rounded-xl border border-dashed border-slate-200/80 bg-[#fafafc] text-xs cursor-pointer focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-white file:text-[#0066ff] hover:file:bg-slate-100" required>
+                <label for="applicant-resume" class="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/50 p-5 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors focus-within:ring-4 focus-within:ring-blue-100">
+                    <span class="iconify text-2xl text-blue-600" data-icon="solar:cloud-upload-bold"></span>
+                    <span id="resume-file-name" class="text-xs font-semibold text-slate-700">Choose your resume</span>
+                    <span class="text-[10px] text-slate-500">PDF, DOC or DOCX · up to 5 MB</span>
+                    <input type="file" id="applicant-resume" name="resume" accept=".pdf,.doc,.docx" class="sr-only" required>
+                </label>
             </div>
 
             <!-- Cover Letter text box -->
             <div class="space-y-1">
                 <label for="apply-cover" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Cover Letter / Note (Optional)</label>
-                <textarea id="apply-cover" name="cover_letter" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Introduce yourself or paste cover letter..."><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
+                <textarea id="apply-cover" name="cover_letter" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Introduce yourself or paste cover letter..."><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
             </div>
 
             <?php if (is_recaptcha_enabled('internship')): ?>
@@ -294,11 +300,16 @@ try {
 </div>
 
 <script>
-function openApplyModal(positionTitle) {
+document.getElementById("applicant-resume").addEventListener("change", function () {
+    document.getElementById("resume-file-name").textContent = this.files?.[0]?.name || "Choose your resume";
+});
+function openApplyModal(positionId) {
     const modal = document.getElementById("apply-modal");
     const select = document.getElementById("apply-position-select");
     if (modal && select) {
-        select.value = positionTitle;
+        const option = [...select.options].find(item => item.value === String(positionId));
+        if (!option) return;
+        select.value = option.value;
         modal.classList.remove("hidden");
         modal.classList.add("flex");
     }

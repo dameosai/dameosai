@@ -65,11 +65,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send_
         'email_hash' => $email_code !== null ? password_hash($email_code, PASSWORD_DEFAULT) : null,
         'whatsapp_hash' => $whatsapp_code !== null ? password_hash($whatsapp_code, PASSWORD_DEFAULT) : null,
         'expires' => time() + ($whatsapp_code !== null ? 600 : 300), 'attempts' => 0, 'verified' => false, 'price' => $active_price,
+        'last_sent_at' => time(), 'resend_count' => 0,
     ];
     $bank_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
     $bank_stmt->execute();
     echo json_encode(['success' => true, 'original_price' => number_format((float)$program['original_price'], 2), 'discounted_price' => number_format((float)$active_price, 2), 'has_discount' => $has_discount, 'bank_details' => (string)($bank_stmt->fetchColumn() ?: 'Bank details unavailable')]);
     exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'resend_code') {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        echo json_encode(['success' => false, 'message' => 'Security validation failed. Refresh and try again.']); exit;
+    }
+    $app = $_SESSION['learning_app'] ?? null;
+    if (!$app || !in_array($app['channel'] ?? '', ['email', 'whatsapp', 'both'], true) || !empty($app['verified']) || time() >= (int)($app['expires'] ?? 0)) {
+        echo json_encode(['success' => false, 'message' => 'Verification expired. Start the application again.']); exit;
+    }
+    $wait = max(0, 30 - (time() - (int)($app['last_sent_at'] ?? 0)));
+    if ($wait > 0) { echo json_encode(['success' => false, 'message' => 'Please wait before resending.', 'retry_after' => $wait]); exit; }
+    if ((int)($app['resend_count'] ?? 0) >= 5) {
+        echo json_encode(['success' => false, 'message' => 'Resend limit reached. Start the application again.']); exit;
+    }
+    $email_code = in_array($app['channel'], ['email', 'both'], true) ? (string)random_int(100000, 999999) : null;
+    $whatsapp_code = in_array($app['channel'], ['whatsapp', 'both'], true) ? (string)random_int(100000, 999999) : null;
+    if ($email_code !== null) {
+        $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+        $body = auth_mfa_email_html($email_code, 'Use this code to verify your learning application');
+        if ($app['channel'] === 'both') $body = str_replace('valid for 5 minutes', 'valid for 10 minutes', $body);
+        try { $debug = ''; $sent = filter_var($sender, FILTER_VALIDATE_EMAIL) && send_smtp_email($app['email'], 'Dameosai Learning Application Code', $body, $sender, 'Dameosai Learning', $debug); }
+        catch (Throwable $e) { $sent = false; error_log('Learning resend email failed: ' . $e->getMessage()); }
+        if (!$sent) { echo json_encode(['success' => false, 'message' => 'Could not resend the email code. Try again.']); exit; }
+    }
+    if ($whatsapp_code !== null && !send_whatsapp_verification_code($app['mobile'], $whatsapp_code)) {
+        echo json_encode(['success' => false, 'message' => 'Could not resend the WhatsApp code. Try again.']); exit;
+    }
+    $_SESSION['learning_app']['email_hash'] = $email_code !== null ? password_hash($email_code, PASSWORD_DEFAULT) : null;
+    $_SESSION['learning_app']['whatsapp_hash'] = $whatsapp_code !== null ? password_hash($whatsapp_code, PASSWORD_DEFAULT) : null;
+    $_SESSION['learning_app']['last_sent_at'] = time();
+    $_SESSION['learning_app']['resend_count'] = (int)($app['resend_count'] ?? 0) + 1;
+    $_SESSION['learning_app']['attempts'] = 0;
+    $_SESSION['learning_app']['expires'] = time() + ($whatsapp_code !== null ? 600 : 300);
+    echo json_encode(['success' => true, 'message' => 'A new verification code has been sent.']); exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'verify_code') {
@@ -337,18 +374,18 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <!-- Full Name field -->
                 <div class="space-y-1">
                     <label for="apply-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Full Name <span class="text-red-500">*</span></label>
-                    <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
+                    <input type="text" id="apply-name" name="name" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Enter name" required value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
                 </div>
                 
                 <!-- Email field -->
                 <div class="space-y-1">
                     <label for="apply-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address <span class="text-red-500">*</span></label>
-                    <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
+                    <input type="email" id="apply-email" name="email" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Enter email" required value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
                 </div>
 
                 <div class="space-y-1">
                     <label for="apply-mobile" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Mobile Number <span class="text-red-500">*</span></label>
-                    <input type="tel" id="apply-mobile" name="mobile" autocomplete="tel" inputmode="numeric" pattern="[1-9][0-9]{7,14}" title="Enter country code and mobile number using digits only, for example 923001234567" class="w-full px-4 py-2.5 rounded-full border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors" placeholder="923001234567" required>
+                    <input type="tel" id="apply-mobile" name="mobile" autocomplete="tel" inputmode="numeric" pattern="[1-9][0-9]{7,14}" title="Enter country code and mobile number using digits only, for example 923001234567" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all" placeholder="923001234567" required>
                     <p class="text-[10px] text-slate-500">Use country code and digits only, for example 923001234567.</p>
                 </div>
 
@@ -375,7 +412,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <!-- Statement / Cover Letter text box -->
                 <div class="space-y-1">
                     <label for="apply-cover" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Statement of Purpose / Cover Letter <span class="normal-case tracking-normal font-normal">(optional)</span></label>
-                    <textarea id="apply-cover" name="cover_letter" rows="4" maxlength="10000" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Tell us why you want to join..."><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
+                    <textarea id="apply-cover" name="cover_letter" rows="4" maxlength="10000" class="w-full px-4 py-3 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-[#7a7a7a]" placeholder="Tell us why you want to join..."><?php echo isset($_POST['cover_letter']) ? h($_POST['cover_letter']) : ''; ?></textarea>
                 </div>
 
                 <fieldset class="space-y-2">
@@ -413,6 +450,12 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 </div>
                 <?php endforeach; ?>
 
+                <div class="flex gap-3 pt-2">
+                    <div class="text-center space-y-1 w-full">
+                        <button type="button" id="resend-code-btn" onclick="resendLearningCodes()" disabled class="text-xs font-semibold text-blue-600 disabled:text-slate-400 disabled:cursor-not-allowed hover:underline">Resend code in 30s</button>
+                        <p class="text-[10px] text-slate-500">You can request a new code every 30 seconds.</p>
+                    </div>
+                </div>
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="backToStep1()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3.5 px-4 rounded-full transition-all active-scale text-sm cursor-pointer w-1/3 flex items-center justify-center gap-1">
                         <span class="iconify" data-icon="solar:arrow-left-bold"></span>
@@ -473,8 +516,12 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <!-- Payment Receipt Upload Screenshot Field -->
                 <div id="payment-screenshot-box" class="space-y-1">
                     <label for="screenshot" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Upload Payment Screenshot / Proof <span class="text-red-500">*</span></label>
-                    <input type="file" id="screenshot" name="screenshot" accept="image/jpeg,image/png,application/pdf" class="w-full px-4 py-2.5 rounded-xl border border-slate-200/80 bg-[#fafafc] text-sm outline-none text-[#7a7a7a] focus:border-[#0066cc] transition-colors">
-                    <p class="text-[9px] text-[#7a7a7a] mt-1">Upload a screenshot of your digital transaction receipt or paper deposit slip.</p>
+                    <label for="screenshot" class="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/50 p-5 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors focus-within:ring-4 focus-within:ring-blue-100">
+                        <span class="iconify text-2xl text-blue-600" data-icon="solar:cloud-upload-bold"></span>
+                        <span id="screenshot-file-name" class="text-xs font-semibold text-slate-700">Choose payment proof</span>
+                        <span class="text-[10px] text-slate-500">JPG, PNG or PDF · up to 5 MB</span>
+                        <input type="file" id="screenshot" name="screenshot" accept="image/jpeg,image/png,application/pdf" class="sr-only">
+                    </label>
                 </div>
 
                 <!-- Submit / Back buttons -->
@@ -542,6 +589,47 @@ function learningBusy(button, busy, label) {
     button.disabled = busy;
     button.textContent = busy ? label : button.dataset.label;
 }
+let learningResendTimer;
+function startLearningResendTimer(seconds = 30) {
+    const button = document.getElementById('resend-code-btn');
+    clearInterval(learningResendTimer);
+    let remaining = seconds;
+    const update = () => {
+        button.disabled = remaining > 0;
+        button.textContent = remaining > 0 ? `Resend code in ${remaining}s` : 'Resend verification code';
+    };
+    update();
+    learningResendTimer = setInterval(() => {
+        remaining--;
+        update();
+        if (remaining <= 0) clearInterval(learningResendTimer);
+    }, 1000);
+}
+async function resendLearningCodes() {
+    const button = document.getElementById('resend-code-btn');
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    const data = new FormData();
+    data.set('action', 'resend_code');
+    data.set('csrf_token', document.getElementById('csrf_token').value);
+    try {
+        const response = await fetch(window.location.href, { method: 'POST', body: data });
+        if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('The server returned an invalid response. Refresh and try again.');
+        const result = await response.json();
+        if (!result.success) {
+            if (result.retry_after) startLearningResendTimer(result.retry_after);
+            throw new Error(result.message || 'Could not resend the code.');
+        }
+        document.querySelectorAll('.otp-digit').forEach(input => input.value = '');
+        startLearningResendTimer();
+    } catch (error) {
+        learningError(error.message || 'Could not resend the code.');
+        if (!button.textContent.includes(' in ')) { button.disabled = false; button.textContent = 'Resend verification code'; }
+    }
+}
+document.getElementById('screenshot').addEventListener('change', function () {
+    document.getElementById('screenshot-file-name').textContent = this.files?.[0]?.name || 'Choose payment proof';
+});
 document.querySelectorAll('[data-otp-group]').forEach(group => {
     const inputs = [...group.querySelectorAll('.otp-digit')];
     inputs.forEach((input, index) => {
@@ -600,7 +688,8 @@ async function goToStep2() {
             document.querySelectorAll('[data-otp-group="' + kind + '"] .otp-digit').forEach(input => input.value = "");
         }
         showLearningStep(2);
-        document.querySelector('#step-2-container:not(.hidden) .otp-digit')?.focus();
+        startLearningResendTimer();
+        document.querySelector('#step-2-container > div:not(.hidden) .otp-digit')?.focus();
     } catch (error) {
         learningError(error.message || "Connection lost. Please try again.");
         if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
