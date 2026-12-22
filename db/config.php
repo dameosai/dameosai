@@ -1634,6 +1634,36 @@ function get_project_stacks($pdo) {
  * Generate a printable standalone HTML invoice file for an order
  * Returns the absolute filepath on disk, or null on failure.
  */
+function invoice_template_config(PDO $pdo): array {
+    $defaults = [
+        'company_name' => 'DAMEOSAI',
+        'tagline' => 'https://dameosai.com',
+        'support_email' => 'support@dameosai.com',
+        'address' => '',
+        'tax_id' => '',
+        'accent_color' => '#0066cc',
+        'footer_note' => 'Thank you for your purchase with Dameosai!',
+    ];
+    try {
+        $stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'invoice_template_config' LIMIT 1");
+        $stmt->execute();
+        $saved = json_decode((string)$stmt->fetchColumn(), true);
+        if (is_array($saved)) {
+            foreach ($defaults as $k => $v) {
+                if (isset($saved[$k]) && is_string($saved[$k]) && ($k === 'address' || $k === 'tax_id' || trim($saved[$k]) !== '')) {
+                    $defaults[$k] = trim($saved[$k]);
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        // Use defaults if setting is not yet saved
+    }
+    if (!preg_match('/^#[0-9a-fA-F]{6}$/', $defaults['accent_color'])) {
+        $defaults['accent_color'] = '#0066cc';
+    }
+    return $defaults;
+}
+
 function format_order_payment_method_label(?string $payment_method): string {
     $pm = strtolower(trim((string)$payment_method));
     return match ($pm) {
@@ -1710,12 +1740,27 @@ function generate_order_invoice_file($pdo, $order_identifier) {
             $ops[] = "q {$stroke_rgb} RG {$lw} w {$x1} {$y1} m {$x2} {$y2} l S Q";
         };
 
+        $inv_tpl = invoice_template_config($pdo);
+        $hex = ltrim($inv_tpl['accent_color'], '#');
+        $br = number_format(hexdec(substr($hex, 0, 2)) / 255, 2, '.', '');
+        $bg = number_format(hexdec(substr($hex, 2, 2)) / 255, 2, '.', '');
+        $bb = number_format(hexdec(substr($hex, 4, 2)) / 255, 2, '.', '');
+        $brand_rgb = "{$br} {$bg} {$bb}";
+
         // Top accent bar
-        $draw_rect(0, 830, 595, 12, '0.00 0.40 0.80');
+        $draw_rect(0, 830, 595, 12, $brand_rgb);
 
         // Header
-        $draw_text('F2', 24, 48, 782, 'DAMEOSAI', '0.04 0.07 0.12');
-        $draw_text('F1', 10, 48, 764, 'https://dameosai.com  |  ' . $doc_title, '0.39 0.45 0.55');
+        $draw_text('F2', 24, 48, 782, $inv_tpl['company_name'], '0.04 0.07 0.12');
+        $draw_text('F1', 10, 48, 764, $inv_tpl['tagline'] . '  |  ' . $doc_title, '0.39 0.45 0.55');
+        $meta_y = 750;
+        if ($inv_tpl['address'] !== '') {
+            $draw_text('F1', 8, 48, $meta_y, substr($inv_tpl['address'], 0, 68), '0.45 0.50 0.58');
+            $meta_y -= 11;
+        }
+        if ($inv_tpl['tax_id'] !== '') {
+            $draw_text('F1', 8, 48, $meta_y, 'Tax / NTN: ' . $inv_tpl['tax_id'], '0.45 0.50 0.58');
+        }
 
         // Status badge on right
         $badge_text = strtoupper($status_raw);
@@ -1791,8 +1836,8 @@ function generate_order_invoice_file($pdo, $order_identifier) {
 
         // Footer
         $draw_line(48, 76, 547, 76, '0.91 0.93 0.96', 0.8);
-        $draw_text('F1', 9, 200, 56, 'Thank you for your purchase with Dameosai!', '0.45 0.50 0.58');
-        $draw_text('F1', 8, 178, 42, 'For support or inquiries, contact support@dameosai.com', '0.58 0.64 0.72');
+        $draw_text('F1', 9, 48, 56, $inv_tpl['footer_note'], '0.45 0.50 0.58');
+        $draw_text('F1', 8, 48, 42, 'For support or inquiries, contact ' . $inv_tpl['support_email'], '0.58 0.64 0.72');
 
         $stream = implode("\n", $ops);
         $objects = [];
