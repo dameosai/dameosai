@@ -58,7 +58,11 @@ $token_res = rapid_gateway_get_access_token($config);
 if ($token_res['status'] < 200 || $token_res['status'] >= 300 || $token_res['token'] === '') {
     error_log('RapidGateway token failed: HTTP ' . $token_res['status'] . ' ' . $token_res['error']);
     http_response_code(502);
-    echo json_encode(['success' => false, 'message' => 'Gateway authentication failed.']);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Gateway authentication failed. Check Client ID, Client Secret, and TEST/LIVE mode.',
+        'code' => 'RG_AUTH_' . $token_res['status'],
+    ]);
     exit;
 }
 

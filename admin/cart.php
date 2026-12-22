@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $gateway = [
             'enabled' => isset($_POST['rapid_enabled']),
             'environment' => $environment,
-            'base_url' => trim((string)($_POST['rapid_base_url'] ?? 'https://secure.rapid-gateway.com')),
+            'base_url' => rapid_gateway_normalize_base_url((string)($_POST['rapid_base_url'] ?? 'https://secure.rapid-gateway.com')),
             'merchant_id' => trim((string)($_POST['rapid_merchant_id'] ?? '')),
             'client_id' => trim((string)($_POST['rapid_client_id'] ?? '')),
             'client_secret' => $new_client_secret !== '' ? $new_client_secret : (string)($existing['client_secret'] ?? ''),

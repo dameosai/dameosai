@@ -78,6 +78,22 @@ function ensure_learning_details_token_columns(PDO $pdo): void {
     if (!in_array('details_token_expires_at', $columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
 }
 
+function rapid_gateway_normalize_base_url(string $url): string {
+    $url = trim($url);
+    if ($url === '') {
+        return 'https://secure.rapid-gateway.com';
+    }
+    $parts = parse_url($url);
+    if (is_array($parts) && !empty($parts['scheme']) && !empty($parts['host'])) {
+        $origin = strtolower($parts['scheme']) . '://' . $parts['host'];
+        if (!empty($parts['port'])) {
+            $origin .= ':' . (int)$parts['port'];
+        }
+        return $origin;
+    }
+    return rtrim(preg_replace('#/(oauth2/token|rapid/process-transaction|sandbox/process-transaction).*$#i', '', $url) ?? $url, '/');
+}
+
 function rapid_gateway_config(PDO $pdo): array {
     $stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'rapid_gateway_config' LIMIT 1");
     $stmt->execute();
@@ -103,6 +119,7 @@ function rapid_gateway_config(PDO $pdo): array {
             $config[$key] = $fallback;
         }
     }
+    $config['base_url'] = rapid_gateway_normalize_base_url((string)($config['base_url'] ?? 'https://secure.rapid-gateway.com'));
     $config['environment'] = in_array(strtoupper((string)($config['environment'] ?? 'TEST')), ['LIVE', 'TEST'], true)
         ? strtoupper((string)$config['environment'])
         : 'TEST';
