@@ -82,7 +82,18 @@ function rapid_gateway_config(PDO $pdo): array {
     $stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'rapid_gateway_config' LIMIT 1");
     $stmt->execute();
     $value = json_decode((string)$stmt->fetchColumn(), true);
-    return is_array($value) ? $value : [];
+    $config = is_array($value) ? $value : [];
+    $env = [
+        'enabled' => filter_var($_ENV['RAPID_GATEWAY_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN),
+        'base_url' => trim((string)($_ENV['RAPID_GATEWAY_BASE_URL'] ?? 'https://secure.rapid-gateway.com')),
+        'merchant_id' => trim((string)($_ENV['RAPID_GATEWAY_MERCHANT_ID'] ?? '')),
+        'client_id' => trim((string)($_ENV['RAPID_GATEWAY_CLIENT_ID'] ?? '')),
+        'client_secret' => trim((string)($_ENV['RAPID_GATEWAY_CLIENT_SECRET'] ?? '')),
+        'publishable_key' => trim((string)($_ENV['RAPID_GATEWAY_PUBLISHABLE_KEY'] ?? '')),
+        'webhook_secret' => trim((string)($_ENV['RAPID_GATEWAY_WEBHOOK_SECRET'] ?? '')),
+    ];
+    foreach ($env as $key => $fallback) if ($fallback !== '' && ($key !== 'enabled' || !array_key_exists('enabled', $config))) $config[$key] = $fallback;
+    return $config;
 }
 
 function ensure_rapid_gateway_order_columns(PDO $pdo): void {
