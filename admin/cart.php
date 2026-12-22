@@ -77,8 +77,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     elseif (isset($_POST['save_rapid_gateway'])) {
-        $gateway = ['enabled' => isset($_POST['rapid_enabled']), 'base_url' => trim($_POST['rapid_base_url'] ?? 'https://secure.rapid-gateway.com'), 'merchant_id' => trim($_POST['rapid_merchant_id'] ?? ''), 'client_id' => trim($_POST['rapid_client_id'] ?? ''), 'client_secret' => trim($_POST['rapid_client_secret'] ?? ''), 'publishable_key' => trim($_POST['rapid_publishable_key'] ?? ''), 'webhook_secret' => trim($_POST['rapid_webhook_secret'] ?? '')];
-        $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('rapid_gateway_config', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)"); $stmt->execute([json_encode($gateway)]);
+        $existing_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'rapid_gateway_config' LIMIT 1");
+        $existing_stmt->execute();
+        $existing = json_decode((string)$existing_stmt->fetchColumn(), true);
+        if (!is_array($existing)) $existing = [];
+
+        $environment = strtoupper(trim((string)($_POST['rapid_environment'] ?? 'TEST')));
+        if (!in_array($environment, ['TEST', 'LIVE'], true)) $environment = 'TEST';
+
+        $new_client_secret = trim((string)($_POST['rapid_client_secret'] ?? ''));
+        $new_webhook_secret = trim((string)($_POST['rapid_webhook_secret'] ?? ''));
+        $new_prev_webhook_secret = trim((string)($_POST['rapid_previous_webhook_secret'] ?? ''));
+
+        $gateway = [
+            'enabled' => isset($_POST['rapid_enabled']),
+            'environment' => $environment,
+            'base_url' => trim((string)($_POST['rapid_base_url'] ?? 'https://secure.rapid-gateway.com')),
+            'merchant_id' => trim((string)($_POST['rapid_merchant_id'] ?? '')),
+            'client_id' => trim((string)($_POST['rapid_client_id'] ?? '')),
+            'client_secret' => $new_client_secret !== '' ? $new_client_secret : (string)($existing['client_secret'] ?? ''),
+            'publishable_key' => trim((string)($_POST['rapid_publishable_key'] ?? '')),
+            'webhook_secret' => $new_webhook_secret !== '' ? $new_webhook_secret : (string)($existing['webhook_secret'] ?? ''),
+            'previous_webhook_secret' => $new_prev_webhook_secret !== '' ? $new_prev_webhook_secret : (string)($existing['previous_webhook_secret'] ?? ''),
+        ];
+        $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('rapid_gateway_config', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+        $stmt->execute([json_encode($gateway)]);
         $success_message = 'Rapid Gateway settings saved.';
     }
     // Action 3: Update Order Status
@@ -574,14 +597,33 @@ include '../assets/php/admin_sidebar.php';
     <?php endif; ?>
     <?php if ($tab === 'gateways'): ?>
         <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm max-w-2xl">
-            <h3 class="font-heading font-extrabold text-lg text-slate-900">Rapid Gateway Sandbox</h3>
-            <p class="text-xs text-slate-500 mt-1 mb-5">Credentials stay server-side. Enable this alongside bank transfer when ready.</p>
-            <form method="POST" class="space-y-4"><input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>"><input type="hidden" name="save_rapid_gateway" value="1">
-                <label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold"><input type="checkbox" name="rapid_enabled" <?php echo !empty($rapid_gateway['enabled'])?'checked':''; ?>> Enable Rapid Gateway</label>
-                <input name="rapid_base_url" value="<?php echo h($rapid_gateway['base_url'] ?? 'https://secure.rapid-gateway.com'); ?>" placeholder="Sandbox base URL" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
-                <div class="grid sm:grid-cols-2 gap-3"><input name="rapid_merchant_id" value="<?php echo h($rapid_gateway['merchant_id'] ?? ''); ?>" placeholder="Merchant ID" class="rounded-xl border border-slate-200 px-4 py-3 text-sm"><input name="rapid_publishable_key" value="<?php echo h($rapid_gateway['publishable_key'] ?? ''); ?>" placeholder="Publishable key (embedded checkout)" class="rounded-xl border border-slate-200 px-4 py-3 text-sm"></div>
-                <input name="rapid_client_id" value="<?php echo h($rapid_gateway['client_id'] ?? ''); ?>" placeholder="OAuth client ID" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"><input type="password" name="rapid_client_secret" value="<?php echo h($rapid_gateway['client_secret'] ?? ''); ?>" placeholder="OAuth client secret" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"><input type="password" name="rapid_webhook_secret" value="<?php echo h($rapid_gateway['webhook_secret'] ?? ''); ?>" placeholder="Webhook signing secret" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
-                <div class="rounded-xl bg-blue-50 border border-blue-100 p-4 text-xs text-slate-700"><strong>Webhook URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/').'/assets/helper/rapidgateway-webhook'); ?></code></div><button class="bg-indigo-600 text-white rounded-xl px-5 py-3 text-xs font-bold">Save Gateway Settings</button>
+            <h3 class="font-heading font-extrabold text-lg text-slate-900">Rapid Gateway</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Credentials stay server-side. Configure webhook URL separately in Rapid Gateway TEST and LIVE modes.</p>
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                <input type="hidden" name="save_rapid_gateway" value="1">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold">
+                        <input type="checkbox" name="rapid_enabled" <?php echo !empty($rapid_gateway['enabled']) ? 'checked' : ''; ?>> Enable Rapid Gateway
+                    </label>
+                    <select name="rapid_environment" class="rounded-xl border border-slate-200 px-4 py-3 text-sm bg-white">
+                        <option value="TEST" <?php echo strtoupper($rapid_gateway['environment'] ?? 'TEST') === 'TEST' ? 'selected' : ''; ?>>TEST (Sandbox)</option>
+                        <option value="LIVE" <?php echo strtoupper($rapid_gateway['environment'] ?? 'TEST') === 'LIVE' ? 'selected' : ''; ?>>LIVE (Production)</option>
+                    </select>
+                </div>
+                <input name="rapid_base_url" value="<?php echo h($rapid_gateway['base_url'] ?? 'https://secure.rapid-gateway.com'); ?>" placeholder="Base URL (https://secure.rapid-gateway.com)" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <input name="rapid_merchant_id" value="<?php echo h($rapid_gateway['merchant_id'] ?? ''); ?>" placeholder="Merchant ID" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                    <input name="rapid_publishable_key" value="<?php echo h($rapid_gateway['publishable_key'] ?? ''); ?>" placeholder="Publishable key (pk_...)" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                </div>
+                <input name="rapid_client_id" value="<?php echo h($rapid_gateway['client_id'] ?? ''); ?>" placeholder="OAuth client ID (Merchant ID)" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <input type="password" name="rapid_client_secret" value="" placeholder="OAuth client secret<?php echo !empty($rapid_gateway['client_secret']) ? ' (saved — leave blank to keep)' : ''; ?>" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <input type="password" name="rapid_webhook_secret" value="" placeholder="Webhook signing secret<?php echo !empty($rapid_gateway['webhook_secret']) ? ' (saved — leave blank to keep)' : ''; ?>" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <input type="password" name="rapid_previous_webhook_secret" value="" placeholder="Previous webhook signing secret (optional rotation)<?php echo !empty($rapid_gateway['previous_webhook_secret']) ? ' (saved)' : ''; ?>" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <div class="rounded-xl bg-blue-50 border border-blue-100 p-4 text-xs text-slate-700">
+                    <strong>Webhook URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/') . '/assets/helper/rapidgateway-webhook'); ?></code>
+                </div>
+                <button class="bg-indigo-600 text-white rounded-xl px-5 py-3 text-xs font-bold cursor-pointer">Save Gateway Settings</button>
             </form>
         </div>
     <?php endif; ?>

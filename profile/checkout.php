@@ -649,7 +649,9 @@ function selectPaymentMethod(method) {
         
         screenshotInput.required = false;
         submitBtn.disabled = <?php echo !empty($rapid_gateway['enabled']) ? 'false' : 'true'; ?>;
-        submitBtn.className = "w-full py-4 rounded-xl font-bold tracking-wider text-slate-400 bg-slate-100 cursor-not-allowed flex items-center justify-center gap-2";
+        submitBtn.className = <?php echo !empty($rapid_gateway['enabled'])
+            ? "'btn-primary w-full py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer font-bold tracking-wider'"
+            : "'w-full py-4 rounded-xl font-bold tracking-wider text-slate-400 bg-slate-100 cursor-not-allowed flex items-center justify-center gap-2'"; ?>;
         submitBtn.innerHTML = <?php echo !empty($rapid_gateway['enabled']) ? "'<span class=\"iconify text-lg\" data-icon=\"solar:arrow-right-bold\"></span> Continue to Secure Checkout'" : "'<span class=\"iconify text-lg\" data-icon=\"solar:lock-keyhole-bold\"></span> Payment Gateway Disabled'"; ?>;
     }
 }
@@ -659,16 +661,55 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
     if (document.querySelector('input[name="payment_method"]:checked')?.value !== 'gateway') return;
     event.preventDefault();
     const button = this.querySelector('button[type="submit"]');
-    button.disabled = true; button.textContent = 'Opening secure checkout…';
-    const payload = new FormData(this); payload.set('basket_id', 'checkout-' + Date.now()); payload.set('amount', <?php echo json_encode((float)$subtotal); ?>); payload.set('csrf_token', this.querySelector('[name="csrf_token"]').value);
+    const csrfToken = this.querySelector('[name="csrf_token"]').value;
+    button.disabled = true;
+    button.textContent = 'Opening secure checkout...';
+    const payload = new FormData();
+    payload.set('csrf_token', csrfToken);
     try {
-        const response = await fetch('<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-checkout', {method:'POST', body:payload});
+        const response = await fetch('<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-checkout', { method: 'POST', body: payload });
         const result = await response.json();
         if (!result.success) throw new Error(result.message || 'Gateway session failed.');
-        const sdk = document.createElement('script'); sdk.src = 'https://secure.rapid-gateway.com/sdk/v1/rapidpay.js';
-        sdk.onload = () => { const rp = RapidPay(result.publishable_key); rp.mountCheckout('#rapid-checkout', {clientSecret: result.client_secret, amount: result.amount, currency:'PKR', merchantName:'Dameosai', onSuccess: () => { button.textContent='Payment submitted'; }, onPending: () => { button.textContent='Payment pending'; }, onError: () => { button.disabled=false; button.textContent='Retry secure checkout'; }}); };
-        document.head.appendChild(sdk);
-    } catch (error) { alert(error.message); button.disabled=false; button.textContent='Continue to Secure Checkout'; }
+        const mountContainer = document.getElementById('rapid-checkout');
+        if (mountContainer) mountContainer.innerHTML = '';
+        const loadSdk = () => new Promise((resolve, reject) => {
+            if (window.RapidPay) return resolve();
+            const sdk = document.createElement('script');
+            sdk.src = 'https://secure.rapid-gateway.com/sdk/v1/rapidpay.js';
+            sdk.onload = () => resolve();
+            sdk.onerror = () => reject(new Error('Could not load RapidPay SDK.'));
+            document.head.appendChild(sdk);
+        });
+        await loadSdk();
+        const rp = RapidPay(result.publishable_key);
+        rp.mountCheckout('#rapid-checkout', {
+            clientSecret: result.client_secret,
+            amount: result.amount,
+            currency: 'PKR',
+            merchantName: 'Dameosai',
+            onSuccess: async ({ sessionId }) => {
+                button.textContent = 'Confirming payment...';
+                try {
+                    const verifyForm = new FormData();
+                    verifyForm.set('csrf_token', csrfToken);
+                    verifyForm.set('session_id', sessionId || result.session_id);
+                    const verifyRes = await fetch('<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-verify', { method: 'POST', body: verifyForm });
+                    const verifyData = await verifyRes.json();
+                    button.textContent = (verifyData.success && verifyData.status === 'SUCCEEDED')
+                        ? 'Payment confirmed'
+                        : 'Awaiting payment confirmation';
+                } catch (_) {
+                    button.textContent = 'Awaiting payment confirmation';
+                }
+            },
+            onPending: () => { button.textContent = 'Payment pending approval'; },
+            onError: () => { button.disabled = false; button.textContent = 'Retry secure checkout'; }
+        });
+    } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+        button.textContent = 'Continue to Secure Checkout';
+    }
 });
 <?php endif; ?>
 

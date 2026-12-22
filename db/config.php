@@ -85,33 +85,103 @@ function rapid_gateway_config(PDO $pdo): array {
     $config = is_array($value) ? $value : [];
     $env = [
         'enabled' => filter_var($_ENV['RAPID_GATEWAY_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN),
+        'environment' => strtoupper(trim((string)($_ENV['RAPID_GATEWAY_ENVIRONMENT'] ?? 'TEST'))),
         'base_url' => trim((string)($_ENV['RAPID_GATEWAY_BASE_URL'] ?? 'https://secure.rapid-gateway.com')),
         'merchant_id' => trim((string)($_ENV['RAPID_GATEWAY_MERCHANT_ID'] ?? '')),
         'client_id' => trim((string)($_ENV['RAPID_GATEWAY_CLIENT_ID'] ?? '')),
         'client_secret' => trim((string)($_ENV['RAPID_GATEWAY_CLIENT_SECRET'] ?? '')),
         'publishable_key' => trim((string)($_ENV['RAPID_GATEWAY_PUBLISHABLE_KEY'] ?? '')),
         'webhook_secret' => trim((string)($_ENV['RAPID_GATEWAY_WEBHOOK_SECRET'] ?? '')),
+        'previous_webhook_secret' => trim((string)($_ENV['RAPID_GATEWAY_PREVIOUS_WEBHOOK_SECRET'] ?? '')),
     ];
-    foreach ($env as $key => $fallback) if ($fallback !== '' && ($key !== 'enabled' || !array_key_exists('enabled', $config))) $config[$key] = $fallback;
+    foreach ($env as $key => $fallback) {
+        if ($key === 'enabled') {
+            if (!array_key_exists('enabled', $config)) $config['enabled'] = $fallback;
+            continue;
+        }
+        if ($fallback !== '' && (!isset($config[$key]) || trim((string)$config[$key]) === '')) {
+            $config[$key] = $fallback;
+        }
+    }
+    $config['environment'] = in_array(strtoupper((string)($config['environment'] ?? 'TEST')), ['LIVE', 'TEST'], true)
+        ? strtoupper((string)$config['environment'])
+        : 'TEST';
     return $config;
 }
 
 function ensure_rapid_gateway_order_columns(PDO $pdo): void {
-    foreach (['payment_method' => "VARCHAR(30) DEFAULT 'bank'", 'payment_reference' => 'VARCHAR(120) NULL'] as $column => $definition) {
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = ?"); $stmt->execute([$column]);
+    foreach ([
+        'payment_method' => "VARCHAR(30) DEFAULT 'bank'",
+        'payment_reference' => 'VARCHAR(120) NULL',
+        'gateway_session_id' => 'VARCHAR(120) NULL',
+    ] as $column => $definition) {
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = ?");
+        $stmt->execute([$column]);
         if (!(int)$stmt->fetchColumn()) $pdo->exec("ALTER TABLE orders ADD COLUMN $column $definition");
     }
+    $pdo->exec("CREATE TABLE IF NOT EXISTS rapid_gateway_webhook_events (
+        event_id VARCHAR(120) PRIMARY KEY,
+        event_type VARCHAR(80) NOT NULL,
+        merchant_transaction_id VARCHAR(120) NULL,
+        gateway_txn_ref VARCHAR(120) NULL,
+        environment VARCHAR(16) NULL,
+        payload_json MEDIUMTEXT NULL,
+        received_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
-function rapid_gateway_request(string $method, string $path, array $config, ?string $token = null, array $body = []): array {
+function rapid_gateway_normalize_mobile(string $mobile): string {
+    $digits = preg_replace('/\D+/', '', $mobile) ?? '';
+    if (str_starts_with($digits, '92') && strlen($digits) === 12) {
+        $digits = '0' . substr($digits, 2);
+    }
+    return $digits;
+}
+
+function rapid_gateway_get_access_token(array $config): array {
+    $url = rtrim((string)($config['base_url'] ?? 'https://secure.rapid-gateway.com'), '/') . '/oauth2/token';
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_USERPWD => ($config['client_id'] ?? '') . ':' . ($config['client_secret'] ?? ''),
+        CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded', 'Accept: application/json'],
+        CURLOPT_POSTFIELDS => http_build_query(['grant_type' => 'client_credentials']),
+    ]);
+    $raw = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curl_err = curl_error($ch);
+    curl_close($ch);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    $token = is_array($data) ? (string)($data['access_token'] ?? '') : '';
+    return ['status' => $status, 'token' => $token, 'error' => $curl_err, 'data' => is_array($data) ? $data : []];
+}
+
+function rapid_gateway_request(string $method, string $path, array $config, ?string $token = null, array $body = [], array $extra_headers = []): array {
     $url = rtrim((string)($config['base_url'] ?? 'https://secure.rapid-gateway.com'), '/') . $path;
     $ch = curl_init($url);
-    $headers = ['Accept: application/json', 'Content-Type: application/json'];
+    $headers = array_merge(['Accept: application/json', 'Content-Type: application/json'], $extra_headers);
     if ($token) $headers[] = 'Authorization: Bearer ' . $token;
-    curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => $body ? json_encode($body) : null]);
-    $raw = curl_exec($ch); $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_POSTFIELDS => $body ? json_encode($body) : null,
+    ]);
+    $raw = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curl_err = curl_error($ch);
+    curl_close($ch);
     $data = is_string($raw) ? json_decode($raw, true) : null;
-    return ['status' => $status, 'data' => is_array($data) ? $data : [], 'raw' => (string)$raw];
+    return ['status' => $status, 'data' => is_array($data) ? $data : [], 'raw' => (string)$raw, 'error' => $curl_err];
 }
 
 // WhatsApp Cloud API sender for account verification codes.
