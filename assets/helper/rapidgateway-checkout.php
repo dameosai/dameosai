@@ -42,8 +42,16 @@ if ($amount <= 0) {
 
 // Generate unique, URL-safe BASKET_ID (<= 64 chars) per payment attempt.
 $basket = 'DAI-' . gmdate('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(4)));
-$environment = $config['environment'] ?? 'TEST';
-$mobile = rapid_gateway_normalize_mobile((string)($current_user['phone'] ?? ''));
+$environment = strtoupper((string)($config['environment'] ?? 'TEST'));
+if (!in_array($environment, ['LIVE', 'TEST'], true)) {
+    $environment = 'TEST';
+}
+
+$raw_mobile = trim((string)($_POST['shipping_phone'] ?? ($current_user['phone'] ?? '')));
+$mobile = rapid_gateway_normalize_mobile($raw_mobile);
+if ($mobile === '') {
+    $mobile = '03000000000';
+}
 
 // Step 1: Obtain OAuth2 Bearer token before creating the order record.
 $token_res = rapid_gateway_get_access_token($config);
@@ -54,44 +62,91 @@ if ($token_res['status'] < 200 || $token_res['status'] >= 300 || $token_res['tok
     exit;
 }
 
-// Step 2: Create embedded checkout session with X-Environment header.
-$webhook_url = rtrim(app_base_url(), '/') . '/assets/helper/rapidgateway-webhook';
-$session_payload = [
-    'merchantId' => (int)$config['merchant_id'],
-    'amount' => $amount,
-    'currency' => 'PKR',
-    'basketId' => $basket,
-    'customerEmail' => (string)$current_user['email'],
-    'customerMobile' => $mobile,
-    'webhookUrl' => $webhook_url,
+// Step 2: Submit transaction to hosted checkout endpoint and capture redirect URL.
+$base_url = rtrim((string)($config['base_url'] ?? 'https://secure.rapid-gateway.com'), '/');
+$endpoint = $environment === 'LIVE' ? '/rapid/process-transaction' : '/sandbox/process-transaction';
+$app_url = rtrim(app_base_url(), '/');
+
+$payload = [
+    'MERCHANT_ID' => (string)$config['merchant_id'],
+    'MERCHANT_NAME' => 'Dameosai',
+    'TXNAMT' => number_format($amount, 2, '.', ''),
+    'CURRENCY_CODE' => 'PKR',
+    'CUSTOMER_MOBILE_NO' => $mobile,
+    'CUSTOMER_EMAIL_ADDRESS' => (string)$current_user['email'],
+    'BASKET_ID' => $basket,
+    'TXNDESC' => 'Dameosai Order ' . $basket,
+    'ORDER_DATE' => date('Y-m-d'),
+    'SUCCESS_URL' => $app_url . '/checkout?order=' . rawurlencode($basket) . '&payment=return',
+    'FAILURE_URL' => $app_url . '/checkout?order=' . rawurlencode($basket) . '&payment=failed',
+    'CHECKOUT_URL' => $app_url . '/checkout',
+    'VERSION' => 'MY_VER_1.0',
+    'PROCCODE' => '0',
 ];
-$session = rapid_gateway_request(
-    'POST',
-    '/v1/checkout-sessions',
-    $config,
-    $token_res['token'],
-    $session_payload,
-    ['X-Environment: ' . $environment]
-);
-if ($session['status'] < 200 || $session['status'] >= 300 || empty($session['data']['sessionId'])) {
-    error_log('RapidGateway session failed: HTTP ' . $session['status'] . ' ' . $session['error']);
+
+$location_header = '';
+$ch = curl_init($base_url . $endpoint);
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FOLLOWLOCATION => false,
+    CURLOPT_CONNECTTIMEOUT => 8,
+    CURLOPT_TIMEOUT => 20,
+    CURLOPT_SSL_VERIFYPEER => true,
+    CURLOPT_SSL_VERIFYHOST => 2,
+    CURLOPT_HTTPHEADER => [
+        'Authorization: Bearer ' . $token_res['token'],
+        'Content-Type: application/x-www-form-urlencoded',
+        'Accept: application/json',
+    ],
+    CURLOPT_POSTFIELDS => http_build_query($payload),
+    CURLOPT_HEADERFUNCTION => static function ($curl, string $header) use (&$location_header): int {
+        $len = strlen($header);
+        if (stripos($header, 'Location:') === 0) {
+            $location_header = trim(substr($header, 9));
+        }
+        return $len;
+    },
+]);
+
+$raw_response = (string)curl_exec($ch);
+$http_status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+$redirect_url = (string)curl_getinfo($ch, CURLINFO_REDIRECT_URL);
+$curl_err = curl_error($ch);
+curl_close($ch);
+
+if ($redirect_url === '' && $location_header !== '') {
+    $redirect_url = $location_header;
+}
+if ($redirect_url === '' && $raw_response !== '') {
+    $json = json_decode($raw_response, true);
+    if (is_array($json)) {
+        $redirect_url = (string)($json['redirectUrl'] ?? $json['redirect_url'] ?? $json['url'] ?? '');
+    }
+}
+
+$parsed_redirect = $redirect_url !== '' ? parse_url($redirect_url) : false;
+if (
+    $curl_err !== '' ||
+    $http_status >= 400 ||
+    !$parsed_redirect ||
+    strtolower((string)($parsed_redirect['scheme'] ?? '')) !== 'https' ||
+    empty($parsed_redirect['host'])
+) {
+    error_log('RapidGateway hosted checkout failed: HTTP ' . $http_status . ' ' . $curl_err);
     http_response_code(502);
-    echo json_encode(['success' => false, 'message' => 'Gateway checkout session could not be created.']);
+    echo json_encode(['success' => false, 'message' => 'Could not redirect to secure payment page.']);
     exit;
 }
 
-$session_id = (string)$session['data']['sessionId'];
-$client_secret = (string)($session['data']['clientSecret'] ?? '');
-$publishable_key = (string)($session['data']['publishableKey'] ?? ($config['publishable_key'] ?? ''));
-
-// Step 3: Persist order atomically after gateway session succeeds.
+// Step 3: Persist order atomically after receiving the hosted checkout URL.
 try {
     $pdo->beginTransaction();
     $order_stmt = $pdo->prepare(
-        "INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, shipping_address, billing_address, status, payment_method, gateway_session_id)
-         VALUES (?, ?, ?, 0, ?, '', '', 'Pending Payment', 'gateway', ?)"
+        "INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, shipping_address, billing_address, status, payment_method)
+         VALUES (?, ?, ?, 0, ?, '', '', 'Pending Payment', 'gateway')"
     );
-    $order_stmt->execute([$current_user['id'], $basket, $amount, $amount, $session_id]);
+    $order_stmt->execute([$current_user['id'], $basket, $amount, $amount]);
     $order_id = (int)$pdo->lastInsertId();
 
     $item_stmt = $pdo->prepare('INSERT INTO order_items (order_id, service_id, quantity, price) VALUES (?, ?, ?, ?)');
@@ -109,10 +164,8 @@ try {
 
 echo json_encode([
     'success' => true,
-    'session_id' => $session_id,
-    'client_secret' => $client_secret,
-    'publishable_key' => $publishable_key,
-    'amount' => $amount,
+    'redirect_url' => $redirect_url,
     'basket_id' => $basket,
+    'amount' => $amount,
     'environment' => $environment,
 ]);

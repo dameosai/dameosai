@@ -282,6 +282,33 @@ include dirname(__DIR__) . '/assets/php/header.php';
 <!-- Checkout Section -->
 <section data-aos="fade-up" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-text mt-8">
     
+    <?php
+    $gw_return = (string)($_GET['payment'] ?? '');
+    $gw_order = trim((string)($_GET['order'] ?? ''));
+    if ($gw_order !== '' && !preg_match('/^[A-Za-z0-9_-]{3,64}$/', $gw_order)) {
+        $gw_order = '';
+    }
+    ?>
+    <?php if ($gw_return === 'return' && $gw_order !== ''): ?>
+        <div class="max-w-3xl mx-auto mb-6 bg-blue-50 border border-blue-200 rounded-2xl p-6 text-center space-y-2 shadow-sm">
+            <h2 class="font-heading font-bold text-lg text-blue-900">Confirming Your Payment</h2>
+            <p class="text-xs text-blue-700">
+                We received your return for order <strong class="font-mono"><?php echo h($gw_order); ?></strong>.
+                Your order will be confirmed automatically once Rapid Gateway verifies the transaction.
+            </p>
+            <div class="pt-2">
+                <a href="track-order?ord=<?php echo urlencode($gw_order); ?>" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Track Order Status</a>
+            </div>
+        </div>
+    <?php elseif ($gw_return === 'failed' && $gw_order !== ''): ?>
+        <div class="max-w-3xl mx-auto mb-6 bg-red-50 border border-red-200 rounded-2xl p-6 text-center space-y-2 shadow-sm">
+            <h2 class="font-heading font-bold text-lg text-red-900">Payment Not Completed</h2>
+            <p class="text-xs text-red-700">
+                Payment for order <strong class="font-mono"><?php echo h($gw_order); ?></strong> was not completed or was cancelled. You can retry below or use Bank Transfer.
+            </p>
+        </div>
+    <?php endif; ?>
+
     <?php if (!empty($success_message)): ?>
         <div class="max-w-3xl mx-auto text-center py-16 bg-white border border-slate-200/50 rounded-3xl p-8 space-y-6 shadow-2xl animate-fade-in">
             <div class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center text-4xl mx-auto border border-emerald-100 animate-bounce">
@@ -465,7 +492,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <!-- Title for Gateway -->
                     <div id="block-4-gateway-title" class="flex items-center gap-2 border-b border-slate-100 pb-3 hidden">
                         <span class="iconify text-indigo-600 text-lg" data-icon="solar:card-bold"></span> 
-                        <h3 class="font-heading font-bold text-base text-slate-900">4. Credit / Debit Card Details</h3>
+                        <h3 class="font-heading font-bold text-base text-slate-900">4. Secure Hosted Payment Redirect</h3>
                     </div>
 
                     <!-- Content 1: Bank Transfer Screenshot Upload -->
@@ -474,38 +501,13 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <input type="file" name="screenshot" id="screenshot-file-input" accept="image/*" required class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
                     </div>
 
-                    <!-- Content 2: Payment Gateway Card Details (Disabled / Coming Soon) -->
-                    <div id="block-4-gateway-content" class="space-y-4 hidden">
-                        <div id="rapid-checkout" class="bg-blue-50 border border-blue-100 p-4 rounded-xl text-xs text-blue-700 flex items-start gap-2.5">
-                            <span class="iconify text-lg shrink-0 mt-0.5" data-icon="solar:danger-triangle-bold"></span>
+                    <!-- Content 2: Hosted Payment Gateway Redirect -->
+                    <div id="block-4-gateway-content" class="space-y-3 hidden">
+                        <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl text-xs text-blue-800 flex items-start gap-2.5">
+                            <span class="iconify text-lg shrink-0 mt-0.5 text-blue-600" data-icon="solar:shield-check-bold"></span>
                             <div>
-                                <strong class="font-bold block mb-0.5">Rapid Gateway Checkout</strong>
-                                Your secure card, wallet, bank, or Raast checkout will load after you continue.
-                            </div>
-                        </div>
-
-                        <!-- Card Fields (Disabled) -->
-                        <div class="space-y-3.5 text-xs opacity-60">
-                            <div class="space-y-1">
-                                <label class="block font-semibold text-slate-450">Cardholder Name</label>
-                                <input type="text" disabled placeholder="e.g. John Doe" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed">
-                            </div>
-                            <div class="space-y-1">
-                                <label class="block font-semibold text-slate-455">Card Number</label>
-                                <div class="relative">
-                                    <input type="text" disabled placeholder="4000 1234 5678 9010" class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed font-mono">
-                                    <span class="iconify absolute right-3.5 top-3.5 text-lg text-slate-400" data-icon="logos:visa"></span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-4">
-                                <div class="space-y-1">
-                                    <label class="block font-semibold text-slate-455">Expiration Date</label>
-                                    <input type="text" disabled placeholder="MM / YY" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed font-mono text-center">
-                                </div>
-                                <div class="space-y-1">
-                                    <label class="block font-semibold text-slate-455">Security Code (CVV)</label>
-                                    <input type="password" disabled placeholder="123" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-500 outline-none cursor-not-allowed font-mono text-center">
-                                </div>
+                                <strong class="font-bold block mb-0.5">You will be redirected to Rapid Gateway</strong>
+                                No card or wallet details are entered on our website. When you continue, you will complete your payment (Card, JazzCash, EasyPaisa, Bank, or Raast) securely on Rapid Gateway's hosted checkout page.
                             </div>
                         </div>
                     </div>
@@ -652,7 +654,7 @@ function selectPaymentMethod(method) {
         submitBtn.className = <?php echo !empty($rapid_gateway['enabled'])
             ? "'btn-primary w-full py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer font-bold tracking-wider'"
             : "'w-full py-4 rounded-xl font-bold tracking-wider text-slate-400 bg-slate-100 cursor-not-allowed flex items-center justify-center gap-2'"; ?>;
-        submitBtn.innerHTML = <?php echo !empty($rapid_gateway['enabled']) ? "'<span class=\"iconify text-lg\" data-icon=\"solar:arrow-right-bold\"></span> Continue to Secure Checkout'" : "'<span class=\"iconify text-lg\" data-icon=\"solar:lock-keyhole-bold\"></span> Payment Gateway Disabled'"; ?>;
+        submitBtn.innerHTML = <?php echo !empty($rapid_gateway['enabled']) ? "'<span class=\"iconify text-lg\" data-icon=\"solar:arrow-right-bold\"></span> Proceed to Secure Payment'" : "'<span class=\"iconify text-lg\" data-icon=\"solar:lock-keyhole-bold\"></span> Payment Gateway Disabled'"; ?>;
     }
 }
 
@@ -662,53 +664,25 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
     event.preventDefault();
     const button = this.querySelector('button[type="submit"]');
     const csrfToken = this.querySelector('[name="csrf_token"]').value;
+    const phoneInput = this.querySelector('[name="shipping_phone"]');
     button.disabled = true;
-    button.textContent = 'Opening secure checkout...';
+    button.textContent = 'Redirecting to secure payment...';
     const payload = new FormData();
     payload.set('csrf_token', csrfToken);
+    if (phoneInput && phoneInput.value.trim()) {
+        payload.set('shipping_phone', phoneInput.value.trim());
+    }
     try {
         const response = await fetch('<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-checkout', { method: 'POST', body: payload });
         const result = await response.json();
-        if (!result.success) throw new Error(result.message || 'Gateway session failed.');
-        const mountContainer = document.getElementById('rapid-checkout');
-        if (mountContainer) mountContainer.innerHTML = '';
-        const loadSdk = () => new Promise((resolve, reject) => {
-            if (window.RapidPay) return resolve();
-            const sdk = document.createElement('script');
-            sdk.src = 'https://secure.rapid-gateway.com/sdk/v1/rapidpay.js';
-            sdk.onload = () => resolve();
-            sdk.onerror = () => reject(new Error('Could not load RapidPay SDK.'));
-            document.head.appendChild(sdk);
-        });
-        await loadSdk();
-        const rp = RapidPay(result.publishable_key);
-        rp.mountCheckout('#rapid-checkout', {
-            clientSecret: result.client_secret,
-            amount: result.amount,
-            currency: 'PKR',
-            merchantName: 'Dameosai',
-            onSuccess: async ({ sessionId }) => {
-                button.textContent = 'Confirming payment...';
-                try {
-                    const verifyForm = new FormData();
-                    verifyForm.set('csrf_token', csrfToken);
-                    verifyForm.set('session_id', sessionId || result.session_id);
-                    const verifyRes = await fetch('<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-verify', { method: 'POST', body: verifyForm });
-                    const verifyData = await verifyRes.json();
-                    button.textContent = (verifyData.success && verifyData.status === 'SUCCEEDED')
-                        ? 'Payment confirmed'
-                        : 'Awaiting payment confirmation';
-                } catch (_) {
-                    button.textContent = 'Awaiting payment confirmation';
-                }
-            },
-            onPending: () => { button.textContent = 'Payment pending approval'; },
-            onError: () => { button.disabled = false; button.textContent = 'Retry secure checkout'; }
-        });
+        if (!result.success || !result.redirect_url) {
+            throw new Error(result.message || 'Could not start secure payment.');
+        }
+        window.location.href = result.redirect_url;
     } catch (error) {
         alert(error.message);
         button.disabled = false;
-        button.textContent = 'Continue to Secure Checkout';
+        button.textContent = 'Proceed to Secure Payment';
     }
 });
 <?php endif; ?>
