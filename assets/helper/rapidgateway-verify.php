@@ -55,9 +55,12 @@ $gateway_ref = (string)($verify['data']['gatewayTxnRef'] ?? $verify['data']['tra
 
 if ($remote_status === 'SUCCEEDED' && $order['status'] !== 'Paid') {
     if ($remote_amount === null || abs($remote_amount - (float)$order['grand_total']) <= 0.01) {
-        $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = COALESCE(NULLIF(?, ''), payment_reference) WHERE id = ? AND status <> 'Paid'")
-            ->execute([$gateway_ref, (int)$order['id']]);
-        $pdo->prepare('DELETE FROM cart WHERE user_id = ?')->execute([(int)$order['user_id']]);
+        $upd = $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = COALESCE(NULLIF(?, ''), payment_reference) WHERE id = ? AND status <> 'Paid'");
+        $upd->execute([$gateway_ref, (int)$order['id']]);
+        if ($upd->rowCount() > 0) {
+            $pdo->prepare('DELETE FROM cart WHERE user_id = ?')->execute([(int)$order['user_id']]);
+            send_order_paid_receipt_email($pdo, (int)$order['id'], $gateway_ref, 'Rapid Gateway');
+        }
         $order['status'] = 'Paid';
     }
 } elseif (in_array($remote_status, ['FAILED', 'EXPIRED'], true) && $order['status'] !== 'Paid') {

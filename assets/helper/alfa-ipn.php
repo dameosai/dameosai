@@ -87,9 +87,12 @@ if ($tx_status === 'PAID') {
         exit;
     }
     if ($order['status'] !== 'Paid') {
-        $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = ? WHERE id = ? AND status <> 'Paid'")
-            ->execute([$tx_ref, (int)$order['id']]);
-        $pdo->prepare('DELETE FROM cart WHERE user_id = ?')->execute([(int)$order['user_id']]);
+        $upd = $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = ? WHERE id = ? AND status <> 'Paid'");
+        $upd->execute([$tx_ref, (int)$order['id']]);
+        if ($upd->rowCount() > 0) {
+            $pdo->prepare('DELETE FROM cart WHERE user_id = ?')->execute([(int)$order['user_id']]);
+            send_order_paid_receipt_email($pdo, (int)$order['id'], $tx_ref, 'Alfa Payment Gateway');
+        }
     }
 } elseif (in_array($tx_status, ['FAILED', 'CANCELLED', 'REJECTED'], true) && $order['status'] !== 'Paid') {
     $pdo->prepare("UPDATE orders SET status = 'Payment Failed', payment_reference = COALESCE(NULLIF(?, ''), payment_reference) WHERE id = ? AND status <> 'Paid'")

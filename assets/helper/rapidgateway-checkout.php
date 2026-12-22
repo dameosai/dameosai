@@ -204,6 +204,7 @@ try {
         $item_stmt->execute([$order_id, (int)$item['service_id'], max(1, (int)$item['quantity']), (float)$item['price']]);
     }
     $pdo->commit();
+    send_order_placed_email($pdo, $order_id, 'Rapid Gateway');
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     log_activity('system', 'Rapid Gateway Error', [

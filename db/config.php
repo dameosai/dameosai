@@ -94,6 +94,162 @@ function generate_unique_order_no(PDO $pdo, string $prefix = 'orddev', int $leng
     return $order_no;
 }
 
+function send_order_placed_email(PDO $pdo, int $order_id, string $method_label = 'Payment Gateway'): void {
+    try {
+        $stmt = $pdo->prepare('SELECT o.*, u.name AS user_name, u.email AS user_email FROM orders o JOIN users u ON o.user_id = u.id WHERE o.id = ? LIMIT 1');
+        $stmt->execute([$order_id]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$order || empty($order['user_email'])) return;
+
+        $order_no = (string)$order['order_no'];
+        $tracking_url = app_absolute_url('track-order?ord=' . urlencode($order_no));
+        $subject = "Order Placed - {$order_no} - Dameosai";
+        $discount = (float)($order['discount'] ?? 0);
+        $subtotal = (float)($order['subtotal'] ?? $order['grand_total']);
+        $grand_total = (float)($order['grand_total'] ?? 0);
+        $message_body = '
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e5ea; border-radius: 12px; padding: 25px; background-color: #ffffff;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h2 style="color: #0066cc; margin: 0;">Dameosai</h2>
+                <p style="color: #7a7a7a; font-size: 14px; margin: 5px 0 0 0;">Order Invoice</p>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+            <div style="margin: 20px 0;">
+                <p style="font-size: 16px; color: #1d1d1f;">Hello ' . h($order['user_name']) . ',</p>
+                <p style="font-size: 14px; color: #333333; line-height: 1.6;">
+                    Your order has been placed successfully using <strong>' . h($method_label) . '</strong>. Your invoice is attached. Once your payment is confirmed, we will send you a Paid Receipt email automatically.
+                </p>
+                <div style="margin: 25px 0; text-align: center;">
+                    <a href="' . h($tracking_url) . '" style="background-color: #0066cc; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; display: inline-block;">Check Order Status</a>
+                </div>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+            <div style="margin: 20px 0; font-size: 13px; color: #333333;">
+                <h3 style="color: #1d1d1f; margin-bottom: 10px;">Order Summary</h3>
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Order Number:</td><td style="padding: 6px 0; font-weight: bold;">' . h($order_no) . '</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Payment Method:</td><td style="padding: 6px 0;">' . h($method_label) . '</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Status:</td><td style="padding: 6px 0; font-weight: bold; color: #d97706;">Pending Payment</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Subtotal:</td><td style="padding: 6px 0;">Rs. ' . number_format($subtotal) . '</td></tr>'
+                    . ($discount > 0 ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">Discount:</td><td style="padding: 6px 0; color: #e11d48;">-Rs. ' . number_format($discount) . '</td></tr>' : '') . '
+                    <tr><td style="padding: 6px 0; color: #7a7a7a; font-weight: bold;">Grand Total:</td><td style="padding: 6px 0; font-weight: bold; color: #0066cc;">Rs. ' . number_format($grand_total) . '</td></tr>
+                </table>
+            </div>
+            <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
+                <p>Thank you for choosing Dameosai!</p>
+                <p style="font-size: 10px;">This is an automated email from an unmonitored mailbox. Please do not reply directly.</p>
+            </div>
+        </div>';
+
+        $attachments = [];
+        if (function_exists('generate_order_invoice_file')) {
+            $invoice_file = generate_order_invoice_file($pdo, $order_id);
+            if ($invoice_file && file_exists($invoice_file)) $attachments[] = $invoice_file;
+        }
+        $debug = '';
+        send_smtp_email($order['user_email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug, $attachments);
+        log_activity('email', 'Sent Order Placed Email', "Order Number: {$order_no}\nMethod: {$method_label}\nTo: {$order['user_email']}");
+    } catch (Throwable $e) {
+        log_activity('system', 'Order Placed Email Failed', ['order_id' => $order_id, 'method' => $method_label, 'error' => $e->getMessage()]);
+    }
+}
+
+function send_order_paid_receipt_email(PDO $pdo, int $order_id, string $payment_ref = '', string $method_label = 'Payment Gateway'): void {
+    try {
+        $stmt = $pdo->prepare('SELECT o.*, u.name AS user_name, u.email AS user_email FROM orders o JOIN users u ON o.user_id = u.id WHERE o.id = ? LIMIT 1');
+        $stmt->execute([$order_id]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$order || empty($order['user_email'])) return;
+
+        $order_no = (string)$order['order_no'];
+        $tracking_url = app_absolute_url('track-order?ord=' . urlencode($order_no));
+        $subject = "Payment Receipt (PAID) - {$order_no} - Dameosai";
+        $discount = (float)($order['discount'] ?? 0);
+        $subtotal = (float)($order['subtotal'] ?? $order['grand_total']);
+        $grand_total = (float)($order['grand_total'] ?? 0);
+        $ref_display = $payment_ref !== '' ? $payment_ref : (string)($order['payment_reference'] ?? '');
+
+        $items_stmt = $pdo->prepare('SELECT oi.service_id, oi.price, oi.quantity, s.title, s.category, s.file_path FROM order_items oi JOIN services s ON oi.service_id = s.id WHERE oi.order_id = ?');
+        $items_stmt->execute([$order_id]);
+        $order_items = $items_stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $site_url = rtrim(app_absolute_url(), '/') . '/';
+        $delivery_html = '';
+        foreach ($order_items as $item) {
+            $allocated_key = null;
+            $download_link = null;
+            if (($item['category'] ?? '') !== 'web-templates') {
+                $key_stmt = $pdo->prepare("SELECT id, product_key, download_url FROM product_keys WHERE service_id = ? AND status = 'available' LIMIT 1");
+                $key_stmt->execute([(int)$item['service_id']]);
+                $key_row = $key_stmt->fetch(PDO::FETCH_ASSOC);
+                if ($key_row) {
+                    $allocated_key = $key_row['product_key'];
+                    $pdo->prepare("UPDATE product_keys SET status = 'assigned', order_id = ?, assigned_at = NOW() WHERE id = ?")
+                        ->execute([$order_id, (int)$key_row['id']]);
+                    if (!empty($key_row['download_url'])) $download_link = $key_row['download_url'];
+                }
+            }
+            if (empty($download_link) && !empty($item['file_path'])) {
+                $download_link = $site_url . ltrim((string)$item['file_path'], '/');
+            }
+            if (!empty($allocated_key) || !empty($download_link)) {
+                $delivery_html .= '<div style="margin: 10px 0; padding: 8px 0; border-bottom: 1px dashed #e5e5ea; font-size: 13px;">';
+                $delivery_html .= '<strong>' . h($item['title']) . '</strong>';
+                if (!empty($download_link)) $delivery_html .= ' — <a href="' . h($download_link) . '" style="color: #0066cc; text-decoration: none; font-weight: bold;">Download</a>';
+                if (!empty($allocated_key)) $delivery_html .= ' <span style="display:inline-block; margin-left:6px; padding:2px 6px; background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; border-radius:4px; font-family:monospace;">Key: ' . h($allocated_key) . '</span>';
+                $delivery_html .= '</div>';
+            }
+        }
+
+        $message_body = '
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e5ea; border-radius: 12px; padding: 25px; background-color: #ffffff;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h2 style="color: #0066cc; margin: 0;">Dameosai</h2>
+                <p style="display:inline-block; margin:8px 0 0 0; padding:4px 12px; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; border-radius:999px; font-size:12px; font-weight:bold;">PAID RECEIPT</p>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+            <div style="margin: 20px 0;">
+                <p style="font-size: 16px; color: #1d1d1f;">Hello ' . h($order['user_name']) . ',</p>
+                <p style="font-size: 14px; color: #333333; line-height: 1.6;">
+                    Thank you! Your payment via <strong>' . h($method_label) . '</strong> has been confirmed and your order is now marked <strong>PAID</strong>. Your paid receipt is attached below.
+                </p>
+                <div style="margin: 25px 0; text-align: center;">
+                    <a href="' . h($tracking_url) . '" style="background-color: #047857; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; display: inline-block;">View Order &amp; Receipt</a>
+                </div>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #eeeeee;">
+            <div style="margin: 20px 0; font-size: 13px; color: #333333;">
+                <h3 style="color: #1d1d1f; margin-bottom: 10px;">Payment Receipt Summary</h3>
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Order Number:</td><td style="padding: 6px 0; font-weight: bold;">' . h($order_no) . '</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Payment Method:</td><td style="padding: 6px 0;">' . h($method_label) . '</td></tr>'
+                    . ($ref_display !== '' ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">Payment Reference:</td><td style="padding: 6px 0; font-family: monospace;">' . h($ref_display) . '</td></tr>' : '') . '
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Payment Status:</td><td style="padding: 6px 0; font-weight: bold; color: #047857;">PAID</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Subtotal:</td><td style="padding: 6px 0;">Rs. ' . number_format($subtotal) . '</td></tr>'
+                    . ($discount > 0 ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">Discount:</td><td style="padding: 6px 0; color: #e11d48;">-Rs. ' . number_format($discount) . '</td></tr>' : '') . '
+                    <tr><td style="padding: 6px 0; color: #7a7a7a; font-weight: bold;">Amount Paid:</td><td style="padding: 6px 0; font-weight: bold; color: #047857;">Rs. ' . number_format($grand_total) . '</td></tr>
+                </table>
+            </div>'
+            . ($delivery_html !== '' ? '<hr style="border: 0; border-top: 1px solid #eeeeee;"><div style="margin: 20px 0;"><h3 style="color: #1d1d1f; font-size: 14px; margin-bottom: 8px;">Your Downloads &amp; License Keys</h3>' . $delivery_html . '</div>' : '') . '
+            <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
+                <p>Thank you for choosing Dameosai!</p>
+                <p style="font-size: 10px;">This is an automated receipt from an unmonitored mailbox. Please do not reply directly.</p>
+            </div>
+        </div>';
+
+        $attachments = [];
+        if (function_exists('generate_order_invoice_file')) {
+            $invoice_file = generate_order_invoice_file($pdo, $order_id);
+            if ($invoice_file && file_exists($invoice_file)) $attachments[] = $invoice_file;
+        }
+        $debug = '';
+        send_smtp_email($order['user_email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug, $attachments);
+        log_activity('email', 'Sent Paid Receipt Email', "Order Number: {$order_no}\nMethod: {$method_label}\nRef: {$ref_display}\nTo: {$order['user_email']}");
+    } catch (Throwable $e) {
+        log_activity('system', 'Paid Receipt Email Failed', ['order_id' => $order_id, 'method' => $method_label, 'error' => $e->getMessage()]);
+    }
+}
+
 function app_absolute_url(string $path = ''): string {
     $base = rtrim((string)app_base_url(), '/');
     if (preg_match('#^https?://#i', $base)) {

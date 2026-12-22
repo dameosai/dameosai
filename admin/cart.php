@@ -151,6 +151,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $order_info = $o_stmt->fetch();
             
             if ($order_info) {
+                $pm = strtolower(trim((string)($order_info['payment_method'] ?? 'bank')));
+                if (in_array($pm, ['gateway', 'alfa'], true)) {
+                    $error_message = "Payment gateway orders are updated automatically and cannot be modified manually.";
+                } else {
                 $old_status = $order_info['status'];
                 
                 $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
@@ -248,9 +252,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
                     
+                    // Attach updated PAID receipt/invoice PDF/HTML
+                    if (function_exists('generate_order_invoice_file')) {
+                        $paid_invoice = generate_order_invoice_file($pdo, $order_id);
+                        if ($paid_invoice && file_exists($paid_invoice)) {
+                            $attachments[] = $paid_invoice;
+                        }
+                    }
+
                     // Construct email body
                     $tracking_url = $site_url . "track-order?ord=" . urlencode($order_info['order_no']);
-                    $subject = "Your Purchased Digital Product is Ready - " . $order_info['order_no'];
+                    $subject = "Payment Receipt (PAID) & Digital Delivery - " . $order_info['order_no'];
                     
                     $review_section = '';
                     if (isset($_POST['send_review_link']) && $_POST['send_review_link'] === '1') {
@@ -344,6 +356,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $debug = '';
                     send_smtp_email($order_info['email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug);
                 }
+                }
                 
             } else {
                 $error_message = "Order record not found.";
@@ -415,12 +428,27 @@ try {
             ORDER BY last_updated DESC
         ")->fetchAll();
     } elseif ($tab === 'orders') {
-        $orders = $pdo->query("
+        $order_type = strtolower(trim((string)($_GET['order_type'] ?? 'bank')));
+        if (!in_array($order_type, ['bank', 'gateway'], true)) {
+            $order_type = 'bank';
+        }
+        $all_orders = $pdo->query("
             SELECT o.*, u.name AS username, u.email AS user_email, u.company_name 
             FROM orders o 
             JOIN users u ON o.user_id = u.id 
             ORDER BY o.id DESC
         ")->fetchAll();
+        $bank_orders = [];
+        $gateway_orders = [];
+        foreach ($all_orders as $ord) {
+            $pm = strtolower(trim((string)($ord['payment_method'] ?? 'bank')));
+            if (in_array($pm, ['gateway', 'alfa'], true)) {
+                $gateway_orders[] = $ord;
+            } else {
+                $bank_orders[] = $ord;
+            }
+        }
+        $orders = $order_type === 'gateway' ? $gateway_orders : $bank_orders;
 
         // Scan downloads directory for zip files
         $downloads_dir = dirname(__DIR__) . '/downloads/';
@@ -546,6 +574,14 @@ include '../assets/php/admin_sidebar.php';
 
     <!-- TAB 2: ACTIVE PLACED ORDERS -->
     <?php if ($tab === 'orders'): ?>
+        <div class="flex items-center gap-2 mb-4">
+            <a href="cart?tab=orders&order_type=bank" class="px-4 py-2 rounded-xl text-xs font-bold border transition-colors <?php echo ($order_type ?? 'bank') === 'bank' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'; ?>">
+                Bank Transfer (<?php echo count($bank_orders ?? []); ?>)
+            </a>
+            <a href="cart?tab=orders&order_type=gateway" class="px-4 py-2 rounded-xl text-xs font-bold border transition-colors <?php echo ($order_type ?? 'bank') === 'gateway' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'; ?>">
+                Payment Gateway (<?php echo count($gateway_orders ?? []); ?>)
+            </a>
+        </div>
         <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="workspace-table w-full text-left text-xs border-collapse">
@@ -554,7 +590,7 @@ include '../assets/php/admin_sidebar.php';
                             <th class="p-5">Order No</th>
                             <th class="p-5">Buyer Details</th>
                             <th class="p-5 text-right">Grand Total</th>
-                            <th class="p-5 text-center">Status</th>
+                            <th class="p-5 text-center"><?php echo ($order_type ?? 'bank') === 'gateway' ? 'Gateway / Status' : 'Status'; ?></th>
                             <th class="p-5">Date</th>
                             <th class="p-5 text-right">Actions</th>
                         </tr>
@@ -562,29 +598,44 @@ include '../assets/php/admin_sidebar.php';
                     <tbody>
                         <?php if (count($orders) > 0): ?>
                             <?php foreach ($orders as $order): ?>
+                                <?php $is_gw_order = in_array(strtolower(trim((string)($order['payment_method'] ?? 'bank'))), ['gateway', 'alfa'], true); ?>
                                 <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                     <td class="p-5 font-mono font-bold text-indigo-600 text-sm"><?php echo h($order['order_no']); ?></td>
                                     <td class="p-5">
                                         <div class="font-bold text-slate-900"><?php echo h($order['username']); ?></div>
                                         <div class="text-slate-400 mt-0.5"><?php echo h($order['user_email']); ?></div>
+                                        <?php if ($is_gw_order && !empty($order['payment_reference'])): ?>
+                                            <div class="text-[10px] font-mono text-slate-500 mt-0.5">Ref: <?php echo h($order['payment_reference']); ?></div>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="p-5 text-right font-mono font-bold text-slate-800">Rs. <?php echo number_format($order['grand_total']); ?></td>
                                     <td class="p-5 text-center">
-                                        <?php if ($order['status'] === 'Approved' || $order['status'] === 'Completed'): ?>
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-250">Approved</span>
-                                        <?php elseif ($order['status'] === 'Rejected'): ?>
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-200">Rejected</span>
+                                        <?php if ($is_gw_order): ?>
+                                            <div class="mb-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                                                <?php echo strtolower((string)$order['payment_method']) === 'alfa' ? 'Alfa APG' : 'Rapid Gateway'; ?>
+                                            </div>
+                                        <?php endif; ?>
+                                        <?php if (in_array($order['status'], ['Approved', 'Completed', 'Paid'], true)): ?>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-250"><?php echo h($order['status']); ?></span>
+                                        <?php elseif (in_array($order['status'], ['Rejected', 'Payment Failed'], true)): ?>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-200"><?php echo h($order['status']); ?></span>
+                                        <?php elseif ($order['status'] === 'Refunded'): ?>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Refunded</span>
                                         <?php else: ?>
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200"><?php echo h($order['status'] ?: 'Pending'); ?></span>
                                         <?php endif; ?>
                                     </td>
                                     <td class="p-5 text-slate-455 font-mono"><?php echo date('Y-m-d H:i', strtotime($order['created_at'])); ?></td>
                                     <td class="p-5 text-right">
                                          <div class="flex items-center justify-end gap-3.5">
-                                              <!-- View Details & Manage Status -->
-                                              <button onclick="openOrderModal(<?php echo htmlspecialchars(json_encode($order)); ?>)" class="text-indigo-650 hover:text-indigo-900 font-bold flex items-center gap-1.5 cursor-pointer" title="View & Update Status">
-                                                  <span class="iconify text-lg" data-icon="solar:eye-bold"></span> View & Update
-                                              </button>
+                                              <?php if (!$is_gw_order): ?>
+                                                  <!-- View Details & Manage Status (Bank Transfer only) -->
+                                                  <button onclick="openOrderModal(<?php echo htmlspecialchars(json_encode($order)); ?>)" class="text-indigo-650 hover:text-indigo-900 font-bold flex items-center gap-1.5 cursor-pointer" title="View & Update Status">
+                                                      <span class="iconify text-lg" data-icon="solar:eye-bold"></span> View &amp; Update
+                                                  </button>
+                                              <?php else: ?>
+                                                  <span class="text-[10px] font-semibold text-slate-400">Auto-synced</span>
+                                              <?php endif; ?>
                                               
                                               <!-- Delete Order Button -->
                                               <form action="" method="POST" onsubmit="return adminConfirmForm(event, this, 'Are you sure you want to permanently delete this order and all its items? This action cannot be undone.', 'Delete Order');" class="inline">
@@ -600,7 +651,7 @@ include '../assets/php/admin_sidebar.php';
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="6" class="text-center py-12 text-slate-400">No active orders placed yet.</td>
+                                <td colspan="6" class="text-center py-12 text-slate-400">No <?php echo ($order_type ?? 'bank') === 'gateway' ? 'payment gateway' : 'bank transfer'; ?> orders placed yet.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

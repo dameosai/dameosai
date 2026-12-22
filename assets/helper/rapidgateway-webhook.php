@@ -151,9 +151,12 @@ if ($is_completed && ($status === '' || $status === 'SUCCESS')) {
         exit;
     }
     if ($order['status'] !== 'Paid') {
-        $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = ? WHERE id = ? AND status <> 'Paid'")
-            ->execute([$gateway_txn_ref, (int)$order['id']]);
-        $pdo->prepare('DELETE FROM cart WHERE user_id = ?')->execute([(int)$order['user_id']]);
+        $upd = $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = ? WHERE id = ? AND status <> 'Paid'");
+        $upd->execute([$gateway_txn_ref, (int)$order['id']]);
+        if ($upd->rowCount() > 0) {
+            $pdo->prepare('DELETE FROM cart WHERE user_id = ?')->execute([(int)$order['user_id']]);
+            send_order_paid_receipt_email($pdo, (int)$order['id'], $gateway_txn_ref, 'Rapid Gateway');
+        }
     }
 } elseif ($is_failed && $order['status'] !== 'Paid') {
     $pdo->prepare("UPDATE orders SET status = 'Payment Failed', payment_reference = COALESCE(NULLIF(?, ''), payment_reference) WHERE id = ? AND status <> 'Paid'")
