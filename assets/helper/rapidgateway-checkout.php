@@ -157,13 +157,26 @@ if (
     $snippet = substr(preg_replace('/\s+/', ' ', strip_tags($raw_response)) ?? '', 0, 240);
     error_log("RapidGateway hosted checkout failed [{$environment} {$endpoint}]: HTTP {$http_status} curl_err={$curl_err} body={$snippet}");
 
+    $gw_err = '';
+    $gw_json = json_decode($raw_response, true);
+    if (is_array($gw_json)) {
+        $gw_err = trim((string)($gw_json['message'] ?? $gw_json['error_description'] ?? $gw_json['error'] ?? ''));
+        if ($gw_err === '' && !empty($gw_json['errors']) && is_array($gw_json['errors'])) {
+            $first_err = reset($gw_json['errors']);
+            $gw_err = is_string($first_err) ? $first_err : json_encode($first_err);
+        }
+        $gw_err = substr(preg_replace('/\s+/', ' ', strip_tags((string)$gw_err)) ?? '', 0, 160);
+    }
+
     $user_message = 'Could not redirect to secure payment page.';
     if ($curl_err !== '') {
         $user_message = 'Could not connect to payment gateway. Please try again shortly.';
     } elseif ($http_status === 401 || $http_status === 403) {
         $user_message = 'Payment gateway authorization failed. Check your TEST/LIVE credentials in gateway settings.';
     } elseif ($http_status >= 400) {
-        $user_message = "Payment gateway rejected the request (HTTP {$http_status}). Please check merchant settings and try again.";
+        $user_message = $gw_err !== ''
+            ? "Payment gateway rejected the request: {$gw_err}"
+            : "Payment gateway rejected the request (HTTP {$http_status}). Please check merchant settings and try again.";
     }
 
     http_response_code(502);
