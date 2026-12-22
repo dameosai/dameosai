@@ -78,6 +78,25 @@ function ensure_learning_details_token_columns(PDO $pdo): void {
     if (!in_array('details_token_expires_at', $columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
 }
 
+function app_absolute_url(string $path = ''): string {
+    $base = rtrim((string)app_base_url(), '/');
+    if (preg_match('#^https?://#i', $base)) {
+        return $path !== '' ? $base . '/' . ltrim($path, '/') : $base;
+    }
+    $site = trim((string)($_ENV['SITE_URL'] ?? ''));
+    if ($site !== '' && preg_match('#^https?://#i', $site)) {
+        $origin = rtrim($site, '/');
+    } else {
+        $scheme = (function_exists('is_https_connection') && is_https_connection()) ? 'https://' : 'http://';
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+        $origin = $scheme . $host;
+        if ($base !== '' && $base !== '/') {
+            $origin .= '/' . ltrim($base, '/');
+        }
+    }
+    return $path !== '' ? rtrim($origin, '/') . '/' . ltrim($path, '/') : rtrim($origin, '/');
+}
+
 function rapid_gateway_normalize_base_url(string $url): string {
     $url = trim($url);
     if ($url === '') {

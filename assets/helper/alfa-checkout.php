@@ -60,11 +60,11 @@ $amount_str = number_format($amount, 2, '.', '');
 $order_no = 'ALFA-' . gmdate('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(3)));
 $environment = $config['environment'] ?? 'TEST';
 $endpoints = alfa_gateway_endpoints($environment);
-$app_url = rtrim(app_base_url(), '/');
+$app_url = app_absolute_url();
 
 // Must match the exact Return URL registered in the Bank Alfalah APG portal (no extra query string appended).
 $return_url = trim((string)($config['return_url'] ?? ''));
-if ($return_url === '') {
+if ($return_url === '' || !preg_match('#^https?://#i', $return_url)) {
     $return_url = $app_url . '/checkout';
 }
 

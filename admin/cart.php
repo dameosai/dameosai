@@ -655,7 +655,7 @@ include '../assets/php/admin_sidebar.php';
                 <input type="password" name="rapid_webhook_secret" value="" placeholder="Webhook signing secret<?php echo !empty($rapid_gateway['webhook_secret']) ? ' (saved — leave blank to keep)' : ''; ?>" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
                 <input type="password" name="rapid_previous_webhook_secret" value="" placeholder="Previous webhook signing secret (optional rotation)<?php echo !empty($rapid_gateway['previous_webhook_secret']) ? ' (saved)' : ''; ?>" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
                 <div class="rounded-xl bg-blue-50 border border-blue-100 p-4 text-xs text-slate-700">
-                    <strong>Webhook URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/') . '/assets/helper/rapidgateway-webhook'); ?></code>
+                    <strong>Webhook URL:</strong> <code><?php echo h(app_absolute_url('assets/helper/rapidgateway-webhook')); ?></code>
                 </div>
                 <button class="bg-indigo-600 text-white rounded-xl px-5 py-3 text-xs font-bold cursor-pointer">Save Gateway Settings</button>
             </form>
@@ -691,11 +691,11 @@ include '../assets/php/admin_sidebar.php';
                     <input type="password" name="alfa_key1" value="" placeholder="Key 1 (AES Key)<?php echo !empty($alfa_gateway['key1']) ? ' (saved)' : ''; ?>" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
                     <input type="password" name="alfa_key2" value="" placeholder="Key 2 (AES IV)<?php echo !empty($alfa_gateway['key2']) ? ' (saved)' : ''; ?>" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
                 </div>
-                <input name="alfa_return_url" value="<?php echo h($alfa_gateway['return_url'] ?? (rtrim(app_base_url(), '/') . '/checkout')); ?>" placeholder="Return URL" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
-                <input name="alfa_listener_url" value="<?php echo h($alfa_gateway['listener_url'] ?? (rtrim(app_base_url(), '/') . '/assets/helper/alfa-ipn')); ?>" placeholder="Listener / IPN URL" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <input name="alfa_return_url" value="<?php echo h($alfa_gateway['return_url'] ?? app_absolute_url('checkout')); ?>" placeholder="Return URL" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <input name="alfa_listener_url" value="<?php echo h($alfa_gateway['listener_url'] ?? app_absolute_url('assets/helper/alfa-ipn')); ?>" placeholder="Listener / IPN URL" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
                 <div class="rounded-xl bg-blue-50 border border-blue-100 p-4 text-xs text-slate-700 space-y-1">
-                    <div><strong>Return URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/') . '/checkout'); ?></code></div>
-                    <div><strong>Listener / IPN URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/') . '/assets/helper/alfa-ipn'); ?></code></div>
+                    <div><strong>Return URL:</strong> <code><?php echo h(app_absolute_url('checkout')); ?></code></div>
+                    <div><strong>Listener / IPN URL:</strong> <code><?php echo h(app_absolute_url('assets/helper/alfa-ipn')); ?></code></div>
                 </div>
                 <button class="bg-indigo-600 text-white rounded-xl px-5 py-3 text-xs font-bold cursor-pointer">Save Alfa Gateway Settings</button>
             </form>

@@ -88,7 +88,7 @@ if ($token_res['status'] < 200 || $token_res['status'] >= 300 || $token_res['tok
 // Step 2: Submit transaction to hosted checkout endpoint and capture redirect URL.
 $base_url = rtrim((string)($config['base_url'] ?? 'https://secure.rapid-gateway.com'), '/');
 $endpoint = $environment === 'LIVE' ? '/rapid/process-transaction' : '/sandbox/process-transaction';
-$app_url = rtrim(app_base_url(), '/');
+$app_url = app_absolute_url();
 
 $payload = [
     'MERCHANT_ID' => (string)$config['merchant_id'],
