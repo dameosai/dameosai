@@ -338,6 +338,16 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <div class="alert alert-error text-xs p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl"><?php echo h($error_message); ?></div>
                 <?php endif; ?>
 
+                <div id="gateway-error-notice" role="alert" aria-live="polite" class="hidden flex items-start justify-between gap-3 text-xs p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl">
+                    <div class="flex items-start gap-2.5">
+                        <span class="iconify text-base shrink-0 mt-0.5 text-red-500" data-icon="solar:danger-triangle-bold"></span>
+                        <span id="gateway-error-text"></span>
+                    </div>
+                    <button type="button" onclick="hideCheckoutError()" aria-label="Dismiss notification" class="text-red-400 hover:text-red-600 cursor-pointer">
+                        <span class="iconify text-base" data-icon="solar:close-circle-linear"></span>
+                    </button>
+                </div>
+
                 <!-- Block 1: Account / User Details -->
                 <div data-aos="fade-up" class="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4 shadow-sm">
                     <h3 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
@@ -598,6 +608,19 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Toggle payment methods inputs and styles
+function showCheckoutError(message) {
+    const box = document.getElementById('gateway-error-notice');
+    const text = document.getElementById('gateway-error-text');
+    if (box && text) {
+        text.textContent = message || 'Could not start secure payment. Please try again.';
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+function hideCheckoutError() {
+    const box = document.getElementById('gateway-error-notice');
+    if (box) box.classList.add('hidden');
+}
 function selectPaymentMethod(method) {
     const radioBank = document.querySelector('input[name="payment_method"][value="bank"]');
     const radioGateway = document.querySelector('input[name="payment_method"][value="gateway"]');
@@ -665,6 +688,7 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
     const button = this.querySelector('button[type="submit"]');
     const csrfToken = this.querySelector('[name="csrf_token"]').value;
     const phoneInput = this.querySelector('[name="shipping_phone"]');
+    hideCheckoutError();
     button.disabled = true;
     button.textContent = 'Redirecting to secure payment...';
     const payload = new FormData();
@@ -676,11 +700,12 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
         const response = await fetch('<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-checkout', { method: 'POST', body: payload });
         const result = await response.json();
         if (!result.success || !result.redirect_url) {
-            throw new Error(result.message || 'Could not start secure payment.');
+            const errMsg = (result.message || 'Could not start secure payment.') + (result.code ? ' (' + result.code + ')' : '');
+            throw new Error(errMsg);
         }
         window.location.href = result.redirect_url;
     } catch (error) {
-        alert(error.message);
+        showCheckoutError(error.message);
         button.disabled = false;
         button.textContent = 'Proceed to Secure Payment';
     }

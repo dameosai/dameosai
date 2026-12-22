@@ -121,21 +121,53 @@ if ($redirect_url === '' && $location_header !== '') {
 if ($redirect_url === '' && $raw_response !== '') {
     $json = json_decode($raw_response, true);
     if (is_array($json)) {
-        $redirect_url = (string)($json['redirectUrl'] ?? $json['redirect_url'] ?? $json['url'] ?? '');
+        $data_node = is_array($json['data'] ?? null) ? $json['data'] : [];
+        $redirect_url = (string)(
+            $json['redirectUrl'] ??
+            $json['redirect_url'] ??
+            $json['checkoutUrl'] ??
+            $json['paymentUrl'] ??
+            $json['url'] ??
+            $data_node['redirectUrl'] ??
+            $data_node['redirect_url'] ??
+            $data_node['checkoutUrl'] ??
+            ''
+        );
     }
+}
+
+// Resolve relative Location/redirect paths against Rapid Gateway base URL.
+if ($redirect_url !== '' && str_starts_with($redirect_url, '/')) {
+    $redirect_url = $base_url . $redirect_url;
 }
 
 $parsed_redirect = $redirect_url !== '' ? parse_url($redirect_url) : false;
 if (
     $curl_err !== '' ||
+    $http_status < 200 ||
     $http_status >= 400 ||
     !$parsed_redirect ||
     strtolower((string)($parsed_redirect['scheme'] ?? '')) !== 'https' ||
     empty($parsed_redirect['host'])
 ) {
-    error_log('RapidGateway hosted checkout failed: HTTP ' . $http_status . ' ' . $curl_err);
+    $snippet = substr(preg_replace('/\s+/', ' ', strip_tags($raw_response)) ?? '', 0, 240);
+    error_log("RapidGateway hosted checkout failed [{$environment} {$endpoint}]: HTTP {$http_status} curl_err={$curl_err} body={$snippet}");
+
+    $user_message = 'Could not redirect to secure payment page.';
+    if ($curl_err !== '') {
+        $user_message = 'Could not connect to payment gateway. Please try again shortly.';
+    } elseif ($http_status === 401 || $http_status === 403) {
+        $user_message = 'Payment gateway authorization failed. Check your TEST/LIVE credentials in gateway settings.';
+    } elseif ($http_status >= 400) {
+        $user_message = "Payment gateway rejected the request (HTTP {$http_status}). Please check merchant settings and try again.";
+    }
+
     http_response_code(502);
-    echo json_encode(['success' => false, 'message' => 'Could not redirect to secure payment page.']);
+    echo json_encode([
+        'success' => false,
+        'message' => $user_message,
+        'code' => 'RG_HTTP_' . $http_status,
+    ]);
     exit;
 }
 
