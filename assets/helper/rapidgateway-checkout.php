@@ -1,0 +1,16 @@
+<?php
+require_once dirname(__DIR__, 2) . '/db/config.php';
+require_login();
+ensure_rapid_gateway_order_columns($pdo);
+header('Content-Type: application/json; charset=utf-8');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verify_csrf_token($_POST['csrf_token'] ?? '')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Security validation failed.']); exit; }
+$config = rapid_gateway_config($pdo);
+if (empty($config['enabled']) || empty($config['client_id']) || empty($config['client_secret']) || empty($config['merchant_id'])) { echo json_encode(['success'=>false,'message'=>'Payment gateway is not configured.']); exit; }
+$amount = (float)($_POST['amount'] ?? 0); $basket = trim((string)($_POST['basket_id'] ?? '')); if ($amount <= 0 || !preg_match('/^[A-Za-z0-9_-]{3,64}$/', $basket)) { echo json_encode(['success'=>false,'message'=>'Invalid checkout request.']); exit; }
+$cart_stmt = $pdo->prepare('SELECT service_id, quantity, price FROM cart c JOIN services s ON s.id=c.service_id WHERE c.user_id=?'); $cart_stmt->execute([$current_user['id']]); $cart_items=$cart_stmt->fetchAll(); if (!$cart_items) { echo json_encode(['success'=>false,'message'=>'Your cart is empty.']); exit; }
+$order_stmt=$pdo->prepare("INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, shipping_address, billing_address, status, payment_method) VALUES (?, ?, ?, 0, ?, '', '', 'Pending Payment', 'gateway')"); $order_stmt->execute([$current_user['id'],$basket,$amount,$amount]); $order_id=(int)$pdo->lastInsertId(); $item_stmt=$pdo->prepare('INSERT INTO order_items (order_id, service_id, quantity, price) VALUES (?,?,?,?)'); foreach($cart_items as $item) $item_stmt->execute([$order_id,$item['service_id'],$item['quantity'],$item['price']]);
+$ch = curl_init(rtrim((string)$config['base_url'], '/') . '/oauth2/token'); curl_setopt_array($ch, [CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>15,CURLOPT_USERPWD=>$config['client_id'].':'.$config['client_secret'],CURLOPT_HTTPHEADER=>['Content-Type: application/x-www-form-urlencoded','Accept: application/json'],CURLOPT_POSTFIELDS=>http_build_query(['grant_type'=>'client_credentials'])]); $token_raw=curl_exec($ch); $token_status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch); $token_data=json_decode((string)$token_raw,true); $token=$token_data['access_token']??'';
+if ($token_status < 200 || $token_status >= 300 || $token === '') { http_response_code(502); echo json_encode(['success'=>false,'message'=>'Gateway authentication failed.']); exit; }
+$session=rapid_gateway_request('POST','/v1/checkout-sessions',$config,$token,['merchantId'=>(int)$config['merchant_id'],'amount'=>round($amount,2),'currency'=>'PKR','basketId'=>$basket,'customerEmail'=>$current_user['email'],'customerMobile'=>(string)($current_user['phone']??'')]);
+if ($session['status'] < 200 || $session['status'] >= 300 || empty($session['data']['sessionId'])) { http_response_code(502); echo json_encode(['success'=>false,'message'=>'Gateway checkout session could not be created.']); exit; }
+echo json_encode(['success'=>true,'session_id'=>$session['data']['sessionId'],'client_secret'=>$session['data']['clientSecret']??'','publishable_key'=>$session['data']['publishableKey']??($config['publishable_key']??''),'amount'=>round($amount,2)]);

@@ -78,6 +78,31 @@ function ensure_learning_details_token_columns(PDO $pdo): void {
     if (!in_array('details_token_expires_at', $columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
 }
 
+function rapid_gateway_config(PDO $pdo): array {
+    $stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'rapid_gateway_config' LIMIT 1");
+    $stmt->execute();
+    $value = json_decode((string)$stmt->fetchColumn(), true);
+    return is_array($value) ? $value : [];
+}
+
+function ensure_rapid_gateway_order_columns(PDO $pdo): void {
+    foreach (['payment_method' => "VARCHAR(30) DEFAULT 'bank'", 'payment_reference' => 'VARCHAR(120) NULL'] as $column => $definition) {
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = ?"); $stmt->execute([$column]);
+        if (!(int)$stmt->fetchColumn()) $pdo->exec("ALTER TABLE orders ADD COLUMN $column $definition");
+    }
+}
+
+function rapid_gateway_request(string $method, string $path, array $config, ?string $token = null, array $body = []): array {
+    $url = rtrim((string)($config['base_url'] ?? 'https://secure.rapid-gateway.com'), '/') . $path;
+    $ch = curl_init($url);
+    $headers = ['Accept: application/json', 'Content-Type: application/json'];
+    if ($token) $headers[] = 'Authorization: Bearer ' . $token;
+    curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => $body ? json_encode($body) : null]);
+    $raw = curl_exec($ch); $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    return ['status' => $status, 'data' => is_array($data) ? $data : [], 'raw' => (string)$raw];
+}
+
 // WhatsApp Cloud API sender for account verification codes.
 function send_whatsapp_verification_code(string $phone, string $code, string $purpose = 'password_recovery'): bool {
     $version = trim((string)($_ENV['WHATSAPP_API_VERSION'] ?? ''));

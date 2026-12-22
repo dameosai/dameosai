@@ -3,6 +3,7 @@
  * Dameosai - Checkout Portal & Order Placement
  */
 require_once dirname(__DIR__) . '/db/config.php';
+ensure_rapid_gateway_order_columns($pdo);
 
 // If guest, redirect to cart page which will trigger the login modal
 if (!$current_user) {
@@ -37,6 +38,7 @@ if (count($items) === 0) {
 $b_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
 $b_stmt->execute();
 $company_bank = $b_stmt->fetchColumn() ?: "Bank Details are not configured currently.";
+$rapid_gateway = rapid_gateway_config($pdo);
 
 // Fetch user's existing addresses
 $addr_stmt = $pdo->prepare("SELECT id, address_type, name, street, city, state, phone FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT 20");
@@ -77,8 +79,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $payment_method = trim($_POST['payment_method'] ?? 'bank');
 
         // Validate basic inputs
-        if ($payment_method === 'gateway') {
-            $error_message = "Online Credit/Debit card processing is currently offline. Please use Bank Transfer instead.";
+        if ($payment_method === 'gateway' && empty($rapid_gateway['enabled'])) {
+            $error_message = "Online payment is not currently available.";
         } elseif (empty($shipping_name) || empty($shipping_street) || empty($shipping_city) || empty($shipping_phone)) {
             $error_message = "Please complete all required shipping address fields.";
         } elseif (!$billing_same && (empty($billing_name) || empty($billing_street) || empty($billing_city) || empty($billing_phone))) {
@@ -342,14 +344,14 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             </div>
                         </label>
                         <!-- Option 2: Payment Gateway -->
-                        <label onclick="selectPaymentMethod('gateway')" class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all" id="pm-label-gateway">
-                            <input type="radio" name="payment_method" value="gateway" class="w-4 h-4 text-indigo-600 focus:ring-indigo-600 accent-indigo-600">
+                        <label onclick="selectPaymentMethod('gateway')" class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all <?php echo empty($rapid_gateway['enabled']) ? 'opacity-50 cursor-not-allowed' : ''; ?>" id="pm-label-gateway">
+                            <input type="radio" name="payment_method" value="gateway" <?php echo empty($rapid_gateway['enabled']) ? 'disabled' : ''; ?> class="w-4 h-4 text-indigo-600 focus:ring-indigo-600 accent-indigo-600">
                             <div class="text-left flex-grow">
                                 <div class="flex items-center justify-between gap-1.5">
                                     <span class="block text-xs font-bold text-slate-900">Payment Gateway</span>
-                                    <span class="bg-amber-100 text-amber-700 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider scale-90">Offline</span>
+                                    <span class="bg-amber-100 text-amber-700 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider scale-90"><?php echo empty($rapid_gateway['enabled']) ? 'Offline' : 'Rapid Gateway'; ?></span>
                                 </div>
-                                <span class="block text-[10px] text-slate-400 mt-0.5">Pay online using Credit / Debit Card.</span>
+                                <span class="block text-[10px] text-slate-400 mt-0.5">Card, wallet, bank and Raast in one secure checkout.</span>
                             </div>
                         </label>
                     </div>
@@ -474,11 +476,11 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                     <!-- Content 2: Payment Gateway Card Details (Disabled / Coming Soon) -->
                     <div id="block-4-gateway-content" class="space-y-4 hidden">
-                        <div class="bg-amber-50 border border-amber-250 p-4 rounded-xl text-xs text-amber-700 flex items-start gap-2.5">
+                        <div id="rapid-checkout" class="bg-blue-50 border border-blue-100 p-4 rounded-xl text-xs text-blue-700 flex items-start gap-2.5">
                             <span class="iconify text-lg shrink-0 mt-0.5" data-icon="solar:danger-triangle-bold"></span>
                             <div>
-                                <strong class="font-bold block mb-0.5">Online Payment Gateway Offline</strong>
-                                Direct Credit/Debit card processing is currently unavailable. Please switch the payment method above back to **Bank Account Transfer** to place your order.
+                                <strong class="font-bold block mb-0.5">Rapid Gateway Checkout</strong>
+                                Your secure card, wallet, bank, or Raast checkout will load after you continue.
                             </div>
                         </div>
 
@@ -646,11 +648,29 @@ function selectPaymentMethod(method) {
         contentGateway.classList.remove('hidden');
         
         screenshotInput.required = false;
-        submitBtn.disabled = true;
+        submitBtn.disabled = <?php echo !empty($rapid_gateway['enabled']) ? 'false' : 'true'; ?>;
         submitBtn.className = "w-full py-4 rounded-xl font-bold tracking-wider text-slate-400 bg-slate-100 cursor-not-allowed flex items-center justify-center gap-2";
-        submitBtn.innerHTML = '<span class="iconify text-lg" data-icon="solar:lock-keyhole-bold"></span> Payment Gateway Disabled';
+        submitBtn.innerHTML = <?php echo !empty($rapid_gateway['enabled']) ? "'<span class=\"iconify text-lg\" data-icon=\"solar:arrow-right-bold\"></span> Continue to Secure Checkout'" : "'<span class=\"iconify text-lg\" data-icon=\"solar:lock-keyhole-bold\"></span> Payment Gateway Disabled'"; ?>;
     }
 }
+
+<?php if (!empty($rapid_gateway['enabled'])): ?>
+document.querySelector('form[enctype="multipart/form-data"]').addEventListener('submit', async function (event) {
+    if (document.querySelector('input[name="payment_method"]:checked')?.value !== 'gateway') return;
+    event.preventDefault();
+    const button = this.querySelector('button[type="submit"]');
+    button.disabled = true; button.textContent = 'Opening secure checkout…';
+    const payload = new FormData(this); payload.set('basket_id', 'checkout-' + Date.now()); payload.set('amount', <?php echo json_encode((float)$subtotal); ?>); payload.set('csrf_token', this.querySelector('[name="csrf_token"]').value);
+    try {
+        const response = await fetch('<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-checkout', {method:'POST', body:payload});
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message || 'Gateway session failed.');
+        const sdk = document.createElement('script'); sdk.src = 'https://secure.rapid-gateway.com/sdk/v1/rapidpay.js';
+        sdk.onload = () => { const rp = RapidPay(result.publishable_key); rp.mountCheckout('#rapid-checkout', {clientSecret: result.client_secret, amount: result.amount, currency:'PKR', merchantName:'Dameosai', onSuccess: () => { button.textContent='Payment submitted'; }, onPending: () => { button.textContent='Payment pending'; }, onError: () => { button.disabled=false; button.textContent='Retry secure checkout'; }}); };
+        document.head.appendChild(sdk);
+    } catch (error) { alert(error.message); button.disabled=false; button.textContent='Continue to Secure Checkout'; }
+});
+<?php endif; ?>
 
 // Toggle visibility of separate billing fields
 function toggleBillingAddress(chk) {

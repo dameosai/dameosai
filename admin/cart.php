@@ -76,6 +76,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Failed to update bank details.";
         }
     }
+    elseif (isset($_POST['save_rapid_gateway'])) {
+        $gateway = ['enabled' => isset($_POST['rapid_enabled']), 'base_url' => trim($_POST['rapid_base_url'] ?? 'https://secure.rapid-gateway.com'), 'merchant_id' => trim($_POST['rapid_merchant_id'] ?? ''), 'client_id' => trim($_POST['rapid_client_id'] ?? ''), 'client_secret' => trim($_POST['rapid_client_secret'] ?? ''), 'publishable_key' => trim($_POST['rapid_publishable_key'] ?? ''), 'webhook_secret' => trim($_POST['rapid_webhook_secret'] ?? '')];
+        $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('rapid_gateway_config', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)"); $stmt->execute([json_encode($gateway)]);
+        $success_message = 'Rapid Gateway settings saved.';
+    }
     // Action 3: Update Order Status
     elseif (isset($_POST['update_order_status'])) {
         $order_id = (int)$_POST['order_id'];
@@ -332,6 +337,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $carts = [];
 $orders = [];
 $bank_details_val = '';
+$rapid_gateway = rapid_gateway_config($pdo);
 $zip_files = [];
 
 try {
@@ -415,6 +421,7 @@ include '../assets/php/admin_sidebar.php';
         <a href="cart?tab=carts" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'carts' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Shopping Carts (<?php echo $tab === 'carts' ? $active_pagination['total'] : count($carts); ?>)</a>
         <a href="cart?tab=orders" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'orders' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Placed Orders (<?php echo $tab === 'orders' ? $active_pagination['total'] : count($orders); ?>)</a>
         <a href="cart?tab=bank" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'bank' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Company Bank Details</a>
+        <a href="cart?tab=gateways" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'gateways' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Payment Gateways</a>
     </div>
 
     <!-- TAB 1: ACTIVE SHOPPING CARTS -->
@@ -562,6 +569,19 @@ include '../assets/php/admin_sidebar.php';
                 </div>
                 
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs shadow-md transition-all cursor-pointer">Save Coordinates</button>
+            </form>
+        </div>
+    <?php endif; ?>
+    <?php if ($tab === 'gateways'): ?>
+        <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm max-w-2xl">
+            <h3 class="font-heading font-extrabold text-lg text-slate-900">Rapid Gateway Sandbox</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Credentials stay server-side. Enable this alongside bank transfer when ready.</p>
+            <form method="POST" class="space-y-4"><input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>"><input type="hidden" name="save_rapid_gateway" value="1">
+                <label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold"><input type="checkbox" name="rapid_enabled" <?php echo !empty($rapid_gateway['enabled'])?'checked':''; ?>> Enable Rapid Gateway</label>
+                <input name="rapid_base_url" value="<?php echo h($rapid_gateway['base_url'] ?? 'https://secure.rapid-gateway.com'); ?>" placeholder="Sandbox base URL" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <div class="grid sm:grid-cols-2 gap-3"><input name="rapid_merchant_id" value="<?php echo h($rapid_gateway['merchant_id'] ?? ''); ?>" placeholder="Merchant ID" class="rounded-xl border border-slate-200 px-4 py-3 text-sm"><input name="rapid_publishable_key" value="<?php echo h($rapid_gateway['publishable_key'] ?? ''); ?>" placeholder="Publishable key (embedded checkout)" class="rounded-xl border border-slate-200 px-4 py-3 text-sm"></div>
+                <input name="rapid_client_id" value="<?php echo h($rapid_gateway['client_id'] ?? ''); ?>" placeholder="OAuth client ID" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"><input type="password" name="rapid_client_secret" value="<?php echo h($rapid_gateway['client_secret'] ?? ''); ?>" placeholder="OAuth client secret" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"><input type="password" name="rapid_webhook_secret" value="<?php echo h($rapid_gateway['webhook_secret'] ?? ''); ?>" placeholder="Webhook signing secret" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <div class="rounded-xl bg-blue-50 border border-blue-100 p-4 text-xs text-slate-700"><strong>Webhook URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/').'/assets/helper/rapidgateway-webhook'); ?></code></div><button class="bg-indigo-600 text-white rounded-xl px-5 py-3 text-xs font-bold">Save Gateway Settings</button>
             </form>
         </div>
     <?php endif; ?>
