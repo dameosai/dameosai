@@ -57,7 +57,7 @@ if ($amount <= 0) {
 }
 
 $amount_str = number_format($amount, 2, '.', '');
-$order_no = 'ALFA-' . gmdate('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(3)));
+$order_no = generate_unique_order_no($pdo);
 $environment = $config['environment'] ?? 'TEST';
 $endpoints = alfa_gateway_endpoints($environment);
 $app_url = app_absolute_url();

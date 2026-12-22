@@ -78,6 +78,22 @@ function ensure_learning_details_token_columns(PDO $pdo): void {
     if (!in_array('details_token_expires_at', $columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
 }
 
+function generate_unique_order_no(PDO $pdo, string $prefix = 'orddev', int $length = 6): string {
+    $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    $max = strlen($chars) - 1;
+    do {
+        $random = '';
+        for ($i = 0; $i < $length; $i++) {
+            $random .= $chars[random_int(0, $max)];
+        }
+        $order_no = $prefix . $random;
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM orders WHERE order_no = ?');
+        $stmt->execute([$order_no]);
+        $exists = (int)$stmt->fetchColumn() > 0;
+    } while ($exists);
+    return $order_no;
+}
+
 function app_absolute_url(string $path = ''): string {
     $base = rtrim((string)app_base_url(), '/');
     if (preg_match('#^https?://#i', $base)) {

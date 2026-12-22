@@ -53,8 +53,8 @@ if ($amount <= 0) {
     exit;
 }
 
-// Generate unique, URL-safe BASKET_ID (<= 64 chars) per payment attempt.
-$basket = 'DAI-' . gmdate('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(4)));
+// Generate unique, URL-safe BASKET_ID matching site format: orddev + 6 random alphanumeric chars.
+$basket = generate_unique_order_no($pdo);
 $environment = strtoupper((string)($config['environment'] ?? 'TEST'));
 if (!in_array($environment, ['LIVE', 'TEST'], true)) {
     $environment = 'TEST';
