@@ -184,6 +184,65 @@ function rapid_gateway_request(string $method, string $path, array $config, ?str
     return ['status' => $status, 'data' => is_array($data) ? $data : [], 'raw' => (string)$raw, 'error' => $curl_err];
 }
 
+function alfa_gateway_config(PDO $pdo): array {
+    $stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'alfa_gateway_config' LIMIT 1");
+    $stmt->execute();
+    $value = json_decode((string)$stmt->fetchColumn(), true);
+    $config = is_array($value) ? $value : [];
+    $env = [
+        'enabled' => filter_var($_ENV['ALFA_GATEWAY_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN),
+        'environment' => strtoupper(trim((string)($_ENV['ALFA_GATEWAY_ENVIRONMENT'] ?? 'TEST'))),
+        'merchant_id' => trim((string)($_ENV['ALFA_GATEWAY_MERCHANT_ID'] ?? '')),
+        'store_id' => trim((string)($_ENV['ALFA_GATEWAY_STORE_ID'] ?? '')),
+        'channel_id' => trim((string)($_ENV['ALFA_GATEWAY_CHANNEL_ID'] ?? '1001')),
+        'transaction_type_id' => trim((string)($_ENV['ALFA_GATEWAY_TRANSACTION_TYPE_ID'] ?? '3')),
+        'merchant_username' => trim((string)($_ENV['ALFA_GATEWAY_MERCHANT_USERNAME'] ?? '')),
+        'merchant_password' => trim((string)($_ENV['ALFA_GATEWAY_MERCHANT_PASSWORD'] ?? '')),
+        'merchant_hash' => trim((string)($_ENV['ALFA_GATEWAY_MERCHANT_HASH'] ?? '')),
+        'key1' => trim((string)($_ENV['ALFA_GATEWAY_KEY1'] ?? '')),
+        'key2' => trim((string)($_ENV['ALFA_GATEWAY_KEY2'] ?? '')),
+        'return_url' => trim((string)($_ENV['ALFA_GATEWAY_RETURN_URL'] ?? '')),
+        'listener_url' => trim((string)($_ENV['ALFA_GATEWAY_LISTENER_URL'] ?? '')),
+    ];
+    foreach ($env as $key => $fallback) {
+        if ($key === 'enabled') {
+            if (!array_key_exists('enabled', $config)) $config['enabled'] = $fallback;
+            continue;
+        }
+        if ($fallback !== '' && (!isset($config[$key]) || trim((string)$config[$key]) === '')) {
+            $config[$key] = $fallback;
+        }
+    }
+    $config['environment'] = in_array(strtoupper((string)($config['environment'] ?? 'TEST')), ['LIVE', 'TEST'], true)
+        ? strtoupper((string)$config['environment'])
+        : 'TEST';
+    $config['channel_id'] = trim((string)($config['channel_id'] ?? '1001')) ?: '1001';
+    $config['transaction_type_id'] = trim((string)($config['transaction_type_id'] ?? '3')) ?: '3';
+    return $config;
+}
+
+function alfa_gateway_endpoints(string $environment): array {
+    $is_live = strtoupper($environment) === 'LIVE';
+    $base = $is_live ? 'https://payments.bankalfalah.com' : 'https://sandbox.bankalfalah.com';
+    return [
+        'base' => $base,
+        'handshake' => $base . '/HS/HS/HS',
+        'sso' => $base . '/SSO/SSO/SSO',
+        'ipn_status' => $base . '/HS/api/IPN/OrderStatus',
+    ];
+}
+
+function alfa_gateway_encrypt(string $data_string, string $key1, string $key2): string {
+    $cipher = openssl_encrypt(
+        $data_string,
+        'aes-128-cbc',
+        substr($key1, 0, 16),
+        OPENSSL_RAW_DATA,
+        substr($key2, 0, 16)
+    );
+    return $cipher !== false ? base64_encode($cipher) : '';
+}
+
 // WhatsApp Cloud API sender for account verification codes.
 function send_whatsapp_verification_code(string $phone, string $code, string $purpose = 'password_recovery'): bool {
     $version = trim((string)($_ENV['WHATSAPP_API_VERSION'] ?? ''));

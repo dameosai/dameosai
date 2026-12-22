@@ -39,6 +39,8 @@ $b_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 
 $b_stmt->execute();
 $company_bank = $b_stmt->fetchColumn() ?: "Bank Details are not configured currently.";
 $rapid_gateway = rapid_gateway_config($pdo);
+$alfa_gateway = alfa_gateway_config($pdo);
+$any_gateway_enabled = !empty($rapid_gateway['enabled']) || !empty($alfa_gateway['enabled']);
 
 // Fetch user's existing addresses
 $addr_stmt = $pdo->prepare("SELECT id, address_type, name, street, city, state, phone FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT 20");
@@ -79,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $payment_method = trim($_POST['payment_method'] ?? 'bank');
 
         // Validate basic inputs
-        if ($payment_method === 'gateway' && empty($rapid_gateway['enabled'])) {
+        if ($payment_method === 'gateway' && !$any_gateway_enabled) {
             $error_message = "Online payment is not currently available.";
         } elseif (empty($shipping_name) || empty($shipping_street) || empty($shipping_city) || empty($shipping_phone)) {
             $error_message = "Please complete all required shipping address fields.";
@@ -381,12 +383,12 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             </div>
                         </label>
                         <!-- Option 2: Payment Gateway -->
-                        <label onclick="selectPaymentMethod('gateway')" class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all <?php echo empty($rapid_gateway['enabled']) ? 'opacity-50 cursor-not-allowed' : ''; ?>" id="pm-label-gateway">
-                            <input type="radio" name="payment_method" value="gateway" <?php echo empty($rapid_gateway['enabled']) ? 'disabled' : ''; ?> class="w-4 h-4 text-indigo-600 focus:ring-indigo-600 accent-indigo-600">
+                        <label onclick="selectPaymentMethod('gateway')" class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all <?php echo !$any_gateway_enabled ? 'opacity-50 cursor-not-allowed' : ''; ?>" id="pm-label-gateway">
+                            <input type="radio" name="payment_method" value="gateway" <?php echo !$any_gateway_enabled ? 'disabled' : ''; ?> class="w-4 h-4 text-indigo-600 focus:ring-indigo-600 accent-indigo-600">
                             <div class="text-left flex-grow">
                                 <div class="flex items-center justify-between gap-1.5">
                                     <span class="block text-xs font-bold text-slate-900">Payment Gateway</span>
-                                    <span class="bg-amber-100 text-amber-700 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider scale-90"><?php echo empty($rapid_gateway['enabled']) ? 'Offline' : 'Rapid Gateway'; ?></span>
+                                    <span class="bg-amber-100 text-amber-700 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider scale-90"><?php echo !$any_gateway_enabled ? 'Offline' : 'Online'; ?></span>
                                 </div>
                                 <span class="block text-[10px] text-slate-400 mt-0.5">Card, wallet, bank and Raast in one secure checkout.</span>
                             </div>
@@ -511,13 +513,35 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <input type="file" name="screenshot" id="screenshot-file-input" accept="image/*" required class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
                     </div>
 
-                    <!-- Content 2: Hosted Payment Gateway Redirect -->
-                    <div id="block-4-gateway-content" class="space-y-3 hidden">
+                    <!-- Content 2: Hosted Payment Gateway Selection (Radio List) -->
+                    <div id="block-4-gateway-content" class="space-y-4 hidden">
+                        <p class="text-xs font-semibold text-slate-600">Select your preferred secure payment gateway:</p>
+                        <div class="grid grid-cols-1 gap-3">
+                            <?php $first_gw_checked = false; ?>
+                            <?php if ($any_gateway_enabled): ?>
+                                <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 cursor-pointer transition-all">
+                                    <input type="radio" name="gateway_provider" value="rapid" <?php if (!$first_gw_checked) { echo 'checked'; $first_gw_checked = true; } ?> class="mt-0.5 w-4 h-4 text-indigo-600 accent-indigo-600">
+                                    <div class="text-xs">
+                                        <span class="font-bold text-slate-900 block">Rapid Gateway</span>
+                                        <span class="text-slate-500">Card, JazzCash, EasyPaisa, Bank &amp; Raast — redirected to Rapid Gateway's secure checkout page.</span>
+                                    </div>
+                                </label>
+                            <?php endif; ?>
+                            <?php if (!empty($alfa_gateway['enabled'])): ?>
+                                <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 cursor-pointer transition-all">
+                                    <input type="radio" name="gateway_provider" value="alfa" <?php if (!$first_gw_checked) { echo 'checked'; $first_gw_checked = true; } ?> class="mt-0.5 w-4 h-4 text-indigo-600 accent-indigo-600">
+                                    <div class="text-xs">
+                                        <span class="font-bold text-slate-900 block">Alfa Payment Gateway (Bank Alfalah)</span>
+                                        <span class="text-slate-500">Credit/Debit Card &amp; Bank Alfalah — redirected securely to Bank Alfalah's payment page.</span>
+                                    </div>
+                                </label>
+                            <?php endif; ?>
+                        </div>
                         <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl text-xs text-blue-800 flex items-start gap-2.5">
                             <span class="iconify text-lg shrink-0 mt-0.5 text-blue-600" data-icon="solar:shield-check-bold"></span>
                             <div>
-                                <strong class="font-bold block mb-0.5">You will be redirected to Rapid Gateway</strong>
-                                No card or wallet details are entered on our website. When you continue, you will complete your payment (Card, JazzCash, EasyPaisa, Bank, or Raast) securely on Rapid Gateway's hosted checkout page.
+                                <strong class="font-bold block mb-0.5">Secure External Redirect</strong>
+                                No card or wallet details are entered on our website. Clicking below redirects you to the selected gateway's official hosted checkout page.
                             </div>
                         </div>
                     </div>
@@ -673,15 +697,15 @@ function selectPaymentMethod(method) {
         contentGateway.classList.remove('hidden');
         
         screenshotInput.required = false;
-        submitBtn.disabled = <?php echo !empty($rapid_gateway['enabled']) ? 'false' : 'true'; ?>;
-        submitBtn.className = <?php echo !empty($rapid_gateway['enabled'])
+        submitBtn.disabled = <?php echo $any_gateway_enabled ? 'false' : 'true'; ?>;
+        submitBtn.className = <?php echo $any_gateway_enabled
             ? "'btn-primary w-full py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer font-bold tracking-wider'"
             : "'w-full py-4 rounded-xl font-bold tracking-wider text-slate-400 bg-slate-100 cursor-not-allowed flex items-center justify-center gap-2'"; ?>;
-        submitBtn.innerHTML = <?php echo !empty($rapid_gateway['enabled']) ? "'<span class=\"iconify text-lg\" data-icon=\"solar:arrow-right-bold\"></span> Proceed to Secure Payment'" : "'<span class=\"iconify text-lg\" data-icon=\"solar:lock-keyhole-bold\"></span> Payment Gateway Disabled'"; ?>;
+        submitBtn.innerHTML = <?php echo $any_gateway_enabled ? "'<span class=\"iconify text-lg\" data-icon=\"solar:arrow-right-bold\"></span> Proceed to Secure Payment'" : "'<span class=\"iconify text-lg\" data-icon=\"solar:lock-keyhole-bold\"></span> Payment Gateway Disabled'"; ?>;
     }
 }
 
-<?php if (!empty($rapid_gateway['enabled'])): ?>
+<?php if ($any_gateway_enabled): ?>
 document.querySelector('form[enctype="multipart/form-data"]').addEventListener('submit', async function (event) {
     if (document.querySelector('input[name="payment_method"]:checked')?.value !== 'gateway') return;
     event.preventDefault();
@@ -689,6 +713,11 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
     const csrfToken = this.querySelector('[name="csrf_token"]').value;
     const phoneInput = this.querySelector('[name="shipping_phone"]');
     hideCheckoutError();
+    const provider = document.querySelector('input[name="gateway_provider"]:checked')?.value || '';
+    if (!provider) {
+        showCheckoutError('Please select a payment gateway.');
+        return;
+    }
     button.disabled = true;
     button.textContent = 'Redirecting to secure payment...';
     const payload = new FormData();
@@ -696,12 +725,33 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
     if (phoneInput && phoneInput.value.trim()) {
         payload.set('shipping_phone', phoneInput.value.trim());
     }
+    const endpoint = provider === 'alfa'
+        ? '<?php echo h(app_base_url()); ?>assets/helper/alfa-checkout'
+        : '<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-checkout';
     try {
-        const response = await fetch('<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-checkout', { method: 'POST', body: payload });
+        const response = await fetch(endpoint, { method: 'POST', body: payload });
         const result = await response.json();
-        if (!result.success || !result.redirect_url) {
+        if (!result.success) {
             const errMsg = (result.message || 'Could not start secure payment.') + (result.code ? ' (' + result.code + ')' : '');
             throw new Error(errMsg);
+        }
+        if (provider === 'alfa' && result.action_url && result.fields) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = result.action_url;
+            Object.entries(result.fields).forEach(([key, value]) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = key;
+                input.value = String(value);
+                form.appendChild(input);
+            });
+            document.body.appendChild(form);
+            form.submit();
+            return;
+        }
+        if (!result.redirect_url) {
+            throw new Error('Could not redirect to secure payment page.');
         }
         window.location.href = result.redirect_url;
     } catch (error) {

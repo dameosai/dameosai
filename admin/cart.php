@@ -104,6 +104,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([json_encode($gateway)]);
         $success_message = 'Rapid Gateway settings saved.';
     }
+    elseif (isset($_POST['save_alfa_gateway'])) {
+        $existing_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'alfa_gateway_config' LIMIT 1");
+        $existing_stmt->execute();
+        $existing = json_decode((string)$existing_stmt->fetchColumn(), true);
+        if (!is_array($existing)) $existing = [];
+
+        $environment = strtoupper(trim((string)($_POST['alfa_environment'] ?? 'TEST')));
+        if (!in_array($environment, ['TEST', 'LIVE'], true)) $environment = 'TEST';
+
+        $keep_secret = static function (string $field, string $key) use ($existing): string {
+            $val = trim((string)($_POST[$field] ?? ''));
+            return $val !== '' ? $val : (string)($existing[$key] ?? '');
+        };
+
+        $alfa = [
+            'enabled' => isset($_POST['alfa_enabled']),
+            'environment' => $environment,
+            'merchant_id' => trim((string)($_POST['alfa_merchant_id'] ?? '')),
+            'store_id' => trim((string)($_POST['alfa_store_id'] ?? '')),
+            'channel_id' => trim((string)($_POST['alfa_channel_id'] ?? '1001')) ?: '1001',
+            'transaction_type_id' => trim((string)($_POST['alfa_transaction_type_id'] ?? '3')) ?: '3',
+            'merchant_username' => trim((string)($_POST['alfa_merchant_username'] ?? '')),
+            'merchant_password' => $keep_secret('alfa_merchant_password', 'merchant_password'),
+            'merchant_hash' => $keep_secret('alfa_merchant_hash', 'merchant_hash'),
+            'key1' => $keep_secret('alfa_key1', 'key1'),
+            'key2' => $keep_secret('alfa_key2', 'key2'),
+            'return_url' => trim((string)($_POST['alfa_return_url'] ?? '')),
+            'listener_url' => trim((string)($_POST['alfa_listener_url'] ?? '')),
+        ];
+        $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('alfa_gateway_config', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+        $stmt->execute([json_encode($alfa)]);
+        $success_message = 'Alfa Payment Gateway settings saved.';
+    }
     // Action 3: Update Order Status
     elseif (isset($_POST['update_order_status'])) {
         $order_id = (int)$_POST['order_id'];
@@ -361,6 +394,7 @@ $carts = [];
 $orders = [];
 $bank_details_val = '';
 $rapid_gateway = rapid_gateway_config($pdo);
+$alfa_gateway = alfa_gateway_config($pdo);
 $zip_files = [];
 
 try {
@@ -624,6 +658,46 @@ include '../assets/php/admin_sidebar.php';
                     <strong>Webhook URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/') . '/assets/helper/rapidgateway-webhook'); ?></code>
                 </div>
                 <button class="bg-indigo-600 text-white rounded-xl px-5 py-3 text-xs font-bold cursor-pointer">Save Gateway Settings</button>
+            </form>
+        </div>
+
+        <div class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm max-w-2xl mt-6">
+            <h3 class="font-heading font-extrabold text-lg text-slate-900">Alfa Payment Gateway (Bank Alfalah APG)</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Page Redirection mode. Credentials stay server-side; whitelist the Return URL and Listener URL in the Alfa portal.</p>
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                <input type="hidden" name="save_alfa_gateway" value="1">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold">
+                        <input type="checkbox" name="alfa_enabled" <?php echo !empty($alfa_gateway['enabled']) ? 'checked' : ''; ?>> Enable Alfa Payment Gateway
+                    </label>
+                    <select name="alfa_environment" class="rounded-xl border border-slate-200 px-4 py-3 text-sm bg-white">
+                        <option value="TEST" <?php echo strtoupper($alfa_gateway['environment'] ?? 'TEST') === 'TEST' ? 'selected' : ''; ?>>TEST (Sandbox)</option>
+                        <option value="LIVE" <?php echo strtoupper($alfa_gateway['environment'] ?? 'TEST') === 'LIVE' ? 'selected' : ''; ?>>LIVE (Production)</option>
+                    </select>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <input name="alfa_merchant_id" value="<?php echo h($alfa_gateway['merchant_id'] ?? ''); ?>" placeholder="Merchant ID" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                    <input name="alfa_store_id" value="<?php echo h($alfa_gateway['store_id'] ?? ''); ?>" placeholder="Store ID" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <input name="alfa_channel_id" value="<?php echo h($alfa_gateway['channel_id'] ?? '1001'); ?>" placeholder="Channel ID (default: 1001)" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                    <input name="alfa_transaction_type_id" value="<?php echo h($alfa_gateway['transaction_type_id'] ?? '3'); ?>" placeholder="Transaction Type ID (3=Card)" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                </div>
+                <input name="alfa_merchant_username" value="<?php echo h($alfa_gateway['merchant_username'] ?? ''); ?>" placeholder="Merchant Username" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <input type="password" name="alfa_merchant_password" value="" placeholder="Merchant Password<?php echo !empty($alfa_gateway['merchant_password']) ? ' (saved — leave blank to keep)' : ''; ?>" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <input type="password" name="alfa_merchant_hash" value="" placeholder="Merchant Hash Key<?php echo !empty($alfa_gateway['merchant_hash']) ? ' (saved — leave blank to keep)' : ''; ?>" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <input type="password" name="alfa_key1" value="" placeholder="Key 1 (AES Key)<?php echo !empty($alfa_gateway['key1']) ? ' (saved)' : ''; ?>" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                    <input type="password" name="alfa_key2" value="" placeholder="Key 2 (AES IV)<?php echo !empty($alfa_gateway['key2']) ? ' (saved)' : ''; ?>" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                </div>
+                <input name="alfa_return_url" value="<?php echo h($alfa_gateway['return_url'] ?? (rtrim(app_base_url(), '/') . '/checkout')); ?>" placeholder="Return URL" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <input name="alfa_listener_url" value="<?php echo h($alfa_gateway['listener_url'] ?? (rtrim(app_base_url(), '/') . '/assets/helper/alfa-ipn')); ?>" placeholder="Listener / IPN URL" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <div class="rounded-xl bg-blue-50 border border-blue-100 p-4 text-xs text-slate-700 space-y-1">
+                    <div><strong>Return URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/') . '/checkout'); ?></code></div>
+                    <div><strong>Listener / IPN URL:</strong> <code><?php echo h(rtrim(app_base_url(), '/') . '/assets/helper/alfa-ipn'); ?></code></div>
+                </div>
+                <button class="bg-indigo-600 text-white rounded-xl px-5 py-3 text-xs font-bold cursor-pointer">Save Alfa Gateway Settings</button>
             </form>
         </div>
     <?php endif; ?>
