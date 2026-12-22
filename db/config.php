@@ -1634,13 +1634,34 @@ function get_project_stacks($pdo) {
  * Generate a printable standalone HTML invoice file for an order
  * Returns the absolute filepath on disk, or null on failure.
  */
+function format_order_payment_method_label(?string $payment_method): string {
+    $pm = strtolower(trim((string)$payment_method));
+    return match ($pm) {
+        'gateway', 'rapid', 'rapid_gateway', 'rapidgateway' => 'Rapid Gateway',
+        'alfa', 'alfalah', 'alfa_gateway', 'apg' => 'Alfa Payment Gateway (Bank Alfalah)',
+        '', 'bank', 'bank_transfer' => 'Direct Bank Transfer',
+        default => ucwords(str_replace(['_', '-'], ' ', $pm)),
+    };
+}
+
+/**
+ * Minimal zero-dependency PDF 1.4 writer for crisp A4 invoices/receipts.
+ */
+function pdf_escape_text(string $text): string {
+    $ascii = @iconv('UTF-8', 'Windows-1252//TRANSLIT//IGNORE', $text);
+    if ($ascii === false) {
+        $ascii = preg_replace('/[^\x20-\x7E]/', ' ', $text) ?? '';
+    }
+    return str_replace(['\\', '(', ')', "\r", "\n"], ['\\\\', '\\(', '\\)', ' ', ' '], $ascii);
+}
+
 function generate_order_invoice_file($pdo, $order_identifier) {
     try {
         $stmt = $pdo->prepare("
-            SELECT o.*, u.name as user_name, u.email as user_email 
-            FROM orders o 
-            LEFT JOIN users u ON o.user_id = u.id 
-            WHERE o.id = ? OR o.order_no = ? 
+            SELECT o.*, u.name as user_name, u.email as user_email
+            FROM orders o
+            LEFT JOIN users u ON o.user_id = u.id
+            WHERE o.id = ? OR o.order_no = ?
             LIMIT 1
         ");
         $stmt->execute([$order_identifier, $order_identifier]);
@@ -1648,9 +1669,9 @@ function generate_order_invoice_file($pdo, $order_identifier) {
         if (!$order) return null;
 
         $items_stmt = $pdo->prepare("
-            SELECT oi.*, s.title as product_title, s.category as product_category 
-            FROM order_items oi 
-            LEFT JOIN services s ON oi.service_id = s.id 
+            SELECT oi.*, s.title as product_title, s.category as product_category
+            FROM order_items oi
+            LEFT JOIN services s ON oi.service_id = s.id
             WHERE oi.order_id = ?
         ");
         $items_stmt->execute([$order['id']]);
@@ -1658,122 +1679,149 @@ function generate_order_invoice_file($pdo, $order_identifier) {
 
         $invoices_dir = dirname(__DIR__) . '/uploads/invoices';
         if (!is_dir($invoices_dir)) {
-            mkdir($invoices_dir, 0755, true);
+            @mkdir($invoices_dir, 0755, true);
         }
-        $file_path = $invoices_dir . '/invoice_' . preg_replace('/[^a-zA-Z0-9_-]/', '', $order['order_no']) . '.html';
+        $safe_order_no = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$order['order_no']);
+        $file_path = $invoices_dir . '/invoice_' . $safe_order_no . '.pdf';
 
-        $items_rows = '';
+        $status_raw = (string)($order['status'] ?? 'Pending');
+        $status_lower = strtolower($status_raw);
+        $is_paid = in_array($status_lower, ['approved', 'completed', 'paid'], true);
+        $is_failed = in_array($status_lower, ['cancelled', 'rejected', 'payment failed'], true);
+
+        // RGB colors (0..1)
+        $accent_r = $is_paid ? '0.02' : ($is_failed ? '0.86' : '0.85');
+        $accent_g = $is_paid ? '0.59' : ($is_failed ? '0.15' : '0.47');
+        $accent_b = $is_paid ? '0.41' : ($is_failed ? '0.15' : '0.02');
+        $payment_label = format_order_payment_method_label($order['payment_method'] ?? 'bank');
+        $payment_ref = trim((string)($order['payment_reference'] ?? ''));
+        $doc_title = $is_paid ? 'PAYMENT RECEIPT' : 'ORDER INVOICE';
+        $inv_date = !empty($order['created_at']) ? date('d M Y, h:i A', strtotime((string)$order['created_at'])) : date('d M Y, h:i A');
+
+        // Build PDF content stream (A4: 595 x 842 pt)
+        $ops = [];
+        $draw_text = static function (string $font, int $size, float $x, float $y, string $text, string $rgb = '0.06 0.09 0.16') use (&$ops): void {
+            $ops[] = "BT {$rgb} rg /{$font} {$size} Tf 1 0 0 1 {$x} {$y} Tm (" . pdf_escape_text($text) . ") Tj ET";
+        };
+        $draw_rect = static function (float $x, float $y, float $w, float $h, string $fill_rgb) use (&$ops): void {
+            $ops[] = "q {$fill_rgb} rg {$x} {$y} {$w} {$h} re f Q";
+        };
+        $draw_line = static function (float $x1, float $y1, float $x2, float $y2, string $stroke_rgb = '0.89 0.91 0.94', float $lw = 1.0) use (&$ops): void {
+            $ops[] = "q {$stroke_rgb} RG {$lw} w {$x1} {$y1} m {$x2} {$y2} l S Q";
+        };
+
+        // Top accent bar
+        $draw_rect(0, 830, 595, 12, '0.00 0.40 0.80');
+
+        // Header
+        $draw_text('F2', 24, 48, 782, 'DAMEOSAI', '0.04 0.07 0.12');
+        $draw_text('F1', 10, 48, 764, 'https://dameosai.com  |  ' . $doc_title, '0.39 0.45 0.55');
+
+        // Status badge on right
+        $badge_text = strtoupper($status_raw);
+        $badge_w = max(84, strlen($badge_text) * 6.8 + 24);
+        $badge_x = 547 - $badge_w;
+        $draw_rect($badge_x, 774, $badge_w, 22, "{$accent_r} {$accent_g} {$accent_b}");
+        $draw_text('F2', 9, $badge_x + 12, 782, $badge_text, '1 1 1');
+        $draw_text('F2', 11, 380, 756, 'INV-' . $safe_order_no, '0.06 0.09 0.16');
+        $draw_text('F1', 9, 380, 742, 'Date: ' . $inv_date, '0.39 0.45 0.55');
+
+        $draw_line(48, 724, 547, 724, '0.89 0.91 0.94', 1.2);
+
+        // Customer & Payment metadata
+        $draw_text('F2', 8, 48, 702, 'CUSTOMER DETAILS', '0.58 0.64 0.72');
+        $draw_text('F2', 11, 48, 686, (string)($order['user_name'] ?? 'Valued Customer'), '0.06 0.09 0.16');
+        $draw_text('F1', 10, 48, 671, (string)($order['user_email'] ?? ''), '0.28 0.33 0.41');
+
+        $draw_text('F2', 8, 320, 702, 'PAYMENT METHOD', '0.58 0.64 0.72');
+        $draw_text('F2', 11, 320, 686, $payment_label, '0.06 0.09 0.16');
+        $draw_text('F1', 10, 320, 671, 'Status: ' . $status_raw, '0.28 0.33 0.41');
+        if ($payment_ref !== '') {
+            $draw_text('F1', 9, 320, 657, 'Ref: ' . substr($payment_ref, 0, 40), '0.39 0.45 0.55');
+        }
+
+        // Table Header
+        $table_y = 620;
+        $draw_rect(48, $table_y - 6, 499, 24, '0.96 0.97 0.98');
+        $draw_text('F2', 8, 58, $table_y + 3, 'ITEM DESCRIPTION', '0.39 0.45 0.55');
+        $draw_text('F2', 8, 325, $table_y + 3, 'QTY', '0.39 0.45 0.55');
+        $draw_text('F2', 8, 385, $table_y + 3, 'UNIT PRICE', '0.39 0.45 0.55');
+        $draw_text('F2', 8, 478, $table_y + 3, 'TOTAL', '0.39 0.45 0.55');
+        $draw_line(48, $table_y - 6, 547, $table_y - 6, '0.82 0.85 0.89', 1.0);
+
+        $y = $table_y - 28;
         foreach ($items as $item) {
-            $line_total = $item['price'] * $item['quantity'];
-            $items_rows .= '
-            <tr>
-                <td style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-weight: 600; color: #1e293b;">' . htmlspecialchars($item['product_title'] ?? 'Product') . '<br><span style="font-size: 11px; color: #64748b; font-weight: normal;">Category: ' . htmlspecialchars($item['product_category'] ?? 'Digital') . '</span></td>
-                <td style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; text-align: center; color: #475569;">' . (int)$item['quantity'] . '</td>
-                <td style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; text-align: right; color: #475569;">Rs. ' . number_format($item['price']) . '</td>
-                <td style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; text-align: right; font-weight: 700; color: #0f172a;">Rs. ' . number_format($line_total) . '</td>
-            </tr>';
+            if ($y < 180) break;
+            $title = (string)($item['product_title'] ?? 'Product');
+            if (strlen($title) > 44) $title = substr($title, 0, 41) . '...';
+            $cat = (string)($item['product_category'] ?? 'Digital');
+            $qty = max(1, (int)($item['quantity'] ?? 1));
+            $unit_price = (float)($item['price'] ?? 0);
+            $line_total = $unit_price * $qty;
+
+            $draw_text('F2', 10, 58, $y, $title, '0.09 0.12 0.18');
+            $draw_text('F1', 8, 58, $y - 12, 'Category: ' . $cat, '0.45 0.50 0.58');
+            $draw_text('F1', 10, 330, $y - 2, (string)$qty, '0.28 0.33 0.41');
+            $draw_text('F1', 10, 385, $y - 2, 'Rs. ' . number_format($unit_price), '0.28 0.33 0.41');
+            $draw_text('F2', 10, 470, $y - 2, 'Rs. ' . number_format($line_total), '0.06 0.09 0.16');
+            $draw_line(48, $y - 22, 547, $y - 22, '0.92 0.94 0.96', 0.8);
+            $y -= 36;
         }
 
-        $status_bg = '#fef3c7';
-        $status_color = '#d97706';
-        if (strtolower($order['status']) === 'approved' || strtolower($order['status']) === 'completed') {
-            $status_bg = '#d1fae5';
-            $status_color = '#059669';
-        } elseif (strtolower($order['status']) === 'cancelled') {
-            $status_bg = '#fee2e2';
-            $status_color = '#dc2626';
+        // Totals Block
+        $totals_y = max($y - 20, 120);
+        $subtotal = (float)($order['subtotal'] ?? $order['grand_total']);
+        $discount = (float)($order['discount'] ?? 0);
+        $grand_total = (float)($order['grand_total'] ?? 0);
+
+        $draw_text('F1', 10, 355, $totals_y, 'Subtotal:', '0.39 0.45 0.55');
+        $draw_text('F1', 10, 465, $totals_y, 'Rs. ' . number_format($subtotal), '0.20 0.25 0.33');
+        $totals_y -= 18;
+
+        if ($discount > 0) {
+            $draw_text('F1', 10, 355, $totals_y, 'Discount:', '0.88 0.11 0.28');
+            $draw_text('F1', 10, 465, $totals_y, '-Rs. ' . number_format($discount), '0.88 0.11 0.28');
+            $totals_y -= 18;
         }
 
-        $html = '<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Invoice - ' . htmlspecialchars($order['order_no']) . ' - Dameosai</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 30px 15px; background: #f8fafc; color: #334155; }
-        .invoice-card { max-width: 750px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); padding: 40px; border: 1px solid #e2e8f0; }
-        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px; }
-        .brand { font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; }
-        .brand span { color: #4f46e5; }
-        .badge { display: inline-block; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: ' . $status_bg . '; color: ' . $status_color . '; }
-        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; font-size: 13px; }
-        .meta-block h4 { margin: 0 0 6px 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; }
-        .table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
-        .table th { background: #f8fafc; padding: 12px 16px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; border-bottom: 2px solid #e2e8f0; }
-        .totals { margin-left: auto; width: 280px; font-size: 13px; }
-        .totals-row { display: flex; justify-content: space-between; padding: 6px 0; color: #64748b; }
-        .totals-row.grand { font-size: 16px; font-weight: 800; color: #0f172a; border-top: 2px solid #e2e8f0; padding-top: 10px; margin-top: 6px; }
-        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8; }
-    </style>
-</head>
-<body>
-    <div class="invoice-card">
-        <div class="header">
-            <div>
-                <div class="brand">DAMEOS<span>AI</span></div>
-                <p style="margin: 4px 0 0 0; font-size: 12px; color: #64748b;">https://dameosai.com &bull; Official Invoice</p>
-            </div>
-            <div style="text-align: right;">
-                <span class="badge">' . htmlspecialchars($order['status']) . '</span>
-                <p style="margin: 8px 0 0 0; font-size: 13px; font-weight: 700; color: #0f172a;">INV-' . htmlspecialchars($order['order_no']) . '</p>
-                <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">Date: ' . date('d M Y, h:i A', strtotime($order['created_at'])) . '</p>
-            </div>
-        </div>
+        $draw_line(350, $totals_y + 10, 547, $totals_y + 10, '0.82 0.85 0.89', 1.2);
+        $total_label = $is_paid ? 'Amount Paid:' : 'Grand Total:';
+        $draw_text('F2', 12, 355, $totals_y - 6, $total_label, '0.06 0.09 0.16');
+        $draw_text('F2', 12, 465, $totals_y - 6, 'Rs. ' . number_format($grand_total), $is_paid ? '0.02 0.59 0.41' : '0.00 0.40 0.80');
 
-        <div class="meta-grid">
-            <div class="meta-block">
-                <h4>Customer Details</h4>
-                <strong style="color: #0f172a;">' . htmlspecialchars($order['user_name'] ?? 'Valued Customer') . '</strong><br>
-                <span>' . htmlspecialchars($order['user_email'] ?? '') . '</span>
-            </div>
-            <div class="meta-block" style="text-align: right;">
-                <h4>Payment Method</h4>
-                <strong style="color: #0f172a;">Direct Bank Transfer</strong><br>
-                <span>Status: ' . htmlspecialchars($order['status']) . '</span>
-            </div>
-        </div>
+        // Footer
+        $draw_line(48, 76, 547, 76, '0.91 0.93 0.96', 0.8);
+        $draw_text('F1', 9, 200, 56, 'Thank you for your purchase with Dameosai!', '0.45 0.50 0.58');
+        $draw_text('F1', 8, 178, 42, 'For support or inquiries, contact support@dameosai.com', '0.58 0.64 0.72');
 
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Item Description</th>
-                    <th style="text-align: center;">Qty</th>
-                    <th style="text-align: right;">Unit Price</th>
-                    <th style="text-align: right;">Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                ' . $items_rows . '
-            </tbody>
-        </table>
+        $stream = implode("\n", $ops);
+        $objects = [];
+        $objects[1] = "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
+        $objects[2] = "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n";
+        $objects[3] = "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n";
+        $objects[4] = "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n";
+        $objects[5] = "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n";
+        $objects[6] = "6 0 obj\n<< /Length " . strlen($stream) . " >>\nstream\n{$stream}\nendstream\nendobj\n";
 
-        <div class="totals">
-            <div class="totals-row">
-                <span>Subtotal:</span>
-                <span>Rs. ' . number_format($order['subtotal']) . '</span>
-            </div>
-            ' . ((float)$order['discount'] > 0 ? '
-            <div class="totals-row" style="color: #e11d48;">
-                <span>Discount:</span>
-                <span>-Rs. ' . number_format($order['discount']) . '</span>
-            </div>' : '') . '
-            <div class="totals-row grand">
-                <span>Grand Total:</span>
-                <span style="color: #4f46e5;">Rs. ' . number_format($order['grand_total']) . '</span>
-            </div>
-        </div>
+        $pdf = "%PDF-1.4\n";
+        $offsets = [0 => 0];
+        foreach ($objects as $num => $obj) {
+            $offsets[$num] = strlen($pdf);
+            $pdf .= $obj;
+        }
+        $xref_offset = strlen($pdf);
+        $count = count($objects) + 1;
+        $pdf .= "xref\n0 {$count}\n";
+        $pdf .= "0000000000 65535 f \n";
+        for ($i = 1; $i < $count; $i++) {
+            $pdf .= sprintf("%010d 00000 n \n", $offsets[$i]);
+        }
+        $pdf .= "trailer\n<< /Size {$count} /Root 1 0 R >>\nstartxref\n{$xref_offset}\n%%EOF";
 
-        <div class="footer">
-            <p style="margin: 0 0 4px 0;">Thank you for your purchase with Dameosai!</p>
-            <p style="margin: 0; font-size: 11px;">For support or inquiries, contact us at support@dameosai.com</p>
-        </div>
-    </div>
-</body>
-</html>';
-
-        file_put_contents($file_path, $html);
+        file_put_contents($file_path, $pdf);
         return $file_path;
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
+        error_log('Invoice PDF generation failed: ' . $e->getMessage());
         return null;
     }
 }
