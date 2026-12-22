@@ -5,15 +5,28 @@ ensure_rapid_gateway_order_columns($pdo);
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    log_activity('system', 'Rapid Gateway Error', [
+        'stage' => 'csrf_or_method',
+        'method' => $_SERVER['REQUEST_METHOD'] ?? '',
+        'user_id' => $current_user['id'] ?? null,
+    ]);
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Security validation failed.']);
+    echo json_encode(['success' => false, 'message' => 'Rapid Gateway got an error.']);
     exit;
 }
 
 $config = rapid_gateway_config($pdo);
 if (empty($config['enabled']) || empty($config['client_id']) || empty($config['client_secret']) || empty($config['merchant_id'])) {
+    log_activity('system', 'Rapid Gateway Error', [
+        'stage' => 'configuration',
+        'enabled' => !empty($config['enabled']),
+        'has_client_id' => !empty($config['client_id']),
+        'has_client_secret' => !empty($config['client_secret']),
+        'has_merchant_id' => !empty($config['merchant_id']),
+        'user_id' => $current_user['id'] ?? null,
+    ]);
     http_response_code(503);
-    echo json_encode(['success' => false, 'message' => 'Payment gateway is not configured.']);
+    echo json_encode(['success' => false, 'message' => 'Rapid Gateway got an error.']);
     exit;
 }
 
@@ -36,7 +49,7 @@ foreach ($cart_items as $item) {
 $amount = round($subtotal, 2);
 if ($amount <= 0) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Invalid cart total.']);
+    echo json_encode(['success' => false, 'message' => 'Rapid Gateway got an error.']);
     exit;
 }
 
@@ -56,13 +69,19 @@ if ($mobile === '') {
 // Step 1: Obtain OAuth2 Bearer token before creating the order record.
 $token_res = rapid_gateway_get_access_token($config);
 if ($token_res['status'] < 200 || $token_res['status'] >= 300 || $token_res['token'] === '') {
-    error_log('RapidGateway token failed: HTTP ' . $token_res['status'] . ' ' . $token_res['error']);
-    http_response_code(502);
-    echo json_encode([
-        'success' => false,
-        'message' => 'Gateway authentication failed. Check Client ID, Client Secret, and TEST/LIVE mode.',
-        'code' => 'RG_AUTH_' . $token_res['status'],
+    log_activity('system', 'Rapid Gateway Error', [
+        'stage' => 'oauth_token',
+        'environment' => $environment,
+        'base_url' => $config['base_url'] ?? '',
+        'merchant_id' => $config['merchant_id'] ?? '',
+        'http_status' => $token_res['status'],
+        'curl_error' => $token_res['error'],
+        'response' => $token_res['data'],
+        'basket_id' => $basket,
+        'user_id' => $current_user['id'] ?? null,
     ]);
+    http_response_code(502);
+    echo json_encode(['success' => false, 'message' => 'Rapid Gateway got an error.']);
     exit;
 }
 
@@ -154,37 +173,19 @@ if (
     strtolower((string)($parsed_redirect['scheme'] ?? '')) !== 'https' ||
     empty($parsed_redirect['host'])
 ) {
-    $snippet = substr(preg_replace('/\s+/', ' ', strip_tags($raw_response)) ?? '', 0, 240);
-    error_log("RapidGateway hosted checkout failed [{$environment} {$endpoint}]: HTTP {$http_status} curl_err={$curl_err} body={$snippet}");
-
-    $gw_err = '';
-    $gw_json = json_decode($raw_response, true);
-    if (is_array($gw_json)) {
-        $gw_err = trim((string)($gw_json['message'] ?? $gw_json['error_description'] ?? $gw_json['error'] ?? ''));
-        if ($gw_err === '' && !empty($gw_json['errors']) && is_array($gw_json['errors'])) {
-            $first_err = reset($gw_json['errors']);
-            $gw_err = is_string($first_err) ? $first_err : json_encode($first_err);
-        }
-        $gw_err = substr(preg_replace('/\s+/', ' ', strip_tags((string)$gw_err)) ?? '', 0, 160);
-    }
-
-    $user_message = 'Could not redirect to secure payment page.';
-    if ($curl_err !== '') {
-        $user_message = 'Could not connect to payment gateway. Please try again shortly.';
-    } elseif ($http_status === 401 || $http_status === 403) {
-        $user_message = 'Payment gateway authorization failed. Check your TEST/LIVE credentials in gateway settings.';
-    } elseif ($http_status >= 400) {
-        $user_message = $gw_err !== ''
-            ? "Payment gateway rejected the request: {$gw_err}"
-            : "Payment gateway rejected the request (HTTP {$http_status}). Please check merchant settings and try again.";
-    }
-
-    http_response_code(502);
-    echo json_encode([
-        'success' => false,
-        'message' => $user_message,
-        'code' => 'RG_HTTP_' . $http_status,
+    log_activity('system', 'Rapid Gateway Error', [
+        'stage' => 'process_transaction',
+        'environment' => $environment,
+        'endpoint' => $base_url . $endpoint,
+        'http_status' => $http_status,
+        'curl_error' => $curl_err,
+        'location_header' => $location_header,
+        'response_body' => substr($raw_response, 0, 2000),
+        'request_payload' => $payload,
+        'user_id' => $current_user['id'] ?? null,
     ]);
+    http_response_code(502);
+    echo json_encode(['success' => false, 'message' => 'Rapid Gateway got an error.']);
     exit;
 }
 
@@ -205,9 +206,14 @@ try {
     $pdo->commit();
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    error_log('RapidGateway order insert failed: ' . $e->getMessage());
+    log_activity('system', 'Rapid Gateway Error', [
+        'stage' => 'order_insert',
+        'basket_id' => $basket,
+        'error' => $e->getMessage(),
+        'user_id' => $current_user['id'] ?? null,
+    ]);
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Unable to record order.']);
+    echo json_encode(['success' => false, 'message' => 'Rapid Gateway got an error.']);
     exit;
 }
 

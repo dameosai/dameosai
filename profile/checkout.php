@@ -736,8 +736,8 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
         const response = await fetch(endpoint, { method: 'POST', body: payload });
         const result = await response.json();
         if (!result.success) {
-            const errMsg = (result.message || 'Could not start secure payment.') + (result.code ? ' (' + result.code + ')' : '');
-            throw new Error(errMsg);
+            const gatewayLabel = provider === 'alfa' ? 'Alfa Payment Gateway' : 'Rapid Gateway';
+            throw new Error(gatewayLabel + ' got an error.');
         }
         if (provider === 'alfa' && result.action_url && result.fields) {
             const form = document.createElement('form');
@@ -755,7 +755,7 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
             return;
         }
         if (!result.redirect_url) {
-            throw new Error('Could not redirect to secure payment page.');
+            throw new Error((provider === 'alfa' ? 'Alfa Payment Gateway' : 'Rapid Gateway') + ' got an error.');
         }
         window.location.href = result.redirect_url;
     } catch (error) {

@@ -5,23 +5,33 @@ ensure_rapid_gateway_order_columns($pdo);
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    log_activity('system', 'Alfa Payment Gateway Error', [
+        'stage' => 'csrf_or_method',
+        'method' => $_SERVER['REQUEST_METHOD'] ?? '',
+        'user_id' => $current_user['id'] ?? null,
+    ]);
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Security validation failed.']);
+    echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway got an error.']);
     exit;
 }
 
 $config = alfa_gateway_config($pdo);
 $required = ['merchant_id', 'store_id', 'merchant_username', 'merchant_password', 'merchant_hash', 'key1', 'key2'];
+$missing = [];
 foreach ($required as $key) {
     if (trim((string)($config[$key] ?? '')) === '') {
-        http_response_code(503);
-        echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway is not configured.']);
-        exit;
+        $missing[] = $key;
     }
 }
-if (empty($config['enabled'])) {
+if (empty($config['enabled']) || !empty($missing)) {
+    log_activity('system', 'Alfa Payment Gateway Error', [
+        'stage' => 'configuration',
+        'enabled' => !empty($config['enabled']),
+        'missing_fields' => $missing,
+        'user_id' => $current_user['id'] ?? null,
+    ]);
     http_response_code(503);
-    echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway is disabled.']);
+    echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway got an error.']);
     exit;
 }
 
@@ -42,7 +52,7 @@ foreach ($cart_items as $item) {
 $amount = round($subtotal, 2);
 if ($amount <= 0) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Invalid cart total.']);
+    echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway got an error.']);
     exit;
 }
 
@@ -59,7 +69,6 @@ if ($return_url === '') {
 }
 
 // Step 1: Handshake request (exact PDF V1.1 Page Redirection parameter order, p.22)
-// HS_IsRedirectionRequest = '1' requests AuthToken directly in the JSON response.
 $hs_fields = [
     'HS_IsRedirectionRequest' => '1',
     'HS_ChannelId' => (string)$config['channel_id'], // 1001 for Page Redirection
@@ -98,14 +107,22 @@ $auth_token = is_array($hs_data) ? trim((string)($hs_data['AuthToken'] ?? '')) :
 $hs_success = is_array($hs_data) ? strtolower((string)($hs_data['success'] ?? '')) : '';
 
 if ($hs_err !== '' || $hs_status < 200 || $hs_status >= 300 || $auth_token === '' || $hs_success === 'false') {
-    $api_err = is_array($hs_data) ? trim((string)($hs_data['ErrorMessage'] ?? '')) : '';
-    $snippet = substr(preg_replace('/\s+/', ' ', strip_tags($hs_raw)) ?? '', 0, 240);
-    error_log("Alfa APG handshake failed [{$environment}]: HTTP {$hs_status} curl_err={$hs_err} api_err={$api_err} body={$snippet}");
-    $msg = $hs_err !== ''
-        ? 'Could not connect to Alfa Payment Gateway. Please try again.'
-        : 'Alfa Payment Gateway authentication failed' . ($api_err !== '' ? ": {$api_err}" : '. Check your TEST/LIVE credentials and whitelisted Return URL.');
+    log_activity('system', 'Alfa Payment Gateway Error', [
+        'stage' => 'handshake',
+        'environment' => $environment,
+        'endpoint' => $endpoints['handshake'],
+        'merchant_id' => $config['merchant_id'] ?? '',
+        'store_id' => $config['store_id'] ?? '',
+        'channel_id' => $config['channel_id'] ?? '',
+        'return_url' => $return_url,
+        'order_no' => $order_no,
+        'http_status' => $hs_status,
+        'curl_error' => $hs_err,
+        'response_body' => substr($hs_raw, 0, 2000),
+        'user_id' => $current_user['id'] ?? null,
+    ]);
     http_response_code(502);
-    echo json_encode(['success' => false, 'message' => $msg, 'code' => 'ALFA_HTTP_' . $hs_status]);
+    echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway got an error.']);
     exit;
 }
 
@@ -147,9 +164,14 @@ try {
     $pdo->commit();
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    error_log('Alfa APG order insert failed: ' . $e->getMessage());
+    log_activity('system', 'Alfa Payment Gateway Error', [
+        'stage' => 'order_insert',
+        'order_no' => $order_no,
+        'error' => $e->getMessage(),
+        'user_id' => $current_user['id'] ?? null,
+    ]);
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Unable to record order.']);
+    echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway got an error.']);
     exit;
 }
 
