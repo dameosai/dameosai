@@ -12,15 +12,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verify_csrf_token($_POST['csrf_tok
 
 $config = alfa_gateway_config($pdo);
 $required = ['merchant_id', 'store_id', 'merchant_username', 'merchant_password', 'merchant_hash', 'key1', 'key2'];
-$missing = [];
 foreach ($required as $key) {
     if (trim((string)($config[$key] ?? '')) === '') {
-        $missing[] = $key;
+        http_response_code(503);
+        echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway is not configured.']);
+        exit;
     }
 }
-if (empty($config['enabled']) || !empty($missing)) {
+if (empty($config['enabled'])) {
     http_response_code(503);
-    echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway is not configured.']);
+    echo json_encode(['success' => false, 'message' => 'Alfa Payment Gateway is disabled.']);
     exit;
 }
 
@@ -51,25 +52,25 @@ $environment = $config['environment'] ?? 'TEST';
 $endpoints = alfa_gateway_endpoints($environment);
 $app_url = rtrim(app_base_url(), '/');
 
-$base_return = trim((string)($config['return_url'] ?? ''));
-if ($base_return === '') {
-    $base_return = $app_url . '/checkout';
+// Must match the exact Return URL registered in the Bank Alfalah APG portal (no extra query string appended).
+$return_url = trim((string)($config['return_url'] ?? ''));
+if ($return_url === '') {
+    $return_url = $app_url . '/checkout';
 }
-$return_url = $base_return . (str_contains($base_return, '?') ? '&' : '?') . 'gateway=alfa&order=' . rawurlencode($order_no) . '&payment=return';
 
-// Step 1: Handshake request to obtain AuthToken
+// Step 1: Handshake request (exact PDF V1.1 Page Redirection parameter order, p.22)
+// HS_IsRedirectionRequest = '1' requests AuthToken directly in the JSON response.
 $hs_fields = [
-    'HS_ChannelId' => (string)$config['channel_id'],
-    'HS_IsRedirectionRequest' => '0',
+    'HS_IsRedirectionRequest' => '1',
+    'HS_ChannelId' => (string)$config['channel_id'], // 1001 for Page Redirection
+    'HS_ReturnURL' => $return_url,
     'HS_MerchantId' => (string)$config['merchant_id'],
     'HS_StoreId' => (string)$config['store_id'],
-    'HS_ReturnURL' => $return_url,
     'HS_MerchantHash' => (string)$config['merchant_hash'],
     'HS_MerchantUsername' => (string)$config['merchant_username'],
     'HS_MerchantPassword' => (string)$config['merchant_password'],
     'HS_TransactionReferenceNumber' => $order_no,
 ];
-$hs_map = http_build_query($hs_fields, '', '&', PHP_QUERY_RFC1738);
 $hs_pairs = [];
 foreach ($hs_fields as $k => $v) {
     $hs_pairs[] = $k . '=' . $v;
@@ -94,31 +95,32 @@ curl_close($ch);
 
 $hs_data = json_decode($hs_raw, true);
 $auth_token = is_array($hs_data) ? trim((string)($hs_data['AuthToken'] ?? '')) : '';
+$hs_success = is_array($hs_data) ? strtolower((string)($hs_data['success'] ?? '')) : '';
 
-if ($hs_err !== '' || $hs_status < 200 || $hs_status >= 300 || $auth_token === '') {
+if ($hs_err !== '' || $hs_status < 200 || $hs_status >= 300 || $auth_token === '' || $hs_success === 'false') {
+    $api_err = is_array($hs_data) ? trim((string)($hs_data['ErrorMessage'] ?? '')) : '';
     $snippet = substr(preg_replace('/\s+/', ' ', strip_tags($hs_raw)) ?? '', 0, 240);
-    error_log("Alfa APG handshake failed [{$environment}]: HTTP {$hs_status} curl_err={$hs_err} body={$snippet}");
+    error_log("Alfa APG handshake failed [{$environment}]: HTTP {$hs_status} curl_err={$hs_err} api_err={$api_err} body={$snippet}");
     $msg = $hs_err !== ''
         ? 'Could not connect to Alfa Payment Gateway. Please try again.'
-        : 'Alfa Payment Gateway authentication failed. Check your TEST/LIVE credentials and whitelisted Return URL.';
+        : 'Alfa Payment Gateway authentication failed' . ($api_err !== '' ? ": {$api_err}" : '. Check your TEST/LIVE credentials and whitelisted Return URL.');
     http_response_code(502);
     echo json_encode(['success' => false, 'message' => $msg, 'code' => 'ALFA_HTTP_' . $hs_status]);
     exit;
 }
 
-// Step 2: Build signed Page Redirection SSO payload
+// Step 2: Signed Page Redirection SSO payload (exact PDF V1.1 parameter order, pp.24-25)
 $redirect_fields = [
     'AuthToken' => $auth_token,
-    'ChannelId' => (string)$config['channel_id'],
+    'ChannelId' => (string)$config['channel_id'], // 1001
     'Currency' => 'PKR',
-    'IsBIN' => '0',
     'ReturnURL' => $return_url,
     'MerchantId' => (string)$config['merchant_id'],
     'StoreId' => (string)$config['store_id'],
     'MerchantHash' => (string)$config['merchant_hash'],
     'MerchantUsername' => (string)$config['merchant_username'],
     'MerchantPassword' => (string)$config['merchant_password'],
-    'TransactionTypeId' => (string)$config['transaction_type_id'],
+    'TransactionTypeId' => (string)$config['transaction_type_id'], // 3 = Debit/Credit Card
     'TransactionReferenceNumber' => $order_no,
     'TransactionAmount' => $amount_str,
 ];

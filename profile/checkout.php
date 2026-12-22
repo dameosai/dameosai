@@ -286,9 +286,13 @@ include dirname(__DIR__) . '/assets/php/header.php';
     
     <?php
     $gw_return = (string)($_GET['payment'] ?? '');
-    $gw_order = trim((string)($_GET['order'] ?? ''));
+    $gw_order = trim((string)($_GET['order'] ?? $_GET['O'] ?? ''));
+    $alfa_rc = trim((string)($_GET['RC'] ?? ''));
     if ($gw_order !== '' && !preg_match('/^[A-Za-z0-9_-]{3,64}$/', $gw_order)) {
         $gw_order = '';
+    }
+    if ($gw_return === '' && $gw_order !== '' && isset($_GET['O'])) {
+        $gw_return = ($alfa_rc !== '' && $alfa_rc !== '00') ? 'failed' : 'return';
     }
     ?>
     <?php if ($gw_return === 'return' && $gw_order !== ''): ?>
