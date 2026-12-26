@@ -5,15 +5,6 @@
 require_once dirname(__DIR__) . '/db/config.php';
 require_admin();
 
-function sanitize_blog_content(string $html): string
-{
-    $allowed_tags = '<p><br><h2><h3><h4><ul><ol><li><strong><b><em><i><u><blockquote><pre><code><a><img><hr>';
-    $html = strip_tags($html, $allowed_tags);
-    $html = preg_replace('/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html) ?? '';
-    $html = preg_replace('/\s+(href|src)\s*=\s*(["\'])\s*(?:javascript|data):.*?\2/i', '', $html) ?? '';
-    return $html;
-}
-
 // Handle AJAX Quick-Add (Category & Tag) before rendering HTML
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax_action'])) {
     header('Content-Type: application/json; charset=utf-8');
@@ -460,7 +451,7 @@ include '../assets/php/admin_sidebar.php';
 
                     <!-- Visual Canvas & Synced HTML Textarea -->
                     <div class="p-6">
-                        <div id="wp-visual-editor" contenteditable="true" class="wp-editor-canvas" data-placeholder="Start writing your publication here..."><?php echo $val_content; ?></div>
+                        <div id="wp-visual-editor" contenteditable="true" class="wp-editor-canvas" data-placeholder="Start writing your publication here..."><?php echo sanitize_blog_content((string)$val_content); ?></div>
                         <textarea name="content" id="wp-html-editor" rows="18" class="hidden w-full font-mono text-xs text-slate-800 bg-[#f8fafc] border border-slate-200 rounded-xl p-4 outline-none focus:border-[#0066ff] leading-relaxed" placeholder="<p>Write your HTML content here...</p>"><?php echo h($val_content); ?></textarea>
                     </div>
 

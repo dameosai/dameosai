@@ -72,7 +72,17 @@ if ($event_type === 'webhook.test') {
     exit;
 }
 
-// De-duplicate on eventId (at-least-once delivery).
+// Enforce configured LIVE/TEST environment before deduplication or any state mutation (including refunds).
+$expected_env = strtoupper(trim((string)($config['environment'] ?? 'LIVE')));
+if ($expected_env !== '' && $environment !== $expected_env) {
+    error_log("RapidGateway webhook environment mismatch for {$merchant_txn_id}: expected {$expected_env}, got {$environment}");
+    http_response_code(200);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['received' => true, 'ignored' => 'environment_mismatch']);
+    exit;
+}
+
+// De-duplicate on eventId (at-least-once delivery). Fail closed on DB errors so the gateway retries safely.
 if ($event_id !== '') {
     try {
         $ins = $pdo->prepare(
@@ -97,6 +107,10 @@ if ($event_id !== '') {
         }
     } catch (Throwable $e) {
         error_log('RapidGateway webhook log error: ' . $e->getMessage());
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'dedup_storage_failed']);
+        exit;
     }
 }
 
@@ -136,15 +150,6 @@ if (!$order) {
     http_response_code(404);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['error' => 'order_not_found']);
-    exit;
-}
-
-$expected_env = strtoupper(trim((string)($config['environment'] ?? 'LIVE')));
-if ($expected_env !== '' && $environment !== $expected_env) {
-    error_log("RapidGateway webhook environment mismatch for {$merchant_txn_id}: expected {$expected_env}, got {$environment}");
-    http_response_code(200);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['received' => true, 'ignored' => 'environment_mismatch']);
     exit;
 }
 

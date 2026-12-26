@@ -194,9 +194,17 @@ function send_order_paid_receipt_email(PDO $pdo, int $order_id, string $payment_
                 $download_link = $site_url . ltrim((string)$item['file_path'], '/');
             }
             if (!empty($allocated_key) || !empty($download_link)) {
+                $safe_download_link = null;
+                if (!empty($download_link)) {
+                    $dl_parts = parse_url((string)$download_link);
+                    $dl_scheme = strtolower((string)($dl_parts['scheme'] ?? ''));
+                    if (in_array($dl_scheme, ['http', 'https'], true) || str_starts_with((string)$download_link, '/')) {
+                        $safe_download_link = (string)$download_link;
+                    }
+                }
                 $delivery_html .= '<div style="margin: 10px 0; padding: 8px 0; border-bottom: 1px dashed #e5e5ea; font-size: 13px;">';
                 $delivery_html .= '<strong>' . h($item['title']) . '</strong>';
-                if (!empty($download_link)) $delivery_html .= ' — <a href="' . h($download_link) . '" style="color: #0066cc; text-decoration: none; font-weight: bold;">Download</a>';
+                if ($safe_download_link !== null) $delivery_html .= ' — <a href="' . h($safe_download_link) . '" style="color: #0066cc; text-decoration: none; font-weight: bold;">Download</a>';
                 if (!empty($allocated_key)) $delivery_html .= ' <span style="display:inline-block; margin-left:6px; padding:2px 6px; background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; border-radius:4px; font-family:monospace;">Key: ' . h($allocated_key) . '</span>';
                 $delivery_html .= '</div>';
             }
@@ -273,18 +281,25 @@ function app_absolute_url(string $path = ''): string {
 
 function rapid_gateway_normalize_base_url(string $url): string {
     $url = trim($url);
+    $default = 'https://secure.rapid-gateway.com';
     if ($url === '') {
-        return 'https://secure.rapid-gateway.com';
+        return $default;
     }
     $parts = parse_url($url);
-    if (is_array($parts) && !empty($parts['scheme']) && !empty($parts['host'])) {
-        $origin = strtolower($parts['scheme']) . '://' . $parts['host'];
-        if (!empty($parts['port'])) {
-            $origin .= ':' . (int)$parts['port'];
-        }
-        return $origin;
+    if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+        return $default;
     }
-    return rtrim(preg_replace('#/(oauth2/token|rapid/process-transaction|sandbox/process-transaction).*$#i', '', $url) ?? $url, '/');
+    $scheme = strtolower((string)$parts['scheme']);
+    $host = strtolower((string)$parts['host']);
+    $allowed_hosts = ['secure.rapid-gateway.com', 'rapid-gateway.com', 'api.rapid-gateway.com'];
+    if ($scheme !== 'https' || !in_array($host, $allowed_hosts, true)) {
+        return $default;
+    }
+    $origin = 'https://' . $host;
+    if (!empty($parts['port']) && (int)$parts['port'] !== 443) {
+        $origin .= ':' . (int)$parts['port'];
+    }
+    return $origin;
 }
 
 function rapid_gateway_config(PDO $pdo): array {
@@ -709,10 +724,111 @@ function generate_csrf_token() {
 }
 
 function verify_csrf_token($token) {
-    if (!isset($_SESSION['csrf_token']) || empty($token)) {
+    if (!isset($_SESSION['csrf_token']) || !is_string($token) || $token === '') {
         return false;
     }
     return hash_equals($_SESSION['csrf_token'], $token);
+}
+
+/**
+ * Shared HTML allowlist sanitizer for blog content (DOMDocument parser).
+ * Safe for both admin/blog-editor.php and public pages/blog-detail.php.
+ */
+function sanitize_blog_content(string $html): string {
+    if (trim($html) === '') {
+        return '';
+    }
+    $allowed_tags = [
+        'p', 'br', 'h2', 'h3', 'h4', 'ul', 'ol', 'li',
+        'strong', 'b', 'em', 'i', 'u', 'blockquote', 'pre', 'code', 'a', 'img', 'hr',
+    ];
+    $allowed_attrs = [
+        'a' => ['href', 'title', 'target', 'rel'],
+        'img' => ['src', 'alt', 'title', 'width', 'height'],
+    ];
+
+    $dom = new DOMDocument('1.0', 'UTF-8');
+    $prev = libxml_use_internal_errors(true);
+    $wrapped = '<!DOCTYPE html><html><body><div id="__sanitize_root">' . $html . '</div></body></html>';
+    $dom->loadHTML('<?xml encoding="utf-8" ?>' . $wrapped, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NOERROR | LIBXML_NOWARNING);
+    libxml_clear_errors();
+    libxml_use_internal_errors($prev);
+
+    $root = $dom->getElementById('__sanitize_root');
+    if (!$root) {
+        return h(strip_tags($html));
+    }
+
+    $walk = static function (DOMNode $node) use (&$walk, $allowed_tags, $allowed_attrs): void {
+        if (!$node->hasChildNodes()) {
+            return;
+        }
+        $children = [];
+        foreach ($node->childNodes as $child) {
+            $children[] = $child;
+        }
+        foreach ($children as $child) {
+            if ($child->nodeType === XML_COMMENT_NODE) {
+                $node->removeChild($child);
+                continue;
+            }
+            if ($child->nodeType !== XML_ELEMENT_NODE) {
+                continue;
+            }
+            $tag = strtolower($child->nodeName);
+            if (!in_array($tag, $allowed_tags, true)) {
+                if (in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math'], true)) {
+                    $node->removeChild($child);
+                    continue;
+                }
+                $walk($child);
+                while ($child->firstChild) {
+                    $node->insertBefore($child->firstChild, $child);
+                }
+                $node->removeChild($child);
+                continue;
+            }
+            $tag_allowed = $allowed_attrs[$tag] ?? [];
+            if ($child->hasAttributes()) {
+                $remove_attrs = [];
+                foreach ($child->attributes as $attr) {
+                    $attr_name = strtolower($attr->nodeName);
+                    if (!in_array($attr_name, $tag_allowed, true)) {
+                        $remove_attrs[] = $attr->nodeName;
+                        continue;
+                    }
+                    if ($attr_name === 'href' || $attr_name === 'src') {
+                        $decoded = html_entity_decode((string)$attr->nodeValue, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        $trimmed = trim(preg_replace('/[\x00-\x20\x7f]+/', '', $decoded) ?? '');
+                        $is_relative = str_starts_with($trimmed, '/') && !str_starts_with($trimmed, '//');
+                        $is_hash = str_starts_with($trimmed, '#');
+                        $parts = parse_url($trimmed);
+                        $scheme = is_array($parts) ? strtolower((string)($parts['scheme'] ?? '')) : '';
+                        if (!$is_relative && !$is_hash && !in_array($scheme, ['http', 'https'], true)) {
+                            $remove_attrs[] = $attr->nodeName;
+                        }
+                    }
+                    if ($tag === 'a' && $attr_name === 'target' && strtolower(trim((string)$attr->nodeValue)) !== '_blank') {
+                        $remove_attrs[] = $attr->nodeName;
+                    }
+                }
+                foreach ($remove_attrs as $ra) {
+                    $child->removeAttribute($ra);
+                }
+            }
+            if ($tag === 'a' && $child->hasAttribute('target')) {
+                $child->setAttribute('rel', 'noopener noreferrer');
+            }
+            $walk($child);
+        }
+    };
+
+    $walk($root);
+    $out = '';
+    foreach ($root->childNodes as $child) {
+        $out .= $dom->saveHTML($child);
+    }
+    return $out;
 }
 
 function generate_mfa_csrf_token(): string {
@@ -957,7 +1073,7 @@ function admin_mobile_device() {
 
 // Helper: Enforce admin requirement
 function require_admin() {
-    global $current_user, $jwt_cookie_name, $is_secure_conn;
+    global $pdo, $current_user, $jwt_cookie_name, $is_secure_conn;
     $expects_json = strpos(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') !== false;
     if (!$current_user || strtolower(trim($current_user['role'] ?? '')) !== 'admin') {
         if ($expects_json) {
@@ -982,20 +1098,35 @@ function require_admin() {
         exit;
     }
 
-    // Inactivity check: 30 minutes = 1800 seconds
+    // Inactivity check: 30 minutes = 1800 seconds (enforced against both PHP session and DB last_active)
     $now = time();
-    if (isset($_SESSION['admin_last_activity']) && ($now - $_SESSION['admin_last_activity'] > 1800)) {
-        log_activity('auth', 'Admin Session Timeout', "User ID: {$current_user['id']}\nName: {$current_user['name']} has been logged out due to 30-minute inactivity.");
+    $admin_timed_out = (isset($_SESSION['admin_last_activity']) && ($now - $_SESSION['admin_last_activity'] > 1800));
+    $timeout_jwt = $_COOKIE[$jwt_cookie_name] ?? $_COOKIE['dameosai_jwt_token'] ?? null;
+    $active_token = (string)($_SESSION['user_session_token'] ?? '');
+    if ($active_token === '' && $timeout_jwt) {
+        $decoded_check = verify_jwt($timeout_jwt);
+        if ($decoded_check && !empty($decoded_check['session_token'])) {
+            $active_token = (string)$decoded_check['session_token'];
+        }
+    }
+    if (!$admin_timed_out && $active_token !== '' && !isset($_SESSION['admin_last_activity'])) {
+        try {
+            $la_stmt = $pdo->prepare("SELECT last_active FROM user_sessions WHERE session_token = ? LIMIT 1");
+            $la_stmt->execute([$active_token]);
+            $last_active = $la_stmt->fetchColumn();
+            if ($last_active !== false && $last_active !== null && ($now - strtotime((string)$last_active) > 1800)) {
+                $admin_timed_out = true;
+            }
+        } catch (Throwable $e) {}
+    }
+    if ($admin_timed_out) {
+        log_activity('auth', 'Admin Session Timeout', "User ID: {$current_user['id']} logged out due to 30-minute inactivity.");
         
         // Revoke server-side session & clear JWT cookie
-        $timeout_jwt = $_COOKIE[$jwt_cookie_name] ?? $_COOKIE['dameosai_jwt_token'] ?? null;
-        if ($timeout_jwt) {
-            $decoded_timeout = verify_jwt($timeout_jwt);
-            if ($decoded_timeout && !empty($decoded_timeout['session_token'])) {
-                try {
-                    $pdo->prepare("DELETE FROM user_sessions WHERE session_token = ?")->execute([$decoded_timeout['session_token']]);
-                } catch (PDOException $e) {}
-            }
+        if ($active_token !== '') {
+            try {
+                $pdo->prepare("DELETE FROM user_sessions WHERE session_token = ?")->execute([$active_token]);
+            } catch (Throwable $e) {}
         }
         clear_jwt_cookie();
         
@@ -1456,8 +1587,8 @@ function send_smtp_email($to, $subject, $message_body, $from_email, $from_name, 
         return false;
     }
 
-    if ($smtp_port < 1 || $smtp_port > 65535 || !in_array($smtp_secure, ['', 'none', 'tls', 'starttls', 'ssl', 'smtps'], true)) {
-        throw new RuntimeException('The SMTP port or encryption mode is invalid.');
+    if ($smtp_port < 1 || $smtp_port > 65535 || !in_array($smtp_secure, ['tls', 'starttls', 'ssl', 'smtps'], true)) {
+        throw new RuntimeException('The SMTP port or encryption mode is invalid (TLS/SSL required).');
     }
 
     // Determine dynamic From email based on mapped environment variables
@@ -1558,9 +1689,14 @@ function log_activity($log_type, $action, $details = '') {
         $username = $current_user['name'] ?? 'System';
         $user_id_str = $user_id ? "User ID: $user_id" : "Session: anonymous";
         
-        $log_entry = "[$timestamp] [IP: $ip] [$user_id_str] ($username) ACTION: $action\n";
-        if (!empty($details_str)) {
-            $log_entry .= "DETAILS:\n$details_str\n";
+        $safe_action = str_replace(["\r", "\n"], ' ', (string)$action);
+        $safe_username = str_replace(["\r", "\n"], ' ', (string)$username);
+        $safe_ip = str_replace(["\r", "\n"], ' ', (string)$ip);
+        $safe_details = str_replace(["\r", "\n"], ' ', $details_str);
+
+        $log_entry = "[$timestamp] [IP: $safe_ip] [$user_id_str] ($safe_username) ACTION: $safe_action\n";
+        if (!empty($safe_details)) {
+            $log_entry .= "DETAILS: $safe_details\n";
         }
         $log_entry .= str_repeat('-', 80) . "\n";
         
