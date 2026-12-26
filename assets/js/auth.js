@@ -214,39 +214,9 @@ function initMultiStepSignup() {
 
     function updateProgressIndicator(step) {
         for (let i = 1; i <= 3; i++) {
-            const indicator = document.getElementById(`indicator-step-${i}`);
-            if (!indicator) continue;
-            
-            const spans = indicator.getElementsByTagName("span");
-            if (spans.length < 2) continue;
-            const circle = spans[0];
-            const label = spans[1];
-            
-            const line = document.getElementById(`line-step-${i - 1}`);
-            
-            if (line) {
-                if (i <= step) {
-                    line.classList.remove('bg-[#e0e0e0]', 'dark:bg-[#333333]');
-                    line.classList.add('bg-[#0066cc]');
-                } else {
-                    line.classList.remove('bg-[#0066cc]');
-                    line.classList.add('bg-[#e0e0e0]', 'dark:bg-[#333333]');
-                }
-            }
-            
-            if (i < step) {
-                circle.className = "w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-semibold shadow-sm transition-all duration-300";
-                circle.innerHTML = `<span class="iconify text-sm" data-icon="solar:check-circle-bold"></span>`;
-                label.className = "text-[9px] font-semibold uppercase tracking-widest text-emerald-500 transition-all duration-300";
-            } else if (i === step) {
-                circle.className = "w-6 h-6 rounded-full bg-[#0066cc] text-white flex items-center justify-center text-xs font-semibold shadow-md transition-all duration-300";
-                circle.innerHTML = i;
-                label.className = "text-[9px] font-semibold uppercase tracking-widest text-[#0066cc] transition-all duration-300";
-            } else {
-                circle.className = "w-6 h-6 rounded-full bg-[#fafafc] dark:bg-[#2a2a2c] text-[#7a7a7a] border border-[#e0e0e0] dark:border-[#333333] flex items-center justify-center text-xs font-semibold transition-all duration-300";
-                circle.innerHTML = i;
-                label.className = "text-[9px] font-semibold uppercase tracking-widest text-[#7a7a7a] transition-all duration-300";
-            }
+            const pill = document.getElementById(`indicator-step-${i}`);
+            if (!pill) continue;
+            pill.className = 'h-1.5 rounded-full transition-all ' + (i <= step ? 'w-8 bg-[#062a3e]' : 'w-4 bg-slate-200');
         }
     }
 
@@ -363,7 +333,14 @@ function initMultiStepLogin() {
     const passwordInput = document.getElementById('login-password');
     const loginForm = document.getElementById('login-form');
 
-    if (!loginForm || steps.length === 0) return;
+    if (!loginForm) return;
+
+    if (steps.length === 0) {
+        if (typeof window.renderStepRecaptcha === 'function') {
+            window.renderStepRecaptcha('login-recaptcha-box');
+        }
+        return;
+    }
 
     let currentStep = 0;
 

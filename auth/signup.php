@@ -313,27 +313,16 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                     </a>
                 </div>
 
-                <div class="text-center mb-6">
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0a0a0a] tracking-tight leading-tight">Create your<br><?php echo h($site_name); ?> account</h1>
+                <div class="flex items-center justify-center gap-2 mb-5" aria-label="Signup progress">
+                    <span id="indicator-step-1" class="h-1.5 w-8 rounded-full bg-[#062a3e] transition-all"></span>
+                    <span id="indicator-step-2" class="h-1.5 w-4 rounded-full bg-slate-200 transition-all"></span>
+                    <span id="indicator-step-3" class="h-1.5 w-4 rounded-full bg-slate-200 transition-all"></span>
                 </div>
 
-            <!-- Progress Bar / Step Indicators -->
-            <div class="flex items-center justify-between mb-7 px-2 select-none">
-                <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-1">
-                    <span class="w-6 h-6 rounded-full bg-[#062a3e] text-white flex items-center justify-center text-xs font-semibold shadow-sm transition-all duration-300">1</span>
-                    <span class="text-[9px] font-semibold uppercase tracking-widest text-[#062a3e] transition-all duration-300">Name</span>
+                <div class="text-center mb-6">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0a0a0a] tracking-tight leading-tight">Create your<br><?php echo h($site_name); ?> account</h1>
+                    <p class="text-slate-500 mt-2 text-xs sm:text-sm leading-relaxed">Complete the 3 quick steps below to get started.</p>
                 </div>
-                <div class="h-0.5 bg-slate-200 flex-1 -mt-5 transition-all duration-300" id="line-step-1"></div>
-                <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-2">
-                    <span class="w-6 h-6 rounded-full bg-[#f3f4f6] text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-semibold transition-all duration-300">2</span>
-                    <span class="text-[9px] font-semibold uppercase tracking-widest text-slate-400 transition-all duration-300">Account</span>
-                </div>
-                <div class="h-0.5 bg-slate-200 flex-1 -mt-5 transition-all duration-300" id="line-step-2"></div>
-                <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-3">
-                    <span class="w-6 h-6 rounded-full bg-[#f3f4f6] text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-semibold transition-all duration-300">3</span>
-                    <span class="text-[9px] font-semibold uppercase tracking-widest text-slate-400 transition-all duration-300">Security</span>
-                </div>
-            </div>
 
             <?php if (!empty($error_message)): render_auth_notice($error_message, 'error'); endif; ?>
             <?php if ($flash_notice['message'] !== ''): render_auth_notice($flash_notice['message'], $flash_notice['type']); endif; ?>
@@ -354,7 +343,7 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                         <input id="signup-lastname" name="last_name" type="text" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Enter last name"
                                autocomplete="family-name" value="<?php echo isset($_POST['last_name']) ? h($_POST['last_name']) : ''; ?>">
                     </div>
-                    <button type="button" onclick="goToStep(2)" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="goToStep(2)" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
                         <span>Next step</span>
                         <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
                     </button>
@@ -385,8 +374,8 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                     </div>
 
                     <div class="flex gap-2.5 pt-2">
-                        <button type="button" onclick="goToStep(1)" class="w-1/3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3.5 rounded-full text-sm transition-colors cursor-pointer">Back</button>
-                        <button type="button" onclick="goToStep(3)" class="w-2/3 bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <button type="button" onclick="goToStep(1)" class="w-1/3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3.5 rounded-xl text-sm transition-colors cursor-pointer">Back</button>
+                        <button type="button" onclick="goToStep(3)" class="w-2/3 bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
                             <span>Next step</span>
                             <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
                         </button>
@@ -419,8 +408,8 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                     <?php endif; ?>
 
                     <div class="flex gap-2.5 pt-2">
-                        <button type="button" onclick="goToStep(2)" class="w-1/3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3.5 rounded-full text-sm transition-colors cursor-pointer">Back</button>
-                        <button type="submit" class="w-2/3 bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <button type="button" onclick="goToStep(2)" class="w-1/3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3.5 rounded-xl text-sm transition-colors cursor-pointer">Back</button>
+                        <button type="submit" class="w-2/3 bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
                             <span>Create account</span>
                             <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
                         </button>

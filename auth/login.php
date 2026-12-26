@@ -580,7 +580,7 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5">
+                        <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5">
                             <span>Verify Code</span>
                             <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
                         </button>
@@ -590,61 +590,43 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                         </div>
                     </form>
                 <?php else: ?>
-                    <!-- Login Form -->
+                    <!-- Single-Step Login Form -->
                     <form id="login-form" method="POST" action="login<?php echo !empty($_GET['redirect']) ? '?redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-4">
                         <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
 
-                        <!-- Step 1: Username / Email -->
-                        <div class="login-step space-y-4 transition-all duration-300" data-step="0">
-                            <div class="space-y-1.5">
-                                <label for="login-email" class="block text-xs font-semibold text-slate-800">Email address or username</label>
-                                <input id="login-email" name="username" type="text" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="you@example.com"
-                                       required maxlength="100" autocomplete="username" value="<?php echo isset($_POST['username']) ? h($_POST['username']) : ''; ?>">
-                            </div>
+                        <div class="space-y-1.5">
+                            <label for="login-email" class="block text-xs font-semibold text-slate-800">Email address or username</label>
+                            <input id="login-email" name="username" type="text" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="you@example.com"
+                                   required maxlength="100" autocomplete="username" value="<?php echo isset($_POST['username']) ? h($_POST['username']) : ''; ?>">
                         </div>
 
-                        <!-- Step 2: Password + Remember -->
-                        <div class="login-step hidden space-y-4 transition-all duration-300" data-step="1">
-                            <div class="space-y-1.5 relative">
-                                <label for="login-password" class="block text-xs font-semibold text-slate-800">Password</label>
-                                <input id="login-password" name="password" type="password" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Enter your password"
-                                       required minlength="6" autocomplete="current-password">
-                                <span class="password-toggle" title="Show/Hide Password">
-                                    <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
-                                </span>
-                            </div>
-
-                            <div class="flex items-center justify-between text-xs pt-0.5">
-                                <label for="remember" class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
-                                    <input id="remember" name="remember" type="checkbox" value="1" class="w-4 h-4 rounded cursor-pointer accent-[#062a3e]">
-                                    <span>Remember me</span>
-                                </label>
-                                <a href="forgot-password" class="font-semibold text-[#0a0a0a] underline hover:text-[#0066ff]">Forgot password?</a>
-                            </div>
-
-                            <?php if (is_recaptcha_enabled('login')): ?>
-                            <div class="py-1 flex justify-center">
-                                <div id="login-recaptcha-box" class="recaptcha-holder" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
-                            </div>
-                            <?php endif; ?>
+                        <div class="space-y-1.5 relative">
+                            <label for="login-password" class="block text-xs font-semibold text-slate-800">Password</label>
+                            <input id="login-password" name="password" type="password" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Enter your password"
+                                   required minlength="6" autocomplete="current-password">
+                            <span class="password-toggle" title="Show/Hide Password">
+                                <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
+                            </span>
                         </div>
 
-                        <!-- Navigation Controls -->
-                        <div class="flex justify-between gap-2.5 pt-2">
-                            <button type="button" id="prevBtn" class="w-1/3 border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold py-3.5 rounded-full text-sm transition-colors hidden cursor-pointer">Back</button>
-                            <button type="button" id="nextBtn" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                                <span>Next</span>
-                                <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
-                            </button>
-                            <button type="submit" id="submitBtn" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors hidden inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                                <span>Sign in</span>
-                                <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
-                            </button>
+                        <div class="flex items-center justify-between text-xs pt-0.5">
+                            <label for="remember" class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+                                <input id="remember" name="remember" type="checkbox" value="1" class="w-4 h-4 rounded cursor-pointer accent-[#062a3e]">
+                                <span>Remember me</span>
+                            </label>
+                            <a href="forgot-password" class="font-semibold text-[#0a0a0a] underline hover:text-[#0066ff]">Forgot password?</a>
                         </div>
 
-                        <div class="text-left pt-1">
-                            <a href="forgot-password" class="text-xs font-semibold text-[#0a0a0a] underline hover:text-[#0066ff]">Forgot password?</a>
+                        <?php if (is_recaptcha_enabled('login')): ?>
+                        <div class="py-1 flex justify-center">
+                            <div id="login-recaptcha-box" class="recaptcha-holder" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
                         </div>
+                        <?php endif; ?>
+
+                        <button type="submit" id="submitBtn" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer mt-2">
+                            <span>Sign in</span>
+                            <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                        </button>
                     </form>
 
                     <?php
@@ -667,7 +649,7 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                                 $icon = 'logos:' . ($p_name === 'google' ? 'google-icon' : ($p_name === 'github' ? 'github-icon' : 'facebook'));
                                 $lbl = ucfirst($p_name);
                             ?>
-                                <a href="social-login?provider=<?php echo $p_name; ?>&action=login" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold text-xs transition-colors">
+                                <a href="social-login?provider=<?php echo $p_name; ?>&action=login" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold text-xs transition-colors">
                                     <span class="iconify text-base shrink-0" data-icon="<?php echo $icon; ?>"></span>
                                     <span class="truncate"><?php echo $lbl; ?></span>
                                 </a>

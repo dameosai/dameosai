@@ -386,7 +386,7 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                     </div>
                     <?php endif; ?>
 
-                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
                         <span>Continue</span>
                         <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
                     </button>
@@ -413,7 +413,7 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                         </select>
                     </div>
 
-                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
                         <span>Send OTP</span>
                         <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
                     </button>
@@ -442,7 +442,7 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
                         <span>Verify Code</span>
                         <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
                     </button>
@@ -489,7 +489,7 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
                         <span class="password-toggle" title="Show/Hide Password"><iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon></span>
                     </div>
 
-                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-xl text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
                         <span>Save New Password</span>
                         <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
                     </button>
