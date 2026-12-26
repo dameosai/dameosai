@@ -526,12 +526,12 @@ function send_whatsapp_verification_code(string $phone, string $code, string $pu
     return true;
 }
 
-// Set default values if not defined in .env
-$db_host = $_ENV['DB_HOST'] ?? 'localhost';
-$db_port = $_ENV['DB_PORT'] ?? '3306';
-$db_name = $_ENV['DB_NAME'] ?? 'dameosai_db';
-$db_user = $_ENV['DB_USER'] ?? 'root';
-$db_pass = $_ENV['DB_PASS'] ?? '';
+// Set default values if not defined in .env (supports DAI_DB_* for shared multi-subdomain .env)
+$db_host = $_ENV['DAI_DB_HOST'] ?? $_ENV['DB_HOST'] ?? 'localhost';
+$db_port = $_ENV['DAI_DB_PORT'] ?? $_ENV['DB_PORT'] ?? '3306';
+$db_name = $_ENV['DAI_DB_NAME'] ?? $_ENV['DB_NAME'] ?? 'dameosai_db';
+$db_user = $_ENV['DAI_DB_USER'] ?? $_ENV['DB_USER'] ?? 'root';
+$db_pass = $_ENV['DAI_DB_PASS'] ?? $_ENV['DB_PASS'] ?? '';
 $jwt_secret = !empty($_ENV['JWT_SECRET'])
     ? $_ENV['JWT_SECRET']
     : hash_hmac('sha256', __FILE__ . '|' . $db_name . '|' . $db_user, ($db_pass !== '' ? $db_pass : php_uname()));
