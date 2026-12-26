@@ -478,9 +478,12 @@ function send_whatsapp_verification_code(string $phone, string $code, string $pu
     $body_parameters[] = ['type' => 'text', 'text' => $support_contact];
     if ($usecase_text === null) $body_parameters[] = ['type' => 'text', 'text' => (string)$expiry_minutes];
     $template_components = [['type' => 'body', 'parameters' => $body_parameters]];
-    // The configured authentication template requires a URL OTP button.
-    // Body-only templates can disable it with WHATSAPP_TEMPLATE_OTP_BUTTON=false.
-    if ($usecase_text === null && filter_var($_ENV['WHATSAPP_TEMPLATE_OTP_BUTTON'] ?? true, FILTER_VALIDATE_BOOLEAN)) {
+    // Both the recovery and use-case authentication templates include a URL OTP button at index 0.
+    // Body-only templates can disable it via WHATSAPP_TEMPLATE_OTP_BUTTON=false (or WHATSAPP_USECASE_TEMPLATE_OTP_BUTTON=false).
+    $include_otp_button = $usecase_text === null
+        ? filter_var($_ENV['WHATSAPP_TEMPLATE_OTP_BUTTON'] ?? true, FILTER_VALIDATE_BOOLEAN)
+        : filter_var($_ENV['WHATSAPP_USECASE_TEMPLATE_OTP_BUTTON'] ?? ($_ENV['WHATSAPP_TEMPLATE_OTP_BUTTON'] ?? true), FILTER_VALIDATE_BOOLEAN);
+    if ($include_otp_button) {
         $template_components[] = [
             'type' => 'button', 'sub_type' => 'url', 'index' => '0',
             'parameters' => [['type' => 'text', 'text' => $code]],
