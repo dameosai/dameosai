@@ -30,10 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Delete logo file if it is stored in uploads and exists
             if ($comp && !empty($comp['logo']) && strpos($comp['logo'], 'uploads/companies/') !== false) {
-                $logo_path = dirname(__DIR__) . '/' . $comp['logo'];
-                if (file_exists($logo_path)) {
-                    @unlink($logo_path);
-                }
+                delete_private_upload((string)$comp['logo'], 'companies');
             }
             
             $success_message = "Company removed successfully.";
@@ -57,10 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Delete image file if it is stored in uploads and exists
             if ($member && !empty($member['image']) && strpos($member['image'], 'uploads/team/') !== false) {
-                $image_path = dirname(__DIR__) . '/' . $member['image'];
-                if (file_exists($image_path)) {
-                    @unlink($image_path);
-                }
+                delete_private_upload((string)$member['image'], 'team');
             }
             
             $success_message = "Team member removed successfully.";
@@ -115,10 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         
                         // Clean up old uploaded logo file
                         if (!empty($existing_logo) && strpos($existing_logo, 'uploads/companies/') !== false) {
-                            $old_logo_path = dirname(__DIR__) . '/' . $existing_logo;
-                            if (file_exists($old_logo_path)) {
-                                @unlink($old_logo_path);
-                            }
+                            delete_private_upload((string)$existing_logo, 'companies');
                         }
                     } else {
                         $error_message = "Failed to upload logo image file.";
@@ -189,10 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         
                         // Clean up old uploaded image
                         if (!empty($existing_image) && strpos($existing_image, 'uploads/team/') !== false) {
-                            $old_img_path = dirname(__DIR__) . '/' . $existing_image;
-                            if (file_exists($old_img_path)) {
-                                @unlink($old_img_path);
-                            }
+                            delete_private_upload((string)$existing_image, 'team');
                         }
                     } else {
                         $error_message = "Failed to upload profile image file.";

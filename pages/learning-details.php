@@ -103,7 +103,7 @@ if ($is_valid_token && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         exit;
                     }
                 } catch (PDOException $e) {
-                    $error_message = "Failed to store details in the database: " . $e->getMessage();
+                    error_log('Learning details save error: ' . $e->getMessage()); $error_message = "Failed to save your details. Please try again later.";
                 }
             }
         }

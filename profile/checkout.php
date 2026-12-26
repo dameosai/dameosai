@@ -278,7 +278,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if (file_exists($screenshot_file)) {
                             unlink($screenshot_file);
                         }
-                        $error_message = "Failed to process database records: " . $tx_ex->getMessage();
+                        error_log('Checkout DB error: ' . $tx_ex->getMessage()); $error_message = "Failed to process your order. Please try again later.";
                     }
                 } else {
                     $error_message = "Failed to save uploaded screenshot onto the server.";

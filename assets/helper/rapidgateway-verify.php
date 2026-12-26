@@ -17,7 +17,7 @@ if (!preg_match('/^[A-Za-z0-9_-]{6,120}$/', $session_id)) {
     exit;
 }
 
-$order_stmt = $pdo->prepare('SELECT id, user_id, order_no, grand_total, status FROM orders WHERE gateway_session_id = ? AND user_id = ? LIMIT 1');
+$order_stmt = $pdo->prepare("SELECT id, user_id, order_no, grand_total, status FROM orders WHERE gateway_session_id = ? AND user_id = ? AND payment_method = 'gateway' LIMIT 1");
 $order_stmt->execute([$session_id, $current_user['id']]);
 $order = $order_stmt->fetch();
 if (!$order) {
@@ -50,12 +50,17 @@ if ($verify['status'] < 200 || $verify['status'] >= 300) {
 }
 
 $remote_status = strtoupper(trim((string)($verify['data']['status'] ?? 'PROCESSING')));
-$remote_amount = isset($verify['data']['amount']) ? (float)$verify['data']['amount'] : null;
+$remote_amount = isset($verify['data']['amount']) && is_numeric($verify['data']['amount']) ? (float)$verify['data']['amount'] : null;
+$remote_currency = strtoupper(trim((string)($verify['data']['currency'] ?? '')));
 $gateway_ref = (string)($verify['data']['gatewayTxnRef'] ?? $verify['data']['transactionId'] ?? '');
 
-if ($remote_status === 'SUCCEEDED' && $order['status'] !== 'Paid') {
-    if ($remote_amount === null || abs($remote_amount - (float)$order['grand_total']) <= 0.01) {
-        $upd = $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = COALESCE(NULLIF(?, ''), payment_reference) WHERE id = ? AND status <> 'Paid'");
+if ($remote_status === 'SUCCEEDED' && in_array((string)$order['status'], ['Pending', 'Pending Payment', 'Payment Failed'], true)) {
+    if ($remote_currency !== 'PKR') {
+        error_log("RapidGateway verify currency mismatch [{$order['order_no']}]: {$remote_currency}");
+    } elseif ($remote_amount === null || $remote_amount <= 0 || abs($remote_amount - (float)$order['grand_total']) > 0.01) {
+        error_log("RapidGateway verify amount mismatch [{$order['order_no']}]: expected {$order['grand_total']}, got " . ($remote_amount ?? 'null'));
+    } else {
+        $upd = $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = COALESCE(NULLIF(?, ''), payment_reference) WHERE id = ? AND payment_method = 'gateway' AND status IN ('Pending', 'Pending Payment', 'Payment Failed')");
         $upd->execute([$gateway_ref, (int)$order['id']]);
         if ($upd->rowCount() > 0) {
             $pdo->prepare('DELETE FROM cart WHERE user_id = ?')->execute([(int)$order['user_id']]);
@@ -63,8 +68,8 @@ if ($remote_status === 'SUCCEEDED' && $order['status'] !== 'Paid') {
         }
         $order['status'] = 'Paid';
     }
-} elseif (in_array($remote_status, ['FAILED', 'EXPIRED'], true) && $order['status'] !== 'Paid') {
-    $pdo->prepare("UPDATE orders SET status = 'Payment Failed' WHERE id = ? AND status <> 'Paid'")
+} elseif (in_array($remote_status, ['FAILED', 'EXPIRED'], true) && in_array((string)$order['status'], ['Pending', 'Pending Payment'], true)) {
+    $pdo->prepare("UPDATE orders SET status = 'Payment Failed' WHERE id = ? AND payment_method = 'gateway' AND status IN ('Pending', 'Pending Payment')")
         ->execute([(int)$order['id']]);
     $order['status'] = 'Payment Failed';
 }

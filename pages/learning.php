@@ -187,7 +187,7 @@ try {
 } catch (PDOException $e) {
     $programs = [];
     $open_programs = [];
-    $error_message = "Failed to load learning programs: " . $e->getMessage();
+    error_log('Learning load error: ' . $e->getMessage()); $error_message = "Failed to load learning programs. Please try again later.";
 }
 
 $page_title = "Learning Portal & Courses";

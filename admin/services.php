@@ -216,17 +216,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($srv) {
                 if ($srv['image'] && file_exists(dirname(__DIR__) . '/' . $srv['image'])) {
                     if (strpos($srv['image'], 'seed') === false) {
-                        @unlink(dirname(__DIR__) . '/' . $srv['image']);
+                        delete_private_upload((string)$srv['image'], 'service');
                     }
                 }
                 if ($srv['file_path'] && file_exists(dirname(__DIR__) . '/' . $srv['file_path'])) {
-                    @unlink(dirname(__DIR__) . '/' . $srv['file_path']);
+                    delete_private_upload((string)$srv['file_path'], 'projects');
                 }
                 $shots = json_decode($srv['screenshots'], true) ?: [];
                 foreach ($shots as $s) {
                     if ($s && file_exists(dirname(__DIR__) . '/' . $s)) {
                         if (strpos($s, 'project_') === false) {
-                            @unlink(dirname(__DIR__) . '/' . $s);
+                            delete_private_upload((string)$s, 'service');
                         }
                     }
                 }
@@ -381,7 +381,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (move_uploaded_file($file['tmp_name'], $dest_path)) {
                         if ($id > 0 && $image_path && file_exists(dirname(__DIR__) . '/' . $image_path)) {
                             if (strpos($image_path, 'project_') === false) {
-                                @unlink(dirname(__DIR__) . '/' . $image_path);
+                                delete_private_upload((string)$image_path, 'service');
                             }
                         }
                         $image_path = 'uploads/service/' . $new_filename;
@@ -407,7 +407,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     if (move_uploaded_file($file['tmp_name'], $dest_path)) {
                         if ($id > 0 && $file_path && file_exists(dirname(__DIR__) . '/' . $file_path)) {
-                            @unlink(dirname(__DIR__) . '/' . $file_path);
+                            delete_private_upload((string)$file_path, 'projects');
                         }
                         $file_path = 'uploads/projects/' . $new_filename;
                     }
@@ -427,7 +427,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (isset($_POST[$remove_key]) && $_POST[$remove_key] === '1') {
                         if ($existing_path && file_exists(dirname(__DIR__) . '/' . $existing_path)) {
                             if (strpos($existing_path, 'project_') === false) {
-                                @unlink(dirname(__DIR__) . '/' . $existing_path);
+                                delete_private_upload((string)$existing_path, 'service');
                             }
                         }
                         continue;
@@ -449,7 +449,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             if (move_uploaded_file($file['tmp_name'], $dest_path)) {
                                 if ($existing_path && file_exists(dirname(__DIR__) . '/' . $existing_path)) {
                                     if (strpos($existing_path, 'project_') === false) {
-                                        @unlink(dirname(__DIR__) . '/' . $existing_path);
+                                        delete_private_upload((string)$existing_path, 'service');
                                     }
                                 }
                                 $path = 'uploads/service/' . $new_filename;

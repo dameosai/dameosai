@@ -45,9 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $res_stmt = $pdo->prepare("SELECT resume_path FROM internships WHERE id = ?");
             $res_stmt->execute([$app_id]);
             $res_path = $res_stmt->fetchColumn();
-            if ($res_path && file_exists(dirname(__DIR__) . '/' . $res_path)) {
-                unlink(dirname(__DIR__) . '/' . $res_path);
-            }
+            if ($res_path) { delete_private_upload((string)$res_path, 'resumes'); }
 
             $stmt = $pdo->prepare("DELETE FROM internships WHERE id = ?");
             $stmt->execute([$app_id]);
@@ -69,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($img_path && file_exists(dirname(__DIR__) . '/' . $img_path)) {
                 // Avoid deleting default seeded image paths
                 if (strpos($img_path, 'project_') === false) {
-                    unlink(dirname(__DIR__) . '/' . $img_path);
+                    delete_private_upload((string)$img_path, 'internship');
                 }
             }
 
@@ -120,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Delete old image if updating and not seed image
                         if ($prog_id > 0 && $existing_image && file_exists(dirname(__DIR__) . '/' . $existing_image)) {
                             if (strpos($existing_image, 'project_') === false) {
-                                unlink(dirname(__DIR__) . '/' . $existing_image);
+                                delete_private_upload((string)$existing_image, 'internship');
                             }
                         }
                         $image_path = 'uploads/internship/' . $new_filename;

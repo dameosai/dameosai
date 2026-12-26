@@ -758,6 +758,17 @@ function upload_subdir(string $subdir): string {
     return rtrim($dir, '/\\') . DIRECTORY_SEPARATOR;
 }
 
+function delete_private_upload(string $rel_path, string $allowed_subdir = ''): bool {
+    if ($rel_path === '') {
+        return false;
+    }
+    $resolved = resolve_upload_path($rel_path, $allowed_subdir);
+    if ($resolved === null) {
+        return false;
+    }
+    return @unlink($resolved);
+}
+
 function resolve_upload_path(string $rel_path, string $allowed_subdir = ''): ?string {
     $rel_path = trim(str_replace('\\', '/', $rel_path));
     if ($rel_path === '' || str_contains($rel_path, "\0") || str_contains($rel_path, '..')) {

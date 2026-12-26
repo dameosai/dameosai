@@ -209,5 +209,5 @@ try {
     }
     
 } catch (PDOException $e) {
-    api_response('failed', 'Database connection error during verification: ' . $e->getMessage(), null, false);
+    error_log('verify_license DB error: ' . $e->getMessage()); api_response('failed', 'Verification service temporarily unavailable.', null, false);
 }

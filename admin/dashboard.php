@@ -321,10 +321,10 @@ foreach ($overview_cards as [$label, $value, $icon, $url, $description]): ?>
         new Chart(salesCtx, {
             type: 'line',
             data: {
-                labels: <?php echo json_encode($sales_labels); ?>,
+                labels: <?php echo json_encode($sales_labels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
                 datasets: [{
                     label: 'Sales (PKR)',
-                    data: <?php echo json_encode($sales_data); ?>,
+                    data: <?php echo json_encode($sales_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
                     borderColor: '#0066ff', // Emerald green
                     backgroundColor: 'rgba(0, 102, 255, 0.07)',
                     borderWidth: 2,

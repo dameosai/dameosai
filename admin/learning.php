@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($img_path && file_exists(dirname(__DIR__) . '/' . $img_path)) {
                 // Avoid deleting default seeded image paths
                 if (strpos($img_path, 'project_') === false) {
-                    unlink(dirname(__DIR__) . '/' . $img_path);
+                    delete_private_upload((string)$img_path, 'learning');
                 }
             }
 
@@ -165,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Delete old image if updating and not seed image
                         if ($prog_id > 0 && $existing_image && file_exists(dirname(__DIR__) . '/' . $existing_image)) {
                             if (strpos($existing_image, 'project_') === false) {
-                                unlink(dirname(__DIR__) . '/' . $existing_image);
+                                delete_private_upload((string)$existing_image, 'learning');
                             }
                         }
                         $image_path = 'uploads/learning/' . $new_filename;

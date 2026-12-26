@@ -113,7 +113,7 @@ try {
 } catch (PDOException $e) {
     $internships_list = [];
     $open_internships = [];
-    $error_message = "Failed to load internship tracks: " . $e->getMessage();
+    error_log('Internship load error: ' . $e->getMessage()); $error_message = "Failed to load internship tracks. Please try again later.";
 }
 ?>
 

@@ -316,7 +316,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error_message = "Closed ticket not found.";
             }
         } catch (Exception $e) {
-            $error_message = "Failed to reopen ticket: " . $e->getMessage();
+            error_log('Ticket reopen error: ' . $e->getMessage()); $error_message = "Failed to reopen ticket. Please try again later.";
         }
     }
 }

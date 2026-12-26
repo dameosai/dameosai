@@ -141,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ' . app_base_url() . 'setting?tab=notifications', true, 303);
             exit;
         } catch (PDOException $e) {
-            $error_message = "Failed to update preferences: " . $e->getMessage();
+            error_log('Preferences update error: ' . $e->getMessage()); $error_message = "Failed to update preferences. Please try again later.";
         }
     }
     // Action 2: Change Password
@@ -208,7 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: ' . app_base_url() . 'setting?tab=devices&devices_page=' . $device_page, true, 303);
                 exit;
             } catch (PDOException $e) {
-                $error_message = "Failed to revoke session: " . $e->getMessage();
+                error_log('Session revoke error: ' . $e->getMessage()); $error_message = "Failed to revoke session. Please try again later.";
             }
         }
     }
