@@ -61,13 +61,8 @@ $api_key = trim($api_key);
 $license_key = trim($license_key);
 $domain = trim($domain);
 
-// 4. Extract IP address
-$ip_address = $_SERVER['REMOTE_ADDR'] ?? null;
-if (isset($_SERVER['HTTP_X_FORWARDED_FOR']) && !empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-    // Take the first IP if forwarded through multiple proxies
-    $ip_list = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-    $ip_address = trim($ip_list[0]);
-}
+// 4. Extract IP address (avoid spoofable X-Forwarded-For)
+$ip_address = client_ip_address();
 
 /**
  * Normalizes a URL/domain string to extract the base host.

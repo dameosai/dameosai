@@ -698,13 +698,6 @@ function get_client_ip(): string {
     if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
         $candidates[] = trim($_SERVER['HTTP_CF_CONNECTING_IP']);
     }
-    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-        $candidates[] = trim($parts[0]);
-    }
-    if (!empty($_SERVER['HTTP_X_REAL_IP'])) {
-        $candidates[] = trim($_SERVER['HTTP_X_REAL_IP']);
-    }
     if (!empty($_SERVER['REMOTE_ADDR'])) {
         $candidates[] = trim($_SERVER['REMOTE_ADDR']);
     }
