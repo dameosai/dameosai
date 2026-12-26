@@ -297,9 +297,9 @@ $oauth_stage = 'account lookup';
         }
     }
 
-    // C. If user does NOT exist, handle registration
+    // C. If user does NOT exist, handle registration (always creates non-admin 'user' role)
     if (!$user) {
-        if ($oauth_action !== 'signup' || empty($sp['enabled_signup'])) {
+        if (empty($sp['enabled_signup'])) {
             log_auth_event('Social Sign-up Blocked', [
                 'Provider' => $provider,
                 'Email' => $user_email,
