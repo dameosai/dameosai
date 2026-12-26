@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $upload_success = true;
                     if ($file_count > 0) {
-                        $upload_dir = dirname(__DIR__) . '/uploads/support/';
+                        $upload_dir = upload_subdir('support');
                         if (!is_dir($upload_dir)) {
                             mkdir($upload_dir, 0755, true);
                         }

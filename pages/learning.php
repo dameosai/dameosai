@@ -145,7 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_learning_verify
             if ($extension === null) {
                 $error_message = 'Only JPG, PNG, or PDF payment proof is accepted.';
             } else {
-                $upload_dir = dirname(__DIR__) . '/uploads/learning/';
+                $upload_dir = upload_subdir('learning');
                 if (!is_dir($upload_dir)) @mkdir($upload_dir, 0755, true);
                 $file_name = 'payment_' . bin2hex(random_bytes(12)) . '.' . $extension;
                 $screenshot_path = 'uploads/learning/' . $file_name;

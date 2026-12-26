@@ -766,63 +766,92 @@ function safe_http_url(string $url): ?string {
 }
 
 /**
- * Security helper: resolve a relative upload path strictly inside uploads/<subdir>.
+ * Resolve the private uploads root directory.
+ * Uses /home/sites/31a/f/ff536b85a5/uploads on production cPanel (or PRIVATE_UPLOADS_DIR in .env),
+ * falling back to project-local uploads/ only when the hosting private root does not exist.
+ */
+function private_uploads_root(): string {
+    $env_dir = trim((string)($_ENV['PRIVATE_UPLOADS_DIR'] ?? ''));
+    if ($env_dir !== '') {
+        return rtrim($env_dir, '/\\');
+    }
+    $shared_private = '/home/sites/31a/f/ff536b85a5';
+    if (is_dir($shared_private)) {
+        return $shared_private . '/uploads';
+    }
+    return dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads';
+}
+
+/**
+ * Return (and auto-create) a specific upload subdirectory inside private_uploads_root().
+ */
+function upload_subdir(string $subdir): string {
+    $subdir = trim($subdir, '/\\');
+    $dir = private_uploads_root() . ($subdir !== '' ? DIRECTORY_SEPARATOR . $subdir : '');
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0750, true);
+    }
+    return rtrim($dir, '/\\') . DIRECTORY_SEPARATOR;
+}
+
+/**
+ * Security helper: resolve a relative upload path (uploads/<subdir>/<file>) strictly inside
+ * private_uploads_root() first, falling back to public uploads/ for unmigrated legacy files.
  */
 function resolve_upload_path(string $rel_path, string $allowed_subdir = ''): ?string {
     $rel_path = trim(str_replace('\\', '/', $rel_path));
     if ($rel_path === '' || str_contains($rel_path, "\0") || str_contains($rel_path, '..')) {
         return null;
     }
-    $project_root = realpath(dirname(__DIR__));
-    if ($project_root === false) {
-        return null;
+    $sub_rel = preg_replace('#^/?uploads/#i', '', ltrim($rel_path, '/')) ?? '';
+    $roots = array_unique([
+        private_uploads_root(),
+        dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads',
+    ]);
+    foreach ($roots as $root) {
+        $base_dir = $root;
+        if ($allowed_subdir !== '') {
+            $base_dir .= DIRECTORY_SEPARATOR . trim($allowed_subdir, '/\\');
+        }
+        $base_real = realpath($base_dir);
+        if ($base_real === false) {
+            continue;
+        }
+        $candidate = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sub_rel);
+        $candidate_real = realpath($candidate);
+        if ($candidate_real === false || !is_file($candidate_real)) {
+            continue;
+        }
+        $prefix = rtrim($base_real, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if (str_starts_with($candidate_real, $prefix)) {
+            return $candidate_real;
+        }
     }
-    $base_dir = $project_root . DIRECTORY_SEPARATOR . 'uploads';
-    if ($allowed_subdir !== '') {
-        $base_dir .= DIRECTORY_SEPARATOR . trim($allowed_subdir, '/\\');
-    }
-    $base_real = realpath($base_dir);
-    if ($base_real === false) {
-        return null;
-    }
-    $candidate = $project_root . DIRECTORY_SEPARATOR . ltrim(str_replace('/', DIRECTORY_SEPARATOR, $rel_path), DIRECTORY_SEPARATOR);
-    $candidate_real = realpath($candidate);
-    if ($candidate_real === false || !is_file($candidate_real)) {
-        return null;
-    }
-    $prefix = rtrim($base_real, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-    if (!str_starts_with($candidate_real, $prefix)) {
-        return null;
-    }
-    return $candidate_real;
+    return null;
 }
 
 /**
- * Automatically ensure uploads/ and private PII subfolder .htaccess rules exist
- * even when uploads/ is not tracked in GitHub.
+ * Automatically ensure private_uploads_root() and its subdirectories + .htaccess rules exist.
  */
 function ensure_upload_protection(): void {
-    $uploads_root = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads';
+    $uploads_root = private_uploads_root();
     if (!is_dir($uploads_root)) {
-        @mkdir($uploads_root, 0755, true);
+        @mkdir($uploads_root, 0750, true);
     }
     $root_ht = $uploads_root . DIRECTORY_SEPARATOR . '.htaccess';
     if (!is_file($root_ht)) {
-        $rules = "# Prevent execution of scripts and active content in uploads\n"
-            . "<FilesMatch \"(?i)\\.(php[0-9]?|phtml|pht|phar|pl|py|jsp|asp|aspx|sh|cgi|shtml|html?|svg)$\">\n"
-            . "    Require all denied\n"
-            . "</FilesMatch>\n"
-            . "Options -Indexes\n";
+        $rules = "Require all denied\nOptions -Indexes\n";
         @file_put_contents($root_ht, $rules, LOCK_EX);
     }
-    foreach (['invoices', 'resumes', 'screenshots', 'support'] as $private_sub) {
-        $sub_dir = $uploads_root . DIRECTORY_SEPARATOR . $private_sub;
+    $subdirs = [
+        'avatars', 'blog', 'companies', 'internship', 'invoices',
+        'learning', 'logo', 'projects', 'resumes', 'screenshots',
+        'service', 'support', 'team',
+    ];
+    foreach ($subdirs as $sub) {
+        $sub_dir = $uploads_root . DIRECTORY_SEPARATOR . $sub;
         if (!is_dir($sub_dir)) {
             @mkdir($sub_dir, 0750, true);
-        }
-        $sub_ht = $sub_dir . DIRECTORY_SEPARATOR . '.htaccess';
-        if (!is_file($sub_ht)) {
-            @file_put_contents($sub_ht, "Require all denied\nOptions -Indexes\n", LOCK_EX);
         }
     }
 }
@@ -1995,7 +2024,7 @@ function generate_order_invoice_file($pdo, $order_identifier) {
         $items_stmt->execute([$order['id']]);
         $items = $items_stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $invoices_dir = dirname(__DIR__) . '/uploads/invoices';
+        $invoices_dir = rtrim(upload_subdir('invoices'), '/\\');
         if (!is_dir($invoices_dir)) {
             @mkdir($invoices_dir, 0755, true);
         }

@@ -153,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $file_ext = strtolower($file_info['extension'] ?? '');
 
                 if (in_array($file_ext, $allowed_exts)) {
-                    $upload_dir = dirname(__DIR__) . '/uploads/learning/';
+                    $upload_dir = upload_subdir('learning');
                     if (!is_dir($upload_dir)) {
                         mkdir($upload_dir, 0755, true);
                     }

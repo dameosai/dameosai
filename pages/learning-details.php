@@ -72,7 +72,7 @@ if ($is_valid_token && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($file_size > 5 * 1024 * 1024) { // 5MB limit
                     $error_message = "Profile image size must be below 5MB.";
                 } else {
-                    $upload_dir = dirname(__DIR__) . '/uploads/avatars/';
+                    $upload_dir = upload_subdir('avatars');
                     if (!is_dir($upload_dir)) {
                         mkdir($upload_dir, 0755, true);
                     }

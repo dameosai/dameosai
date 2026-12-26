@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
                 $error_message = "Invalid file type. Only PDF and Word (.doc, .docx) formats are accepted.";
             } else {
                 // Ensure upload folder exists
-                $upload_dir = dirname(__DIR__) . '/uploads/resumes/';
+                $upload_dir = upload_subdir('resumes');
                 if (!is_dir($upload_dir)) {
                     mkdir($upload_dir, 0755, true);
                 }

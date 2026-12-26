@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_post'])) {
                     $file_type = mime_content_type($file['tmp_name']);
 
                     if (isset($allowed_mimes[$file_type]) && (int)$file['size'] <= 5 * 1024 * 1024) {
-                        $upload_dir = '../uploads/blog/';
+                        $upload_dir = upload_subdir('blog');
                         if (!is_dir($upload_dir)) {
                             mkdir($upload_dir, 0755, true);
                         }

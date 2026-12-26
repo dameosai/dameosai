@@ -109,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif (!isset($allowed_mime_map[$file_type]) || $img_info === false) {
                 $error_message = "Invalid screenshot format. Only JPG, PNG and WEBP images are allowed.";
             } else {
-                $upload_dir = dirname(__DIR__) . '/uploads/screenshots/';
+                $upload_dir = upload_subdir('screenshots');
                 if (!is_dir($upload_dir)) {
                     mkdir($upload_dir, 0755, true);
                 }

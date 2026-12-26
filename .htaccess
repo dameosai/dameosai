@@ -46,6 +46,9 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^blog/([^/]+)/?$ pages/blog-detail.php?slug=$1 [NC,L,QSA]
 
+# Route uploaded files through the private uploads media proxy
+RewriteRule ^uploads/(.*)$ assets/helper/media.php?path=uploads/$1 [NC,L,QSA]
+
 # Route moved request handlers and system pages.
 RewriteRule ^(download|geoip|subscribe)/?$ assets/helper/$1.php [NC,L,QSA]
 RewriteRule ^assets/helper/(download|geoip|subscribe)/?$ assets/helper/$1.php [NC,L,QSA]

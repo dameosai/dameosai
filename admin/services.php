@@ -372,7 +372,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $file_ext = strtolower($file_info['extension'] ?? '');
                 
                 if (in_array($file_ext, $allowed_exts)) {
-                    $upload_dir = dirname(__DIR__) . '/uploads/service/';
+                    $upload_dir = upload_subdir('service');
                     if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
                     
                     $new_filename = 'service_' . time() . '.' . $file_ext;
@@ -399,7 +399,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $file_ext = strtolower($file_info['extension'] ?? '');
                 
                 if (in_array($file_ext, $allowed_file_exts)) {
-                    $upload_dir = dirname(__DIR__) . '/uploads/projects/';
+                    $upload_dir = upload_subdir('projects');
                     if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
                     
                     $new_filename = 'project_' . time() . '_' . uniqid() . '.' . $file_ext;
@@ -441,7 +441,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $file_ext = strtolower($file_info['extension'] ?? '');
                         
                         if (in_array($file_ext, $allowed_exts)) {
-                            $upload_dir = dirname(__DIR__) . '/uploads/service/';
+                            $upload_dir = upload_subdir('service');
                             if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
                             $new_filename = 'portfolio_' . time() . '_slot' . $i . '_' . uniqid() . '.' . $file_ext;
                             $dest_path = $upload_dir . $new_filename;

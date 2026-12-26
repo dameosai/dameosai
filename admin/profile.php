@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 try {
                     // Ensure upload directory exists
-                    $upload_dir = dirname(__DIR__) . '/uploads/avatars/';
+                    $upload_dir = upload_subdir('avatars');
                     if (!is_dir($upload_dir)) {
                         mkdir($upload_dir, 0755, true);
                     }

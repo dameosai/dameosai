@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($file_size > 2 * 1024 * 1024) { // 2MB Limit
                     $error_message = "File size exceeds the 2MB upload limit.";
                 } else {
-                    $upload_dir = dirname(__DIR__) . '/uploads/companies/';
+                    $upload_dir = upload_subdir('companies');
                     if (!is_dir($upload_dir)) {
                         @mkdir($upload_dir, 0755, true);
                     }
@@ -176,7 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($file_size > 2 * 1024 * 1024) { // 2MB Limit
                     $error_message = "File size exceeds the 2MB upload limit.";
                 } else {
-                    $upload_dir = dirname(__DIR__) . '/uploads/team/';
+                    $upload_dir = upload_subdir('team');
                     if (!is_dir($upload_dir)) {
                         @mkdir($upload_dir, 0755, true);
                     }

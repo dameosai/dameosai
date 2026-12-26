@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $file_type = $finfo->file($file['tmp_name']) ?: '';
                     $img_info = @getimagesize($file['tmp_name']);
                     if (isset($allowed_logo_map[$file_type]) && $img_info !== false) {
-                        $upload_dir = '../uploads/logo/';
+                        $upload_dir = upload_subdir('logo');
                         if (!is_dir($upload_dir)) {
                             mkdir($upload_dir, 0755, true);
                         }
@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $valid_content = $is_ico || (@getimagesize($file['tmp_name']) !== false);
 
                     if (isset($allowed_favicon_map[$file_type]) && $valid_content) {
-                        $upload_dir = '../uploads/logo/';
+                        $upload_dir = upload_subdir('logo');
                         if (!is_dir($upload_dir)) {
                             mkdir($upload_dir, 0755, true);
                         }

@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error_message = "Invalid file type. Only JPG, JPEG, and PNG images are accepted.";
             } else {
                 // Ensure directory exists
-                $upload_dir = dirname(__DIR__) . '/uploads/avatars/';
+                $upload_dir = upload_subdir('avatars');
                 if (!is_dir($upload_dir)) {
                     mkdir($upload_dir, 0755, true);
                 }
