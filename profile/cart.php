@@ -168,6 +168,10 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
             exit;
             
         case 'validate_coupon':
+            $coupon_rl = check_rate_limit($pdo, 'validate_coupon_ip', client_ip_address(), 15, 300);
+            if (!$coupon_rl['allowed']) {
+                respond_rate_limited($coupon_rl['retry_after'], true, 'Too many coupon attempts. Please wait before trying again.');
+            }
             $code = trim($_POST['code'] ?? '');
             if (empty($code)) {
                 echo json_encode(['success' => false, 'message' => 'Please enter a coupon code.']);

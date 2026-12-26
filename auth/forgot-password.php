@@ -59,6 +59,10 @@ try {
 
         // STEP 1: Lookup user by Username OR Email
         if ($action === 'lookup') {
+            $lookup_rl = check_rate_limit($pdo, 'forgot_lookup_ip', client_ip_address(), 10, 900);
+            if (!$lookup_rl['allowed']) {
+                respond_rate_limited($lookup_rl['retry_after'], false, 'Too many password reset requests. Please try again later.');
+            }
             if (!verify_recaptcha('forgot')) {
                 log_auth_event('Password Reset Failed', ['Stage' => 'reCAPTCHA validation']);
                 $redirect_with_notice('reCAPTCHA verification failed. Please verify you are not a robot.', 'error');
@@ -110,6 +114,15 @@ try {
             $cooldown_left = 60 - (time() - (int)($reset['last_sent_at'] ?? 0));
             if ($cooldown_left > 0) {
                 $redirect_with_notice("Please wait {$cooldown_left} seconds before requesting another OTP.", 'error');
+            }
+            $acct_cd = check_rate_limit($pdo, 'forgot_otp_cd', (string)$reset['user_id'], 1, 60);
+            if (!$acct_cd['allowed']) {
+                $redirect_with_notice("Please wait {$acct_cd['retry_after']} seconds before requesting another OTP.", 'error');
+            }
+            $acct_hr = check_rate_limit($pdo, 'forgot_otp_hr', (string)$reset['user_id'], 5, 3600);
+            $ip_hr = check_rate_limit($pdo, 'forgot_otp_ip_hr', client_ip_address(), 10, 3600);
+            if (!$acct_hr['allowed'] || !$ip_hr['allowed']) {
+                respond_rate_limited(max($acct_hr['retry_after'], $ip_hr['retry_after']), false, 'Too many verification code requests. Please try again later.');
             }
             $channel = strtolower(trim((string)($_POST['channel'] ?? 'email')));
             if (!in_array($channel, ['email', 'whatsapp'], true)) {

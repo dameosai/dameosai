@@ -128,7 +128,7 @@ function api_response($status, $message, $details = null, $db_log = true) {
     exit;
 }
 
-// 6. Validate inputs
+// 6. Validate inputs & enforce rate limits
 if (empty($api_key)) {
     api_response('failed', 'Missing parameter: api_key', null, false);
 }
@@ -137,6 +137,11 @@ if (empty($license_key)) {
 }
 if (empty($normalized_domain)) {
     api_response('failed', 'Missing parameter: domain', null, false);
+}
+$ip_rl = check_rate_limit($pdo, 'verify_license_ip', client_ip_address(), 60, 60);
+$key_rl = check_rate_limit($pdo, 'verify_license_key', $api_key, 120, 60);
+if (!$ip_rl['allowed'] || !$key_rl['allowed']) {
+    respond_rate_limited(max($ip_rl['retry_after'], $key_rl['retry_after']), true, 'Too many license verification requests. Please slow down.');
 }
 
 // 7. Verify the administrative API Key in database

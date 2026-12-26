@@ -13,6 +13,10 @@ $order_items = [];
 $error_message = '';
 
 if (!empty($ord_no)) {
+    $track_rl = check_rate_limit($pdo, 'track_order_user', (string)$current_user['id'], 30, 300);
+    if (!$track_rl['allowed']) {
+        respond_rate_limited($track_rl['retry_after'], false, 'Too many order lookup requests. Please try again later.');
+    }
     try {
         // Fetch order details
         $stmt = $pdo->prepare("SELECT * FROM orders WHERE order_no = ?");

@@ -374,6 +374,66 @@ function ensure_rapid_gateway_order_columns(PDO $pdo): void {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
+function client_ip_address(): string {
+    $ip = trim((string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'));
+    return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';
+}
+
+function check_rate_limit(PDO $pdo, string $bucket, string $identifier, int $max_attempts, int $window_seconds): array {
+    static $ready = false;
+    if (!$ready) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS rate_limits (
+            bucket_key CHAR(64) PRIMARY KEY,
+            hits INT UNSIGNED NOT NULL DEFAULT 1,
+            window_started_at INT UNSIGNED NOT NULL,
+            expires_at INT UNSIGNED NOT NULL,
+            INDEX idx_rate_limits_expires (expires_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $ready = true;
+    }
+    $now = time();
+    $key = hash('sha256', $bucket . '|' . $identifier);
+    $expires = $now + max(1, $window_seconds);
+
+    if (random_int(1, 200) === 1) {
+        $pdo->prepare("DELETE FROM rate_limits WHERE expires_at <= ?")->execute([$now]);
+    }
+    $pdo->prepare("DELETE FROM rate_limits WHERE bucket_key = ? AND expires_at <= ?")->execute([$key, $now]);
+
+    $stmt = $pdo->prepare("INSERT INTO rate_limits (bucket_key, hits, window_started_at, expires_at)
+        VALUES (?, 1, ?, ?)
+        ON DUPLICATE KEY UPDATE
+            hits = IF(expires_at <= ?, 1, hits + 1),
+            window_started_at = IF(expires_at <= ?, ?, window_started_at),
+            expires_at = IF(expires_at <= ?, ?, expires_at)");
+    $stmt->execute([$key, $now, $expires, $now, $now, $now, $now, $expires]);
+
+    $read = $pdo->prepare("SELECT hits, expires_at FROM rate_limits WHERE bucket_key = ? LIMIT 1");
+    $read->execute([$key]);
+    $row = $read->fetch(PDO::FETCH_ASSOC);
+    $hits = (int)($row['hits'] ?? 1);
+    $retry_after = max(1, (int)($row['expires_at'] ?? $expires) - $now);
+
+    return ['allowed' => $hits <= $max_attempts, 'hits' => $hits, 'retry_after' => $retry_after];
+}
+
+function respond_rate_limited(int $retry_after = 60, bool $json = false, string $message = 'Too many requests. Please try again later.'): void {
+    http_response_code(429);
+    header('Retry-After: ' . max(1, $retry_after));
+    if ($json) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['status' => 'failed', 'success' => false, 'message' => $message, 'retry_after' => max(1, $retry_after)]);
+        exit;
+    }
+    $error_file = dirname(__DIR__) . '/system/errors/429.php';
+    if (is_file($error_file)) {
+        require $error_file;
+        exit;
+    }
+    echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+    exit;
+}
+
 function rapid_gateway_normalize_mobile(string $mobile): string {
     $digits = preg_replace('/\D+/', '', $mobile) ?? '';
     if (str_starts_with($digits, '92') && strlen($digits) === 12) {

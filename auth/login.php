@@ -216,6 +216,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error_message = "Please enter both username/email and password.";
                 log_auth_event('User Login Failed', ['Stage' => 'input validation', 'Reason' => 'Username/email or password is missing']);
             } else {
+                $ip_rl = check_rate_limit($pdo, 'login_ip', client_ip_address(), 20, 900);
+                if (!$ip_rl['allowed']) {
+                    respond_rate_limited($ip_rl['retry_after'], false, 'Too many login attempts. Please wait and try again.');
+                }
                 // Query user by email or name
                 $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? OR name = ?");
                 $stmt->execute([$username, $username]);
@@ -377,13 +381,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 }
                             }
                         } else {
-                            // Password incorrect: Increment failed attempts
-                            $failed_attempts = $user['failed_attempts'] + 1;
-                            $locked_until = null;
-                            
+                            // Password incorrect: Atomically increment failed attempts in SQL
+                            $lock_until_candidate = date('Y-m-d H:i:s', time() + 1800);
+                            $upd = $pdo->prepare("UPDATE users
+                                SET failed_attempts = failed_attempts + 1,
+                                    locked_until = IF(failed_attempts + 1 >= 5, ?, locked_until)
+                                WHERE id = ?");
+                            $upd->execute([$lock_until_candidate, $user['id']]);
+
+                            $rf = $pdo->prepare("SELECT failed_attempts, locked_until FROM users WHERE id = ? LIMIT 1");
+                            $rf->execute([$user['id']]);
+                            $rf_row = $rf->fetch(PDO::FETCH_ASSOC);
+                            $failed_attempts = (int)($rf_row['failed_attempts'] ?? ($user['failed_attempts'] + 1));
+                            $locked_until = $rf_row['locked_until'] ?? null;
+
                             if ($failed_attempts >= 5) {
-                                // Lock for 30 minutes
-                                $locked_until = date('Y-m-d H:i:s', time() + 1800);
                                 $error_message = "Too many failed attempts. Account locked for 30 minutes.";
                                 log_auth_event('Account Locked Out', [
                                     'User ID' => (string)$user['id'],
@@ -395,11 +407,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $attempts_left = 5 - $failed_attempts;
                                 $error_message = "Invalid password. {$attempts_left} attempts remaining before lockout.";
                             }
-                            
-                            // Save to DB
-                            $stmt = $pdo->prepare("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?");
-                            $stmt->execute([$failed_attempts, $locked_until, $user['id']]);
-                            
+
                             log_auth_event('User Login Failed', [
                                 'User ID' => (string)$user['id'],
                                 'Identity' => $username,

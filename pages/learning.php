@@ -42,6 +42,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send_
     try { $program = learning_open_program($pdo, $program_id); } catch (PDOException $e) { $program = null; }
     if (!$program) { echo json_encode(['success' => false, 'message' => 'This course is no longer accepting applications.']); exit; }
 
+    $ip_rl = check_rate_limit($pdo, 'learning_otp_ip', client_ip_address(), 5, 900);
+    $email_rl = check_rate_limit($pdo, 'learning_otp_email', strtolower($email), 3, 900);
+    if (!$ip_rl['allowed'] || !$email_rl['allowed']) {
+        respond_rate_limited(max($ip_rl['retry_after'], $email_rl['retry_after']), true, 'Too many verification code requests. Please try again later.');
+    }
+
     $email_code = in_array($channel, ['email', 'both'], true) ? (string)random_int(100000, 999999) : null;
     $whatsapp_code = in_array($channel, ['whatsapp', 'both'], true) ? (string)random_int(100000, 999999) : null;
     if ($email_code !== null) {
@@ -86,6 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'resen
     if ($wait > 0) { echo json_encode(['success' => false, 'message' => 'Please wait before resending.', 'retry_after' => $wait]); exit; }
     if ((int)($app['resend_count'] ?? 0) >= 5) {
         echo json_encode(['success' => false, 'message' => 'Resend limit reached. Start the application again.']); exit;
+    }
+    $resend_ip_rl = check_rate_limit($pdo, 'learning_resend_ip', client_ip_address(), 10, 900);
+    if (!$resend_ip_rl['allowed']) {
+        respond_rate_limited($resend_ip_rl['retry_after'], true, 'Too many resend requests. Please try again later.');
     }
     $email_code = in_array($app['channel'], ['email', 'both'], true) ? (string)random_int(100000, 999999) : null;
     $whatsapp_code = in_array($app['channel'], ['whatsapp', 'both'], true) ? (string)random_int(100000, 999999) : null;

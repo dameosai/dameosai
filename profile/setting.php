@@ -214,27 +214,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     // Enroll each method independently; two_factor_method chooses the sign-in challenge.
     elseif (isset($_POST['start_email_2fa'])) {
-        $email_code = (string)random_int(100000, 999999);
-        try {
-            $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
-            if ($sender === '' || !filter_var($sender, FILTER_VALIDATE_EMAIL)) {
-                throw new RuntimeException('SMTP sender is unavailable.');
+        $cd_rl = check_rate_limit($pdo, 'mfa_email_cd', (string)$current_user['id'], 1, 60);
+        $hr_rl = $cd_rl['allowed'] ? check_rate_limit($pdo, 'mfa_email_hr', (string)$current_user['id'], 5, 3600) : $cd_rl;
+        if (!$cd_rl['allowed']) {
+            $error_message = 'Please wait ' . $cd_rl['retry_after'] . ' seconds before requesting another email code.';
+        } elseif (!$hr_rl['allowed']) {
+            $error_message = 'Too many email code requests. Please try again later.';
+        } else {
+            $email_code = (string)random_int(100000, 999999);
+            try {
+                $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+                if ($sender === '' || !filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+                    throw new RuntimeException('SMTP sender is unavailable.');
+                }
+                $debug = '';
+                if (!send_smtp_email($user_email, 'Dameosai Two-Step Verification Code', auth_mfa_email_html($email_code, 'Use this 6-digit code to enable email verification'), $sender, 'Dameosai Security', $debug)) {
+                    throw new RuntimeException('SMTP delivery did not complete.');
+                }
+                $_SESSION['pending_email_2fa_user'] = (string)$current_user['id'];
+                $_SESSION['pending_email_2fa_email'] = $user_email;
+                $_SESSION['pending_email_2fa_hash'] = password_hash($email_code, PASSWORD_DEFAULT);
+                $_SESSION['pending_email_2fa_exp'] = time() + 300;
+                $_SESSION['pending_email_2fa_attempts'] = 0;
+                $_SESSION['flash_setting_success'] = 'We sent a confirmation code to your account email.';
+                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+                exit;
+            } catch (Throwable $e) {
+                error_log('Email two-step setup code delivery failed: ' . $e->getMessage());
+                $error_message = 'We could not send the confirmation code. Please try again.';
             }
-            $debug = '';
-            if (!send_smtp_email($user_email, 'Dameosai Two-Step Verification Code', auth_mfa_email_html($email_code, 'Use this 6-digit code to enable email verification'), $sender, 'Dameosai Security', $debug)) {
-                throw new RuntimeException('SMTP delivery did not complete.');
-            }
-            $_SESSION['pending_email_2fa_user'] = (string)$current_user['id'];
-            $_SESSION['pending_email_2fa_email'] = $user_email;
-            $_SESSION['pending_email_2fa_hash'] = password_hash($email_code, PASSWORD_DEFAULT);
-            $_SESSION['pending_email_2fa_exp'] = time() + 300;
-            $_SESSION['pending_email_2fa_attempts'] = 0;
-            $_SESSION['flash_setting_success'] = 'We sent a confirmation code to your account email.';
-            header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
-            exit;
-        } catch (Throwable $e) {
-            error_log('Email two-step setup code delivery failed: ' . $e->getMessage());
-            $error_message = 'We could not send the confirmation code. Please try again.';
         }
     }
     elseif (isset($_POST['disable_email_2fa'])) {
@@ -269,19 +277,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($phone === '') {
             $error_message = 'Add and save a mobile number in your profile first.';
         } else {
-            $setup_code = (string)random_int(100000, 999999);
-            if (send_whatsapp_verification_code($phone, $setup_code, 'mfa_setup')) {
-                $_SESSION['pending_whatsapp_user'] = (string)$current_user['id'];
-                $_SESSION['pending_whatsapp_phone'] = $phone;
-                $_SESSION['pending_whatsapp_code_hash'] = password_hash($setup_code, PASSWORD_DEFAULT);
-                $_SESSION['pending_whatsapp_exp'] = time() + 600;
-                $_SESSION['pending_whatsapp_attempts'] = 0;
-                $_SESSION['flash_setting_success'] = 'A WhatsApp confirmation code was sent to your saved number.';
-                header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
-                exit;
+            $cd_rl = check_rate_limit($pdo, 'mfa_wa_cd', (string)$current_user['id'], 1, 60);
+            $hr_rl = $cd_rl['allowed'] ? check_rate_limit($pdo, 'mfa_wa_hr', (string)$current_user['id'], 5, 3600) : $cd_rl;
+            if (!$cd_rl['allowed']) {
+                $error_message = 'Please wait ' . $cd_rl['retry_after'] . ' seconds before requesting another WhatsApp code.';
+            } elseif (!$hr_rl['allowed']) {
+                $error_message = 'Too many WhatsApp code requests. Please try again later.';
+            } else {
+                $setup_code = (string)random_int(100000, 999999);
+                if (send_whatsapp_verification_code($phone, $setup_code, 'mfa_setup')) {
+                    $_SESSION['pending_whatsapp_user'] = (string)$current_user['id'];
+                    $_SESSION['pending_whatsapp_phone'] = $phone;
+                    $_SESSION['pending_whatsapp_code_hash'] = password_hash($setup_code, PASSWORD_DEFAULT);
+                    $_SESSION['pending_whatsapp_exp'] = time() + 600;
+                    $_SESSION['pending_whatsapp_attempts'] = 0;
+                    $_SESSION['flash_setting_success'] = 'A WhatsApp confirmation code was sent to your saved number.';
+                    header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+                    exit;
+                }
+                error_log('WhatsApp MFA enrollment delivery failed.');
+                $error_message = 'We could not send a WhatsApp code. Check the saved number and try again.';
             }
-            error_log('WhatsApp MFA enrollment delivery failed.');
-            $error_message = 'We could not send a WhatsApp code. Check the saved number and try again.';
         }
     }
     elseif (isset($_POST['disable_whatsapp_2fa'])) {
