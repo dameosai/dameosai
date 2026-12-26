@@ -317,7 +317,7 @@ if ($tab === 'team') {
                                         <td class="py-4 px-6">
                                             <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100 overflow-hidden">
                                                 <?php if (!empty($member['image'])): ?>
-                                                    <img src="<?php echo h($base_url . $member['image']); ?>" alt="avatar" class="w-full h-full object-cover">
+                                                    <img loading="lazy" decoding="async" src="<?php echo h($base_url . $member['image']); ?>" alt="avatar" class="w-full h-full object-cover">
                                                 <?php else: ?>
                                                     <span class="iconify text-2xl text-[#0066ff]" data-icon="solar:user-circle-bold"></span>
                                                 <?php endif; ?>
@@ -391,7 +391,7 @@ if ($tab === 'team') {
                                     <tr class="hover:bg-slate-50/50 transition-colors">
                                         <td class="py-4 px-6">
                                             <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center p-1.5 border border-slate-100 overflow-hidden">
-                                                <img src="<?php echo h($base_url . $comp['logo']); ?>" alt="logo" class="max-w-full max-h-full object-contain">
+                                                <img loading="lazy" decoding="async" src="<?php echo h($base_url . $comp['logo']); ?>" alt="logo" class="max-w-full max-h-full object-contain">
                                             </div>
                                         </td>
                                         <td class="py-4 px-6">
@@ -741,7 +741,7 @@ if ($tab === 'team') {
         
         // Show current image in preview
         if (member.image) {
-            avatarPreview.innerHTML = `<img src="${window.baseUrl + member.image}" class="w-full h-full object-cover">`;
+            avatarPreview.innerHTML = `<img loading="lazy" decoding="async" src="${window.baseUrl + member.image}" class="w-full h-full object-cover">`;
         } else {
             avatarPreview.innerHTML = '<span class="iconify text-2xl text-slate-300" data-icon="solar:user-bold"></span>';
         }
@@ -762,7 +762,7 @@ if ($tab === 'team') {
         if (file) {
             const reader = new FileReader();
             reader.onload = function(evt) {
-                avatarPreview.innerHTML = `<img src="${evt.target.result}" class="w-full h-full object-cover">`;
+                avatarPreview.innerHTML = `<img loading="lazy" decoding="async" src="${evt.target.result}" class="w-full h-full object-cover">`;
             }
             reader.readAsDataURL(file);
         }
@@ -801,7 +801,7 @@ if ($tab === 'team') {
         formDesc.value = company.description;
         
         // Show current logo in preview
-        logoPreview.innerHTML = `<img src="${window.baseUrl + company.logo}" class="max-w-full max-h-full object-contain">`;
+        logoPreview.innerHTML = `<img loading="lazy" decoding="async" src="${window.baseUrl + company.logo}" class="max-w-full max-h-full object-contain">`;
         logoFileInput.value = "";
 
         modal.classList.remove('hidden');
@@ -819,7 +819,7 @@ if ($tab === 'team') {
         if (file) {
             const reader = new FileReader();
             reader.onload = function(evt) {
-                logoPreview.innerHTML = `<img src="${evt.target.result}" class="max-w-full max-h-full object-contain">`;
+                logoPreview.innerHTML = `<img loading="lazy" decoding="async" src="${evt.target.result}" class="max-w-full max-h-full object-contain">`;
             }
             reader.readAsDataURL(file);
         }

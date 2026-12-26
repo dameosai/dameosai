@@ -185,7 +185,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
             <div class="lg:col-span-7 space-y-4">
                 <!-- Main Display Box -->
                 <div class="relative aspect-video bg-white rounded-[18px] overflow-hidden border border-slate-200/80 shadow-sm flex items-center justify-center p-6">
-                    <img id="main-slide-img" src="<?php echo $base_url . h($screenshots[0]); ?>" alt="<?php echo h($project['title']); ?>" class="max-h-full max-w-full object-contain shadow-apple-product rounded-xl transition-all duration-300">
+                    <img loading="lazy" decoding="async" id="main-slide-img" src="<?php echo $base_url . h($screenshots[0]); ?>" alt="<?php echo h($project['title']); ?>" class="max-h-full max-w-full object-contain shadow-apple-product rounded-xl transition-all duration-300">
                     
                     <?php if (count($screenshots) > 1): ?>
                         <!-- Nav controls -->
@@ -203,7 +203,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <div class="flex flex-wrap gap-3 pt-2">
                         <?php foreach ($screenshots as $index => $shot): ?>
                             <button type="button" onclick="setSlide(<?php echo $index; ?>)" class="slide-thumb-btn w-20 h-14 rounded-lg bg-[#f8fafc] border-2 <?php echo $index === 0 ? 'border-[#0066ff]' : 'border-transparent'; ?> overflow-hidden p-1 transition-all cursor-pointer shrink-0 flex items-center justify-center">
-                                <img src="<?php echo $base_url . h($shot); ?>" class="max-h-full max-w-full object-contain rounded">
+                                <img loading="lazy" decoding="async" src="<?php echo $base_url . h($shot); ?>" class="max-h-full max-w-full object-contain rounded">
                             </button>
                         <?php endforeach; ?>
                     </div>

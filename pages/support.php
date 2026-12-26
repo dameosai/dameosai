@@ -558,7 +558,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                                 <div class="flex flex-wrap gap-2 pt-1">
                                                     <?php foreach ($files as $f): ?>
                                                         <a href="<?php echo h($f); ?>" target="_blank" class="block w-12 h-12 rounded-lg border border-slate-200 overflow-hidden hover:border-[#0066cc] transition-all shrink-0">
-                                                            <img src="<?php echo h($f); ?>" class="w-full h-full object-cover" alt="attachment">
+                                                            <img loading="lazy" decoding="async" src="<?php echo h($f); ?>" class="w-full h-full object-cover" alt="attachment">
                                                         </a>
                                                     <?php endforeach; ?>
                                                 </div>

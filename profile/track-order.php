@@ -190,7 +190,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                 ?>
                                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/30 space-y-3">
                                         <div class="flex items-center gap-3.5 text-xs">
-                                            <img src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50" alt="product">
+                                            <img loading="lazy" decoding="async" src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50" alt="product">
                                             <div class="min-w-0 flex-grow">
                                                 <h5 class="font-bold text-slate-900 truncate"><?php echo h($item['title']); ?></h5>
                                                 <span class="text-[10px] text-slate-400 font-mono">Qty: <?php echo $item['quantity']; ?></span>
@@ -250,7 +250,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             <div class="pt-4 border-t border-slate-100 space-y-2">
                                 <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Transaction Proof Screenshot</h4>
                                 <a href="<?php echo h($order['screenshot_path']); ?>" target="_blank" class="block w-40 aspect-[3/4] bg-slate-50 rounded-xl overflow-hidden border border-slate-200 shadow-sm relative group cursor-zoom-in">
-                                    <img src="<?php echo h($order['screenshot_path']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300" alt="Proof">
+                                    <img loading="lazy" decoding="async" src="<?php echo h($order['screenshot_path']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300" alt="Proof">
                                     <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
                                         <span class="iconify text-xl" data-icon="solar:magnifer-zoom-in-bold"></span>
                                     </div>

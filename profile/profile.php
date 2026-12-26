@@ -205,7 +205,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl text-center space-y-4">
                     <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-500/20 shadow-inner">
                         <?php if (!empty($current_user['profile_image'])): ?>
-                            <img src="<?php echo h($profile_image_url); ?><?php echo $is_remote_profile_image ? '' : '?v=' . rawurlencode((string)(@filemtime(dirname(__DIR__) . '/' . $profile_image_path) ?: time())); ?>" class="w-full h-full object-cover" alt="Avatar" onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden')">
+                            <img loading="lazy" decoding="async" src="<?php echo h($profile_image_url); ?><?php echo $is_remote_profile_image ? '' : '?v=' . rawurlencode((string)(@filemtime(dirname(__DIR__) . '/' . $profile_image_path) ?: time())); ?>" class="w-full h-full object-cover" alt="Avatar" onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden')">
                             <div class="hidden w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl"><span class="iconify" data-icon="solar:user-circle-bold"></span></div>
                         <?php else: ?>
                             <div class="w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl">

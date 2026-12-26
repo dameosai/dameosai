@@ -857,7 +857,7 @@ include '../assets/php/admin_sidebar.php';
                         <div class="flex items-center gap-4">
                             <div class="h-10 min-w-[40px] px-2 rounded-lg overflow-hidden border border-slate-200/50 shrink-0 bg-slate-50 flex items-center justify-center">
                                 <?php if (!empty($logo_path)): ?>
-                                    <img src="../<?php echo h($logo_path); ?>" class="max-h-8 w-auto object-contain">
+                                    <img loading="lazy" decoding="async" src="../<?php echo h($logo_path); ?>" class="max-h-8 w-auto object-contain">
                                 <?php else: ?>
                                     <span class="text-[10px] text-slate-400">None</span>
                                 <?php endif; ?>
@@ -872,7 +872,7 @@ include '../assets/php/admin_sidebar.php';
                         <div class="flex items-center gap-4">
                             <div class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200/50 shrink-0 bg-slate-50 flex items-center justify-center p-1">
                                 <?php if (!empty($favicon_path)): ?>
-                                    <img src="../<?php echo h($favicon_path); ?>" class="max-h-full max-w-full object-contain">
+                                    <img loading="lazy" decoding="async" src="../<?php echo h($favicon_path); ?>" class="max-h-full max-w-full object-contain">
                                 <?php else: ?>
                                     <span class="iconify text-xl text-[#0066ff]" data-icon="solar:gallery-bold"></span>
                                 <?php endif; ?>

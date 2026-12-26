@@ -156,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="workspace-card bg-white border border-slate-200/50 p-8 rounded-2xl text-center space-y-5 shadow-sm relative group">
                 <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-500/20 shadow-inner">
                     <?php if (!empty($current_user['profile_image'])): ?>
-                        <img src="<?php echo '../' . h($current_user['profile_image']); ?>" class="w-full h-full object-cover" alt="Avatar">
+                        <img loading="lazy" decoding="async" src="<?php echo '../' . h($current_user['profile_image']); ?>" class="w-full h-full object-cover" alt="Avatar">
                     <?php else: ?>
                         <div class="w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl">
                             <span class="iconify" data-icon="solar:user-circle-bold"></span>

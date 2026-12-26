@@ -1,7 +1,0 @@
-# Prevent execution of scripts and active content in the uploads directory
-<FilesMatch "(?i)\.(php[0-9]?|phtml|pht|phar|pl|py|jsp|asp|aspx|sh|cgi|shtml|html?|svg)$">
-    Require all denied
-</FilesMatch>
-
-# Disable directory listing
-Options -Indexes

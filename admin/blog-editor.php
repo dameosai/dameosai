@@ -602,9 +602,9 @@ include '../assets/php/admin_sidebar.php';
                     </h3>
                     <div id="featured-preview-box" class="aspect-video rounded-xl border border-dashed border-slate-300 bg-[#f8fafc] overflow-hidden flex items-center justify-center relative">
                         <?php if (!empty($val_image)): ?>
-                            <img id="featured-preview-img" src="../<?php echo h($val_image); ?>" class="w-full h-full object-cover" alt="Featured preview">
+                            <img loading="lazy" decoding="async" id="featured-preview-img" src="../<?php echo h($val_image); ?>" class="w-full h-full object-cover" alt="Featured preview">
                         <?php else: ?>
-                            <img id="featured-preview-img" src="" class="hidden w-full h-full object-cover" alt="Featured preview">
+                            <img loading="lazy" decoding="async" id="featured-preview-img" src="" class="hidden w-full h-full object-cover" alt="Featured preview">
                             <div id="featured-preview-empty" class="text-center p-4 space-y-1 text-slate-400">
                                 <span class="iconify text-3xl text-[#0066ff] mx-auto block" data-icon="solar:gallery-add-bold"></span>
                                 <span class="text-[11px] block">JPG, PNG, WEBP (Max 5MB)</span>
@@ -799,7 +799,7 @@ function applyInlinePopover() {
     }
     if (activePopoverType === 'image') {
         const alt = txt.replace(/"/g, '&quot;');
-        document.execCommand('insertHTML', false, `<img src="${url.replace(/"/g, '&quot;')}" alt="${alt}">`);
+        document.execCommand('insertHTML', false, `<img loading="lazy" decoding="async" src="${url.replace(/"/g, '&quot;')}" alt="${alt}">`);
     } else {
         const label = txt || url;
         document.execCommand('insertHTML', false, `<a href="${url.replace(/"/g, '&quot;')}" target="_blank" rel="noopener">${label.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</a>`);

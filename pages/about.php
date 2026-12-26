@@ -62,7 +62,7 @@ try {
                 <div class="absolute inset-0 flex items-center justify-center z-20">
                     <span class="w-16 h-16 rounded-full bg-white/90 text-[#0066ff] flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform duration-300 active-scale"><span class="iconify" data-icon="solar:play-bold"></span></span>
                 </div>
-                <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=800&q=80" alt="Code base" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500">
+                <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=800&q=80" alt="Code base" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500">
             </div>
         </div>
     </div>
@@ -164,7 +164,7 @@ try {
             <?php foreach ($founders as $member): ?>
                 <div class="bg-white rounded-[18px] border border-slate-200/80 overflow-hidden shadow-sm hover:-translate-y-1 transition-all duration-300">
                     <div class="h-80 overflow-hidden bg-[#f8fafc] border-b border-slate-200/80">
-                        <?php if (!empty($member['image'])): ?><img src="<?php echo h($member['image']); ?>" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500" alt="<?php echo h($member['name']); ?><?php else: ?><div class="w-full h-full flex items-center justify-center text-[#0066ff] text-6xl bg-[#eff6ff]"><span class="iconify" data-icon="solar:user-circle-bold"></span></div><?php endif; ?>">
+                        <?php if (!empty($member['image'])): ?><img loading="lazy" decoding="async" src="<?php echo h($member['image']); ?>" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500" alt="<?php echo h($member['name']); ?><?php else: ?><div class="w-full h-full flex items-center justify-center text-[#0066ff] text-6xl bg-[#eff6ff]"><span class="iconify" data-icon="solar:user-circle-bold"></span></div><?php endif; ?>">
                     </div>
                     <div class="p-6 text-left">
                         <h4 class="font-display font-semibold text-lg text-[#1d1d1f]"><?php echo h($member['name']); ?></h4>
@@ -191,7 +191,7 @@ try {
             <?php foreach ($co_founders as $member): ?>
                 <div class="bg-white rounded-[18px] border border-slate-200/80 overflow-hidden shadow-sm hover:-translate-y-1 transition-all duration-300">
                     <div class="h-80 overflow-hidden bg-[#f8fafc] border-b border-slate-200/80">
-                        <?php if (!empty($member['image'])): ?><img src="<?php echo h($member['image']); ?>" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500" alt="<?php echo h($member['name']); ?><?php else: ?><div class="w-full h-full flex items-center justify-center text-[#0066ff] text-6xl bg-[#eff6ff]"><span class="iconify" data-icon="solar:user-circle-bold"></span></div><?php endif; ?>">
+                        <?php if (!empty($member['image'])): ?><img loading="lazy" decoding="async" src="<?php echo h($member['image']); ?>" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500" alt="<?php echo h($member['name']); ?><?php else: ?><div class="w-full h-full flex items-center justify-center text-[#0066ff] text-6xl bg-[#eff6ff]"><span class="iconify" data-icon="solar:user-circle-bold"></span></div><?php endif; ?>">
                     </div>
                     <div class="p-6 text-left">
                         <h4 class="font-display font-semibold text-lg text-[#1d1d1f]"><?php echo h($member['name']); ?></h4>
@@ -218,7 +218,7 @@ try {
             <?php foreach ($directors as $member): ?>
                 <div class="bg-white rounded-[18px] border border-slate-200/80 overflow-hidden shadow-sm hover:-translate-y-1 transition-all duration-300">
                     <div class="h-80 overflow-hidden bg-[#f8fafc] border-b border-slate-200/80">
-                        <?php if (!empty($member['image'])): ?><img src="<?php echo h($member['image']); ?>" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500" alt="<?php echo h($member['name']); ?><?php else: ?><div class="w-full h-full flex items-center justify-center text-[#0066ff] text-6xl bg-[#eff6ff]"><span class="iconify" data-icon="solar:user-circle-bold"></span></div><?php endif; ?>">
+                        <?php if (!empty($member['image'])): ?><img loading="lazy" decoding="async" src="<?php echo h($member['image']); ?>" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500" alt="<?php echo h($member['name']); ?><?php else: ?><div class="w-full h-full flex items-center justify-center text-[#0066ff] text-6xl bg-[#eff6ff]"><span class="iconify" data-icon="solar:user-circle-bold"></span></div><?php endif; ?>">
                     </div>
                     <div class="p-6 text-left">
                         <h4 class="font-display font-semibold text-lg text-[#1d1d1f]"><?php echo h($member['name']); ?></h4>

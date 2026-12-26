@@ -240,7 +240,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <!-- Program Image Banner -->
                         <div class="relative h-56 bg-[#f8fafc] overflow-hidden border-b border-slate-200/80">
                             <?php if (!empty($program['image']) && file_exists(dirname(__DIR__) . '/' . ltrim($program['image'], '/'))): ?>
-                                <img src="<?php echo h($base_url . ltrim($program['image'], '/')); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($program['title']); ?>">
+                                <img loading="lazy" decoding="async" src="<?php echo h($base_url . ltrim($program['image'], '/')); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($program['title']); ?>">
                             <?php else: ?>
                                 <!-- Premium fallback -->
                                 <div class="w-full h-full bg-[#f8fafc] flex items-center justify-center p-6 relative">

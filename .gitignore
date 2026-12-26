@@ -14,5 +14,4 @@ logs/
 *.bak
 *.pem
 *.key
-uploads/*
-!uploads/.htaccess
+uploads/

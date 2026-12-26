@@ -344,7 +344,7 @@ if ($tab === 'positions') {
                                 <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                     <td class="p-5">
                                         <?php if ($prog['image']): ?>
-                                            <img src="<?php echo '../' . h($prog['image']); ?>" class="w-14 h-9 object-cover rounded-lg border border-slate-200/50 shadow-sm" alt="Banner">
+                                            <img loading="lazy" decoding="async" src="<?php echo '../' . h($prog['image']); ?>" class="w-14 h-9 object-cover rounded-lg border border-slate-200/50 shadow-sm" alt="Banner">
                                         <?php else: ?>
                                             <span class="w-14 h-9 flex items-center justify-center bg-slate-100 rounded-lg text-slate-400">
                                                 <span class="iconify text-base" data-icon="solar:notebook-bold"></span>
@@ -458,7 +458,7 @@ if ($tab === 'positions') {
             <div id="modal-position-image-preview-container" class="hidden space-y-2">
                 <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-455">Current Banner Preview</label>
                 <div class="flex items-center gap-4 p-3 bg-slate-50 border border-slate-200/50 rounded-xl max-w-sm">
-                    <img src="" id="modal-position-image-preview" class="w-16 h-10 object-cover rounded-lg" alt="Current image">
+                    <img loading="lazy" decoding="async" src="" id="modal-position-image-preview" class="w-16 h-10 object-cover rounded-lg" alt="Current image">
                     <div class="text-[10px] text-slate-400 truncate flex-1 font-mono" id="modal-position-image-preview-text"></div>
                 </div>
             </div>

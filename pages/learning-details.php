@@ -249,7 +249,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                         class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
                                 </div>
                                 <div id="image-preview-container" class="w-[150px] h-[150px] border border-slate-200/80 rounded-[18px] overflow-hidden bg-slate-50 flex-shrink-0 flex items-center justify-center relative">
-                                    <img id="image-preview" src="#" alt="Preview" class="hidden w-full h-full object-cover">
+                                    <img loading="lazy" decoding="async" id="image-preview" src="#" alt="Preview" class="hidden w-full h-full object-cover">
                                     <span id="preview-placeholder" class="text-[10px] text-slate-400 text-center px-2">150x150 Preview</span>
                                 </div>
                             </div>

@@ -251,7 +251,7 @@ else $tags_list = $blog_pagination['items'];
                                                 <td class="p-4">
                                                     <div class="w-16 h-10 rounded-lg overflow-hidden border border-slate-200/60 bg-slate-50 flex items-center justify-center p-0.5">
                                                         <?php if (!empty($post['image'])): ?>
-                                                            <img src="../<?php echo h($post['image']); ?>" alt="<?php echo h($post['title']); ?>" loading="lazy" class="max-h-full max-w-full object-cover rounded-md" onerror="this.style.display='none'">
+                                                            <img loading="lazy" decoding="async" src="../<?php echo h($post['image']); ?>" alt="<?php echo h($post['title']); ?>" loading="lazy" class="max-h-full max-w-full object-cover rounded-md" onerror="this.style.display='none'">
                                                         <?php else: ?>
                                                             <span class="iconify text-xl text-[#0066ff]" data-icon="solar:gallery-bold"></span>
                                                         <?php endif; ?>

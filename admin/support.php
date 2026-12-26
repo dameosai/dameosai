@@ -431,7 +431,7 @@ function openReplyModal(ticket) {
                     if (Array.isArray(files) && files.length > 0) {
                         let html = '<span class="text-[9px] text-slate-400 font-semibold block mt-1">Uploaded Screenshots:</span><div class="flex flex-wrap gap-2 mt-1">';
                         files.forEach(f => {
-                            html += `<a href="../${f}" target="_blank" class="block w-12 h-12 rounded-lg border border-slate-200 overflow-hidden hover:border-[#0066cc]"><img src="../${f}" class="w-full h-full object-cover"></a>`;
+                            html += `<a href="../${f}" target="_blank" class="block w-12 h-12 rounded-lg border border-slate-200 overflow-hidden hover:border-[#0066cc]"><img loading="lazy" decoding="async" src="../${f}" class="w-full h-full object-cover"></a>`;
                         });
                         html += '</div>';
                         modalAttachmentsContainer.innerHTML = html;

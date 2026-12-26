@@ -258,7 +258,7 @@ if ($current_user) {
                                     <?php foreach ($cart_items as $item): ?>
                                         <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/30 transition-colors">
                                             <td class="p-5 flex items-center gap-4">
-                                                <img src="<?php echo h($item['image']); ?>" class="w-12 h-12 object-cover rounded-lg border border-slate-200" alt="product">
+                                                <img loading="lazy" decoding="async" src="<?php echo h($item['image']); ?>" class="w-12 h-12 object-cover rounded-lg border border-slate-200" alt="product">
                                                 <div class="min-w-0">
                                                     <h4 class="text-sm font-bold text-slate-900 truncate max-w-[200px]"><?php echo h($item['title']); ?></h4>
                                                     <span class="text-[10px] text-slate-400 font-mono">ID: <?php echo $item['service_id']; ?></span>
@@ -414,7 +414,7 @@ if ($current_user) {
                         rowsHtml += `
                             <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/30 transition-colors">
                                 <td class="p-5 flex items-center gap-4">
-                                    <img src="${window.baseUrl + srv.image}" class="w-12 h-12 object-cover rounded-lg border border-slate-200" alt="product">
+                                    <img loading="lazy" decoding="async" src="${window.baseUrl + srv.image}" class="w-12 h-12 object-cover rounded-lg border border-slate-200" alt="product">
                                     <div class="min-w-0">
                                         <h4 class="text-sm font-bold text-slate-900 truncate max-w-[200px]">${h(srv.title)}</h4>
                                         <span class="text-[10px] text-slate-400 font-mono">ID: ${srv.id}</span>

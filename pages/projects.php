@@ -350,7 +350,7 @@ if (isset($pdo)) {
                     ?>
                         <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 transition-all duration-300 shadow-sm" data-id="<?php echo $item['id']; ?>">
                             <div class="relative aspect-square bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'">
-                                <img src="<?php echo $base_url . h($item['image']); ?>" alt="<?php echo h($item['title']); ?>" class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-500 shadow-apple-product rounded-[12px]">
+                                <img loading="lazy" decoding="async" src="<?php echo $base_url . h($item['image']); ?>" alt="<?php echo h($item['title']); ?>" class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-500 shadow-apple-product rounded-[12px]">
                                 <div class="absolute top-2 left-2 flex flex-col gap-1">
                                     <?php if (!empty($item['featured'])): ?>
                                         <span class="bg-[#0066ff] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Featured</span>

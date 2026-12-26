@@ -132,7 +132,7 @@ unset($product);
                     <!-- store-utility-card -->
                     <article class="home-product-slide mm-bento-card bg-white border border-slate-200/80 rounded-[18px] overflow-hidden flex flex-col group p-4 sm:p-5 hover:shadow-md transition-all duration-300 shadow-sm">
                         <a href="projects/<?php echo h(slugify($product['title'])); ?>" class="relative aspect-[4/3] bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 sm:p-6" aria-label="View <?php echo h($product['title']); ?>">
-                            <img src="<?php echo h($product['image']); ?>" alt="" width="640" height="640" loading="lazy" decoding="async" class="h-full w-full object-contain group-hover:scale-[1.02] transition-transform duration-500 shadow-apple-product rounded-[12px]">
+                            <img loading="lazy" decoding="async" src="<?php echo h($product['image']); ?>" alt="" width="640" height="640" loading="lazy" decoding="async" class="h-full w-full object-contain group-hover:scale-[1.02] transition-transform duration-500 shadow-apple-product rounded-[12px]">
                             <div class="absolute top-2 left-2 z-10">
                                 <span class="bg-[#0066ff] text-white text-[9px] font-bold px-2 py-0.5 rounded-full"><?php echo !empty($product['best_seller']) ? 'Popular' : 'Featured'; ?></span>
                             </div>

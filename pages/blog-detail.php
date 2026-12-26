@@ -155,7 +155,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <!-- Post Featured Image -->
                     <?php if (!empty($post['image'])): ?>
                         <div class="rounded-[18px] overflow-hidden shadow-sm border border-slate-200/80 aspect-video w-full bg-[#f8fafc]">
-                            <img src="<?php echo h($base_url . $post['image']); ?>" alt="<?php echo h($post['title']); ?>" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                            <img loading="lazy" decoding="async" src="<?php echo h($base_url . $post['image']); ?>" alt="<?php echo h($post['title']); ?>" class="w-full h-full object-cover" onerror="this.style.display='none'">
                         </div>
                     <?php endif; ?>
                     

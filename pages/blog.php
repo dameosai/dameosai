@@ -174,7 +174,7 @@ try {
                             <article data-aos="fade-up" class="bg-white border border-slate-200 rounded-[18px] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group">
                                 <?php if (!empty($post['image'])): ?>
                                     <div class="aspect-video w-full overflow-hidden bg-slate-50 relative">
-                                        <img src="<?php echo h($base_url . $post['image']); ?>" alt="<?php echo h($post['title']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" onerror="this.style.display='none'">
+                                        <img loading="lazy" decoding="async" src="<?php echo h($base_url . $post['image']); ?>" alt="<?php echo h($post['title']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" onerror="this.style.display='none'">
                                         <?php if (!empty($post['category_name'])): ?>
                                             <a href="?category=<?php echo h($post['category_slug']); ?>" class="absolute bottom-3 left-3 bg-[#0066ff] text-white text-[9px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-sm hover:bg-[#0052cc] transition-colors">
                                                 <?php echo h($post['category_name']); ?>

@@ -1004,7 +1004,7 @@ include '../assets/php/admin_sidebar.php';
             <div id="ord-modal-screenshot-box" class="border-t border-slate-100 pt-4 space-y-2">
                 <span class="block text-xs font-bold text-slate-400 uppercase tracking-widest">Transaction proof</span>
                 <a id="ord-modal-screenshot-link" href="" target="_blank" class="block w-32 aspect-[3/4] rounded-lg overflow-hidden border border-slate-200 shadow-sm relative group cursor-zoom-in">
-                    <img id="ord-modal-screenshot-img" src="" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300">
+                    <img loading="lazy" decoding="async" id="ord-modal-screenshot-img" src="" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300">
                     <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
                         <span class="iconify text-xl" data-icon="solar:magnifer-zoom-in-bold"></span>
                     </div>
@@ -1088,7 +1088,7 @@ function openCartDetailsModal(cartSummary) {
                         const itemHtml = `
                             <div class="flex items-center gap-3.5 bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs">
                                 <div class="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
-                                    ${item.image ? `<img src="../${escapeCartValue(item.image)}" alt="" class="w-full h-full object-cover">` : `<span class="iconify text-lg text-[#0066ff]" data-icon="solar:box-bold"></span>`}
+                                    ${item.image ? `<img loading="lazy" decoding="async" src="../${escapeCartValue(item.image)}" alt="" class="w-full h-full object-cover">` : `<span class="iconify text-lg text-[#0066ff]" data-icon="solar:box-bold"></span>`}
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <h4 class="font-semibold text-slate-900 truncate">${escapeCartValue(item.title)}</h4>
@@ -1178,7 +1178,7 @@ function openOrderModal(order) {
                         const itemHtml = `
                             <div class="flex items-center gap-3 bg-slate-50 border border-slate-200/50 p-3 rounded-xl text-xs">
                                 <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
-                                    ${item.image ? `<img src="../${escapeCartValue(item.image)}" alt="" class="w-full h-full object-cover">` : `<span class="iconify text-base text-[#0066ff]" data-icon="solar:box-bold"></span>`}
+                                    ${item.image ? `<img loading="lazy" decoding="async" src="../${escapeCartValue(item.image)}" alt="" class="w-full h-full object-cover">` : `<span class="iconify text-base text-[#0066ff]" data-icon="solar:box-bold"></span>`}
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <h4 class="font-semibold text-slate-800 truncate">${escapeCartValue(item.title)}</h4>

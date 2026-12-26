@@ -582,7 +582,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <div class="space-y-3 max-h-48 overflow-y-auto pr-1 scrollbar-thin">
                         <?php foreach ($items as $item): ?>
                             <div class="flex items-center gap-3 text-xs">
-                                <img src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50" alt="product">
+                                <img loading="lazy" decoding="async" src="<?php echo h($item['image']); ?>" class="w-10 h-10 object-cover rounded-lg border border-slate-200/50" alt="product">
                                 <div class="min-w-0 flex-grow">
                                     <h4 class="font-bold text-slate-900 truncate"><?php echo h($item['title']); ?></h4>
                                     <span class="text-[10px] text-slate-400 font-mono">Qty: <?php echo $item['quantity']; ?></span>

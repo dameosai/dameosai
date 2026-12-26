@@ -59,7 +59,7 @@ try {
                         <!-- Left: Brand / Logo -->
                         <div class="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
                             <div class="w-24 h-24 bg-white border border-slate-200/80 rounded-2xl flex items-center justify-center p-3 shadow-sm overflow-hidden">
-                                <img src="<?php echo h($base_url . $parent['logo']); ?>" alt="<?php echo h($parent['name']); ?>" class="max-w-full max-h-full object-contain">
+                                <img loading="lazy" decoding="async" src="<?php echo h($base_url . $parent['logo']); ?>" alt="<?php echo h($parent['name']); ?>" class="max-w-full max-h-full object-contain">
                             </div>
                             <div>
                                 <h3 class="font-display font-bold text-2xl text-[#1d1d1f]"><?php echo h($parent['name']); ?></h3>
@@ -131,7 +131,7 @@ try {
                                 <div class="flex justify-between items-start gap-4">
                                     <div class="flex items-center gap-3">
                                         <div class="w-14 h-14 bg-[#fafafc] border border-slate-200/80 rounded-xl flex items-center justify-center p-2 overflow-hidden shadow-inner shrink-0">
-                                            <img src="<?php echo h($base_url . $sister['logo']); ?>" alt="<?php echo h($sister['name']); ?>" class="max-w-full max-h-full object-contain">
+                                            <img loading="lazy" decoding="async" src="<?php echo h($base_url . $sister['logo']); ?>" alt="<?php echo h($sister['name']); ?>" class="max-w-full max-h-full object-contain">
                                         </div>
                                         <div>
                                             <h3 class="font-display font-bold text-lg text-[#1d1d1f]"><?php echo h($sister['name']); ?></h3>
@@ -202,7 +202,7 @@ try {
                             <div class="space-y-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-12 h-12 bg-white border border-slate-200/80 rounded-lg flex items-center justify-center p-1.5 overflow-hidden shrink-0 shadow-sm">
-                                        <img src="<?php echo h($base_url . $child['logo']); ?>" alt="<?php echo h($child['name']); ?>" class="max-w-full max-h-full object-contain">
+                                        <img loading="lazy" decoding="async" src="<?php echo h($base_url . $child['logo']); ?>" alt="<?php echo h($child['name']); ?>" class="max-w-full max-h-full object-contain">
                                     </div>
                                     <div>
                                         <h3 class="font-display font-bold text-sm text-[#1d1d1f]"><?php echo h($child['name']); ?></h3>

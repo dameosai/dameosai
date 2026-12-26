@@ -798,6 +798,37 @@ function resolve_upload_path(string $rel_path, string $allowed_subdir = ''): ?st
 }
 
 /**
+ * Automatically ensure uploads/ and private PII subfolder .htaccess rules exist
+ * even when uploads/ is not tracked in GitHub.
+ */
+function ensure_upload_protection(): void {
+    $uploads_root = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads';
+    if (!is_dir($uploads_root)) {
+        @mkdir($uploads_root, 0755, true);
+    }
+    $root_ht = $uploads_root . DIRECTORY_SEPARATOR . '.htaccess';
+    if (!is_file($root_ht)) {
+        $rules = "# Prevent execution of scripts and active content in uploads\n"
+            . "<FilesMatch \"(?i)\\.(php[0-9]?|phtml|pht|phar|pl|py|jsp|asp|aspx|sh|cgi|shtml|html?|svg)$\">\n"
+            . "    Require all denied\n"
+            . "</FilesMatch>\n"
+            . "Options -Indexes\n";
+        @file_put_contents($root_ht, $rules, LOCK_EX);
+    }
+    foreach (['invoices', 'resumes', 'screenshots', 'support'] as $private_sub) {
+        $sub_dir = $uploads_root . DIRECTORY_SEPARATOR . $private_sub;
+        if (!is_dir($sub_dir)) {
+            @mkdir($sub_dir, 0750, true);
+        }
+        $sub_ht = $sub_dir . DIRECTORY_SEPARATOR . '.htaccess';
+        if (!is_file($sub_ht)) {
+            @file_put_contents($sub_ht, "Require all denied\nOptions -Indexes\n", LOCK_EX);
+        }
+    }
+}
+ensure_upload_protection();
+
+/**
  * Security helper: hash passwords with Argon2id when supported by PHP.
  */
 function hash_password_secure(string $plain): string {

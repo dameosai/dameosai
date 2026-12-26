@@ -1054,7 +1054,7 @@ include '../assets/php/admin_sidebar.php';
                                     <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
                                         <!-- Banner Image -->
                                         <div class="relative aspect-video w-full bg-slate-100 overflow-hidden shrink-0 border-b border-slate-100">
-                                            <img src="<?php echo '../' . h($srv['image']); ?>" alt="<?php echo h($srv['title']); ?>" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300">
+                                            <img loading="lazy" decoding="async" src="<?php echo '../' . h($srv['image']); ?>" alt="<?php echo h($srv['title']); ?>" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300">
                                             <div class="absolute top-2.5 left-2.5">
                                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur-xs text-white border border-white/20">
                                                     <?php echo h($srv['category']); ?>
@@ -1148,7 +1148,7 @@ include '../assets/php/admin_sidebar.php';
                                         ?>
                                             <tr class="border-b border-slate-100 hover:bg-slate-50/20 last:border-none transition-colors">
                                                 <td class="p-5">
-                                                    <img src="<?php echo '../' . h($srv['image']); ?>" class="w-12 h-8 object-cover rounded-lg border border-slate-200 shrink-0" alt="thumb">
+                                                    <img loading="lazy" decoding="async" src="<?php echo '../' . h($srv['image']); ?>" class="w-12 h-8 object-cover rounded-lg border border-slate-200 shrink-0" alt="thumb">
                                                 </td>
                                                 <td class="p-5">
                                                     <div class="font-bold text-slate-900 text-sm"><?php echo h($srv['title']); ?></div>
@@ -1353,7 +1353,7 @@ include '../assets/php/admin_sidebar.php';
                         <input type="file" name="service_image" id="modal-srv-image" class="w-full px-3 py-2 border border-dashed border-[#e0e0e0] bg-white rounded-xl text-[10px] focus:outline-none file:mr-2 file:py-0.5 file:px-1.5 file:border-0 file:text-[10px] file:font-semibold file:bg-[#0066cc]/10 file:text-[#0066cc]">
                         
                         <div id="modal-service-image-preview-container" class="workspace-card hidden flex items-center gap-3 p-2 bg-white border border-slate-200/30 rounded-lg max-w-sm mt-2">
-                            <img src="" id="modal-service-image-preview" class="w-12 h-8 object-cover rounded" alt="Current image">
+                            <img loading="lazy" decoding="async" src="" id="modal-service-image-preview" class="w-12 h-8 object-cover rounded" alt="Current image">
                             <span class="text-[9px] text-slate-400 truncate flex-1 font-mono" id="modal-service-image-preview-text"></span>
                         </div>
                     </div>
@@ -1366,7 +1366,7 @@ include '../assets/php/admin_sidebar.php';
                                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block border-b pb-1 font-mono">Slot <?php echo $i; ?></span>
                                     
                                     <div id="portfolio-preview-box-<?php echo $i; ?>" class="hidden relative h-12 w-full bg-slate-50 border border-slate-100 rounded-lg overflow-hidden flex items-center justify-center p-0.5">
-                                        <img id="portfolio-preview-img-<?php echo $i; ?>" src="" class="max-h-full max-w-full object-contain">
+                                        <img loading="lazy" decoding="async" id="portfolio-preview-img-<?php echo $i; ?>" src="" class="max-h-full max-w-full object-contain">
                                         <label class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[8px] py-0.5 font-bold cursor-pointer select-none">
                                             <input type="checkbox" name="remove_portfolio_img_<?php echo $i; ?>" value="1" id="portfolio-remove-<?php echo $i; ?>" class="scale-75 cursor-pointer align-middle mr-0.5">Remove
                                         </label>
