@@ -97,9 +97,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         
                         // Delete old picture if not default
                         if ($current_user['profile_image'] && strpos($current_user['profile_image'], 'default') === false) {
-                            $old_file = dirname(__DIR__) . '/' . $current_user['profile_image'];
-                            if (file_exists($old_file)) {
-                                unlink($old_file);
+                            $old_file = resolve_upload_path((string)$current_user['profile_image'], 'avatars');
+                            if ($old_file !== null) {
+                                @unlink($old_file);
                             }
                         }
                         
@@ -218,9 +218,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <div class="space-y-1.5">
-                            <label for="form-phone" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Mobile number</label>
-                            <input type="tel" name="phone" id="form-phone" value="<?php echo h($current_user['phone'] ?? ''); ?>" placeholder="+923001234567" autocomplete="tel" readonly class="w-full bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
-                            <p class="text-[10px] text-slate-500">Include country code. Used for WhatsApp sign-in codes.</p>
+                            <label for="form-phone-local" class="block text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">Mobile number</label>
+                            <div class="relative flex items-stretch gap-2" id="admin-phone-picker" data-phone-picker data-initial-editable="false">
+                                <input type="hidden" name="phone" id="form-phone" data-phone-hidden value="<?php echo h($current_user['phone'] ?? ''); ?>">
+                                <button type="button" data-phone-toggle disabled aria-label="Select country code"
+                                    class="flex items-center gap-1.5 shrink-0 bg-[#fafafc]/60 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
+                                    <span data-phone-flag class="flex items-center"></span>
+                                    <span data-phone-code class="font-mono text-xs">+92</span>
+                                    <span class="iconify text-slate-400 text-xs" data-icon="solar:alt-arrow-down-linear"></span>
+                                </button>
+                                <input type="tel" id="form-phone-local" data-phone-local placeholder="3001234567" autocomplete="tel-national" readonly
+                                    class="w-full min-w-0 bg-[#fafafc]/60 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
+                                <div data-phone-panel class="hidden absolute left-0 top-full mt-1.5 w-72 max-w-[calc(100vw-3rem)] bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
+                                    <div class="p-2 border-b border-slate-100">
+                                        <input type="text" data-phone-search placeholder="Search country or code..."
+                                            class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0066cc]">
+                                    </div>
+                                    <div data-phone-list class="max-h-56 overflow-y-auto divide-y divide-slate-50"></div>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-500">Select country code and enter your mobile number. Used for WhatsApp sign-in codes.</p>
                         </div>
 
                         <div class="sm:col-span-2 space-y-1.5">
@@ -241,6 +258,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </main>
 
+<script src="../assets/js/phone-country.js"></script>
 <script>
 // Cache original values
 const originalProfileValues = {
@@ -257,16 +275,15 @@ const profileInputs = [
     document.getElementById('form-email'),
     document.getElementById('form-first-name'),
     document.getElementById('form-last-name'),
-    document.getElementById('form-company-name'),
-    document.getElementById('form-phone')
+    document.getElementById('form-company-name')
 ];
+const phonePickerEl = document.getElementById('admin-phone-picker');
 
 const editTrigger = document.getElementById('edit-profile-trigger');
 const avatarForm = document.getElementById('avatar-upload-form');
 const actionButtons = document.getElementById('form-actions-group');
 
 function enableProfileEditing() {
-    // 1. Enable input fields
     profileInputs.forEach(input => {
         if (input) {
             input.removeAttribute('readonly');
@@ -274,15 +291,15 @@ function enableProfileEditing() {
             input.classList.add('cursor-text', 'bg-white');
         }
     });
-    
-    // 2. Toggle buttons visibility
+    if (phonePickerEl && phonePickerEl.phonePicker) {
+        phonePickerEl.phonePicker.setEditable(true);
+    }
     if (editTrigger) editTrigger.classList.add('hidden');
     if (avatarForm) avatarForm.classList.remove('hidden');
     if (actionButtons) actionButtons.classList.remove('hidden');
 }
 
 function disableProfileEditing() {
-    // 1. Reset input values and disable
     profileInputs.forEach(input => {
         if (input) {
             const field = input.name;
@@ -292,8 +309,10 @@ function disableProfileEditing() {
             input.classList.add('cursor-not-allowed', 'bg-[#fafafc]/60');
         }
     });
-    
-    // 2. Toggle buttons visibility
+    if (phonePickerEl && phonePickerEl.phonePicker) {
+        phonePickerEl.phonePicker.resetTo(originalProfileValues.phone);
+        phonePickerEl.phonePicker.setEditable(false);
+    }
     if (editTrigger) editTrigger.classList.remove('hidden');
     if (avatarForm) avatarForm.classList.add('hidden');
     if (actionButtons) actionButtons.classList.add('hidden');

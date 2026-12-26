@@ -278,9 +278,26 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         </div>
 
                         <div class="space-y-1">
-                            <label for="form-phone" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Mobile number</label>
-                            <input type="tel" id="form-phone" name="phone" value="<?php echo h($current_user['phone'] ?? ''); ?>" placeholder="+923001234567" autocomplete="tel" readonly class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc]/60 text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors cursor-not-allowed">
-                            <p class="text-[10px] text-slate-500">Include your country code. Used for WhatsApp sign-in codes.</p>
+                            <label for="form-phone-local" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Mobile number</label>
+                            <div class="relative flex items-stretch gap-2" id="user-phone-picker" data-phone-picker data-initial-editable="false">
+                                <input type="hidden" id="form-phone" name="phone" data-phone-hidden value="<?php echo h($current_user['phone'] ?? ''); ?>">
+                                <button type="button" data-phone-toggle disabled aria-label="Select country code"
+                                    class="flex items-center gap-1.5 shrink-0 px-3.5 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc]/60 text-sm text-[#1d1d1f] outline-none focus:border-[#0066cc] transition-colors cursor-not-allowed">
+                                    <span data-phone-flag class="flex items-center"></span>
+                                    <span data-phone-code class="font-mono text-xs">+92</span>
+                                    <span class="iconify text-slate-400 text-xs" data-icon="solar:alt-arrow-down-linear"></span>
+                                </button>
+                                <input type="tel" id="form-phone-local" data-phone-local placeholder="3001234567" autocomplete="tel-national" readonly
+                                    class="w-full min-w-0 px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc]/60 text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors cursor-not-allowed">
+                                <div data-phone-panel class="hidden absolute left-0 top-full mt-1.5 w-72 max-w-[calc(100vw-3rem)] bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                                    <div class="p-2 border-b border-slate-100">
+                                        <input type="text" data-phone-search placeholder="Search country or code..."
+                                            class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#0066cc]">
+                                    </div>
+                                    <div data-phone-list class="max-h-56 overflow-y-auto divide-y divide-slate-50"></div>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-500">Select your country code and enter your mobile number. Used for WhatsApp sign-in codes.</p>
                         </div>
 
                         <div class="space-y-1">
@@ -303,6 +320,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
 <!-- Forms toggler dependency hook -->
 <script src="<?php echo h($base_url); ?>assets/js/auth.js"></script>
+<script src="<?php echo h($base_url); ?>assets/js/phone-country.js"></script>
 
 <script>
 // Cache original values
@@ -320,16 +338,15 @@ const profileInputs = [
     document.getElementById('form-email'),
     document.getElementById('form-first-name'),
     document.getElementById('form-last-name'),
-    document.getElementById('form-company-name'),
-    document.getElementById('form-phone')
+    document.getElementById('form-company-name')
 ];
+const phonePickerEl = document.getElementById('user-phone-picker');
 
 const editTrigger = document.getElementById('edit-profile-trigger');
 const avatarForm = document.getElementById('avatar-upload-form');
 const actionButtons = document.getElementById('form-actions-group');
 
 function enableProfileEditing() {
-    // 1. Enable input fields
     profileInputs.forEach(input => {
         if (input) {
             input.removeAttribute('readonly');
@@ -337,15 +354,15 @@ function enableProfileEditing() {
             input.classList.add('cursor-text', 'bg-[#fafafc]', 'dark:bg-[#2a2a2c]');
         }
     });
-    
-    // 2. Toggle buttons visibility
+    if (phonePickerEl && phonePickerEl.phonePicker) {
+        phonePickerEl.phonePicker.setEditable(true);
+    }
     if (editTrigger) editTrigger.classList.add('hidden');
     if (avatarForm) avatarForm.classList.remove('hidden');
     if (actionButtons) actionButtons.classList.remove('hidden');
 }
 
 function disableProfileEditing() {
-    // 1. Reset input values and disable
     profileInputs.forEach(input => {
         if (input) {
             const field = input.name;
@@ -355,8 +372,10 @@ function disableProfileEditing() {
             input.classList.add('cursor-not-allowed', 'bg-[#fafafc]/60', 'dark:bg-[#2a2a2c]/40');
         }
     });
-    
-    // 2. Toggle buttons visibility
+    if (phonePickerEl && phonePickerEl.phonePicker) {
+        phonePickerEl.phonePicker.resetTo(originalProfileValues.phone);
+        phonePickerEl.phonePicker.setEditable(false);
+    }
     if (editTrigger) editTrigger.classList.remove('hidden');
     if (avatarForm) avatarForm.classList.add('hidden');
     if (actionButtons) actionButtons.classList.add('hidden');
