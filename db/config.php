@@ -147,7 +147,8 @@ function send_order_placed_email(PDO $pdo, int $order_id, string $method_label =
             if ($invoice_file && file_exists($invoice_file)) $attachments[] = $invoice_file;
         }
         $debug = '';
-        send_smtp_email($order['user_email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug, $attachments);
+        $noreply = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+        send_smtp_email($order['user_email'], $subject, $message_body, $noreply, 'Dameosai Outbox', $debug, $attachments);
         log_activity('email', 'Sent Order Placed Email', "Order Number: {$order_no}\nMethod: {$method_label}\nTo: {$order['user_email']}");
     } catch (Throwable $e) {
         log_activity('system', 'Order Placed Email Failed', ['order_id' => $order_id, 'method' => $method_label, 'error' => $e->getMessage()]);
@@ -243,7 +244,8 @@ function send_order_paid_receipt_email(PDO $pdo, int $order_id, string $payment_
             if ($invoice_file && file_exists($invoice_file)) $attachments[] = $invoice_file;
         }
         $debug = '';
-        send_smtp_email($order['user_email'], $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug, $attachments);
+        $noreply = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+        send_smtp_email($order['user_email'], $subject, $message_body, $noreply, 'Dameosai Outbox', $debug, $attachments);
         log_activity('email', 'Sent Paid Receipt Email', "Order Number: {$order_no}\nMethod: {$method_label}\nRef: {$ref_display}\nTo: {$order['user_email']}");
     } catch (Throwable $e) {
         log_activity('system', 'Paid Receipt Email Failed', ['order_id' => $order_id, 'method' => $method_label, 'error' => $e->getMessage()]);
@@ -1360,7 +1362,8 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
                 </div>
             </div>
         ";
-        send_smtp_email($user['email'], $subject, $body_html, 'no-reply@dameosai.com', 'Dameosai Security');
+        $noreply = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
+        send_smtp_email($user['email'], $subject, $body_html, $noreply, 'Dameosai Security');
     }
 
     if (function_exists('log_auth_event')) {
@@ -1648,8 +1651,8 @@ function get_project_stacks($pdo) {
 function invoice_template_config(PDO $pdo): array {
     $defaults = [
         'company_name' => 'DAMEOSAI',
-        'tagline' => 'https://dameosai.com',
-        'support_email' => 'support@dameosai.com',
+        'tagline' => app_absolute_url(),
+        'support_email' => trim((string)($_ENV['SMTP_USER_SUPPORT'] ?? $_ENV['SMTP_USER'] ?? '')),
         'address' => '',
         'tax_id' => '',
         'accent_color' => '#0066cc',
