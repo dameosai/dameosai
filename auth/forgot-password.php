@@ -236,15 +236,12 @@ if ($reset && !empty($reset['last_sent_at'])) {
     $cooldown_remaining = max(0, 60 - (time() - (int)$reset['last_sent_at']));
 }
 
-// Fetch favicon from settings
-$favicon_path = '';
-try {
-    $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
-    $fav_stmt->execute();
-    $favicon_path = $fav_stmt->fetchColumn() ?: '';
-} catch (PDOException $e) {
-    log_auth_event('Authentication Page Settings Lookup Failed', ['Stage' => 'favicon settings lookup'], $e);
-}
+// Fetch brand logos from DB settings
+$brand = auth_brand_logos();
+$site_name = $brand['site_name'];
+$favicon_path = $brand['favicon'];
+$logo_light = $brand['logo_light'];
+$logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -280,39 +277,87 @@ try {
     <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
     <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
 </head>
-<body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
+<body class="bg-white font-sans min-h-screen flex flex-col">
     <div class="site-loading-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
-    <div data-aos="fade-up" class="auth-shell flex flex-col lg:flex-row justify-center items-stretch min-h-screen w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
-        <aside class="auth-showcase hidden lg:flex flex-col justify-between w-full max-w-xl min-h-[680px] p-12 text-white relative overflow-hidden">
-            <a href="../" class="relative z-10 font-semibold tracking-[.24em] text-sm">DAMEOSAI</a>
-            <div class="relative z-10 max-w-md">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white/80"><span class="w-2 h-2 rounded-full bg-cyan-300"></span> Account recovery</span>
-                <h2 class="mt-7 text-5xl xl:text-6xl leading-[1.05] font-semibold tracking-tight">A fresh start<br>is <span class="text-cyan-200">one step away.</span></h2>
-                <p class="mt-6 text-base leading-7 text-white/70">Verify your identity with a one-time code via Email or WhatsApp and set a new password securely.</p>
+    <main data-aos="fade-up" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 p-3 sm:p-4 lg:p-5 gap-0 bg-white">
+        <!-- Left Showcase Panel (Dark Logo from DB) -->
+        <aside class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center rounded-[24px] p-12 xl:p-16 text-white relative overflow-hidden"
+               style="background: radial-gradient(circle at 82% 18%, #0066ff 0%, #073854 44%, #041f2e 100%);">
+            <div class="max-w-lg space-y-8 relative z-10">
+                <a href="../" class="inline-flex items-center gap-3 focus:outline-none">
+                    <?php if ($logo_dark !== ''): ?>
+                        <img src="../<?php echo h($logo_dark); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
+                    <?php else: ?>
+                        <span class="font-bold tracking-wider text-xl text-white"><?php echo h($site_name); ?></span>
+                    <?php endif; ?>
+                </a>
+
+                <div class="space-y-3">
+                    <h2 class="text-4xl xl:text-5xl font-extrabold tracking-tight uppercase leading-tight">Account recovery.</h2>
+                    <p class="text-sm xl:text-base text-white/75 leading-relaxed">Verify your identity with a one-time code and get right back in.</p>
+                </div>
+
+                <div class="space-y-5 pt-2">
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:user-id-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Find your account</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Enter your username or registered email address.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:chat-round-code-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Choose your channel</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Receive a 6-digit one-time code via Email or WhatsApp.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:lock-password-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Set a fresh password</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Old sessions are revoked automatically when your password updates.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="relative z-10 text-xs text-white/50">© <?php echo date('Y'); ?> Dameosai. All rights reserved.</div>
         </aside>
 
-        <div class="auth-card w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
-            <!-- Step indicator -->
-            <?php
-            $step_num = ['lookup' => 1, 'send' => 2, 'verify' => 3, 'reset' => 4][$step] ?? 1;
-            ?>
-            <div class="flex items-center justify-center gap-2 mb-4" aria-label="Recovery progress">
+        <!-- Right Form Panel -->
+        <section class="lg:col-span-6 xl:col-span-5 flex items-center justify-center px-4 sm:px-8 lg:px-10 py-10 sm:py-12">
+            <div class="w-full max-w-sm">
+                <div class="flex justify-center mb-6 lg:hidden">
+                    <a href="../" class="inline-flex items-center">
+                        <?php if ($logo_light !== ''): ?>
+                            <img src="../<?php echo h($logo_light); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
+                        <?php else: ?>
+                            <span class="font-bold tracking-wider text-xl text-[#062a3e]"><?php echo h($site_name); ?></span>
+                        <?php endif; ?>
+                    </a>
+                </div>
+
+            <?php $step_num = ['lookup' => 1, 'send' => 2, 'verify' => 3, 'reset' => 4][$step] ?? 1; ?>
+            <div class="flex items-center justify-center gap-2 mb-5" aria-label="Recovery progress">
                 <?php for ($s = 1; $s <= 4; $s++): ?>
-                    <span class="h-1.5 rounded-full transition-all <?php echo $s <= $step_num ? 'w-8 bg-[#0066cc]' : 'w-4 bg-[#e0e0e0]'; ?>"></span>
+                    <span class="h-1.5 rounded-full transition-all <?php echo $s <= $step_num ? 'w-8 bg-[#062a3e]' : 'w-4 bg-slate-200'; ?>"></span>
                 <?php endfor; ?>
             </div>
 
-            <div class="text-center font-text">
-                <h1 class="text-3xl font-semibold text-center mt-2 mb-2 text-[#1d1d1f] font-display tracking-apple-tight">
+            <div class="text-center mb-6">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0a0a0a] tracking-tight leading-tight">
                     <?php if ($step === 'lookup'): ?>Reset Password
                     <?php elseif ($step === 'send'): ?>Send OTP
                     <?php elseif ($step === 'verify'): ?>Verify Code
                     <?php else: ?>New Password<?php endif; ?>
                 </h1>
-                <p class="text-center text-[#7a7a7a] mb-6 text-sm font-normal">
+                <p class="text-slate-500 mt-2 text-xs sm:text-sm leading-relaxed">
                     <?php if ($step === 'lookup'): ?>Enter your username or email address to continue.
                     <?php elseif ($step === 'send'): ?>Choose where to receive your 6-digit verification code.
                     <?php elseif ($step === 'verify'): ?>Enter the 6-digit code sent to <?php echo h(($reset['channel'] ?? 'email') === 'whatsapp' ? ($reset['masked_phone'] ?? '') : ($reset['masked_email'] ?? '')); ?>.
@@ -325,41 +370,42 @@ try {
             <?php if ($flash_notice['message'] !== ''): render_auth_notice($flash_notice['message'], $flash_notice['type']); endif; ?>
 
             <?php if ($step === 'lookup'): ?>
-                <!-- STEP 1: Username or Email -->
                 <form method="POST" action="" class="space-y-4">
                     <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     <input type="hidden" name="action" value="lookup">
-                    <div class="space-y-1">
-                        <label for="forgot-identifier" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Username or Email</label>
+                    <div class="space-y-1.5">
+                        <label for="forgot-identifier" class="block text-xs font-semibold text-slate-800">Username or email address</label>
                         <input id="forgot-identifier" name="identifier" type="text" required autofocus autocomplete="username"
-                            class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]"
-                            placeholder="Enter username or email">
+                            class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400"
+                            placeholder="you@example.com">
                     </div>
 
                     <?php if (is_recaptcha_enabled('forgot')): ?>
-                    <div class="py-2 flex justify-center">
+                    <div class="py-1 flex justify-center">
                         <div class="g-recaptcha" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
                     </div>
                     <?php endif; ?>
 
-                    <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale mt-2 cursor-pointer">Continue</button>
+                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Continue</span>
+                        <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                    </button>
                 </form>
 
             <?php elseif ($step === 'send'): ?>
-                <!-- STEP 2: Send OTP with Channel Dropdown (Email / WhatsApp) -->
                 <form method="POST" action="" class="space-y-4">
                     <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     <input type="hidden" name="action" value="send_otp">
-                    <div class="p-3.5 rounded-xl bg-[#f5f7fb] border border-[#e2e8f0] text-xs text-[#334155]">
-                        <div class="font-semibold text-[#0f172a]">Account found: <?php echo h($reset['masked_email'] ?? ''); ?></div>
+                    <div class="p-3.5 rounded-xl bg-[#f3f4f6] border border-slate-200 text-xs text-slate-700">
+                        <div class="font-semibold text-[#0a0a0a]">Account found: <?php echo h($reset['masked_email'] ?? ''); ?></div>
                         <?php if (!empty($reset['has_whatsapp'])): ?>
-                            <div class="text-[#64748b] mt-0.5">WhatsApp: <?php echo h($reset['masked_phone'] ?? ''); ?></div>
+                            <div class="text-slate-500 mt-0.5">WhatsApp: <?php echo h($reset['masked_phone'] ?? ''); ?></div>
                         <?php endif; ?>
                     </div>
 
-                    <div class="space-y-1">
-                        <label for="otp-channel" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Send OTP via</label>
-                        <select id="otp-channel" name="channel" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors">
+                    <div class="space-y-1.5">
+                        <label for="otp-channel" class="block text-xs font-semibold text-slate-800">Send OTP via</label>
+                        <select id="otp-channel" name="channel" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors">
                             <option value="email">Email (<?php echo h($reset['masked_email'] ?? ''); ?>)</option>
                             <?php if (!empty($reset['has_whatsapp'])): ?>
                                 <option value="whatsapp">WhatsApp (<?php echo h($reset['masked_phone'] ?? ''); ?>)</option>
@@ -367,19 +413,21 @@ try {
                         </select>
                     </div>
 
-                    <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale mt-2 cursor-pointer">Send OTP</button>
+                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Send OTP</span>
+                        <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                    </button>
                     <div class="text-center pt-1">
-                        <a href="forgot-password?restart=1" class="text-xs text-[#7a7a7a] hover:text-[#0066cc] hover:underline font-semibold">Use a different account</a>
+                        <a href="forgot-password?restart=1" class="text-xs text-slate-500 hover:text-[#0066ff] underline font-medium">Use a different account</a>
                     </div>
                 </form>
 
             <?php elseif ($step === 'verify'): ?>
-                <!-- STEP 3: 6-Box OTP Input (Same structure as login MFA) + 60s Resend Timer -->
                 <form method="POST" action="" class="space-y-5">
                     <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     <input type="hidden" name="action" value="verify_otp">
                     <div class="space-y-2">
-                        <label for="reset-otp-0" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Verification Code</label>
+                        <label for="reset-otp-0" class="block text-xs font-semibold text-slate-800 text-center">Verification code</label>
                         <input type="hidden" name="otp_code" data-otp-value>
                         <div class="flex justify-center gap-2" data-otp-group aria-label="Six digit verification code">
                             <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
@@ -388,21 +436,23 @@ try {
                                     aria-label="Verification digit <?php echo $digit_index + 1; ?>"
                                     autocomplete="<?php echo $digit_index === 0 ? 'one-time-code' : 'off'; ?>"
                                     <?php echo $digit_index === 0 ? 'autofocus' : ''; ?>
-                                    class="h-12 w-11 sm:h-14 sm:w-12 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-center text-lg font-bold text-[#1d1d1f] outline-none transition-colors focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/10"
+                                    class="h-12 w-11 sm:h-13 sm:w-12 rounded-xl border border-slate-200 bg-[#f3f4f6] text-center text-lg font-bold text-[#0a0a0a] outline-none transition-colors focus:border-[#0066ff] focus:bg-white focus:ring-2 focus:ring-[#0066ff]/15"
                                     data-otp-digit>
                             <?php endfor; ?>
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3.5 rounded-full text-sm transition-all active-scale cursor-pointer">Verify Code</button>
+                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Verify Code</span>
+                        <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                    </button>
                 </form>
 
-                <!-- Resend OTP Dropdown + 60s Cooldown Timer -->
-                <form method="POST" action="" class="mt-5 pt-4 border-t border-[#efefef] space-y-3">
+                <form method="POST" action="" class="mt-5 pt-4 border-t border-slate-200 space-y-3">
                     <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     <input type="hidden" name="action" value="send_otp">
                     <div class="flex items-center gap-2">
-                        <select name="channel" aria-label="Resend OTP channel" class="flex-1 px-3 py-2 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
+                        <select name="channel" aria-label="Resend OTP channel" class="flex-1 px-3 py-2.5 rounded-xl border border-transparent bg-[#f3f4f6] text-xs outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white">
                             <option value="email" <?php echo ($reset['channel'] ?? 'email') === 'email' ? 'selected' : ''; ?>>Email</option>
                             <?php if (!empty($reset['has_whatsapp'])): ?>
                                 <option value="whatsapp" <?php echo ($reset['channel'] ?? '') === 'whatsapp' ? 'selected' : ''; ?>>WhatsApp</option>
@@ -410,46 +460,49 @@ try {
                         </select>
                         <button type="submit" id="resend-otp-btn" data-cooldown="<?php echo (int)$cooldown_remaining; ?>"
                             <?php echo $cooldown_remaining > 0 ? 'disabled' : ''; ?>
-                            class="px-4 py-2 rounded-full text-xs font-semibold border transition-colors <?php echo $cooldown_remaining > 0 ? 'border-[#e0e0e0] text-[#94a3b8] bg-[#f8fafc] cursor-not-allowed' : 'border-[#0066cc] text-[#0066cc] bg-white hover:bg-[#eff6ff] cursor-pointer'; ?>">
+                            class="px-4 py-2.5 rounded-full text-xs font-semibold border transition-colors <?php echo $cooldown_remaining > 0 ? 'border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed' : 'border-[#062a3e] text-[#062a3e] bg-white hover:bg-slate-50 cursor-pointer'; ?>">
                             <?php echo $cooldown_remaining > 0 ? "Send OTP ({$cooldown_remaining}s)" : 'Send OTP'; ?>
                         </button>
                     </div>
                     <div class="text-center">
-                        <a href="forgot-password?restart=1" class="text-xs text-[#7a7a7a] hover:text-[#0066cc] hover:underline font-semibold">Cancel &amp; Start Over</a>
+                        <a href="forgot-password?restart=1" class="text-xs text-slate-500 hover:text-[#0066ff] underline font-medium">Cancel &amp; Start Over</a>
                     </div>
                 </form>
 
             <?php else: ?>
-                <!-- STEP 4: New & Confirm Password -->
                 <form method="POST" action="" class="space-y-4">
                     <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
                     <input type="hidden" name="action" value="reset_password">
-                    <div class="space-y-1 relative">
-                        <label for="reset-pass" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">New Password</label>
+                    <div class="space-y-1.5 relative">
+                        <label for="reset-pass" class="block text-xs font-semibold text-slate-800">New password</label>
                         <input id="reset-pass" name="new_password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"
-                            class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]"
+                            class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400"
                             placeholder="Enter new password (8–72 chars)">
                         <span class="password-toggle" title="Show/Hide Password"><iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon></span>
                     </div>
 
-                    <div class="space-y-1 relative">
-                        <label for="reset-confirm" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Confirm Password</label>
+                    <div class="space-y-1.5 relative">
+                        <label for="reset-confirm" class="block text-xs font-semibold text-slate-800">Confirm password</label>
                         <input id="reset-confirm" name="confirm_password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"
-                            class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]"
+                            class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400"
                             placeholder="Confirm new password">
                         <span class="password-toggle" title="Show/Hide Password"><iconify-icon icon="mdi:eye-off" class="text-lg"></iconify-icon></span>
                     </div>
 
-                    <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale mt-2 cursor-pointer">Save New Password</button>
+                    <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Save New Password</span>
+                        <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                    </button>
                 </form>
             <?php endif; ?>
 
-            <div class="text-center mt-6 text-xs text-[#7a7a7a] font-text">
+            <p class="text-center mt-6 text-xs text-slate-500">
                 Remember your password?
-                <a href="login" class="text-[#0066cc] font-semibold hover:underline font-text">Sign In Here</a>
+                <a href="login" class="text-[#0a0a0a] font-bold underline hover:text-[#0066ff]">Sign in here</a>
+            </p>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <script>
         const theme = localStorage.getItem("dameosai_theme") || "light";

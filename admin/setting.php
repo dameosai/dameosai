@@ -116,6 +116,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
+                // Handle Dark Mode Logo Upload
+                if (isset($_FILES['site_logo_dark']) && $_FILES['site_logo_dark']['error'] === UPLOAD_ERR_OK) {
+                    $file = $_FILES['site_logo_dark'];
+                    $allowed_logo_map = [
+                        'image/png' => 'png',
+                        'image/jpeg' => 'jpg',
+                        'image/webp' => 'webp',
+                    ];
+                    $finfo = new finfo(FILEINFO_MIME_TYPE);
+                    $file_type = $finfo->file($file['tmp_name']) ?: '';
+                    $img_info = @getimagesize($file['tmp_name']);
+                    if (isset($allowed_logo_map[$file_type]) && $img_info !== false) {
+                        $upload_dir = upload_subdir('logo');
+                        $ext = $allowed_logo_map[$file_type];
+                        $dark_logo_name = 'logo_dark_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                        if (move_uploaded_file($file['tmp_name'], $upload_dir . $dark_logo_name)) {
+                            $configs['logo_dark_path'] = 'uploads/logo/' . $dark_logo_name;
+                        }
+                    } else {
+                        $error_message = "Invalid dark mode logo file type. Only PNG, JPG, and WEBP formats are accepted.";
+                    }
+                }
+
                 // Handle Favicon Upload
                 if (isset($_FILES['favicon']) && $_FILES['favicon']['error'] === UPLOAD_ERR_OK) {
                     $file = $_FILES['favicon'];
@@ -667,6 +690,7 @@ $contact_address = $settings['contact_address'] ?? '';
 $maintenance_mode = $settings['maintenance_mode'] ?? '0';
 $favicon_path = $settings['favicon_path'] ?? '';
 $logo_path = $settings['logo_path'] ?? '';
+$logo_dark_path = $settings['logo_dark_path'] ?? '';
 $map_embed_link = $settings['map_embed_link'] ?? '';
 
 $robots_txt_val = $settings['robots_txt'] ?? '';
@@ -853,16 +877,31 @@ include '../assets/php/admin_sidebar.php';
 
                     <!-- Header Logo upload -->
                     <div class="space-y-1.5 col-span-1">
-                        <label for="site_logo" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Header Logo (PNG, JPG, WEBP, SVG)</label>
+                        <label for="site_logo" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Header Logo (Light Mode: PNG, JPG, WEBP)</label>
                         <div class="flex items-center gap-4">
                             <div class="h-10 min-w-[40px] px-2 rounded-lg overflow-hidden border border-slate-200/50 shrink-0 bg-slate-50 flex items-center justify-center">
                                 <?php if (!empty($logo_path)): ?>
-                                    <img loading="lazy" decoding="async" src="../<?php echo h($logo_path); ?>" class="max-h-8 w-auto object-contain">
+                                    <img loading="lazy" decoding="async" src="../<?php echo h($logo_path); ?>" class="max-h-8 w-auto object-contain" alt="Header logo">
                                 <?php else: ?>
                                     <span class="text-[10px] text-slate-400">None</span>
                                 <?php endif; ?>
                             </div>
                             <input type="file" id="site_logo" name="site_logo" accept="image/*" class="w-full text-slate-450 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-50 file:text-[#0066ff] cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Dark Mode Logo upload -->
+                    <div class="space-y-1.5 col-span-1">
+                        <label for="site_logo_dark" class="block font-bold text-slate-450 uppercase tracking-widest text-[9px]">Dark Mode Logo (PNG, JPG, WEBP)</label>
+                        <div class="flex items-center gap-4">
+                            <div class="h-10 min-w-[40px] px-2 rounded-lg overflow-hidden border border-slate-700/50 shrink-0 bg-[#062a3e] flex items-center justify-center">
+                                <?php if (!empty($logo_dark_path)): ?>
+                                    <img loading="lazy" decoding="async" src="../<?php echo h($logo_dark_path); ?>" class="max-h-8 w-auto object-contain" alt="Dark mode logo">
+                                <?php else: ?>
+                                    <span class="text-[10px] text-slate-300">None</span>
+                                <?php endif; ?>
+                            </div>
+                            <input type="file" id="site_logo_dark" name="site_logo_dark" accept="image/*" class="w-full text-slate-450 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-slate-800 file:text-white cursor-pointer">
                         </div>
                     </div>
 

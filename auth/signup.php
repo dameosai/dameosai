@@ -194,15 +194,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Fetch favicon from settings
-$favicon_path = '';
-try {
-    $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
-    $fav_stmt->execute();
-    $favicon_path = $fav_stmt->fetchColumn() ?: '';
-} catch (PDOException $e) {
-    log_auth_event('Authentication Page Settings Lookup Failed', ['Stage' => 'favicon settings lookup'], $e);
-}
+// Fetch brand logos from DB settings
+$brand = auth_brand_logos();
+$site_name = $brand['site_name'];
+$favicon_path = $brand['favicon'];
+$logo_light = $brand['logo_light'];
+$logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -250,114 +247,165 @@ try {
     <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
     <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
 </head>
-<body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
+<body class="bg-white font-sans min-h-screen flex flex-col">
     <div class="site-loading-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    
-    <div data-aos="fade-up" class="auth-shell flex flex-col lg:flex-row justify-center items-stretch min-h-screen w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
-        <aside class="auth-showcase hidden lg:flex flex-col justify-between w-full max-w-xl min-h-[760px] p-12 text-white relative overflow-hidden">
-            <a href="../" class="relative z-10 font-semibold tracking-[.24em] text-sm">DAMEOSAI</a>
-            <div class="relative z-10 max-w-md">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white/80"><span class="w-2 h-2 rounded-full bg-cyan-300"></span> Create your free account</span>
-                <h2 class="mt-7 text-5xl xl:text-6xl leading-[1.05] font-semibold tracking-tight">Make room<br>for <span class="text-cyan-200">what’s next.</span></h2>
-                <p class="mt-6 text-base leading-7 text-white/70">Join a community building, learning, and shipping better software.</p>
+
+    <main data-aos="fade-up" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 p-3 sm:p-4 lg:p-5 gap-0 bg-white">
+        <!-- Left Showcase Panel (Dark Logo from DB) -->
+        <aside class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center rounded-[24px] p-12 xl:p-16 text-white relative overflow-hidden"
+               style="background: radial-gradient(circle at 82% 18%, #0066ff 0%, #073854 44%, #041f2e 100%);">
+            <div class="max-w-lg space-y-8 relative z-10">
+                <a href="../" class="inline-flex items-center gap-3 focus:outline-none">
+                    <?php if ($logo_dark !== ''): ?>
+                        <img src="../<?php echo h($logo_dark); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
+                    <?php else: ?>
+                        <span class="font-bold tracking-wider text-xl text-white"><?php echo h($site_name); ?></span>
+                    <?php endif; ?>
+                </a>
+
+                <div class="space-y-3">
+                    <h2 class="text-4xl xl:text-5xl font-extrabold tracking-tight uppercase leading-tight">Join <?php echo h($site_name); ?>.</h2>
+                    <p class="text-sm xl:text-base text-white/75 leading-relaxed">Create your free account and start building with modern tools.</p>
+                </div>
+
+                <div class="space-y-5 pt-2">
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:rocket-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Launch faster</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Ready-to-use digital products, templates, and licenses.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:lock-keyhole-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Secure by default</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Argon2id passwords, multi-factor security, and safe checkout.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:users-group-rounded-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Dedicated support</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Track orders, tickets, and updates directly from your dashboard.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="relative z-10 text-xs text-white/50">© <?php echo date('Y'); ?> Dameosai. All rights reserved.</div>
         </aside>
-        <!-- Signup Card -->
-        <div class="auth-card w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
-            <!-- Logo -->
-            <div class="text-center font-text">
-                <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] font-display tracking-apple-tight">Sign Up</h1>
-                <p class="text-center text-[#7a7a7a] mb-6 text-sm font-normal">Create a free developer account today.</p>
-            </div>
+
+        <!-- Right Form Panel -->
+        <section class="lg:col-span-6 xl:col-span-5 flex items-center justify-center px-4 sm:px-8 lg:px-10 py-10 sm:py-12">
+            <div class="w-full max-w-sm">
+                <div class="flex justify-center mb-6 lg:hidden">
+                    <a href="../" class="inline-flex items-center">
+                        <?php if ($logo_light !== ''): ?>
+                            <img src="../<?php echo h($logo_light); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
+                        <?php else: ?>
+                            <span class="font-bold tracking-wider text-xl text-[#062a3e]"><?php echo h($site_name); ?></span>
+                        <?php endif; ?>
+                    </a>
+                </div>
+
+                <div class="text-center mb-6">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0a0a0a] tracking-tight leading-tight">Create your<br><?php echo h($site_name); ?> account</h1>
+                </div>
 
             <!-- Progress Bar / Step Indicators -->
-            <div class="flex items-center justify-between mb-8 px-2 select-none">
+            <div class="flex items-center justify-between mb-7 px-2 select-none">
                 <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-1">
-                    <span class="w-6 h-6 rounded-full bg-[#0066cc] text-white flex items-center justify-center text-xs font-semibold shadow-sm transition-all duration-300">1</span>
-                    <span class="text-[9px] font-semibold uppercase tracking-widest text-[#0066cc] transition-all duration-300">Name</span>
+                    <span class="w-6 h-6 rounded-full bg-[#062a3e] text-white flex items-center justify-center text-xs font-semibold shadow-sm transition-all duration-300">1</span>
+                    <span class="text-[9px] font-semibold uppercase tracking-widest text-[#062a3e] transition-all duration-300">Name</span>
                 </div>
-                <div class="h-0.5 bg-[#e0e0e0] flex-1 -mt-5 transition-all duration-300" id="line-step-1"></div>
+                <div class="h-0.5 bg-slate-200 flex-1 -mt-5 transition-all duration-300" id="line-step-1"></div>
                 <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-2">
-                    <span class="w-6 h-6 rounded-full bg-[#fafafc] text-[#7a7a7a] border border-[#e0e0e0] flex items-center justify-center text-xs font-semibold transition-all duration-300">2</span>
-                    <span class="text-[9px] font-semibold uppercase tracking-widest text-[#7a7a7a] transition-all duration-300">Account</span>
+                    <span class="w-6 h-6 rounded-full bg-[#f3f4f6] text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-semibold transition-all duration-300">2</span>
+                    <span class="text-[9px] font-semibold uppercase tracking-widest text-slate-400 transition-all duration-300">Account</span>
                 </div>
-                <div class="h-0.5 bg-[#e0e0e0] flex-1 -mt-5 transition-all duration-300" id="line-step-2"></div>
+                <div class="h-0.5 bg-slate-200 flex-1 -mt-5 transition-all duration-300" id="line-step-2"></div>
                 <div class="flex flex-col items-center space-y-1.5 flex-1 relative" id="indicator-step-3">
-                    <span class="w-6 h-6 rounded-full bg-[#fafafc] text-[#7a7a7a] border border-[#e0e0e0] flex items-center justify-center text-xs font-semibold transition-all duration-300">3</span>
-                    <span class="text-[9px] font-semibold uppercase tracking-widest text-[#7a7a7a] transition-all duration-300">Security</span>
+                    <span class="w-6 h-6 rounded-full bg-[#f3f4f6] text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-semibold transition-all duration-300">3</span>
+                    <span class="text-[9px] font-semibold uppercase tracking-widest text-slate-400 transition-all duration-300">Security</span>
                 </div>
             </div>
 
-            <!-- Error Alerts -->
-            <?php if (!empty($error_message)): ?>
-                <?php render_auth_notice($error_message, 'error'); ?>
-            <?php endif; ?>
+            <?php if (!empty($error_message)): render_auth_notice($error_message, 'error'); endif; ?>
             <?php if ($flash_notice['message'] !== ''): render_auth_notice($flash_notice['message'], $flash_notice['type']); endif; ?>
 
             <!-- Registration Form -->
             <form id="signup-form" method="POST" action="signup" class="space-y-4">
                 <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
-                
+
                 <!-- STEP 1: Personal Name -->
                 <div id="step-1" class="signup-step space-y-4 transition-all duration-300">
-                    <div class="space-y-1">
-                        <label for="signup-firstname" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">First Name</label>
-                        <input id="signup-firstname" name="first_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter first name" 
+                    <div class="space-y-1.5">
+                        <label for="signup-firstname" class="block text-xs font-semibold text-slate-800">First name</label>
+                        <input id="signup-firstname" name="first_name" type="text" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Enter first name"
                                autocomplete="given-name" value="<?php echo isset($_POST['first_name']) ? h($_POST['first_name']) : ''; ?>">
                     </div>
-                    <div class="space-y-1">
-                        <label for="signup-lastname" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Last Name</label>
-                        <input id="signup-lastname" name="last_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter last name" 
+                    <div class="space-y-1.5">
+                        <label for="signup-lastname" class="block text-xs font-semibold text-slate-800">Last name</label>
+                        <input id="signup-lastname" name="last_name" type="text" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Enter last name"
                                autocomplete="family-name" value="<?php echo isset($_POST['last_name']) ? h($_POST['last_name']) : ''; ?>">
                     </div>
-                    <button type="button" onclick="goToStep(2)" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale mt-2 flex items-center justify-center gap-1">Next Step &rarr;</button>
+                    <button type="button" onclick="goToStep(2)" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors mt-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Next step</span>
+                        <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                    </button>
                 </div>
 
                 <!-- STEP 2: Account Details & Optional Company info -->
                 <div id="step-2" class="signup-step space-y-4 hidden transition-all duration-300">
-                    <div class="space-y-1">
-                        <label for="signup-name" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Username</label>
-                        <input id="signup-name" name="name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Choose username" 
+                    <div class="space-y-1.5">
+                        <label for="signup-name" class="block text-xs font-semibold text-slate-800">Username</label>
+                        <input id="signup-name" name="name" type="text" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Choose username"
                                autocomplete="username" value="<?php echo isset($_POST['name']) ? h($_POST['name']) : ''; ?>">
                     </div>
-                    <div class="space-y-1">
-                        <label for="signup-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Email Address</label>
-                        <input id="signup-email" name="email" type="email" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter email" 
+                    <div class="space-y-1.5">
+                        <label for="signup-email" class="block text-xs font-semibold text-slate-800">Email address</label>
+                        <input id="signup-email" name="email" type="email" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="you@example.com"
                                autocomplete="email" value="<?php echo isset($_POST['email']) ? h($_POST['email']) : ''; ?>">
                     </div>
-                    
+
                     <div class="flex items-center gap-2.5 py-1">
-                        <input type="checkbox" id="is_company" name="is_company" value="1" class="w-4 h-4 rounded text-[#0066cc] accent-[#0066cc] border-[#e0e0e0] cursor-pointer" <?php echo isset($_POST['is_company']) ? 'checked' : ''; ?>>
-                        <label for="is_company" class="text-xs text-[#7a7a7a] cursor-pointer select-none font-medium">I am registering on behalf of a company</label>
+                        <input type="checkbox" id="is_company" name="is_company" value="1" class="w-4 h-4 rounded accent-[#062a3e] cursor-pointer" <?php echo isset($_POST['is_company']) ? 'checked' : ''; ?>>
+                        <label for="is_company" class="text-xs text-slate-600 cursor-pointer select-none font-medium">I am registering on behalf of a company</label>
                     </div>
 
-                    <!-- Company Name form field -->
-                    <div id="company-name-container" class="<?php echo isset($_POST['is_company']) ? '' : 'hidden'; ?> space-y-1 transition-all duration-300">
-                        <label for="signup-company" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Company Name</label>
-                        <input id="signup-company" name="company_name" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter company name" 
+                    <div id="company-name-container" class="<?php echo isset($_POST['is_company']) ? '' : 'hidden'; ?> space-y-1.5 transition-all duration-300">
+                        <label for="signup-company" class="block text-xs font-semibold text-slate-800">Company name</label>
+                        <input id="signup-company" name="company_name" type="text" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Enter company name"
                                autocomplete="organization" value="<?php echo isset($_POST['company_name']) ? h($_POST['company_name']) : ''; ?>">
                     </div>
 
-                    <div class="flex gap-3 pt-2">
-                        <button type="button" onclick="goToStep(1)" class="w-1/3 border border-[#e0e0e0] text-[#1d1d1f] font-semibold py-3 rounded-full text-sm transition-all active-scale">&larr; Back</button>
-                        <button type="button" onclick="goToStep(3)" class="w-2/3 bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">Next Step &rarr;</button>
+                    <div class="flex gap-2.5 pt-2">
+                        <button type="button" onclick="goToStep(1)" class="w-1/3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3.5 rounded-full text-sm transition-colors cursor-pointer">Back</button>
+                        <button type="button" onclick="goToStep(3)" class="w-2/3 bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>Next step</span>
+                            <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                        </button>
                     </div>
                 </div>
 
                 <!-- STEP 3: Security & Verification -->
                 <div id="step-3" class="signup-step space-y-4 hidden transition-all duration-300">
-                    <div class="space-y-1 relative">
-                        <label for="signup-password" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Password</label>
-                        <input id="signup-password" name="password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter password" 
+                    <div class="space-y-1.5 relative">
+                        <label for="signup-password" class="block text-xs font-semibold text-slate-800">Password</label>
+                        <input id="signup-password" name="password" type="password" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Create a password"
                                autocomplete="new-password">
                         <span class="password-toggle" title="Show/Hide Password">
                             <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
                         </span>
                     </div>
-                    <div class="space-y-1 relative">
-                        <label for="signup-confirm" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Confirm Password</label>
-                        <input id="signup-confirm" name="confirm_password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Confirm password" 
+                    <div class="space-y-1.5 relative">
+                        <label for="signup-confirm" class="block text-xs font-semibold text-slate-800">Confirm password</label>
+                        <input id="signup-confirm" name="confirm_password" type="password" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Confirm password"
                                autocomplete="new-password">
                         <span class="password-toggle" title="Show/Hide Password">
                             <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
@@ -365,20 +413,22 @@ try {
                     </div>
 
                     <?php if (is_recaptcha_enabled('signup')): ?>
-                    <!-- Google reCAPTCHA widget -->
-                    <div class="py-2 flex justify-center">
+                    <div class="py-1 flex justify-center">
                         <div id="signup-recaptcha-box" class="recaptcha-holder" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
                     </div>
                     <?php endif; ?>
 
-                    <div class="flex gap-3 pt-2">
-                        <button type="button" onclick="goToStep(2)" class="w-1/3 border border-[#e0e0e0] text-[#1d1d1f] font-semibold py-3 rounded-full text-sm transition-all active-scale">&larr; Back</button>
-                        <button type="submit" class="w-2/3 bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">Sign Up</button>
+                    <div class="flex gap-2.5 pt-2">
+                        <button type="button" onclick="goToStep(2)" class="w-1/3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3.5 rounded-full text-sm transition-colors cursor-pointer">Back</button>
+                        <button type="submit" class="w-2/3 bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>Create account</span>
+                            <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                        </button>
                     </div>
                 </div>
             </form>
 
-            <?php 
+            <?php
             $social_providers = get_social_providers();
             $enabled_social_signups = array_filter($social_providers, function($sp) {
                 return !empty($sp['enabled_signup']) && !empty($sp['client_id']);
@@ -386,34 +436,33 @@ try {
             if (!empty($enabled_social_signups)):
             ?>
                 <div class="relative my-6">
-                    <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-[#e0e0e0]"></div>
-                    </div>
-                    <div class="relative flex justify-center text-[10px] uppercase tracking-wider font-semibold">
-                        <span class="bg-white px-3 text-[#7a7a7a]">Or register with</span>
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                    <div class="relative flex justify-center text-[11px] font-medium">
+                        <span class="bg-white px-3 text-slate-400">Or register with</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-<?php echo count($enabled_social_signups) > 1 ? '2' : '1'; ?> gap-2.5">
-                    <?php foreach ($enabled_social_signups as $esp): 
+                    <?php foreach ($enabled_social_signups as $esp):
                         $p_name = $esp['provider'];
                         $icon = 'logos:' . ($p_name === 'google' ? 'google-icon' : ($p_name === 'github' ? 'github-icon' : 'facebook'));
                         $lbl = ucfirst($p_name);
                     ?>
-                        <a href="social-login?provider=<?php echo $p_name; ?>&action=signup" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-[#e0e0e0] hover:bg-slate-50 text-slate-800 font-medium text-xs transition-all active-scale">
+                        <a href="social-login?provider=<?php echo $p_name; ?>&action=signup" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold text-xs transition-colors">
                             <span class="iconify text-base shrink-0" data-icon="<?php echo $icon; ?>"></span>
-                            <span class="truncate font-text font-medium"><?php echo $lbl; ?></span>
+                            <span class="truncate"><?php echo $lbl; ?></span>
                         </a>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
 
-            <div class="text-center mt-6 text-xs text-[#7a7a7a]">
-                Already have an account? 
-                <a href="login" class="text-[#0066cc] font-semibold hover:underline font-text">Sign In Here</a>
+            <p class="text-center mt-6 text-xs text-slate-500">
+                Already have an account?
+                <a href="login" class="text-[#0a0a0a] font-bold underline hover:text-[#0066ff]">Sign in here</a>
+            </p>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <script>
         // Set local storage theme

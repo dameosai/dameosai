@@ -426,15 +426,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error_message = 'We couldn’t complete sign-in right now. Please try again shortly.';
 }
 
-// Fetch favicon from settings
-$favicon_path = '';
-try {
-    $fav_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'favicon_path' LIMIT 1");
-    $fav_stmt->execute();
-    $favicon_path = $fav_stmt->fetchColumn() ?: '';
-} catch (PDOException $e) {
-    log_auth_event('Authentication Page Settings Lookup Failed', ['Stage' => 'favicon settings lookup'], $e);
-}
+// Fetch brand logos from DB settings
+$brand = auth_brand_logos();
+$site_name = $brand['site_name'];
+$favicon_path = $brand['favicon'];
+$logo_light = $brand['logo_light'];
+$logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -482,159 +479,210 @@ try {
     <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
     <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
 </head>
-<body class="bg-[#f5f5f7] font-sans min-h-screen flex flex-col transition-colors duration-300">
+<body class="bg-white font-sans min-h-screen flex flex-col">
     <div class="site-loading-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    
-    <div data-aos="fade-up" class="auth-shell flex flex-col lg:flex-row justify-center items-stretch min-h-screen w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 gap-0">
-        <aside class="auth-showcase hidden lg:flex flex-col justify-between w-full max-w-xl min-h-[680px] p-12 text-white relative overflow-hidden">
-            <a href="../" class="relative z-10 font-semibold tracking-[.24em] text-sm">DAMEOSAI</a>
-            <div class="relative z-10 max-w-md">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white/80"><span class="w-2 h-2 rounded-full bg-cyan-300"></span> Your next chapter starts here</span>
-                <h2 class="mt-7 text-5xl xl:text-6xl leading-[1.05] font-semibold tracking-tight">Build boldly.<br><span class="text-cyan-200">Belong here.</span></h2>
-                <p class="mt-6 text-base leading-7 text-white/70">Sign in to your workspace and keep your ideas moving forward.</p>
-            </div>
-            <div class="relative z-10 text-xs text-white/50">© <?php echo date('Y'); ?> Dameosai. All rights reserved.</div>
-        </aside>
-        <!-- Login Card -->
-        <div class="auth-card w-full max-w-md bg-white rounded-[18px] border border-[#e0e0e0] shadow-apple-product p-8 relative animate-fade-in">
-            <!-- Logo -->
-            <div class="text-center font-text">
-                <h1 class="text-3xl font-semibold text-center mt-4 mb-2 text-[#1d1d1f] font-display tracking-apple-tight">Sign In</h1>
-                <p class="text-center text-[#7a7a7a] mb-6 text-sm font-normal">Welcome back! Please enter your details.</p>
-            </div>
 
-            <!-- Server Toast Feedback Alerts -->
-            <?php if (!empty($error_message)): ?>
-                <?php render_auth_notice($error_message, 'error'); ?>
-            <?php endif; ?>
-            <?php if (!empty($success_message)): ?>
-                <?php render_auth_notice($success_message, 'success'); ?>
-            <?php endif; ?>
-            <?php if ($flash_notice['message'] !== ''): render_auth_notice($flash_notice['message'], $flash_notice['type']); endif; ?>
+    <main data-aos="fade-up" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 p-3 sm:p-4 lg:p-5 gap-0 bg-white">
+        <!-- Left Showcase Panel (Dark Logo from DB) -->
+        <aside class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center rounded-[24px] p-12 xl:p-16 text-white relative overflow-hidden"
+               style="background: radial-gradient(circle at 82% 18%, #0066ff 0%, #073854 44%, #041f2e 100%);">
+            <div class="max-w-lg space-y-8 relative z-10">
+                <a href="../" class="inline-flex items-center gap-3 focus:outline-none">
+                    <?php if ($logo_dark !== ''): ?>
+                        <img src="../<?php echo h($logo_dark); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
+                    <?php else: ?>
+                        <span class="font-bold tracking-wider text-xl text-white"><?php echo h($site_name); ?></span>
+                    <?php endif; ?>
+                </a>
 
-            <?php if (isset($_GET['mfa']) && isset($_SESSION['mfa_user_id'])): ?>
-                <!-- MFA Verification Form -->
-                <form id="mfa-form" method="POST" action="login?mfa=1<?php echo !empty($_GET['redirect']) ? '&redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-5">
-                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_mfa_csrf_token()); ?>">
-                    <div class="text-center pb-2">
-                        <span class="iconify text-4xl text-[#0066cc] mx-auto block animate-pulse mb-3" data-icon="solar:shield-keyhole-bold-duotone"></span>
-                        <h2 class="text-xl font-semibold text-[#1d1d1f] tracking-apple-tight font-display">Two-Step Verification</h2>
-                        <p class="text-xs text-[#7a7a7a] mt-2 font-normal leading-relaxed">
-                            <?php if (in_array($_SESSION['mfa_method'], ['email', 'whatsapp'], true)): ?>
-                                <?php echo $_SESSION['mfa_method'] === 'whatsapp' ? 'We sent a 6-digit code to your saved WhatsApp number. Enter it below to proceed.' : 'We sent a 6-digit code to your registered email address. Enter it below to proceed.'; ?>
-                            <?php else: ?>
-                                Enter the 6-digit code sent to your email or WhatsApp, or from your Authenticator app.
-                            <?php endif; ?>
-                        </p>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label for="mfa-code" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Verification Code</label>
-                        <input type="hidden" name="mfa_code" data-otp-value>
-                        <div class="flex justify-center gap-2" data-otp-group aria-label="Six digit verification code">
-                            <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
-                                <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'mfa-code' : 'mfa-digit-' . $digit_index; ?>" aria-label="Verification digit <?php echo $digit_index + 1; ?>" autocomplete="<?php echo $digit_index === 0 ? 'one-time-code' : 'off'; ?>" <?php echo $digit_index === 0 ? 'autofocus' : ''; ?>
-                                    class="h-12 w-11 sm:h-14 sm:w-12 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-center text-lg font-bold text-[#1d1d1f] outline-none transition-colors focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/10" data-otp-digit>
-                            <?php endfor; ?>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3.5 rounded-full text-sm transition-all active-scale cursor-pointer">Verify Code</button>
-                    
-                    <div class="text-center pt-2">
-                        <a href="login" class="text-xs text-[#7a7a7a] hover:text-[#0066cc] hover:underline font-semibold font-text">Cancel & Sign In again</a>
-                    </div>
-                </form>
-            <?php else: ?>
-                <!-- Login Form -->
-                <form id="login-form" method="POST" action="login<?php echo !empty($_GET['redirect']) ? '?redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-4">
-                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
-                    
-                    <!-- Step 1: Username / Email -->
-                    <div class="login-step space-y-4 transition-all duration-300" data-step="0">
-                        <div class="space-y-1">
-                            <label for="login-email" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Username or Email</label>
-                            <input id="login-email" name="username" type="text" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter username or email" 
-                                   required maxlength="100" autocomplete="username" value="<?php echo isset($_POST['username']) ? h($_POST['username']) : ''; ?>">
-                        </div>
-                    </div>
-
-                    <!-- Step 2: Password + Remember -->
-                    <div class="login-step hidden space-y-4 transition-all duration-300" data-step="1">
-                        <div class="space-y-1 relative">
-                            <label for="login-password" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Password</label>
-                            <input id="login-password" name="password" type="password" class="w-full px-4 py-2.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc] transition-colors placeholder:text-[#7a7a7a]" placeholder="Enter password" 
-                                   required minlength="6" autocomplete="current-password">
-                            <span class="password-toggle" title="Show/Hide Password">
-                                <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
-                            </span>
-                        </div>
-
-                        <div class="text-right mb-2 font-text">
-                            <a href="forgot-password" class="text-sm text-[#0066cc] font-semibold hover:underline">
-                                Forgot password?
-                            </a>
-                        </div>
-
-                        <div class="flex items-center gap-2 mt-2 text-[#7a7a7a] text-sm font-text">
-                            <input id="remember" name="remember" type="checkbox" value="1" 
-                                   class="w-4 h-4 rounded cursor-pointer accent-[#0066cc]">
-                            <label for="remember" class="cursor-pointer select-none">Remember me</label>
-                        </div>
-
-                        <?php if (is_recaptcha_enabled('login')): ?>
-                        <!-- Google reCAPTCHA widget -->
-                        <div class="py-2 flex justify-center">
-                            <div id="login-recaptcha-box" class="recaptcha-holder" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
-                        </div>
-                        <?php endif; ?>
-                    </div>
-
-                    <!-- Navigation Controls -->
-                    <div class="flex justify-between gap-3 mt-6">
-                        <button type="button" id="prevBtn" class="w-1/2 border border-[#e0e0e0] bg-transparent text-[#0066cc] font-semibold py-3 rounded-full text-sm transition-all active-scale hidden">Back</button>
-                        <button type="button" id="nextBtn" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale">Next</button>
-                        <button type="submit" id="submitBtn" class="w-full bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold py-3 rounded-full text-sm transition-all active-scale hidden">Sign In</button>
-                    </div>
-                </form>
-
-                <?php 
-                $social_providers = get_social_providers();
-                $enabled_social_logins = array_filter($social_providers, function($sp) {
-                    return !empty($sp['enabled_login']) && !empty($sp['client_id']);
-                });
-                if (!empty($enabled_social_logins)):
-                ?>
-                    <div class="relative my-6">
-                        <div class="absolute inset-0 flex items-center">
-                            <div class="w-full border-t border-[#e0e0e0]"></div>
-                        </div>
-                        <div class="relative flex justify-center text-[10px] uppercase tracking-wider font-semibold">
-                            <span class="bg-white px-3 text-[#7a7a7a]">Or continue with</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-<?php echo count($enabled_social_logins) > 1 ? '2' : '1'; ?> gap-2.5">
-                        <?php foreach ($enabled_social_logins as $esp): 
-                            $p_name = $esp['provider'];
-                            $icon = 'logos:' . ($p_name === 'google' ? 'google-icon' : ($p_name === 'github' ? 'github-icon' : 'facebook'));
-                            $lbl = ucfirst($p_name);
-                        ?>
-                            <a href="social-login?provider=<?php echo $p_name; ?>&action=login" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-[#e0e0e0] hover:bg-slate-50 text-slate-800 font-medium text-xs transition-all active-scale">
-                                <span class="iconify text-base shrink-0" data-icon="<?php echo $icon; ?>"></span>
-                                <span class="truncate font-text font-medium"><?php echo $lbl; ?></span>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-
-                <div class="text-center mt-6 text-xs text-[#7a7a7a] font-text">
-                    Don't have an account? 
-                    <a href="signup" class="text-[#0066cc] font-semibold hover:underline font-text">Register Here</a>
+                <div class="space-y-3">
+                    <h2 class="text-4xl xl:text-5xl font-extrabold tracking-tight uppercase leading-tight">Welcome back.</h2>
+                    <p class="text-sm xl:text-base text-white/75 leading-relaxed">Pick up where you left off and keep your projects moving forward.</p>
                 </div>
-            <?php endif; ?>
-        </div>
-    </div>
+
+                <div class="space-y-5 pt-2">
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:layers-minimalistic-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Manage your workspace</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Orders, licenses, projects, and downloads in one place.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:shield-check-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Stay protected</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Email, WhatsApp, and Authenticator verification built right in.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="w-11 h-11 rounded-xl bg-white/90 text-[#052c44] flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="iconify text-xl" data-icon="solar:graph-up-bold"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Keep shipping</h3>
+                            <p class="text-xs text-white/70 mt-0.5 leading-relaxed">Access your tools and updates across every device seamlessly.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Form Panel (Light Logo on Mobile/Tablet) -->
+        <section class="lg:col-span-6 xl:col-span-5 flex items-center justify-center px-4 sm:px-8 lg:px-10 py-10 sm:py-12">
+            <div class="w-full max-w-sm">
+                <div class="flex justify-center mb-6 lg:hidden">
+                    <a href="../" class="inline-flex items-center">
+                        <?php if ($logo_light !== ''): ?>
+                            <img src="../<?php echo h($logo_light); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
+                        <?php else: ?>
+                            <span class="font-bold tracking-wider text-xl text-[#062a3e]"><?php echo h($site_name); ?></span>
+                        <?php endif; ?>
+                    </a>
+                </div>
+
+                <div class="text-center mb-7">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0a0a0a] tracking-tight leading-tight">Welcome back to<br><?php echo h($site_name); ?></h1>
+                </div>
+
+                <?php if (!empty($error_message)): render_auth_notice($error_message, 'error'); endif; ?>
+                <?php if (!empty($success_message)): render_auth_notice($success_message, 'success'); endif; ?>
+                <?php if ($flash_notice['message'] !== ''): render_auth_notice($flash_notice['message'], $flash_notice['type']); endif; ?>
+
+                <?php if (isset($_GET['mfa']) && isset($_SESSION['mfa_user_id'])): ?>
+                    <!-- MFA Verification Form -->
+                    <form id="mfa-form" method="POST" action="login?mfa=1<?php echo !empty($_GET['redirect']) ? '&redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-5">
+                        <input type="hidden" name="csrf_token" value="<?php echo h(generate_mfa_csrf_token()); ?>">
+                        <div class="text-center pb-1">
+                            <span class="iconify text-4xl text-[#0066ff] mx-auto block mb-2" data-icon="solar:shield-keyhole-bold-duotone"></span>
+                            <h2 class="text-lg font-bold text-[#0a0a0a]">Two-Step Verification</h2>
+                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                                <?php if (in_array($_SESSION['mfa_method'], ['email', 'whatsapp'], true)): ?>
+                                    <?php echo $_SESSION['mfa_method'] === 'whatsapp' ? 'We sent a 6-digit code to your saved WhatsApp number.' : 'We sent a 6-digit code to your registered email address.'; ?>
+                                <?php else: ?>
+                                    Enter the 6-digit code from your Authenticator app.
+                                <?php endif; ?>
+                            </p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="mfa-code" class="block text-xs font-semibold text-slate-700 text-center">Verification code</label>
+                            <input type="hidden" name="mfa_code" data-otp-value>
+                            <div class="flex justify-center gap-2" data-otp-group aria-label="Six digit verification code">
+                                <?php for ($digit_index = 0; $digit_index < 6; $digit_index++): ?>
+                                    <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" required id="<?php echo $digit_index === 0 ? 'mfa-code' : 'mfa-digit-' . $digit_index; ?>" aria-label="Verification digit <?php echo $digit_index + 1; ?>" autocomplete="<?php echo $digit_index === 0 ? 'one-time-code' : 'off'; ?>" <?php echo $digit_index === 0 ? 'autofocus' : ''; ?>
+                                        class="h-12 w-11 sm:h-13 sm:w-12 rounded-xl border border-slate-200 bg-[#f3f4f6] text-center text-lg font-bold text-[#0a0a0a] outline-none transition-colors focus:border-[#0066ff] focus:bg-white focus:ring-2 focus:ring-[#0066ff]/15" data-otp-digit>
+                                <?php endfor; ?>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <span>Verify Code</span>
+                            <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                        </button>
+
+                        <div class="text-center pt-1">
+                            <a href="login" class="text-xs text-slate-500 hover:text-[#0066ff] underline font-medium">Cancel &amp; Sign In again</a>
+                        </div>
+                    </form>
+                <?php else: ?>
+                    <!-- Login Form -->
+                    <form id="login-form" method="POST" action="login<?php echo !empty($_GET['redirect']) ? '?redirect=' . h(urlencode($_GET['redirect'])) : ''; ?>" class="space-y-4">
+                        <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+
+                        <!-- Step 1: Username / Email -->
+                        <div class="login-step space-y-4 transition-all duration-300" data-step="0">
+                            <div class="space-y-1.5">
+                                <label for="login-email" class="block text-xs font-semibold text-slate-800">Email address or username</label>
+                                <input id="login-email" name="username" type="text" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="you@example.com"
+                                       required maxlength="100" autocomplete="username" value="<?php echo isset($_POST['username']) ? h($_POST['username']) : ''; ?>">
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Password + Remember -->
+                        <div class="login-step hidden space-y-4 transition-all duration-300" data-step="1">
+                            <div class="space-y-1.5 relative">
+                                <label for="login-password" class="block text-xs font-semibold text-slate-800">Password</label>
+                                <input id="login-password" name="password" type="password" class="w-full px-4 py-3 rounded-xl border border-transparent bg-[#f3f4f6] text-sm outline-none text-[#0a0a0a] focus:border-[#0066ff] focus:bg-white transition-colors placeholder:text-slate-400" placeholder="Enter your password"
+                                       required minlength="6" autocomplete="current-password">
+                                <span class="password-toggle" title="Show/Hide Password">
+                                    <iconify-icon icon="mdi:eye-outline" class="text-lg"></iconify-icon>
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-xs pt-0.5">
+                                <label for="remember" class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+                                    <input id="remember" name="remember" type="checkbox" value="1" class="w-4 h-4 rounded cursor-pointer accent-[#062a3e]">
+                                    <span>Remember me</span>
+                                </label>
+                                <a href="forgot-password" class="font-semibold text-[#0a0a0a] underline hover:text-[#0066ff]">Forgot password?</a>
+                            </div>
+
+                            <?php if (is_recaptcha_enabled('login')): ?>
+                            <div class="py-1 flex justify-center">
+                                <div id="login-recaptcha-box" class="recaptcha-holder" data-sitekey="<?php echo h(get_recaptcha_site_key()); ?>"></div>
+                            </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- Navigation Controls -->
+                        <div class="flex justify-between gap-2.5 pt-2">
+                            <button type="button" id="prevBtn" class="w-1/3 border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold py-3.5 rounded-full text-sm transition-colors hidden cursor-pointer">Back</button>
+                            <button type="button" id="nextBtn" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                                <span>Next</span>
+                                <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                            </button>
+                            <button type="submit" id="submitBtn" class="w-full bg-[#062a3e] hover:bg-[#0066ff] text-white font-semibold py-3.5 rounded-full text-sm transition-colors hidden inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                                <span>Sign in</span>
+                                <span class="iconify text-base" data-icon="solar:arrow-right-up-linear"></span>
+                            </button>
+                        </div>
+
+                        <div class="text-left pt-1">
+                            <a href="forgot-password" class="text-xs font-semibold text-[#0a0a0a] underline hover:text-[#0066ff]">Forgot password?</a>
+                        </div>
+                    </form>
+
+                    <?php
+                    $social_providers = get_social_providers();
+                    $enabled_social_logins = array_filter($social_providers, function($sp) {
+                        return !empty($sp['enabled_login']) && !empty($sp['client_id']);
+                    });
+                    if (!empty($enabled_social_logins)):
+                    ?>
+                        <div class="relative my-6">
+                            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                            <div class="relative flex justify-center text-[11px] font-medium">
+                                <span class="bg-white px-3 text-slate-400">Or continue with</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-<?php echo count($enabled_social_logins) > 1 ? '2' : '1'; ?> gap-2.5">
+                            <?php foreach ($enabled_social_logins as $esp):
+                                $p_name = $esp['provider'];
+                                $icon = 'logos:' . ($p_name === 'google' ? 'google-icon' : ($p_name === 'github' ? 'github-icon' : 'facebook'));
+                                $lbl = ucfirst($p_name);
+                            ?>
+                                <a href="social-login?provider=<?php echo $p_name; ?>&action=login" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold text-xs transition-colors">
+                                    <span class="iconify text-base shrink-0" data-icon="<?php echo $icon; ?>"></span>
+                                    <span class="truncate"><?php echo $lbl; ?></span>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <p class="text-center mt-6 text-xs text-slate-500">
+                        Don&rsquo;t have a <?php echo h($site_name); ?> account?
+                        <a href="signup" class="text-[#0a0a0a] font-bold underline hover:text-[#0066ff]">Create your account</a>
+                    </p>
+                <?php endif; ?>
+            </div>
+        </section>
+    </main>
 
     <!-- Scripts -->
     <script src="../assets/js/auth.js"></script>

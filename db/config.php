@@ -1298,6 +1298,19 @@ function get_setting($key, $default = null, $reload = false) {
 }
 
 /** Build a safe, absolute image URL for branded authentication emails. */
+function auth_brand_logos(): array {
+    $site_name = trim((string)get_setting('site_name', 'Dameosai'));
+    if ($site_name === '') {
+        $site_name = 'Dameosai';
+    }
+    return [
+        'site_name' => $site_name,
+        'favicon' => ltrim((string)get_setting('favicon_path', ''), '/'),
+        'logo_light' => ltrim((string)get_setting('logo_path', ''), '/'),
+        'logo_dark' => ltrim((string)get_setting('logo_dark_path', ''), '/'),
+    ];
+}
+
 function auth_email_logo_html(): string {
     $site_name = trim((string)get_setting('site_name', 'Dameosai'));
     if ($site_name === '') {
