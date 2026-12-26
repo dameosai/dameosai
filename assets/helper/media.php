@@ -1,12 +1,10 @@
 <?php
 /**
- * Dameosai - Private Uploads Media & File Proxy
- * Serves files stored in /home/sites/31a/f/ff536b85a5/uploads/ (or local fallback).
- * - Public visual assets (images only) are served inline with nosniff.
- * - Private PII folders (invoices, resumes, screenshots, support) require auth.
+ * Dameosai - Private Uploads Media Proxy
  */
 require_once dirname(__DIR__, 2) . '/db/config.php';
 
+// 1. Validate requested path
 $rel = trim(str_replace('\\', '/', (string)($_GET['path'] ?? '')));
 if ($rel === '' || !str_starts_with($rel, 'uploads/') || str_contains($rel, '..') || str_contains($rel, "\0")) {
     http_response_code(400);
@@ -54,12 +52,11 @@ if (!isset($safe_mime_map[$ext])) {
     exit('Forbidden file type.');
 }
 
-// Enforce authentication on all private PII directories
+// 2. Enforce access control
 if ($is_private) {
     $is_admin = !empty($current_user) && strtolower(trim((string)($current_user['role'] ?? ''))) === 'admin';
     $allowed = $is_admin;
 
-    // Allow authenticated order owner to view their own PDF invoice
     if (!$allowed && $subdir === 'invoices' && !empty($current_user) && preg_match('/^invoice_([A-Za-z0-9_-]+)\.pdf$/', basename($file), $m)) {
         try {
             $own_stmt = $pdo->prepare('SELECT user_id FROM orders WHERE order_no = ? LIMIT 1');
@@ -81,7 +78,6 @@ if ($is_private) {
     header('Cache-Control: private, no-store, no-cache, must-revalidate');
     header('Content-Disposition: attachment; filename="' . basename($file) . '"');
 } else {
-    // Public visual directories serve images only (never PDF/DOC/executable)
     if (!in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif', 'ico'], true)) {
         http_response_code(403);
         exit('Forbidden.');
@@ -89,6 +85,7 @@ if ($is_private) {
     header('Cache-Control: public, max-age=86400');
 }
 
+// 3. Stream file
 header('X-Content-Type-Options: nosniff');
 header('Content-Type: ' . $safe_mime_map[$ext]);
 header('Content-Length: ' . filesize($file));

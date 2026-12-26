@@ -1,7 +1,6 @@
 <?php
 /**
- * Dameosai - Lightweight Production Health Check Endpoint
- * Returns service status without exposing credentials or internal error details.
+ * Dameosai - Health Check Endpoint
  */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');

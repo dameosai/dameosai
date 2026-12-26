@@ -742,9 +742,7 @@ function generate_csrf_token() {
     return $_SESSION['csrf_token'];
 }
 
-/**
- * Security helper: allow only http://, https://, or single-leading-slash relative URLs.
- */
+// Security & Upload Helpers
 function safe_http_url(string $url): ?string {
     $url = trim($url);
     if ($url === '') {
@@ -765,11 +763,6 @@ function safe_http_url(string $url): ?string {
     return $url;
 }
 
-/**
- * Resolve the private uploads root directory.
- * Uses /home/sites/31a/f/ff536b85a5/uploads on production cPanel (or PRIVATE_UPLOADS_DIR in .env),
- * falling back to project-local uploads/ only when the hosting private root does not exist.
- */
 function private_uploads_root(): string {
     $env_dir = trim((string)($_ENV['PRIVATE_UPLOADS_DIR'] ?? ''));
     if ($env_dir !== '') {
@@ -782,9 +775,6 @@ function private_uploads_root(): string {
     return dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads';
 }
 
-/**
- * Return (and auto-create) a specific upload subdirectory inside private_uploads_root().
- */
 function upload_subdir(string $subdir): string {
     $subdir = trim($subdir, '/\\');
     $dir = private_uploads_root() . ($subdir !== '' ? DIRECTORY_SEPARATOR . $subdir : '');
@@ -794,10 +784,6 @@ function upload_subdir(string $subdir): string {
     return rtrim($dir, '/\\') . DIRECTORY_SEPARATOR;
 }
 
-/**
- * Security helper: resolve a relative upload path (uploads/<subdir>/<file>) strictly inside
- * private_uploads_root() first, falling back to public uploads/ for unmigrated legacy files.
- */
 function resolve_upload_path(string $rel_path, string $allowed_subdir = ''): ?string {
     $rel_path = trim(str_replace('\\', '/', $rel_path));
     if ($rel_path === '' || str_contains($rel_path, "\0") || str_contains($rel_path, '..')) {
@@ -830,9 +816,6 @@ function resolve_upload_path(string $rel_path, string $allowed_subdir = ''): ?st
     return null;
 }
 
-/**
- * Automatically ensure private_uploads_root() and its subdirectories + .htaccess rules exist.
- */
 function ensure_upload_protection(): void {
     $uploads_root = private_uploads_root();
     if (!is_dir($uploads_root)) {
@@ -857,17 +840,11 @@ function ensure_upload_protection(): void {
 }
 ensure_upload_protection();
 
-/**
- * Security helper: hash passwords with Argon2id when supported by PHP.
- */
 function hash_password_secure(string $plain): string {
     $algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
     return password_hash($plain, $algo);
 }
 
-/**
- * Security helper: environment-backed secret for review link HMAC tokens.
- */
 function review_token_secret(): string {
     $secret = trim((string)($_ENV['REVIEW_TOKEN_SECRET'] ?? ''));
     if ($secret !== '') {
