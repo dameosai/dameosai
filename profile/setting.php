@@ -164,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             if ($user_db && password_verify($old_pass, $user_db['password'])) {
                 // Hash and save new password, then revoke all other active sessions
-                $new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
+                $new_hash = hash_password_secure($new_pass);
                 $current_token = (string)($_SESSION['user_session_token'] ?? '');
                 $pdo->beginTransaction();
                 $stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");

@@ -340,11 +340,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (isset($_POST['add_social_link'])) {
         $name = trim($_POST['social_name'] ?? '');
         $icon = trim($_POST['social_icon'] ?? '');
-        $url = trim($_POST['social_url'] ?? '');
+        $url = safe_http_url(trim($_POST['social_url'] ?? '')) ?? '';
         $sort_order = (int)($_POST['social_sort_order'] ?? 0);
         
         if (empty($name) || empty($icon) || empty($url)) {
-            $error_message = "All social media link fields are required.";
+            $error_message = "All social media link fields are required and URL must be valid http(s).";
         } else {
             try {
                 $stmt = $pdo->prepare("INSERT INTO social_links (name, icon, url, sort_order) VALUES (?, ?, ?, ?)");
@@ -361,11 +361,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)$_POST['social_id'];
         $name = trim($_POST['social_name'] ?? '');
         $icon = trim($_POST['social_icon'] ?? '');
-        $url = trim($_POST['social_url'] ?? '');
+        $url = safe_http_url(trim($_POST['social_url'] ?? '')) ?? '';
         $sort_order = (int)($_POST['social_sort_order'] ?? 0);
         
         if (empty($name) || empty($icon) || empty($url)) {
-            $error_message = "All social media link fields are required.";
+            $error_message = "All social media link fields are required and URL must be valid http(s).";
         } else {
             try {
                 $stmt = $pdo->prepare("UPDATE social_links SET name = ?, icon = ?, url = ?, sort_order = ? WHERE id = ?");

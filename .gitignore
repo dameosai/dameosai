@@ -8,3 +8,11 @@ md/database.sql
 md/THREAT-MODEL.md
 sitemap.xml
 robots.txt
+logs/
+*.log
+*.sql
+*.bak
+*.pem
+*.key
+uploads/*
+!uploads/.htaccess

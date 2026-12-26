@@ -34,7 +34,7 @@ if ($order_no === '' || !preg_match('/^[A-Za-z0-9_-]{3,64}$/', $order_no)) {
     exit;
 }
 
-$order_stmt = $pdo->prepare('SELECT id, user_id, grand_total, status FROM orders WHERE order_no = ? LIMIT 1');
+$order_stmt = $pdo->prepare("SELECT id, user_id, grand_total, status, payment_method FROM orders WHERE order_no = ? AND payment_method = 'alfa' LIMIT 1");
 $order_stmt->execute([$order_no]);
 $order = $order_stmt->fetch();
 if (!$order) {
@@ -77,25 +77,26 @@ if (!is_array($data)) {
 }
 
 $tx_status = strtoupper(trim((string)($data['TransactionStatus'] ?? $data['transactionStatus'] ?? '')));
-$tx_amount = isset($data['TransactionAmount']) ? (float)$data['TransactionAmount'] : null;
+$raw_amount = $data['TransactionAmount'] ?? $data['transactionAmount'] ?? null;
+$tx_amount = is_numeric($raw_amount) ? (float)$raw_amount : null;
 $tx_ref = trim((string)($data['TransactionId'] ?? $data['TransactionReferenceNumber'] ?? $order_no));
 
 if ($tx_status === 'PAID') {
-    if ($tx_amount !== null && abs($tx_amount - (float)$order['grand_total']) > 0.01) {
-        error_log("Alfa IPN amount mismatch [{$order_no}]: expected {$order['grand_total']}, got {$tx_amount}");
+    if ($tx_amount === null || $tx_amount <= 0 || abs($tx_amount - (float)$order['grand_total']) > 0.01) {
+        error_log("Alfa IPN amount mismatch [{$order_no}]: expected {$order['grand_total']}, got " . ($tx_amount ?? 'null'));
         http_response_code(200);
         exit;
     }
-    if ($order['status'] !== 'Paid') {
-        $upd = $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = ? WHERE id = ? AND status <> 'Paid'");
+    if (in_array((string)$order['status'], ['Pending', 'Pending Payment', 'Payment Failed'], true)) {
+        $upd = $pdo->prepare("UPDATE orders SET status = 'Paid', payment_reference = ? WHERE id = ? AND payment_method = 'alfa' AND status IN ('Pending', 'Pending Payment', 'Payment Failed')");
         $upd->execute([$tx_ref, (int)$order['id']]);
         if ($upd->rowCount() > 0) {
             $pdo->prepare('DELETE FROM cart WHERE user_id = ?')->execute([(int)$order['user_id']]);
             send_order_paid_receipt_email($pdo, (int)$order['id'], $tx_ref, 'Alfa Payment Gateway');
         }
     }
-} elseif (in_array($tx_status, ['FAILED', 'CANCELLED', 'REJECTED'], true) && $order['status'] !== 'Paid') {
-    $pdo->prepare("UPDATE orders SET status = 'Payment Failed', payment_reference = COALESCE(NULLIF(?, ''), payment_reference) WHERE id = ? AND status <> 'Paid'")
+} elseif (in_array($tx_status, ['FAILED', 'CANCELLED', 'REJECTED'], true) && in_array((string)$order['status'], ['Pending', 'Pending Payment'], true)) {
+    $pdo->prepare("UPDATE orders SET status = 'Payment Failed', payment_reference = COALESCE(NULLIF(?, ''), payment_reference) WHERE id = ? AND payment_method = 'alfa' AND status IN ('Pending', 'Pending Payment')")
         ->execute([$tx_ref, (int)$order['id']]);
 }
 

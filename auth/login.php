@@ -236,17 +236,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'Lock Expires' => (string)$user['locked_until'],
                         ]);
                     } else {
-                        // Verify Password
+                        // Verify Password (and transparently migrate legacy hashes to Argon2id)
                         if (password_verify($password, $user['password'])) {
+                            $target_algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
+                            if (password_needs_rehash((string)$user['password'], $target_algo)) {
+                                try {
+                                    $rehash = hash_password_secure($password);
+                                    $pdo->prepare("UPDATE users SET password = ? WHERE id = ?")->execute([$rehash, $user['id']]);
+                                    $user['password'] = $rehash;
+                                } catch (Throwable $rh_ex) {}
+                            }
                             // Check if active
                             $allow_login = true;
                             if (isset($user['status']) && $user['status'] === 'inactive') {
                                 $allow_inactive_login = false;
-                                if (!empty($_GET['redirect']) && (strpos($_GET['redirect'], 'activate') !== false || strpos($_GET['redirect'], 'auth/activate') !== false)) {
+                                $stored_token = (string)($user['activation_token'] ?? '');
+                                if ($stored_token !== '' && !empty($_GET['redirect']) && (strpos($_GET['redirect'], 'activate') !== false || strpos($_GET['redirect'], 'auth/activate') !== false)) {
                                     $parsed_redirect = parse_url($_GET['redirect']);
                                     if (isset($parsed_redirect['query'])) {
                                         parse_str($parsed_redirect['query'], $query_params);
-                                        if (isset($query_params['token']) && $query_params['token'] === $user['activation_token']) {
+                                        $given_token = $query_params['token'] ?? '';
+                                        if (is_string($given_token) && $given_token !== '' && hash_equals($stored_token, $given_token)) {
                                             $allow_inactive_login = true;
                                         }
                                     }

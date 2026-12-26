@@ -61,8 +61,9 @@ RewriteRule ^(.*?)/?$ $1.php [NC,L,QSA]
 # 2. Prevent directory listing and disable MultiViews to avoid rewrite loops
 Options -Indexes -MultiViews
 
-# 3. Cybersecurity protection - Block access to sensitive files
-<FilesMatch "^\.env|database\.sql|config\.php|composer\.(json|lock)$">
+# 3. Cybersecurity protection - Block dotfiles (except .well-known) and sensitive files
+RedirectMatch 404 /\.(?!well-known/)
+<FilesMatch "(?i)(^\.env|\.sql$|\.log$|\.bak$|\.ini$|\.md$|config\.php$|composer\.(json|lock)$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -71,6 +72,26 @@ Options -Indexes -MultiViews
         Deny from all
     </IfModule>
 </FilesMatch>
+
+# 4. Compression (Brotli if available, Gzip fallback)
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# 5. Browser Caching for Static Assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 6 months"
+    ExpiresByType image/png "access plus 6 months"
+    ExpiresByType image/webp "access plus 6 months"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
 
 <IfModule mod_headers.c>
     # Security: Hide X-Powered-By and Server headers
@@ -84,5 +105,5 @@ Options -Indexes -MultiViews
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
     Header unset Content-Security-Policy
-    Header set Content-Security-Policy "default-src 'self' http://dameosai.com https://dameosai.com http://*.dameosai.com https://*.dameosai.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://code.iconify.design https://cdn.jsdelivr.net https://unpkg.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://secure.rapid-gateway.com; script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://code.iconify.design https://cdn.jsdelivr.net https://unpkg.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://secure.rapid-gateway.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.cdnfonts.com https://cdn.jsdelivr.net https://unpkg.com https://code.iconify.design; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.cdnfonts.com https://cdn.jsdelivr.net https://unpkg.com https://code.iconify.design; font-src 'self' data: https://fonts.gstatic.com https://fonts.cdnfonts.com https://code.iconify.design; img-src 'self' data: https: https://www.google-analytics.com https://www.googletagmanager.com; frame-src 'self' https://www.google.com https://www.youtube.com https://secure.rapid-gateway.com; connect-src 'self' http://dameosai.com https://dameosai.com http://*.dameosai.com https://*.dameosai.com https://api.iconify.design https://cdn.jsdelivr.net https://unpkg.com https://www.google.com https://www.google-analytics.com https://analytics.google.com https://ipapi.co https://freeipapi.com https://ipwho.is https://*.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://secure.rapid-gateway.com;"
+    Header set Content-Security-Policy "default-src 'self' https://dameosai.com https://*.dameosai.com; object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://code.iconify.design https://cdn.jsdelivr.net https://unpkg.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://secure.rapid-gateway.com; script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://code.iconify.design https://cdn.jsdelivr.net https://unpkg.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://secure.rapid-gateway.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.cdnfonts.com https://cdn.jsdelivr.net https://unpkg.com https://code.iconify.design; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.cdnfonts.com https://cdn.jsdelivr.net https://unpkg.com https://code.iconify.design; font-src 'self' data: https://fonts.gstatic.com https://fonts.cdnfonts.com https://code.iconify.design; img-src 'self' data: https: https://www.google-analytics.com https://www.googletagmanager.com; frame-src 'self' https://www.google.com https://www.youtube.com https://secure.rapid-gateway.com; connect-src 'self' https://dameosai.com https://*.dameosai.com https://api.iconify.design https://cdn.jsdelivr.net https://unpkg.com https://www.google.com https://www.google-analytics.com https://analytics.google.com https://ipapi.co https://freeipapi.com https://ipwho.is https://*.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://secure.rapid-gateway.com;"
 </IfModule>

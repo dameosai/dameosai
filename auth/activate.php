@@ -17,7 +17,7 @@ if ($token !== '' && strlen($token) === 64 && ctype_xdigit($token)) {
             $state = 'already_active';
             log_auth_event('Account Activation Link Reopened', ['User ID' => (string)$user['id'], 'Result' => 'already active']);
         } elseif ($user) {
-            $activate = $pdo->prepare("UPDATE users SET status = 'active' WHERE id = ? AND activation_token = ? AND status <> 'active' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)");
+            $activate = $pdo->prepare("UPDATE users SET status = 'active', activation_token = NULL WHERE id = ? AND activation_token = ? AND status <> 'active' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)");
             $activate->execute([$user['id'], $token]);
             if ($activate->rowCount() === 1) {
                 $state = 'activated';

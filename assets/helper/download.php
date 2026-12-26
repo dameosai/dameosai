@@ -116,24 +116,30 @@ log_activity('service', 'File Downloaded', "Product: {$service['title']} (ID: $i
 
 $file_path = str_replace('\\', '/', trim($service['file_path'] ?? ''));
 
-// 1. If external URL, redirect immediately
+// 1. If external URL, allow only validated http/https URLs
 if (!empty($file_path) && (filter_var($file_path, FILTER_VALIDATE_URL) || preg_match('/^https?:\/\//i', $file_path))) {
-    header("Location: " . $file_path);
+    $safe_redirect = safe_http_url($file_path);
+    if ($safe_redirect === null) {
+        http_response_code(400);
+        exit('Invalid download URL.');
+    }
+    header("Location: " . $safe_redirect);
     exit;
 }
 
-// 2. Candidate local file paths
+// 2. Candidate local file paths (confined strictly within uploads/)
 $found_file = null;
 if (!empty($file_path)) {
     $candidates = [
-        $project_root . '/' . ltrim($file_path, '/'),
-        $project_root . '/uploads/projects/' . basename($file_path),
-        $project_root . '/uploads/service/' . basename($file_path),
-        $project_root . '/uploads/' . basename($file_path),
+        $file_path,
+        'uploads/projects/' . basename($file_path),
+        'uploads/service/' . basename($file_path),
+        'uploads/' . basename($file_path),
     ];
     foreach ($candidates as $candidate) {
-        if (file_exists($candidate) && is_file($candidate)) {
-            $found_file = $candidate;
+        $resolved = resolve_upload_path($candidate);
+        if ($resolved !== null) {
+            $found_file = $resolved;
             break;
         }
     }
@@ -296,10 +302,10 @@ if ($is_free) {
         'CREDITS.txt' => $credits_content,
     ];
 
-    // If product image exists, embed it as preview
+    // If product image exists inside uploads/, embed it as preview
     if (!empty($service['image'])) {
-        $img_candidate = $project_root . '/' . ltrim($service['image'], '/\\');
-        if (file_exists($img_candidate) && is_file($img_candidate)) {
+        $img_candidate = resolve_upload_path((string)$service['image']);
+        if ($img_candidate !== null) {
             $img_ext = pathinfo($img_candidate, PATHINFO_EXTENSION);
             $package_files['preview.' . ($img_ext ?: 'jpg')] = file_get_contents($img_candidate);
         }

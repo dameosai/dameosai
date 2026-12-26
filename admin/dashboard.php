@@ -281,9 +281,9 @@ foreach ($overview_cards as [$label, $value, $icon, $url, $description]): ?>
         new Chart(catCtx, {
             type: 'doughnut',
             data: {
-                labels: <?php echo json_encode($cat_labels); ?>,
+                labels: <?php echo json_encode($cat_labels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
                 datasets: [{
-                    data: <?php echo json_encode($cat_counts); ?>,
+                    data: <?php echo json_encode($cat_counts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
                     backgroundColor: [
                         '#0066ff', // Indigo
                         '#60a5fa', // Violet

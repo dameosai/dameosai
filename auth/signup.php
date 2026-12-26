@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $registration_failure_logged = true;
                 } else {
                     // Securely hash password using bcrypt
-                    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+                    $hashed_password = hash_password_secure($password);
                     $activation_token = bin2hex(random_bytes(32));
                     
                     // Insert into DB

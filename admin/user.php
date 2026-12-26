@@ -64,11 +64,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ?, first_name = ?, last_name = ?, company_name = ?, role = ? WHERE id = ?");
                 $stmt->execute([$name, $email, $first_name ?: null, $last_name ?: null, $company_name ?: null, $role, $user_id]);
 
-                // Update password if provided
+                // Update password if provided and revoke existing sessions
                 if (!empty($password)) {
-                    $hashed_pw = password_hash($password, PASSWORD_DEFAULT);
+                    $hashed_pw = hash_password_secure($password);
                     $pw_stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
                     $pw_stmt->execute([$hashed_pw, $user_id]);
+                    $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ?")->execute([$user_id]);
                 }
 
                 $success_message = "User profile details updated successfully.";
@@ -86,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Fetch all users list
 try {
-    $stmt = $pdo->query("SELECT * FROM users ORDER BY id ASC");
+    $stmt = $pdo->query("SELECT id, name, email, first_name, last_name, company_name, role, status, profile_image, created_at FROM users ORDER BY id ASC");
     $users = $stmt->fetchAll();
 } catch (PDOException $e) {
     $users = [];

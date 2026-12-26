@@ -285,9 +285,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     $review_section = '';
                     if (isset($_POST['send_review_link']) && $_POST['send_review_link'] === '1') {
-                        $secret = "dameosai_review_secret_2026";
                         $to_email = $order_info['email'];
-                        $token = md5($to_email . $secret);
+                        $token = generate_review_token((string)$to_email);
                         $review_url = $site_url . "review?email=" . urlencode($to_email) . "&token=" . $token;
                         
                         $review_section = '

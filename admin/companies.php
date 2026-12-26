@@ -76,7 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $type = trim($_POST['type'] ?? 'sister');
         $role = trim($_POST['role'] ?? '');
         $description = trim($_POST['description'] ?? '');
-        $website_link = trim($_POST['website_link'] ?? '');
+        $website_link_raw = trim($_POST['website_link'] ?? '');
+        $website_link = $website_link_raw !== '' ? (safe_http_url($website_link_raw) ?? '') : '';
         $highlights = trim($_POST['highlights'] ?? '');
         $tech_stack = trim($_POST['tech_stack'] ?? '');
         $sort_order = (int)($_POST['sort_order'] ?? 0);

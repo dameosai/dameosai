@@ -30,7 +30,7 @@ function generate_support_ticket_id() {
     $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     $random = '';
     for ($i = 0; $i < 6; $i++) {
-        $random .= $chars[rand(0, strlen($chars) - 1)];
+        $random .= $chars[random_int(0, strlen($chars) - 1)];
     }
     return 'dev' . $random;
 }
@@ -115,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 break;
                             }
                             
-                            $new_filename = 'support_' . time() . '_' . $i . '_' . rand(100, 999) . '.' . $file_ext;
+                            $new_filename = 'support_' . time() . '_' . $i . '_' . bin2hex(random_bytes(8)) . '.' . $file_ext;
                             $dest_path = $upload_dir . $new_filename;
                             
                             if (move_uploaded_file($file_tmp, $dest_path)) {

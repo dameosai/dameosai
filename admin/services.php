@@ -42,10 +42,21 @@ if (isset($_GET['action']) && $_GET['action'] === 'get_keys') {
     exit;
 }
 
-// Handle AJAX Delink product key
-if (isset($_GET['action']) && $_GET['action'] === 'delink_key') {
+// Handle AJAX Delink product key (POST + CSRF required)
+if ((isset($_GET['action']) && $_GET['action'] === 'delink_key') || (isset($_POST['action']) && $_POST['action'] === 'delink_key')) {
     header('Content-Type: application/json');
-    $key_id = (int)($_GET['key_id'] ?? 0);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        exit;
+    }
+    $submitted_csrf = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    if (!verify_csrf_token($submitted_csrf)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Security token check failed']);
+        exit;
+    }
+    $key_id = (int)($_POST['key_id'] ?? $_GET['key_id'] ?? 0);
     $success = false;
     if ($key_id > 0) {
         try {
@@ -232,9 +243,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (isset($_POST['save_keys'])) {
         $service_id = (int)$_POST['service_id'];
         $keys_text = trim($_POST['keys_text'] ?? '');
-        $download_url = trim($_POST['download_url'] ?? '');
+        $download_url_raw = trim($_POST['download_url'] ?? '');
+        $download_url = $download_url_raw !== '' ? (safe_http_url($download_url_raw) ?? '') : '';
+        if ($download_url_raw !== '' && $download_url === '') {
+            $error_message = "Download URL must start with http:// or https://.";
+        }
         
-        if ($service_id > 0 && !empty($keys_text)) {
+        if (empty($error_message) && $service_id > 0 && !empty($keys_text)) {
             $keys_array = preg_split('/[\r\n,]+/', $keys_text);
             try {
                 $pdo->beginTransaction();
@@ -316,7 +331,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         
-        $demo_link = trim($_POST['demo_link'] ?? '');
+        $demo_link_raw = trim($_POST['demo_link'] ?? '');
+        $demo_link = $demo_link_raw !== '' ? (safe_http_url($demo_link_raw) ?? '') : '';
         $features = trim($_POST['features'] ?? ''); // Features is OPTIONAL
 
         // Process multiple tech stacks

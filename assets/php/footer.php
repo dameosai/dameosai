@@ -257,7 +257,7 @@ if (!isset($base_url)) {
 
     // Check for debug flag or localhost to force display during development
     var urlParams = new URLSearchParams(window.location.search);
-    var isDebug = urlParams.has('debug_consent') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    var isDebug = false;
     var shouldRequestConsent = !targetCountries.length || isDebug;
 
     if (shouldRequestConsent) {

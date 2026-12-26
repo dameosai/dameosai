@@ -6,13 +6,13 @@ require_once dirname(__DIR__) . '/db/config.php';
 
 $email = $_GET['email'] ?? '';
 $token = $_GET['token'] ?? '';
-$secret = "dameosai_review_secret_2026";
-$expected_token = md5($email . $secret);
+// Secret loaded via review_token_secret()
+
 
 $authorized = false;
 $already_submitted = false;
 
-if (!empty($email) && !empty($token) && $token === $expected_token) {
+if (!empty($email) && !empty($token) && verify_review_token((string)$email, (string)$token)) {
     try {
         $stmt = $pdo->prepare("SELECT COUNT(*) FROM testimonials WHERE review_token = ?");
         $stmt->execute([$token]);

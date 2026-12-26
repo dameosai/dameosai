@@ -163,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         do {
                             $random = '';
                             for ($i = 0; $i < 6; $i++) {
-                                $random .= $chars[rand(0, strlen($chars) - 1)];
+                                $random .= $chars[random_int(0, strlen($chars) - 1)];
                             }
                             $order_no = 'orddev' . $random;
                             $exists_stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE order_no = ?");

@@ -363,7 +363,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
     })();
 
     let currentSlide = 0;
-    const slides = <?php echo json_encode($screenshots); ?>;
+    const slides = <?php echo json_encode($screenshots, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
     const assetsBaseUrl = '<?php echo $base_url; ?>';
     
     function setSlide(index) {

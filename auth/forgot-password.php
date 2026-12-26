@@ -209,7 +209,7 @@ try {
                 $redirect_with_notice('New password and confirm password do not match.', 'error');
             }
 
-            $hash = password_hash($new_pass, PASSWORD_DEFAULT);
+            $hash = hash_password_secure($new_pass);
             $pdo->beginTransaction();
             $pdo->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([$hash, $reset['user_id']]);
             $pdo->prepare('DELETE FROM user_sessions WHERE user_id = ?')->execute([$reset['user_id']]);

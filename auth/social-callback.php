@@ -408,8 +408,10 @@ $oauth_stage = 'account lookup';
         'MFA' => 'not required',
     ]);
 
-    $redirect = ($user['role'] === 'admin') ? '../admin/dashboard' : '../index';
-    login_user_session($user, 86400, $redirect);
+    $is_admin = strtolower(trim((string)($user['role'] ?? ''))) === 'admin';
+    $redirect = $is_admin ? '../admin/dashboard' : '../index';
+    $session_ttl = $is_admin ? 1800 : 86400;
+    login_user_session($user, $session_ttl, $redirect);
 
 } catch (Throwable $e) {
     $_SESSION['toast_message'] = "We couldn’t complete social sign-in right now. Please try again.";

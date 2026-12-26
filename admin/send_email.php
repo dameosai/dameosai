@@ -55,8 +55,7 @@ if (empty($to) || empty($subject) || empty($message_body) || empty($from_email))
 
 // Append review form link if requested
 if (isset($_POST['include_review_link']) && $_POST['include_review_link'] === '1') {
-    $secret = "dameosai_review_secret_2026";
-    $token = md5($to . $secret);
+    $token = generate_review_token((string)$to);
     $site_url = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
     if (substr($site_url, -1) !== '/') {
         $site_url .= '/';

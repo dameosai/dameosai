@@ -9,13 +9,8 @@ if (session_status() === PHP_SESSION_NONE) {
 
 header('Content-Type: application/json');
 
-// Check for reset parameter
-if (isset($_GET['reset'])) {
-    unset($_SESSION['country_code']);
-}
-
-// Check for debug parameter
-$debug = isset($_GET['debug']);
+// Reset and debug endpoints are disabled in production to prevent cache bypass and header disclosure.
+$debug = false;
 
 // Detect client IP
 $ip = '';
@@ -91,32 +86,7 @@ if (empty($country_code)) {
             $errors[] = "ipapi.co exception: " . $e->getMessage();
         }
 
-        // Fallback to ip-api.com if empty
-        if (empty($country_code)) {
-            try {
-                $ctx = stream_context_create([
-                    'http' => [
-                        'timeout' => 3,
-                        'header' => "User-Agent: DameosaiGeoIP/1.0\r\n"
-                    ]
-                ]);
-                $url = $is_local ? "http://ip-api.com/json/" : "http://ip-api.com/json/{$ip}";
-                $response = @file_get_contents($url, false, $ctx);
-                if ($response) {
-                    $data = json_decode($response, true);
-                    if (isset($data['countryCode']) && !empty($data['countryCode'])) {
-                        $country_code = strtoupper($data['countryCode']);
-                        $country_source = 'ip-api.com';
-                    } elseif (isset($data['message'])) {
-                        $errors[] = "ip-api.com error: " . $data['message'];
-                    }
-                } else {
-                    $errors[] = "ip-api.com request failed or timed out.";
-                }
-            } catch (Exception $e) {
-                $errors[] = "ip-api.com exception: " . $e->getMessage();
-            }
-        }
+        // No plaintext HTTP fallback (ip-api.com free tier is HTTP-only).
     }
 }
 

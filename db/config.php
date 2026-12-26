@@ -180,13 +180,32 @@ function send_order_paid_receipt_email(PDO $pdo, int $order_id, string $payment_
             $allocated_key = null;
             $download_link = null;
             if (($item['category'] ?? '') !== 'web-templates') {
-                $key_stmt = $pdo->prepare("SELECT id, product_key, download_url FROM product_keys WHERE service_id = ? AND status = 'available' LIMIT 1");
-                $key_stmt->execute([(int)$item['service_id']]);
-                $key_row = $key_stmt->fetch(PDO::FETCH_ASSOC);
+                // Re-use already assigned key for this order if present; otherwise atomically claim one.
+                $existing_stmt = $pdo->prepare("SELECT id, product_key, download_url FROM product_keys WHERE order_id = ? AND service_id = ? LIMIT 1");
+                $existing_stmt->execute([$order_id, (int)$item['service_id']]);
+                $key_row = $existing_stmt->fetch(PDO::FETCH_ASSOC);
+                if (!$key_row) {
+                    $own_tx = !$pdo->inTransaction();
+                    if ($own_tx) $pdo->beginTransaction();
+                    try {
+                        $key_stmt = $pdo->prepare("SELECT id, product_key, download_url FROM product_keys WHERE service_id = ? AND status = 'available' LIMIT 1 FOR UPDATE");
+                        $key_stmt->execute([(int)$item['service_id']]);
+                        $candidate = $key_stmt->fetch(PDO::FETCH_ASSOC);
+                        if ($candidate) {
+                            $claim = $pdo->prepare("UPDATE product_keys SET status = 'assigned', order_id = ?, assigned_at = NOW() WHERE id = ? AND status = 'available'");
+                            $claim->execute([$order_id, (int)$candidate['id']]);
+                            if ($claim->rowCount() > 0) {
+                                $key_row = $candidate;
+                            }
+                        }
+                        if ($own_tx) $pdo->commit();
+                    } catch (Throwable $k_ex) {
+                        if ($own_tx && $pdo->inTransaction()) $pdo->rollBack();
+                        $key_row = false;
+                    }
+                }
                 if ($key_row) {
                     $allocated_key = $key_row['product_key'];
-                    $pdo->prepare("UPDATE product_keys SET status = 'assigned', order_id = ?, assigned_at = NOW() WHERE id = ?")
-                        ->execute([$order_id, (int)$key_row['id']]);
                     if (!empty($key_row['download_url'])) $download_link = $key_row['download_url'];
                 }
             }
@@ -721,6 +740,96 @@ function generate_csrf_token() {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
     return $_SESSION['csrf_token'];
+}
+
+/**
+ * Security helper: allow only http://, https://, or single-leading-slash relative URLs.
+ */
+function safe_http_url(string $url): ?string {
+    $url = trim($url);
+    if ($url === '') {
+        return null;
+    }
+    $clean = preg_replace('/[\x00-\x20\x7f]+/', '', $url) ?? '';
+    if (str_starts_with($clean, '/') && !str_starts_with($clean, '//') && !str_starts_with($clean, '/\\')) {
+        return $url;
+    }
+    $parts = parse_url($clean);
+    if (!is_array($parts)) {
+        return null;
+    }
+    $scheme = strtolower((string)($parts['scheme'] ?? ''));
+    if (!in_array($scheme, ['http', 'https'], true) || empty($parts['host'])) {
+        return null;
+    }
+    return $url;
+}
+
+/**
+ * Security helper: resolve a relative upload path strictly inside uploads/<subdir>.
+ */
+function resolve_upload_path(string $rel_path, string $allowed_subdir = ''): ?string {
+    $rel_path = trim(str_replace('\\', '/', $rel_path));
+    if ($rel_path === '' || str_contains($rel_path, "\0") || str_contains($rel_path, '..')) {
+        return null;
+    }
+    $project_root = realpath(dirname(__DIR__));
+    if ($project_root === false) {
+        return null;
+    }
+    $base_dir = $project_root . DIRECTORY_SEPARATOR . 'uploads';
+    if ($allowed_subdir !== '') {
+        $base_dir .= DIRECTORY_SEPARATOR . trim($allowed_subdir, '/\\');
+    }
+    $base_real = realpath($base_dir);
+    if ($base_real === false) {
+        return null;
+    }
+    $candidate = $project_root . DIRECTORY_SEPARATOR . ltrim(str_replace('/', DIRECTORY_SEPARATOR, $rel_path), DIRECTORY_SEPARATOR);
+    $candidate_real = realpath($candidate);
+    if ($candidate_real === false || !is_file($candidate_real)) {
+        return null;
+    }
+    $prefix = rtrim($base_real, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    if (!str_starts_with($candidate_real, $prefix)) {
+        return null;
+    }
+    return $candidate_real;
+}
+
+/**
+ * Security helper: hash passwords with Argon2id when supported by PHP.
+ */
+function hash_password_secure(string $plain): string {
+    $algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
+    return password_hash($plain, $algo);
+}
+
+/**
+ * Security helper: environment-backed secret for review link HMAC tokens.
+ */
+function review_token_secret(): string {
+    $secret = trim((string)($_ENV['REVIEW_TOKEN_SECRET'] ?? ''));
+    if ($secret !== '') {
+        return $secret;
+    }
+    $jwt = trim((string)($_ENV['JWT_SECRET'] ?? ''));
+    if ($jwt !== '') {
+        return hash('sha256', 'review-token|' . $jwt);
+    }
+    throw new RuntimeException('REVIEW_TOKEN_SECRET or JWT_SECRET must be configured.');
+}
+
+function generate_review_token(string $email): string {
+    return hash_hmac('sha256', strtolower(trim($email)), review_token_secret());
+}
+
+function verify_review_token(string $email, string $token): bool {
+    if ($email === '' || $token === '') {
+        return false;
+    }
+    $expected = generate_review_token($email);
+    return hash_equals($expected, strtolower(trim($token)));
 }
 
 function verify_csrf_token($token) {
@@ -1272,27 +1381,11 @@ function verify_recaptcha($action = null) {
     }
 
     $response = $_POST['g-recaptcha-response'] ?? '';
-    
-    // Check if running on localhost / local IP
-    $host = $_SERVER['HTTP_HOST'] ?? '';
-    $ip = get_client_ip();
-    $is_local = (
-        strpos($host, 'localhost') !== false || 
-        strpos($host, '127.0.0.1') !== false || 
-        strpos($host, '[::1]') !== false ||
-        $ip === '127.0.0.1' ||
-        $ip === '::1' ||
-        preg_match('/(\.local|\.dev|\.test|-dev)$/i', $host) ||
-        preg_match('/^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/', $host) ||
-        preg_match('/^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/', $ip)
-    );
 
-    // If local test environment and token is empty, gracefully bypass
-    if ($is_local && empty($response)) {
-        return true;
+    // Never trust spoofable Host or forwarded-IP headers to bypass reCAPTCHA.
+    if (empty($response)) {
+        return false;
     }
-    
-    // If not local and response is empty, fail verification
     if (empty($response)) {
         return false;
     }
