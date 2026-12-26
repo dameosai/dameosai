@@ -400,10 +400,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $img_stmt = $pdo->prepare("SELECT screenshot_path FROM orders WHERE id = ?");
             $img_stmt->execute([$id]);
             $shot_path = $img_stmt->fetchColumn();
-            if (!empty($shot_path) && file_exists(dirname(__DIR__) . '/' . $shot_path)) {
-                if (strpos($shot_path, 'uploads/') !== false) {
-                    @unlink(dirname(__DIR__) . '/' . $shot_path);
-                }
+            $resolved_shot = !empty($shot_path) ? resolve_upload_path((string)$shot_path, 'screenshots') : null;
+            if ($resolved_shot !== null) {
+                @unlink($resolved_shot);
             }
 
             // 4. Delete the order

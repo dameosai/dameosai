@@ -137,12 +137,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute([$db_path, $current_user['id']]);
 
                     if ($current_user['profile_image'] && strpos($current_user['profile_image'], 'default') === false) {
-                        $old_relative_path = ltrim(str_replace('\\', '/', $current_user['profile_image']), '/');
-                        $old_file = dirname(__DIR__) . '/' . $old_relative_path;
-                        $avatar_root = realpath(dirname(__DIR__) . '/uploads/avatars');
-                        $old_file_real = realpath($old_file);
-                        if ($avatar_root && $old_file_real && strpos($old_file_real, $avatar_root . DIRECTORY_SEPARATOR) === 0 && is_file($old_file_real)) {
-                            unlink($old_file_real);
+                        $old_file_real = resolve_upload_path((string)$current_user['profile_image'], 'avatars');
+                        if ($old_file_real !== null) {
+                            @unlink($old_file_real);
                         }
                     }
                     

@@ -1343,7 +1343,7 @@ function auth_email_logo_html(): string {
     if ($logo_path !== '' && !preg_match('#^(?:[a-z][a-z0-9+.-]*:|//|\\\\)#i', $logo_path)) {
         $normalized = str_replace('\\', '/', ltrim($logo_path, '/'));
         $segments = explode('/', $normalized);
-        if (!in_array('..', $segments, true) && is_file(dirname(__DIR__) . '/' . $normalized)) {
+        if (!in_array('..', $segments, true) && resolve_upload_path($normalized) !== null) {
             $encoded_path = implode('/', array_map('rawurlencode', $segments));
             $logo_url = $site_url . $encoded_path;
             return '<div style="text-align:center;margin:0 0 24px"><img src="' . h($logo_url) . '" alt="' . h($site_name) . '" style="display:inline-block;max-width:190px;max-height:64px;width:auto;height:auto;object-fit:contain"></div>';

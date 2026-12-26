@@ -152,7 +152,7 @@ try {
                         
                         <!-- Program Image Banner -->
                         <div class="relative h-56 bg-[#f8fafc] overflow-hidden border-b border-slate-200/80">
-                            <?php if (!empty($internship['image']) && file_exists(dirname(__DIR__) . '/' . ltrim($internship['image'], '/'))): ?>
+                            <?php if (!empty($internship['image']) && resolve_upload_path((string)$internship['image']) !== null): ?>
                                 <img loading="lazy" decoding="async" src="<?php echo h($base_url . ltrim($internship['image'], '/')); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 shadow-apple-product" alt="<?php echo h($internship['title']); ?>">
                             <?php else: ?>
                                 <!-- Premium fallback -->
