@@ -570,8 +570,8 @@ $db_user = trim((string)($_ENV['DAI_DB_USER'] ?? ''));
 $db_pass = (string)($_ENV['DAI_DB_PASS'] ?? '');
 if ($db_host === '' || $db_name === '' || $db_user === '') {
     error_log('Database configuration error: Missing required DAI_DB_HOST, DAI_DB_NAME, or DAI_DB_USER in environment.');
-    http_response_code(503);
-    exit('Service Temporarily Unavailable.');
+    require dirname(__DIR__) . '/system/errors/503.php';
+    exit;
 }
 $jwt_secret = !empty($_ENV['JWT_SECRET'])
     ? $_ENV['JWT_SECRET']
@@ -600,33 +600,7 @@ try {
     }
 } catch (PDOException $e) {
     error_log('Database connection error: ' . $e->getMessage());
-    http_response_code(503);
-    ?>
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Service Unavailable - Dameosai</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-        <style>
-            body { font-family: 'Outfit', sans-serif; }
-        </style>
-    </head>
-    <body class="bg-slate-50 flex items-center justify-center min-h-screen p-4">
-        <div class="max-w-md w-full bg-white border border-slate-200/60 p-8 rounded-3xl shadow-xl text-center space-y-6">
-            <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto text-3xl">
-                ⚠️
-            </div>
-            <div class="space-y-2">
-                <h1 class="font-extrabold text-2xl text-slate-900">Server Temporarily Unavailable</h1>
-                <p class="text-xs text-slate-500 leading-relaxed">We are currently experiencing technical difficulties. Our team is working to restore service shortly. Please try again in a few minutes.</p>
-            </div>
-        </div>
-    </body>
-    </html>
-    <?php
+    require dirname(__DIR__) . '/system/errors/503.php';
     exit;
 }
 

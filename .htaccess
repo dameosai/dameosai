@@ -61,8 +61,13 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}\.php -f
 RewriteRule ^(.*?)/?$ $1.php [NC,L,QSA]
 
-# 2. Prevent directory listing and disable MultiViews to avoid rewrite loops
+# 2. Prevent directory listing, disable MultiViews, and connect custom error pages
 Options -Indexes -MultiViews
+ErrorDocument 401 /system/errors/401
+ErrorDocument 403 /system/errors/403
+ErrorDocument 404 /system/errors/404
+ErrorDocument 500 /system/errors/500
+ErrorDocument 503 /system/errors/503
 
 # 3. Cybersecurity protection - Block dotfiles (except .well-known) and sensitive files
 RedirectMatch 404 /\.(?!well-known/)
