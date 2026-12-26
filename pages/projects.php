@@ -17,7 +17,7 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
     switch ($action) {
         case 'get_catalog':
             try {
-                $stmt = $pdo->query("SELECT id, title, price, category, image, short_description, tech_stack, featured, best_seller, original_price, discounted_price, discount_end_time, pricing_type, file_path FROM services ORDER BY id DESC");
+                $stmt = $pdo->query("SELECT id, title, price, category, image, short_description, tech_stack, featured, best_seller, original_price, discounted_price, discount_end_time, pricing_type FROM services ORDER BY id DESC");
                 $catalog = $stmt->fetchAll();
                 
                 // Dynamically resolve prices based on current time
@@ -58,7 +58,7 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
         case 'get_details':
             $id = (int)($_GET['id'] ?? 0);
             try {
-                $stmt = $pdo->prepare("SELECT * FROM services WHERE id = ?");
+                $stmt = $pdo->prepare("SELECT id, title, price, category, image, short_description, long_description, features, tech_stack, demo_url, featured, best_seller, original_price, discounted_price, discount_end_time, pricing_type, created_at FROM services WHERE id = ?");
                 $stmt->execute([$id]);
                 $service = $stmt->fetch();
                 

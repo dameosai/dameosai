@@ -1,5 +1,5 @@
-# Prevent execution of scripts in the uploads directory
-<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|jsp|asp|sh|cgi)$">
+# Prevent execution of scripts and active content in the uploads directory
+<FilesMatch "(?i)\.(php[0-9]?|phtml|pht|phar|pl|py|jsp|asp|aspx|sh|cgi|shtml|html?|svg)$">
     Require all denied
 </FilesMatch>
 

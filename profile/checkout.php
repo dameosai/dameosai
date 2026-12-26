@@ -19,7 +19,7 @@ function get_db_cart_summary($pdo, $user_id) {
     
     $subtotal = 0;
     foreach ($items as $item) {
-        $subtotal += $item['price'] * $item['quantity'];
+        $subtotal += max(0.0, (float)$item['price']) * max(0, min(100, (int)$item['quantity']));
     }
     return ['items' => $items, 'subtotal' => $subtotal];
 }
@@ -81,7 +81,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $payment_method = trim($_POST['payment_method'] ?? 'bank');
 
         // Validate basic inputs
-        if ($payment_method === 'gateway' && !$any_gateway_enabled) {
+        $has_invalid_qty = false;
+        foreach ($items as $ci) {
+            if ((int)$ci['quantity'] <= 0) { $has_invalid_qty = true; break; }
+        }
+        if ($has_invalid_qty || $subtotal <= 0) {
+            $error_message = "Invalid cart quantities or order total. Please review your cart.";
+        } elseif ($payment_method === 'gateway' && !$any_gateway_enabled) {
             $error_message = "Online payment is not currently available.";
         } elseif (empty($shipping_name) || empty($shipping_street) || empty($shipping_city) || empty($shipping_phone)) {
             $error_message = "Please complete all required shipping address fields.";
@@ -92,10 +98,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Upload screenshot proof
             $file = $_FILES['screenshot'];
-            $allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
-            $file_type = mime_content_type($file['tmp_name']);
+            $allowed_mime_map = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            $max_bytes = 5 * 1024 * 1024;
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $file_type = $finfo->file($file['tmp_name']) ?: '';
+            $img_info = @getimagesize($file['tmp_name']);
 
-            if (!in_array($file_type, $allowed_types)) {
+            if ((int)($file['size'] ?? 0) <= 0 || (int)$file['size'] > $max_bytes) {
+                $error_message = "Screenshot file size must be 5 MB or less.";
+            } elseif (!isset($allowed_mime_map[$file_type]) || $img_info === false) {
                 $error_message = "Invalid screenshot format. Only JPG, PNG and WEBP images are allowed.";
             } else {
                 $upload_dir = dirname(__DIR__) . '/uploads/screenshots/';
@@ -103,8 +114,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     mkdir($upload_dir, 0755, true);
                 }
 
-                $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-                $file_name = 'screenshot_' . uniqid() . '.' . $ext;
+                $ext = $allowed_mime_map[$file_type];
+                $file_name = 'screenshot_' . bin2hex(random_bytes(16)) . '.' . $ext;
                 $screenshot_path = 'uploads/screenshots/' . $file_name;
 
                 if (move_uploaded_file($file['tmp_name'], $upload_dir . $file_name)) {
@@ -143,6 +154,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
 
                         $grand_total = $subtotal - $discount;
+                        if ($grand_total <= 0) {
+                            throw new RuntimeException('Order total must be greater than zero.');
+                        }
 
                         // 4. Generate unique Order ID
                         $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';

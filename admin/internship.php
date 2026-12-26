@@ -615,11 +615,25 @@ function openDeleteModal(id, title, type) {
     if (modal && titleEl && descEl && inputEl) {
         if (type === 'application') {
             titleEl.textContent = 'Delete Internship Application?';
-            descEl.innerHTML = `Are you sure you want to permanently delete the internship application from <strong class="font-semibold text-slate-900">${title}</strong>? This action cannot be undone.`;
+            const strong = document.createElement('strong');
+            strong.className = 'font-semibold text-slate-900';
+            strong.textContent = title;
+            descEl.replaceChildren(
+                document.createTextNode('Are you sure you want to permanently delete the internship application from '),
+                strong,
+                document.createTextNode('? This action cannot be undone.')
+            );
             inputEl.name = 'delete_application_id';
         } else {
             titleEl.textContent = 'Delete Internship Position?';
-            descEl.innerHTML = `Are you sure you want to permanently delete position <strong class="font-semibold text-slate-900">${title}</strong>? All applications for this position track will be preserved, but the position track listing itself will be removed. This cannot be undone.`;
+            const strong = document.createElement('strong');
+            strong.className = 'font-semibold text-slate-900';
+            strong.textContent = title;
+            descEl.replaceChildren(
+                document.createTextNode('Are you sure you want to permanently delete position '),
+                strong,
+                document.createTextNode('? All applications for this position track will be preserved, but the position track listing itself will be removed. This cannot be undone.')
+            );
             inputEl.name = 'delete_position_id';
         }
         inputEl.value = id;

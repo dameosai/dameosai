@@ -265,16 +265,36 @@ $oauth_stage = 'account lookup';
         $user = $stmt->fetch();
 
         if ($user) {
-            // Link this existing account with the social provider
-            $update_stmt = $pdo->prepare("UPDATE users SET oauth_provider = ?, oauth_uid = ? WHERE id = ?");
-            $update_stmt->execute([$provider, $provider_uid, $user['id']]);
-            $user['oauth_provider'] = $provider;
-            $user['oauth_uid'] = $provider_uid;
-            log_auth_event('Social Account Linked', [
-                'User ID' => (string)$user['id'],
-                'Email' => $user_email,
-                'Provider' => $provider,
-            ]);
+            // Do not auto-link privileged accounts or overwrite an already-linked provider.
+            $existing_provider = (string)($user['oauth_provider'] ?? '');
+            $existing_uid = (string)($user['oauth_uid'] ?? '');
+            $is_admin_account = strtolower((string)($user['role'] ?? '')) === 'admin';
+            $same_provider = ($existing_provider === $provider && $existing_uid === $provider_uid);
+            if (!$same_provider) {
+                if ($is_admin_account || ($existing_provider !== '' && $existing_provider !== $provider)) {
+                    log_auth_event('Social Account Link Blocked', [
+                        'User ID' => (string)$user['id'],
+                        'Email' => $user_email,
+                        'Provider' => $provider,
+                        'Reason' => $is_admin_account ? 'Admin account cannot be auto-linked via OAuth' : 'Account is already linked to another provider',
+                    ]);
+                    $_SESSION['toast_message'] = "An account with this email already exists. Please sign in with your password or original provider.";
+                    $_SESSION['toast_type'] = "error";
+                    header("Location: login");
+                    exit;
+                }
+                // Refuse unconfirmed auto-linking of existing password accounts.
+                log_auth_event('Social Account Link Blocked', [
+                    'User ID' => (string)$user['id'],
+                    'Email' => $user_email,
+                    'Provider' => $provider,
+                    'Reason' => 'Existing email account requires password sign-in before linking',
+                ]);
+                $_SESSION['toast_message'] = "An account with this email already exists. Please sign in with your password to continue.";
+                $_SESSION['toast_type'] = "error";
+                header("Location: login");
+                exit;
+            }
         }
     }
 

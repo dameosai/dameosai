@@ -113,6 +113,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: login");
             exit;
         }
+
+        // Reject locked accounts during MFA
+        if (!empty($user['locked_until']) && $user['locked_until'] > date('Y-m-d H:i:s')) {
+            unset(
+                $_SESSION['mfa_user_id'],
+                $_SESSION['mfa_method'],
+                $_SESSION['mfa_exp_duration'],
+                $_SESSION['mfa_redirect_url'],
+                $_SESSION['mfa_otp'],
+                $_SESSION['mfa_otp_exp'],
+                $_SESSION['mfa_csrf_token'],
+                $_SESSION['mfa_failed_attempts']
+            );
+            $error_message = "Account is temporarily locked due to too many failed attempts. Please try again later.";
+            log_auth_event('MFA Verification Failed', [
+                'User ID' => (string)$user['id'],
+                'Reason' => 'Account locked',
+            ]);
+            header("Location: login");
+            exit;
+        }
         
         $mfa_method_current = hash_equals((string)($user['two_factor_method'] ?? ''), (string)($_SESSION['mfa_method'] ?? ''));
         $mfa_valid = false;
@@ -144,15 +165,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             unset($_SESSION['mfa_otp']);
             unset($_SESSION['mfa_otp_exp']);
             unset($_SESSION['mfa_csrf_token']);
+            unset($_SESSION['mfa_failed_attempts']);
             
             login_user_session($user, $exp_duration, $redirect_url);
         } else {
-            $error_message = "Invalid or expired verification code.";
-            log_auth_event('MFA Verification Failed', [
-                'User ID' => (string)$user['id'],
-                'Method' => (string)($_SESSION['mfa_method'] ?? 'unknown'),
-                'Reason' => 'Code invalid or expired',
-            ]);
+            $mfa_attempts = (int)($_SESSION['mfa_failed_attempts'] ?? 0) + 1;
+            $_SESSION['mfa_failed_attempts'] = $mfa_attempts;
+            if ($mfa_attempts >= 5) {
+                $lock_until = date('Y-m-d H:i:s', time() + 900);
+                try {
+                    $pdo->prepare("UPDATE users SET failed_attempts = GREATEST(failed_attempts, 5), locked_until = ? WHERE id = ?")
+                        ->execute([$lock_until, $user['id']]);
+                } catch (PDOException $e) {}
+                unset(
+                    $_SESSION['mfa_user_id'],
+                    $_SESSION['mfa_method'],
+                    $_SESSION['mfa_exp_duration'],
+                    $_SESSION['mfa_redirect_url'],
+                    $_SESSION['mfa_otp'],
+                    $_SESSION['mfa_otp_exp'],
+                    $_SESSION['mfa_csrf_token'],
+                    $_SESSION['mfa_failed_attempts']
+                );
+                $error_message = "Too many invalid verification attempts. Please sign in again after 15 minutes.";
+                log_auth_event('MFA Challenge Invalidated', [
+                    'User ID' => (string)$user['id'],
+                    'Attempts' => $mfa_attempts,
+                    'Locked Until' => $lock_until,
+                ]);
+            } else {
+                $remaining = 5 - $mfa_attempts;
+                $error_message = "Invalid or expired verification code. {$remaining} attempt(s) remaining.";
+                log_auth_event('MFA Verification Failed', [
+                    'User ID' => (string)$user['id'],
+                    'Method' => (string)($_SESSION['mfa_method'] ?? 'unknown'),
+                    'Reason' => 'Code invalid or expired',
+                    'Attempt' => $mfa_attempts,
+                ]);
+            }
         }
     } else {
         if (!verify_recaptcha('login')) {

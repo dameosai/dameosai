@@ -139,14 +139,23 @@ if (!$order) {
     exit;
 }
 
+$expected_env = strtoupper(trim((string)($config['environment'] ?? 'LIVE')));
+if ($expected_env !== '' && $environment !== $expected_env) {
+    error_log("RapidGateway webhook environment mismatch for {$merchant_txn_id}: expected {$expected_env}, got {$environment}");
+    http_response_code(200);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['received' => true, 'ignored' => 'environment_mismatch']);
+    exit;
+}
+
 if ($is_completed && ($status === '' || $status === 'SUCCESS')) {
-    if ($currency !== '' && $currency !== 'PKR') {
+    if ($currency !== 'PKR') {
         error_log("RapidGateway currency mismatch for {$merchant_txn_id}: {$currency}");
         http_response_code(200);
         exit;
     }
-    if ($amount !== null && abs($amount - (float)$order['grand_total']) > 0.01) {
-        error_log("RapidGateway amount mismatch for {$merchant_txn_id}: expected {$order['grand_total']}, got {$amount}");
+    if ($amount === null || $amount <= 0 || abs($amount - (float)$order['grand_total']) > 0.01) {
+        error_log("RapidGateway amount mismatch for {$merchant_txn_id}: expected {$order['grand_total']}, got " . ($amount ?? 'null'));
         http_response_code(200);
         exit;
     }

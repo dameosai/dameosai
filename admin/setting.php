@@ -93,39 +93,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Handle Site Header Logo Upload
                 if (isset($_FILES['site_logo']) && $_FILES['site_logo']['error'] === UPLOAD_ERR_OK) {
                     $file = $_FILES['site_logo'];
-                    $allowed_types = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
-                    $file_type = mime_content_type($file['tmp_name']);
-                    if (in_array($file_type, $allowed_types)) {
+                    $allowed_logo_map = [
+                        'image/png' => 'png',
+                        'image/jpeg' => 'jpg',
+                        'image/webp' => 'webp',
+                    ];
+                    $finfo = new finfo(FILEINFO_MIME_TYPE);
+                    $file_type = $finfo->file($file['tmp_name']) ?: '';
+                    $img_info = @getimagesize($file['tmp_name']);
+                    if (isset($allowed_logo_map[$file_type]) && $img_info !== false) {
                         $upload_dir = '../uploads/logo/';
                         if (!is_dir($upload_dir)) {
                             mkdir($upload_dir, 0755, true);
                         }
-                        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-                        $logo_name = 'logo_' . time() . '.' . $ext;
+                        $ext = $allowed_logo_map[$file_type];
+                        $logo_name = 'logo_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                         if (move_uploaded_file($file['tmp_name'], $upload_dir . $logo_name)) {
                             $configs['logo_path'] = 'uploads/logo/' . $logo_name;
                         }
                     } else {
-                        $error_message = "Invalid logo file type. Only PNG, JPG, WEBP, and SVG formats are accepted.";
+                        $error_message = "Invalid logo file type. Only PNG, JPG, and WEBP formats are accepted.";
                     }
                 }
 
                 // Handle Favicon Upload
                 if (isset($_FILES['favicon']) && $_FILES['favicon']['error'] === UPLOAD_ERR_OK) {
                     $file = $_FILES['favicon'];
-                    $allowed_types = ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/jpeg', 'image/webp'];
-                    $file_type = mime_content_type($file['tmp_name']);
-                    
-                    if (in_array($file_type, $allowed_types)) {
+                    $allowed_favicon_map = [
+                        'image/png' => 'png',
+                        'image/x-icon' => 'ico',
+                        'image/vnd.microsoft.icon' => 'ico',
+                        'image/jpeg' => 'jpg',
+                        'image/webp' => 'webp',
+                    ];
+                    $finfo = new finfo(FILEINFO_MIME_TYPE);
+                    $file_type = $finfo->file($file['tmp_name']) ?: '';
+                    $is_ico = ($file_type === 'image/x-icon' || $file_type === 'image/vnd.microsoft.icon');
+                    $valid_content = $is_ico || (@getimagesize($file['tmp_name']) !== false);
+
+                    if (isset($allowed_favicon_map[$file_type]) && $valid_content) {
                         $upload_dir = '../uploads/logo/';
                         if (!is_dir($upload_dir)) {
                             mkdir($upload_dir, 0755, true);
                         }
-                        
-                        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-                        $favicon_name = 'favicon_' . time() . '.' . $ext;
+
+                        $ext = $allowed_favicon_map[$file_type];
+                        $favicon_name = 'favicon_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                         $favicon_dest = $upload_dir . $favicon_name;
-                        
+
                         if (move_uploaded_file($file['tmp_name'], $favicon_dest)) {
                             $favicon_path_val = 'uploads/logo/' . $favicon_name;
                             $configs['favicon_path'] = $favicon_path_val;

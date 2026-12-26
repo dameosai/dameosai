@@ -906,17 +906,31 @@ if ($active_jwt) {
 
 // Session fallback authentication if cookie wasn't provided or blocked
 if (!$current_user && !empty($_SESSION['user_id'])) {
-    try {
-        $stmt = $pdo->prepare("SELECT id, name, email, phone, role, profile_image, first_name, last_name, company_name, failed_attempts, locked_until FROM users WHERE id = ?");
-        $stmt->execute([$_SESSION['user_id']]);
-        $db_user = $stmt->fetch();
-        if ($db_user) {
-            $now = date('Y-m-d H:i:s');
-            if (!($db_user['locked_until'] && $db_user['locked_until'] > $now)) {
-                $current_user = $db_user;
+    $session_token = (string)($_SESSION['user_session_token'] ?? '');
+    if ($session_token === '') {
+        unset($_SESSION['user_id'], $_SESSION['user_session_token'], $_SESSION['user_session_id']);
+    } else {
+        try {
+            $sess_stmt = $pdo->prepare("SELECT id FROM user_sessions WHERE session_token = ? AND user_id = ? LIMIT 1");
+            $sess_stmt->execute([$session_token, $_SESSION['user_id']]);
+            if ($sess_stmt->fetchColumn()) {
+                $stmt = $pdo->prepare("SELECT id, name, email, phone, role, profile_image, first_name, last_name, company_name, failed_attempts, locked_until FROM users WHERE id = ?");
+                $stmt->execute([$_SESSION['user_id']]);
+                $db_user = $stmt->fetch();
+                if ($db_user) {
+                    $now = date('Y-m-d H:i:s');
+                    if (!($db_user['locked_until'] && $db_user['locked_until'] > $now)) {
+                        $current_user = $db_user;
+                    }
+                }
+            } else {
+                // Session was revoked server-side
+                unset($_SESSION['user_id'], $_SESSION['user_session_token'], $_SESSION['user_session_id']);
             }
+        } catch (PDOException $e) {
+            unset($_SESSION['user_id'], $_SESSION['user_session_token'], $_SESSION['user_session_id']);
         }
-    } catch (PDOException $e) {}
+    }
 }
 
 // Helper: Check if user is logged in

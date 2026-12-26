@@ -37,7 +37,7 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
             
         case 'add':
             $service_id = (int)($_POST['service_id'] ?? 0);
-            $qty = (int)($_POST['quantity'] ?? 1);
+            $qty = max(1, min(100, (int)($_POST['quantity'] ?? 1)));
             
             try {
                 // Verify service exists
@@ -51,7 +51,7 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
                 }
                 
                 // Add or update
-                $stmt = $pdo->prepare("INSERT INTO cart (user_id, service_id, quantity) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE quantity = quantity + ?");
+                $stmt = $pdo->prepare("INSERT INTO cart (user_id, service_id, quantity) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE quantity = LEAST(100, GREATEST(1, quantity + ?))");
                 $stmt->execute([$current_user['id'], $service_id, $qty, $qty]);
                 
                 $cart_data = get_db_cart_summary($pdo, $current_user['id']);
@@ -95,7 +95,7 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
                 $cart_item = $stmt->fetch();
                 
                 if ($cart_item) {
-                    $new_qty = $cart_item['quantity'] + $delta;
+                    $new_qty = min(100, (int)$cart_item['quantity'] + $delta);
                     if ($new_qty <= 0) {
                         $stmt = $pdo->prepare("DELETE FROM cart WHERE user_id = ? AND service_id = ?");
                         $stmt->execute([$current_user['id'], $service_id]);
@@ -123,11 +123,17 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
             $local_items = json_decode($cart_json, true);
             
             if (is_array($local_items)) {
+                $local_items = array_slice($local_items, 0, 50);
                 try {
                     $pdo->beginTransaction();
-                    $stmt = $pdo->prepare("INSERT INTO cart (user_id, service_id, quantity) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE quantity = quantity + ?");
+                    $stmt = $pdo->prepare("INSERT INTO cart (user_id, service_id, quantity) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE quantity = LEAST(100, GREATEST(1, quantity + ?))");
                     foreach ($local_items as $item) {
-                        $stmt->execute([$current_user['id'], (int)$item['id'], (int)$item['quantity'], (int)$item['quantity']]);
+                        if (!is_array($item)) continue;
+                        $item_id = (int)($item['id'] ?? 0);
+                        $item_qty = (int)($item['quantity'] ?? 0);
+                        if ($item_id <= 0 || $item_qty <= 0) continue;
+                        $item_qty = min(100, $item_qty);
+                        $stmt->execute([$current_user['id'], $item_id, $item_qty, $item_qty]);
                     }
                     $pdo->commit();
                     

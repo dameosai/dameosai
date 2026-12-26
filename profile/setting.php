@@ -163,12 +163,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user_db = $stmt->fetch();
             
             if ($user_db && password_verify($old_pass, $user_db['password'])) {
-                // Hash and save new password
+                // Hash and save new password, then revoke all other active sessions
                 $new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
+                $current_token = (string)($_SESSION['user_session_token'] ?? '');
+                $pdo->beginTransaction();
                 $stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
                 $stmt->execute([$new_hash, $current_user['id']]);
+                if ($current_token !== '') {
+                    $rev = $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ? AND session_token <> ?");
+                    $rev->execute([$current_user['id'], $current_token]);
+                } else {
+                    $rev = $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ?");
+                    $rev->execute([$current_user['id']]);
+                }
+                $pdo->commit();
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_regenerate_id(true);
+                }
                 
-                $success_message = "Password updated successfully.";
+                $success_message = "Password updated successfully. Other active sessions have been signed out.";
                 log_activity('auth', 'Password Changed', "User ID: " . $current_user['id']);
                 $_SESSION['flash_setting_success'] = $success_message;
                 header('Location: ' . app_base_url() . 'setting?tab=password', true, 303);
@@ -647,7 +660,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
     <?php
     $email_encoded = rawurlencode($current_user['email']);
     $secret_encoded = rawurlencode($_SESSION['temp_2fa_secret']);
-    $qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" . urlencode("otpauth://totp/Dameosai:{$email_encoded}?secret={$secret_encoded}&issuer=Dameosai");
+    $otpauth_uri = "otpauth://totp/Dameosai:{$email_encoded}?secret={$secret_encoded}&issuer=Dameosai";
     ?>
     <div id="authenticatorModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
         <!-- Backdrop -->
@@ -674,13 +687,14 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 </div>
                 
                 <div class="space-y-2">
-                    <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">2. Scan QR Code or Enter Key</label>
-                    <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-200/50">
-                        <img src="<?php echo $qr_url; ?>" alt="Scan QR Code" class="w-40 h-40 rounded-lg bg-white p-2 border border-slate-100 mb-2">
+                    <label class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a]">2. Enter Key in Your Authenticator App</label>
+                    <div class="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-xl border border-slate-200/50 space-y-2">
                         <div class="text-center">
-                            <span class="text-[9px] text-slate-400 block uppercase font-semibold">Manual Secret Key</span>
-                            <code class="text-xs font-bold font-mono tracking-wider select-all text-indigo-700 bg-slate-100 px-2 py-1 rounded mt-1 inline-block"><?php echo implode(' ', str_split($_SESSION['temp_2fa_secret'], 4)); ?></code>
+                            <span class="text-[9px] text-slate-400 block uppercase font-semibold">Manual Secret Key (Base32)</span>
+                            <code class="text-xs font-bold font-mono tracking-wider select-all text-indigo-700 bg-slate-100 px-3 py-1.5 rounded mt-1 inline-block"><?php echo implode(' ', str_split($_SESSION['temp_2fa_secret'], 4)); ?></code>
                         </div>
+                        <a href="<?php echo h($otpauth_uri); ?>" class="text-[11px] font-semibold text-indigo-600 hover:underline">Open in Authenticator App</a>
+                        <p class="text-[10px] text-slate-500 text-center">For your security, this setup key is never sent to external QR services.</p>
                     </div>
                 </div>
                 

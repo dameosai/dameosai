@@ -6,14 +6,25 @@ require_once dirname(__DIR__) . '/db/config.php';
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
-// Handle AJAX actions
-if (isset($_GET['action'])) {
+// Handle AJAX actions (POST + CSRF required)
+if (isset($_GET['action']) || isset($_POST['action'])) {
     header('Content-Type: application/json');
-    $action = $_GET['action'];
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        exit;
+    }
+    $submitted_csrf = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    if (!is_string($submitted_csrf) || !verify_csrf_token($submitted_csrf)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Security token validation failed']);
+        exit;
+    }
+    $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');
     $success = false;
 
     if ($action === 'delink_key') {
-        $key_id = (int)($_GET['key_id'] ?? 0);
+        $key_id = (int)($_POST['key_id'] ?? $_GET['key_id'] ?? 0);
         if ($key_id > 0) {
             try {
                 $stmt = $pdo->prepare("SELECT product_key, domain FROM product_keys WHERE id = ?");
@@ -56,7 +67,7 @@ if (isset($_GET['action'])) {
     }
 
     if ($action === 'toggle_api_key') {
-        $key_id = (int)($_GET['key_id'] ?? 0);
+        $key_id = (int)($_POST['key_id'] ?? $_GET['key_id'] ?? 0);
         if ($key_id > 0) {
             try {
                 $stmt = $pdo->prepare("SELECT api_key, status FROM api_keys WHERE id = ?");
@@ -76,7 +87,7 @@ if (isset($_GET['action'])) {
     }
 
     if ($action === 'delete_api_key') {
-        $key_id = (int)($_GET['key_id'] ?? 0);
+        $key_id = (int)($_POST['key_id'] ?? $_GET['key_id'] ?? 0);
         if ($key_id > 0) {
             try {
                 $stmt = $pdo->prepare("SELECT api_key FROM api_keys WHERE id = ?");
@@ -858,11 +869,30 @@ function closeDelinkModal() {
     delinkModal.classList.add('hidden');
 }
 
+const LICENSE_API_CSRF_TOKEN = <?php echo json_encode(generate_csrf_token()); ?>;
+
+function postLicenseApiAction(action, keyId = null) {
+    const body = new URLSearchParams({
+        action,
+        csrf_token: LICENSE_API_CSRF_TOKEN,
+    });
+    if (keyId !== null) {
+        body.append('key_id', keyId);
+    }
+    return fetch('license_api', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-Token': LICENSE_API_CSRF_TOKEN,
+        },
+        body: body.toString(),
+    }).then(res => res.json());
+}
+
 // Delink confirm AJAX handler
 function confirmDelinkLicense() {
     const keyId = document.getElementById('delink-modal-key-id').value;
-    fetch(`license_api?action=delink_key&key_id=${keyId}`)
-        .then(res => res.json())
+    postLicenseApiAction('delink_key', keyId)
         .then(data => {
             if (data.success) {
                 location.reload(); // Reload dashboard stats & active keys count
@@ -878,8 +908,7 @@ function confirmDelinkLicense() {
 
 // API Key generation triggers
 function generateNewApiKey() {
-    fetch('license_api?action=generate_api_key')
-        .then(res => res.json())
+    postLicenseApiAction('generate_api_key')
         .then(data => {
             if (data.success) {
                 location.reload();
@@ -917,8 +946,7 @@ function closeToggleApiKeyModal() {
 }
 function confirmToggleApiKey() {
     const keyId = document.getElementById('toggle-apikey-id').value;
-    fetch(`license_api?action=toggle_api_key&key_id=${keyId}`)
-        .then(res => res.json())
+    postLicenseApiAction('toggle_api_key', keyId)
         .then(data => {
             if (data.success) {
                 location.reload();
@@ -946,8 +974,7 @@ function closeDeleteApiKeyModal() {
 }
 function confirmDeleteApiKey() {
     const keyId = document.getElementById('delete-apikey-id').value;
-    fetch(`license_api?action=delete_api_key&key_id=${keyId}`)
-        .then(res => res.json())
+    postLicenseApiAction('delete_api_key', keyId)
         .then(data => {
             if (data.success) {
                 location.reload();

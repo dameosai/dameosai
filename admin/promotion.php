@@ -195,7 +195,7 @@ $emails_list_str = implode(', ', $emails_array);
                                                  <span class="iconify text-lg" data-icon="solar:letter-bold"></span>
                                              </button>
                                              <!-- Delete button -->
-                                             <button type="button" onclick="openDeleteModal('<?php echo $sub['id']; ?>', '<?php echo h($sub['email']); ?>')" class="text-red-550 hover:text-red-700 p-1 cursor-pointer" title="Remove Subscriber">
+                                             <button type="button" data-id="<?php echo (int)$sub['id']; ?>" data-email="<?php echo h($sub['email']); ?>" onclick="openDeleteModal(this.dataset.id, this.dataset.email)" class="text-red-550 hover:text-red-700 p-1 cursor-pointer" title="Remove Subscriber">
                                                  <span class="iconify text-lg" data-icon="solar:trash-bin-trash-bold"></span>
                                              </button>
                                          </div>
