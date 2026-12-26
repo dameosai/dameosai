@@ -260,9 +260,9 @@ function app_absolute_url(string $path = ''): string {
         $origin = rtrim($site, '/');
     } else {
         $scheme = (function_exists('is_https_connection') && is_https_connection()) ? 'https://' : 'http://';
-        $host = trim((string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
-        $origin = $scheme . $host;
-        if ($base !== '' && $base !== '/') {
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $origin = $host !== '' ? ($scheme . $host) : '';
+        if ($origin !== '' && $base !== '' && $base !== '/') {
             $origin .= '/' . ltrim($base, '/');
         }
     }
@@ -526,12 +526,17 @@ function send_whatsapp_verification_code(string $phone, string $code, string $pu
     return true;
 }
 
-// Set default values if not defined in .env (supports DAI_DB_* for shared multi-subdomain .env)
-$db_host = $_ENV['DAI_DB_HOST'] ?? $_ENV['DB_HOST'] ?? 'localhost';
-$db_port = $_ENV['DAI_DB_PORT'] ?? $_ENV['DB_PORT'] ?? '3306';
-$db_name = $_ENV['DAI_DB_NAME'] ?? $_ENV['DB_NAME'] ?? 'dameosai_db';
-$db_user = $_ENV['DAI_DB_USER'] ?? $_ENV['DB_USER'] ?? 'root';
-$db_pass = $_ENV['DAI_DB_PASS'] ?? $_ENV['DB_PASS'] ?? '';
+// Strict environment-based database configuration (deployment-ready, no localhost/root fallbacks)
+$db_host = trim((string)($_ENV['DAI_DB_HOST'] ?? ''));
+$db_port = trim((string)($_ENV['DAI_DB_PORT'] ?? $_ENV['DB_PORT'] ?? '3306'));
+$db_name = trim((string)($_ENV['DAI_DB_NAME'] ?? ''));
+$db_user = trim((string)($_ENV['DAI_DB_USER'] ?? ''));
+$db_pass = (string)($_ENV['DAI_DB_PASS'] ?? '');
+if ($db_host === '' || $db_name === '' || $db_user === '') {
+    error_log('Database configuration error: Missing required DAI_DB_HOST, DAI_DB_NAME, or DAI_DB_USER in environment.');
+    http_response_code(503);
+    exit('Service Temporarily Unavailable.');
+}
 $jwt_secret = !empty($_ENV['JWT_SECRET'])
     ? $_ENV['JWT_SECRET']
     : hash_hmac('sha256', __FILE__ . '|' . $db_name . '|' . $db_user, ($db_pass !== '' ? $db_pass : php_uname()));
@@ -1032,12 +1037,15 @@ function auth_email_logo_html(): string {
         $site_name = 'Dameosai';
     }
     $logo_path = trim((string)get_setting('logo_path', ''));
-    $site_url = trim((string)($_ENV['SITE_URL'] ?? 'https://dameosai.com/'));
+    $site_url = trim((string)($_ENV['SITE_URL'] ?? ''));
+    if ($site_url === '') {
+        $site_url = app_absolute_url();
+    }
     $site_parts = parse_url($site_url);
     if (!is_array($site_parts) || empty($site_parts['host']) || !in_array(strtolower($site_parts['scheme'] ?? ''), ['https', 'http'], true)) {
-        $site_url = 'https://dameosai.com/';
+        $site_url = '';
     }
-    $site_url = rtrim($site_url, '/') . '/';
+    $site_url = $site_url !== '' ? rtrim($site_url, '/') . '/' : '';
 
     if ($logo_path !== '' && !preg_match('#^(?:[a-z][a-z0-9+.-]*:|//|\\\\)#i', $logo_path)) {
         $normalized = str_replace('\\', '/', ltrim($logo_path, '/'));
