@@ -407,6 +407,7 @@ if (isset($pdo)) {
                     <?php endforeach; ?>
                 <?php else: ?>
                     <div class="col-span-full text-center py-16 text-[#7a7a7a] font-text">
+                        <span class="iconify text-5xl text-slate-300 mx-auto mb-4" data-icon="solar:bag-3-bold-duotone" aria-hidden="true"></span>
                         No products available currently in the marketplace.
                     </div>
                 <?php endif; ?>
