@@ -267,16 +267,15 @@ $oauth_stage = 'account lookup';
         if ($user) {
             $existing_provider = (string)($user['oauth_provider'] ?? '');
             $existing_uid = (string)($user['oauth_uid'] ?? '');
-            $is_admin_account = strtolower((string)($user['role'] ?? '')) === 'admin';
             $same_provider = ($existing_provider === $provider && $existing_uid === $provider_uid);
 
             if (!$same_provider) {
-                if ($is_admin_account || ($existing_provider !== '' && $existing_provider !== $provider)) {
+                if ($existing_provider !== '' && $existing_provider !== $provider) {
                     log_auth_event('Social Account Link Blocked', [
                         'User ID' => (string)$user['id'],
                         'Email' => $user_email,
                         'Provider' => $provider,
-                        'Reason' => $is_admin_account ? 'Admin account cannot be auto-linked via OAuth' : 'Account is already linked to another provider',
+                        'Reason' => 'Account is already linked to another provider',
                     ]);
                     $_SESSION['toast_message'] = "An account with this email already exists. Please sign in with your password or original provider.";
                     $_SESSION['toast_type'] = "error";
@@ -284,7 +283,7 @@ $oauth_stage = 'account lookup';
                     exit;
                 }
 
-                // Allow regular email-created accounts to sign in with social login while keeping password login intact.
+                // Link existing email-created account (admin or client) to verified social login while preserving role and password.
                 $update_stmt = $pdo->prepare("UPDATE users SET oauth_provider = ?, oauth_uid = ? WHERE id = ?");
                 $update_stmt->execute([$provider, $provider_uid, $user['id']]);
                 $user['oauth_provider'] = $provider;
