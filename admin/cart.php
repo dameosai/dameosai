@@ -7,8 +7,9 @@ require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 require_admin();
 
 $tab = $_GET['tab'] ?? 'carts';
-$error_message = '';
-$success_message = '';
+$error_message = (string)($_SESSION['flash_cart_error'] ?? '');
+$success_message = (string)($_SESSION['flash_cart_success'] ?? '');
+unset($_SESSION['flash_cart_error'], $_SESSION['flash_cart_success']);
 
 // Handle AJAX Fetch cart items handler
 if (isset($_GET['action']) && $_GET['action'] === 'get_cart_details') {
@@ -256,6 +257,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $success_message = 'Invoice template settings saved to database.';
             log_activity('system', 'Updated Invoice Template', ['brand_mode' => $brand_mode, 'custom_html_enabled' => $inv_cfg['custom_html_enabled']]);
         }
+        if ($error_message !== '') {
+            $_SESSION['flash_cart_error'] = $error_message;
+        } else {
+            $_SESSION['flash_cart_success'] = $success_message;
+        }
+        header('Location: cart?tab=invoice', true, 303);
+        exit;
     }
     // Action 3: Update Order Status
     elseif (isset($_POST['update_order_status'])) {
