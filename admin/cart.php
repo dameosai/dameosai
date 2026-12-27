@@ -138,23 +138,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $success_message = 'Alfa Payment Gateway settings saved.';
     }
     elseif (isset($_POST['save_invoice_template'])) {
+        $existing_inv = invoice_template_config($pdo);
+        $brand_mode = strtolower(trim((string)($_POST['inv_brand_mode'] ?? 'both')));
+        if (!in_array($brand_mode, ['both', 'logo', 'name'], true)) {
+            $brand_mode = 'both';
+        }
         $accent = trim((string)($_POST['inv_accent_color'] ?? '#0066cc'));
         if (!preg_match('/^#[0-9a-fA-F]{6}$/', $accent)) {
             $accent = '#0066cc';
         }
-        $inv_cfg = [
-            'company_name' => trim((string)($_POST['inv_company_name'] ?? 'DAMEOSAI')) ?: 'DAMEOSAI',
-            'tagline' => trim((string)($_POST['inv_tagline'] ?? 'https://dameosai.com')) ?: 'https://dameosai.com',
-            'support_email' => trim((string)($_POST['inv_support_email'] ?? 'support@dameosai.com')) ?: 'support@dameosai.com',
-            'address' => trim((string)($_POST['inv_address'] ?? '')),
-            'tax_id' => trim((string)($_POST['inv_tax_id'] ?? '')),
-            'accent_color' => $accent,
-            'footer_note' => trim((string)($_POST['inv_footer_note'] ?? 'Thank you for your purchase with Dameosai!')) ?: 'Thank you for your purchase with Dameosai!',
-        ];
-        $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('invoice_template_config', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
-        $stmt->execute([json_encode($inv_cfg)]);
-        $success_message = 'Invoice template settings saved.';
-        log_activity('system', 'Updated Invoice Template', $inv_cfg);
+        $logo_width = (string)max(60, min(220, (int)($_POST['inv_logo_width'] ?? 110)));
+        $inv_logo_path = $existing_inv['logo_path'];
+
+        if (!empty($_POST['inv_remove_logo'])) {
+            if ($inv_logo_path !== '') {
+                delete_private_upload($inv_logo_path, 'logo');
+            }
+            $inv_logo_path = '';
+        }
+
+        if (isset($_FILES['inv_logo_file']) && ($_FILES['inv_logo_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $file = $_FILES['inv_logo_file'];
+            $allowed_mimes = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/jpg' => 'jpg', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mime = finfo_file($finfo, $file['tmp_name']);
+            finfo_close($finfo);
+            if ($file['size'] > 2 * 1024 * 1024) {
+                $error_message = 'Invoice logo must be 2 MB or smaller.';
+            } elseif (!isset($allowed_mimes[$mime])) {
+                $error_message = 'Invoice logo must be PNG, JPG, WebP, or GIF.';
+            } else {
+                $logo_dir = upload_subdir('logo');
+                if (!is_dir($logo_dir)) {
+                    @mkdir($logo_dir, 0755, true);
+                }
+                $new_logo = 'invoice_logo_' . bin2hex(random_bytes(8)) . '.' . $allowed_mimes[$mime];
+                if (move_uploaded_file($file['tmp_name'], $logo_dir . $new_logo)) {
+                    if ($inv_logo_path !== '') {
+                        delete_private_upload($inv_logo_path, 'logo');
+                    }
+                    $inv_logo_path = 'uploads/logo/' . $new_logo;
+                } else {
+                    $error_message = 'Failed to save uploaded invoice logo.';
+                }
+            }
+        }
+
+        if ($error_message === '') {
+            $inv_cfg = [
+                'brand_mode' => $brand_mode,
+                'logo_path' => $inv_logo_path,
+                'logo_width' => $logo_width,
+                'company_name' => trim((string)($_POST['inv_company_name'] ?? 'DAMEOSAI')) ?: 'DAMEOSAI',
+                'tagline' => trim((string)($_POST['inv_tagline'] ?? app_absolute_url())) ?: app_absolute_url(),
+                'document_title_unpaid' => trim((string)($_POST['inv_doc_title_unpaid'] ?? 'ORDER INVOICE')) ?: 'ORDER INVOICE',
+                'document_title_paid' => trim((string)($_POST['inv_doc_title_paid'] ?? 'PAYMENT RECEIPT')) ?: 'PAYMENT RECEIPT',
+                'invoice_prefix' => trim((string)($_POST['inv_prefix'] ?? 'INV-')) ?: 'INV-',
+                'currency_label' => trim((string)($_POST['inv_currency'] ?? 'Rs.')) ?: 'Rs.',
+                'support_email' => trim((string)($_POST['inv_support_email'] ?? '')) ?: 'support@dameosai.com',
+                'support_phone' => trim((string)($_POST['inv_support_phone'] ?? '')),
+                'address' => trim((string)($_POST['inv_address'] ?? '')),
+                'tax_id' => trim((string)($_POST['inv_tax_id'] ?? '')),
+                'accent_color' => $accent,
+                'terms_note' => trim((string)($_POST['inv_terms_note'] ?? '')),
+                'footer_note' => trim((string)($_POST['inv_footer_note'] ?? 'Thank you for your purchase with Dameosai!')) ?: 'Thank you for your purchase with Dameosai!',
+                'show_customer_email' => isset($_POST['inv_show_customer_email']) ? '1' : '0',
+                'show_payment_ref' => isset($_POST['inv_show_payment_ref']) ? '1' : '0',
+                'show_category' => isset($_POST['inv_show_category']) ? '1' : '0',
+                'show_terms' => isset($_POST['inv_show_terms']) ? '1' : '0',
+                'custom_html_enabled' => isset($_POST['inv_custom_html_enabled']) ? '1' : '0',
+                'custom_html' => substr((string)($_POST['inv_custom_html'] ?? ''), 0, 30000),
+            ];
+            $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('invoice_template_config', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+            $stmt->execute([json_encode($inv_cfg)]);
+            $success_message = 'Invoice template settings saved to database.';
+            log_activity('system', 'Updated Invoice Template', ['brand_mode' => $brand_mode, 'custom_html_enabled' => $inv_cfg['custom_html_enabled']]);
+        }
     }
     // Action 3: Update Order Status
     elseif (isset($_POST['update_order_status'])) {
@@ -763,67 +822,199 @@ include '../assets/php/admin_sidebar.php';
         </div>
     <?php endif; ?>
 
-    <!-- TAB 5: INVOICE TEMPLATE EDITOR & LIVE PREVIEW -->
-    <?php if ($tab === 'invoice'): ?>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-5 workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm">
-                <h3 class="font-heading font-extrabold text-lg text-slate-900">Invoice Template Settings</h3>
-                <p class="text-xs text-slate-500 mt-1 mb-5">Customize the details shown on every generated PDF invoice and paid receipt.</p>
-                <form method="POST" class="space-y-4">
+    <!-- TAB 5: INVOICE TEMPLATE BUILDER & LIVE PREVIEW -->
+    <?php if ($tab === 'invoice'):
+        $inv_logo_rel = trim((string)($invoice_template['logo_path'] ?: ($logo_path ?? '')));
+        $inv_logo_url = $inv_logo_rel !== '' ? '../' . implode('/', array_map('rawurlencode', explode('/', ltrim(str_replace('\\', '/', $inv_logo_rel), '/')))) : '';
+        $inv_placeholders = [
+            '{{logo_img}}', '{{company_name}}', '{{tagline}}', '{{doc_title}}',
+            '{{invoice_no}}', '{{status}}', '{{date}}', '{{customer_name}}',
+            '{{customer_email}}', '{{payment_method}}', '{{payment_ref}}',
+            '{{items_rows}}', '{{subtotal}}', '{{discount}}', '{{total}}',
+            '{{address}}', '{{tax_id}}', '{{support_email}}', '{{support_phone}}',
+            '{{terms_note}}', '{{footer_note}}', '{{accent_color}}',
+        ];
+    ?>
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div class="xl:col-span-5 workspace-card bg-white border border-slate-200/70 p-6 rounded-2xl shadow-sm space-y-5">
+                <div>
+                    <h3 class="font-heading font-extrabold text-lg text-slate-900">Invoice Template Builder</h3>
+                    <p class="text-xs text-slate-500 mt-1">All settings are saved in the database. Use direct fields, logo/name modes, or custom HTML code.</p>
+                </div>
+
+                <!-- Editor Mode Toggle -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                    <button type="button" id="inv-mode-btn-fields" class="py-2 rounded-lg bg-white text-[#0066ff] shadow-sm transition-all cursor-pointer">Direct Fields</button>
+                    <button type="button" id="inv-mode-btn-code" class="py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all cursor-pointer">Custom Code (HTML)</button>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" class="space-y-4">
                     <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <input type="hidden" name="save_invoice_template" value="1">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Company Name</label>
-                        <input id="inv-in-company" name="inv_company_name" value="<?php echo h($invoice_template['company_name']); ?>" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Website / Tagline</label>
-                        <input id="inv-in-tagline" name="inv_tagline" value="<?php echo h($invoice_template['tagline']); ?>" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Support Email</label>
-                        <input id="inv-in-email" type="email" name="inv_support_email" value="<?php echo h($invoice_template['support_email']); ?>" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Business Address (Optional)</label>
-                        <input id="inv-in-address" name="inv_address" value="<?php echo h($invoice_template['address']); ?>" placeholder="Street, City, Country" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm">
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tax / NTN (Optional)</label>
-                            <input id="inv-in-tax" name="inv_tax_id" value="<?php echo h($invoice_template['tax_id']); ?>" placeholder="e.g. 1234567-8" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm">
+
+                    <!-- DIRECT FIELDS PANEL -->
+                    <div id="inv-panel-fields" class="space-y-4">
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Brand Header Display</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <?php foreach (['both' => 'Logo + Name', 'logo' => 'Logo Only', 'name' => 'Name Only'] as $bm_key => $bm_label): ?>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="inv_brand_mode" value="<?php echo $bm_key; ?>" <?php echo $invoice_template['brand_mode'] === $bm_key ? 'checked' : ''; ?> class="peer hidden">
+                                        <div class="text-center py-2 px-2 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-600 peer-checked:border-[#0066ff] peer-checked:bg-[#0066ff]/5 peer-checked:text-[#0066ff] transition-all">
+                                            <?php echo $bm_label; ?>
+                                        </div>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Custom Invoice Logo</label>
+                                    <input id="inv-in-logo-file" type="file" name="inv_logo_file" accept="image/png,image/jpeg,image/webp,image/gif" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#0066ff] file:text-white file:text-[11px] file:font-semibold cursor-pointer">
+                                    <?php if (!empty($invoice_template['logo_path'])): ?>
+                                        <label class="inline-flex items-center gap-1.5 mt-1.5 text-[10px] text-rose-600 font-semibold cursor-pointer">
+                                            <input type="checkbox" name="inv_remove_logo" value="1" class="accent-rose-600"> Remove custom logo (use site logo)
+                                        </label>
+                                    <?php else: ?>
+                                        <p class="text-[10px] text-slate-400 mt-1">Using site logo from Settings.</p>
+                                    <?php endif; ?>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Logo Width: <span id="inv-logo-width-val"><?php echo h($invoice_template['logo_width']); ?></span>px</label>
+                                    <input id="inv-in-logo-width" type="range" name="inv_logo_width" min="60" max="220" value="<?php echo h($invoice_template['logo_width']); ?>" class="w-full accent-[#0066ff] cursor-pointer mt-2">
+                                </div>
+                            </div>
                         </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Company Name</label>
+                                <input id="inv-in-company" name="inv_company_name" value="<?php echo h($invoice_template['company_name']); ?>" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Accent Color</label>
+                                <input id="inv-in-color" type="color" name="inv_accent_color" value="<?php echo h($invoice_template['accent_color']); ?>" class="w-full h-[38px] rounded-xl border border-slate-200 px-1.5 py-1 bg-white cursor-pointer">
+                            </div>
+                        </div>
+
                         <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Accent Color</label>
-                            <input id="inv-in-color" type="color" name="inv_accent_color" value="<?php echo h($invoice_template['accent_color']); ?>" class="w-full h-[42px] rounded-xl border border-slate-200 px-2 py-1 bg-white cursor-pointer">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Website / Tagline</label>
+                            <input id="inv-in-tagline" name="inv_tagline" value="<?php echo h($invoice_template['tagline']); ?>" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Invoice Title (Unpaid)</label>
+                                <input id="inv-in-title-unpaid" name="inv_doc_title_unpaid" value="<?php echo h($invoice_template['document_title_unpaid']); ?>" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Receipt Title (Paid)</label>
+                                <input id="inv-in-title-paid" name="inv_doc_title_paid" value="<?php echo h($invoice_template['document_title_paid']); ?>" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Invoice Number Prefix</label>
+                                <input id="inv-in-prefix" name="inv_prefix" value="<?php echo h($invoice_template['invoice_prefix']); ?>" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Currency Label</label>
+                                <input id="inv-in-currency" name="inv_currency" value="<?php echo h($invoice_template['currency_label']); ?>" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-mono">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Support Email</label>
+                                <input id="inv-in-email" type="email" name="inv_support_email" value="<?php echo h($invoice_template['support_email']); ?>" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Support Phone</label>
+                                <input id="inv-in-phone" name="inv_support_phone" value="<?php echo h($invoice_template['support_phone']); ?>" placeholder="+92 300 1234567" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Business Address</label>
+                                <input id="inv-in-address" name="inv_address" value="<?php echo h($invoice_template['address']); ?>" placeholder="Street, City, Country" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tax / NTN</label>
+                                <input id="inv-in-tax" name="inv_tax_id" value="<?php echo h($invoice_template['tax_id']); ?>" placeholder="e.g. 1234567-8" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Terms &amp; Notes</label>
+                            <textarea id="inv-in-terms" name="inv_terms_note" rows="2" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs"><?php echo h($invoice_template['terms_note']); ?></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Footer Note</label>
+                            <textarea id="inv-in-footer" name="inv_footer_note" rows="2" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs"><?php echo h($invoice_template['footer_note']); ?></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
+                            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="inv-chk-email" type="checkbox" name="inv_show_customer_email" value="1" <?php echo $invoice_template['show_customer_email'] === '1' ? 'checked' : ''; ?> class="accent-[#0066ff]"> Show customer email</label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="inv-chk-ref" type="checkbox" name="inv_show_payment_ref" value="1" <?php echo $invoice_template['show_payment_ref'] === '1' ? 'checked' : ''; ?> class="accent-[#0066ff]"> Show payment ref</label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="inv-chk-cat" type="checkbox" name="inv_show_category" value="1" <?php echo $invoice_template['show_category'] === '1' ? 'checked' : ''; ?> class="accent-[#0066ff]"> Show item category</label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="inv-chk-terms" type="checkbox" name="inv_show_terms" value="1" <?php echo $invoice_template['show_terms'] === '1' ? 'checked' : ''; ?> class="accent-[#0066ff]"> Show terms note</label>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Footer Note</label>
-                        <textarea id="inv-in-footer" name="inv_footer_note" rows="2" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm"><?php echo h($invoice_template['footer_note']); ?></textarea>
+
+                    <!-- CUSTOM HTML CODE PANEL -->
+                    <div id="inv-panel-code" class="hidden space-y-3">
+                        <label class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer">
+                            <span class="text-xs font-bold text-slate-700">Use custom HTML template in preview</span>
+                            <input id="inv-chk-custom" type="checkbox" name="inv_custom_html_enabled" value="1" <?php echo $invoice_template['custom_html_enabled'] === '1' ? 'checked' : ''; ?> class="w-4 h-4 accent-[#0066ff]">
+                        </label>
+                        <p class="text-[11px] text-slate-500">Click any variable below to insert it into your custom HTML. Note: Automated email PDF attachments use the direct fields above.</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <?php foreach ($inv_placeholders as $ph): ?>
+                                <button type="button" data-inv-ph="<?php echo h($ph); ?>" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-[#0066ff]/10 hover:text-[#0066ff] border border-slate-200 text-[10px] font-mono text-slate-600 cursor-pointer transition-colors"><?php echo h($ph); ?></button>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Custom Invoice HTML</label>
+                            <button type="button" id="inv-load-default-html" class="text-[11px] font-semibold text-[#0066ff] hover:underline cursor-pointer">Load default template</button>
+                        </div>
+                        <textarea id="inv-in-custom-html" name="inv_custom_html" rows="13" placeholder="<div style='font-family:sans-serif;padding:32px'>...</div>" class="w-full rounded-xl border border-slate-200 bg-slate-950 text-emerald-300 px-3.5 py-3 text-[11px] font-mono leading-relaxed outline-none focus:border-[#0066ff]"><?php echo h($invoice_template['custom_html']); ?></textarea>
                     </div>
-                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-5 py-3 text-xs font-bold cursor-pointer">Save Invoice Template</button>
+
+                    <button type="submit" class="w-full bg-[#0066ff] hover:bg-[#0052cc] text-white rounded-xl px-5 py-3 text-xs font-bold shadow-md shadow-[#0066ff]/20 cursor-pointer transition-colors">Save Invoice Template</button>
                 </form>
             </div>
 
-            <div class="lg:col-span-7 workspace-card bg-white border border-slate-200/70 rounded-2xl overflow-hidden shadow-sm">
-                <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live PDF Preview (A4 Sample)</span>
-                    <span class="text-[10px] font-semibold text-slate-400">Updates automatically as you type</span>
+            <!-- RIGHT: LIVE A4 PREVIEW -->
+            <div class="xl:col-span-7 workspace-card bg-white border border-slate-200/70 rounded-2xl overflow-hidden shadow-sm">
+                <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live A4 Invoice Preview</span>
+                    <button type="button" id="inv-print-preview" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 cursor-pointer transition-colors">
+                        <span class="iconify text-sm" data-icon="solar:printer-bold"></span> Print / PDF
+                    </button>
                 </div>
-                <div class="bg-white">
+
+                <!-- Standard Visual Preview -->
+                <div id="inv-visual-preview" class="bg-white">
                     <div id="inv-prev-bar" style="height: 10px; background-color: <?php echo h($invoice_template['accent_color']); ?>;"></div>
                     <div class="p-8 space-y-6 text-slate-700">
-                        <div class="flex items-start justify-between border-b border-slate-200 pb-5">
+                        <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-5">
                             <div>
-                                <div id="inv-prev-company" class="text-2xl font-extrabold text-slate-900 tracking-tight"><?php echo h($invoice_template['company_name']); ?></div>
-                                <div class="text-xs text-slate-500 mt-1"><span id="inv-prev-tagline"><?php echo h($invoice_template['tagline']); ?></span> &nbsp;|&nbsp; PAYMENT RECEIPT</div>
+                                <div class="flex items-center gap-3">
+                                    <img id="inv-prev-logo" src="<?php echo h($inv_logo_url); ?>" alt="Logo" style="width: <?php echo (int)$invoice_template['logo_width']; ?>px; max-height: 54px; object-fit: contain;" class="<?php echo ($inv_logo_url === '' || $invoice_template['brand_mode'] === 'name') ? 'hidden' : ''; ?>">
+                                    <div id="inv-prev-company" class="text-2xl font-extrabold text-slate-900 tracking-tight <?php echo $invoice_template['brand_mode'] === 'logo' ? 'hidden' : ''; ?>"><?php echo h($invoice_template['company_name']); ?></div>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-1.5"><span id="inv-prev-tagline"><?php echo h($invoice_template['tagline']); ?></span> &nbsp;|&nbsp; <span id="inv-prev-doc-title"><?php echo h($invoice_template['document_title_paid']); ?></span></div>
                                 <div id="inv-prev-address" class="text-[11px] text-slate-500 mt-1 <?php echo $invoice_template['address'] === '' ? 'hidden' : ''; ?>"><?php echo h($invoice_template['address']); ?></div>
-                                <div id="inv-prev-tax-wrap" class="text-[11px] text-slate-500 mt-0.5 <?php echo $invoice_template['tax_id'] === '' ? 'hidden' : ''; ?>">Tax / NTN: <span id="inv-prev-tax"><?php echo h($invoice_template['tax_id']); ?></span></div>
+                                <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-3">
+                                    <span id="inv-prev-tax-wrap" class="<?php echo $invoice_template['tax_id'] === '' ? 'hidden' : ''; ?>">Tax / NTN: <span id="inv-prev-tax"><?php echo h($invoice_template['tax_id']); ?></span></span>
+                                    <span id="inv-prev-phone-wrap" class="<?php echo $invoice_template['support_phone'] === '' ? 'hidden' : ''; ?>">Phone: <span id="inv-prev-phone"><?php echo h($invoice_template['support_phone']); ?></span></span>
+                                </div>
                             </div>
-                            <div class="text-right">
+                            <div class="text-right shrink-0">
                                 <span class="inline-block px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-600 text-white uppercase tracking-wider">PAID</span>
-                                <div class="text-xs font-bold font-mono text-slate-900 mt-2">INV-orddevIXDX6I</div>
+                                <div class="text-xs font-bold font-mono text-slate-900 mt-2"><span id="inv-prev-prefix"><?php echo h($invoice_template['invoice_prefix']); ?></span>orddevIXDX6I</div>
                                 <div class="text-[11px] text-slate-500">Date: <?php echo date('d M Y, h:i A'); ?></div>
                             </div>
                         </div>
@@ -832,12 +1023,13 @@ include '../assets/php/admin_sidebar.php';
                             <div>
                                 <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Customer Details</div>
                                 <div class="font-bold text-slate-900">Sample Customer</div>
-                                <div class="text-slate-500">customer@example.com</div>
+                                <div id="inv-prev-cust-email" class="text-slate-500 <?php echo $invoice_template['show_customer_email'] === '1' ? '' : 'hidden'; ?>">customer@example.com</div>
                             </div>
                             <div class="text-right">
                                 <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Payment Method</div>
                                 <div class="font-bold text-slate-900">Rapid Gateway / Bank Transfer</div>
                                 <div class="text-slate-500">Status: Paid</div>
+                                <div id="inv-prev-ref" class="text-[10px] text-slate-400 font-mono <?php echo $invoice_template['show_payment_ref'] === '1' ? '' : 'hidden'; ?>">Ref: RG-78419203</div>
                             </div>
                         </div>
 
@@ -854,21 +1046,26 @@ include '../assets/php/admin_sidebar.php';
                                 <tr class="border-b border-slate-100">
                                     <td class="py-3 px-3">
                                         <div class="font-semibold text-slate-900">Sample Software Product</div>
-                                        <div class="text-[10px] text-slate-400">Category: Digital</div>
+                                        <div id="inv-prev-cat" class="text-[10px] text-slate-400 <?php echo $invoice_template['show_category'] === '1' ? '' : 'hidden'; ?>">Category: Digital</div>
                                     </td>
                                     <td class="py-3 px-3 text-center">1</td>
-                                    <td class="py-3 px-3 text-right">Rs. 7,000</td>
-                                    <td class="py-3 px-3 text-right font-bold text-slate-900">Rs. 7,000</td>
+                                    <td class="py-3 px-3 text-right"><span class="inv-prev-curr"><?php echo h($invoice_template['currency_label']); ?></span> 7,000</td>
+                                    <td class="py-3 px-3 text-right font-bold text-slate-900"><span class="inv-prev-curr"><?php echo h($invoice_template['currency_label']); ?></span> 7,000</td>
                                 </tr>
                             </tbody>
                         </table>
 
                         <div class="ml-auto w-56 text-xs space-y-1.5">
-                            <div class="flex justify-between text-slate-500"><span>Subtotal:</span><span>Rs. 7,000</span></div>
+                            <div class="flex justify-between text-slate-500"><span>Subtotal:</span><span><span class="inv-prev-curr"><?php echo h($invoice_template['currency_label']); ?></span> 7,000</span></div>
                             <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-200">
                                 <span>Amount Paid:</span>
-                                <span class="text-emerald-600">Rs. 7,000</span>
+                                <span class="text-emerald-600"><span class="inv-prev-curr"><?php echo h($invoice_template['currency_label']); ?></span> 7,000</span>
                             </div>
+                        </div>
+
+                        <div id="inv-prev-terms-wrap" class="rounded-lg bg-slate-50 border border-slate-100 p-3 text-[11px] text-slate-500 <?php echo ($invoice_template['show_terms'] === '1' && $invoice_template['terms_note'] !== '') ? '' : 'hidden'; ?>">
+                            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Terms &amp; Notes</div>
+                            <div id="inv-prev-terms"><?php echo h($invoice_template['terms_note']); ?></div>
                         </div>
 
                         <div class="pt-5 border-t border-slate-100 text-[11px] text-slate-500 space-y-0.5">
@@ -877,11 +1074,36 @@ include '../assets/php/admin_sidebar.php';
                         </div>
                     </div>
                 </div>
+
+                <!-- Sandboxed Custom HTML Preview -->
+                <iframe id="inv-custom-preview" sandbox="" class="hidden w-full min-h-[680px] border-0 bg-white" title="Custom HTML Invoice Preview"></iframe>
             </div>
         </div>
         <script>
         (function () {
-            const bind = (inputId, targetId, wrapId) => {
+            const fieldsBtn = document.getElementById('inv-mode-btn-fields');
+            const codeBtn = document.getElementById('inv-mode-btn-code');
+            const fieldsPanel = document.getElementById('inv-panel-fields');
+            const codePanel = document.getElementById('inv-panel-code');
+            const visualPrev = document.getElementById('inv-visual-preview');
+            const customFrame = document.getElementById('inv-custom-preview');
+            const customChk = document.getElementById('inv-chk-custom');
+            const customArea = document.getElementById('inv-in-custom-html');
+            const logoImg = document.getElementById('inv-prev-logo');
+            const companyEl = document.getElementById('inv-prev-company');
+
+            const setMode = (mode) => {
+                const isCode = mode === 'code';
+                fieldsPanel.classList.toggle('hidden', isCode);
+                codePanel.classList.toggle('hidden', !isCode);
+                fieldsBtn.className = isCode ? 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all cursor-pointer' : 'py-2 rounded-lg bg-white text-[#0066ff] shadow-sm transition-all cursor-pointer';
+                codeBtn.className = isCode ? 'py-2 rounded-lg bg-white text-[#0066ff] shadow-sm transition-all cursor-pointer' : 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all cursor-pointer';
+                renderCustomPreview();
+            };
+            fieldsBtn.addEventListener('click', () => setMode('fields'));
+            codeBtn.addEventListener('click', () => setMode('code'));
+
+            const bindText = (inputId, targetId, wrapId) => {
                 const input = document.getElementById(inputId);
                 const target = document.getElementById(targetId);
                 const wrap = wrapId ? document.getElementById(wrapId) : null;
@@ -890,19 +1112,175 @@ include '../assets/php/admin_sidebar.php';
                     target.textContent = input.value;
                     if (wrap) wrap.classList.toggle('hidden', input.value.trim() === '');
                     else if (inputId === 'inv-in-address') target.classList.toggle('hidden', input.value.trim() === '');
+                    if (inputId === 'inv-in-terms') {
+                        document.getElementById('inv-prev-terms-wrap').classList.toggle('hidden', !document.getElementById('inv-chk-terms').checked || input.value.trim() === '');
+                    }
+                    renderCustomPreview();
                 });
             };
-            bind('inv-in-company', 'inv-prev-company');
-            bind('inv-in-tagline', 'inv-prev-tagline');
-            bind('inv-in-email', 'inv-prev-email');
-            bind('inv-in-address', 'inv-prev-address');
-            bind('inv-in-tax', 'inv-prev-tax', 'inv-prev-tax-wrap');
-            bind('inv-in-footer', 'inv-prev-footer');
+            bindText('inv-in-company', 'inv-prev-company');
+            bindText('inv-in-tagline', 'inv-prev-tagline');
+            bindText('inv-in-title-paid', 'inv-prev-doc-title');
+            bindText('inv-in-prefix', 'inv-prev-prefix');
+            bindText('inv-in-email', 'inv-prev-email');
+            bindText('inv-in-phone', 'inv-prev-phone', 'inv-prev-phone-wrap');
+            bindText('inv-in-address', 'inv-prev-address');
+            bindText('inv-in-tax', 'inv-prev-tax', 'inv-prev-tax-wrap');
+            bindText('inv-in-terms', 'inv-prev-terms');
+            bindText('inv-in-footer', 'inv-prev-footer');
+
+            const currInput = document.getElementById('inv-in-currency');
+            if (currInput) currInput.addEventListener('input', () => {
+                document.querySelectorAll('.inv-prev-curr').forEach(el => { el.textContent = currInput.value || 'Rs.'; });
+                renderCustomPreview();
+            });
+
             const colorInput = document.getElementById('inv-in-color');
             const bar = document.getElementById('inv-prev-bar');
             if (colorInput && bar) {
-                colorInput.addEventListener('input', () => { bar.style.backgroundColor = colorInput.value; });
+                colorInput.addEventListener('input', () => { bar.style.backgroundColor = colorInput.value; renderCustomPreview(); });
             }
+
+            const widthInput = document.getElementById('inv-in-logo-width');
+            const widthVal = document.getElementById('inv-logo-width-val');
+            if (widthInput && logoImg) {
+                widthInput.addEventListener('input', () => {
+                    logoImg.style.width = widthInput.value + 'px';
+                    if (widthVal) widthVal.textContent = widthInput.value;
+                    renderCustomPreview();
+                });
+            }
+
+            const applyBrandMode = () => {
+                const selected = document.querySelector('input[name="inv_brand_mode"]:checked')?.value || 'both';
+                const hasLogo = !!logoImg.getAttribute('src');
+                logoImg.classList.toggle('hidden', selected === 'name' || !hasLogo);
+                companyEl.classList.toggle('hidden', selected === 'logo' && hasLogo);
+                renderCustomPreview();
+            };
+            document.querySelectorAll('input[name="inv_brand_mode"]').forEach(r => r.addEventListener('change', applyBrandMode));
+
+            const logoFileInput = document.getElementById('inv-in-logo-file');
+            if (logoFileInput) logoFileInput.addEventListener('change', () => {
+                const f = logoFileInput.files?.[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = (e) => { logoImg.src = e.target.result; applyBrandMode(); };
+                reader.readAsDataURL(f);
+            });
+
+            const bindChk = (chkId, targetId) => {
+                const chk = document.getElementById(chkId);
+                const t = document.getElementById(targetId);
+                if (!chk || !t) return;
+                chk.addEventListener('change', () => {
+                    if (chkId === 'inv-chk-terms') {
+                        t.classList.toggle('hidden', !chk.checked || document.getElementById('inv-in-terms').value.trim() === '');
+                    } else {
+                        t.classList.toggle('hidden', !chk.checked);
+                    }
+                    renderCustomPreview();
+                });
+            };
+            bindChk('inv-chk-email', 'inv-prev-cust-email');
+            bindChk('inv-chk-ref', 'inv-prev-ref');
+            bindChk('inv-chk-cat', 'inv-prev-cat');
+            bindChk('inv-chk-terms', 'inv-prev-terms-wrap');
+
+            const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            const renderCustomPreview = () => {
+                const active = customChk.checked && customArea.value.trim() !== '';
+                visualPrev.classList.toggle('hidden', active);
+                customFrame.classList.toggle('hidden', !active);
+                if (!active) return;
+                const curr = document.getElementById('inv-in-currency').value || 'Rs.';
+                const logoSrc = logoImg.getAttribute('src') || '';
+                const lw = widthInput.value || 110;
+                const map = {
+                    '{{logo_img}}': logoSrc ? `<img src="${esc(logoSrc)}" style="width:${Number(lw)}px;max-height:54px;object-fit:contain" alt="Logo">` : '',
+                    '{{company_name}}': esc(document.getElementById('inv-in-company').value),
+                    '{{tagline}}': esc(document.getElementById('inv-in-tagline').value),
+                    '{{doc_title}}': esc(document.getElementById('inv-in-title-paid').value),
+                    '{{invoice_no}}': esc(document.getElementById('inv-in-prefix').value + 'orddevIXDX6I'),
+                    '{{status}}': 'PAID',
+                    '{{date}}': <?php echo json_encode(date('d M Y, h:i A')); ?>,
+                    '{{customer_name}}': 'Sample Customer',
+                    '{{customer_email}}': 'customer@example.com',
+                    '{{payment_method}}': 'Rapid Gateway',
+                    '{{payment_ref}}': 'RG-78419203',
+                    '{{items_rows}}': `<tr><td style="padding:10px;border-bottom:1px solid #e2e8f0"><strong>Sample Software Product</strong></td><td style="padding:10px;text-align:center;border-bottom:1px solid #e2e8f0">1</td><td style="padding:10px;text-align:right;border-bottom:1px solid #e2e8f0">${esc(curr)} 7,000</td></tr>`,
+                    '{{subtotal}}': esc(curr + ' 7,000'),
+                    '{{discount}}': esc(curr + ' 0'),
+                    '{{total}}': esc(curr + ' 7,000'),
+                    '{{address}}': esc(document.getElementById('inv-in-address').value),
+                    '{{tax_id}}': esc(document.getElementById('inv-in-tax').value),
+                    '{{support_email}}': esc(document.getElementById('inv-in-email').value),
+                    '{{support_phone}}': esc(document.getElementById('inv-in-phone').value),
+                    '{{terms_note}}': esc(document.getElementById('inv-in-terms').value),
+                    '{{footer_note}}': esc(document.getElementById('inv-in-footer').value),
+                    '{{accent_color}}': esc(colorInput.value || '#0066cc'),
+                };
+                let html = customArea.value;
+                Object.keys(map).forEach(k => { html = html.split(k).join(map[k]); });
+                customFrame.srcdoc = html;
+            };
+            customChk.addEventListener('change', renderCustomPreview);
+            customArea.addEventListener('input', renderCustomPreview);
+
+            document.querySelectorAll('[data-inv-ph]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const token = btn.getAttribute('data-inv-ph');
+                    const start = customArea.selectionStart ?? customArea.value.length;
+                    const end = customArea.selectionEnd ?? start;
+                    customArea.value = customArea.value.slice(0, start) + token + customArea.value.slice(end);
+                    customArea.focus();
+                    customArea.selectionStart = customArea.selectionEnd = start + token.length;
+                    renderCustomPreview();
+                });
+            });
+
+            document.getElementById('inv-load-default-html').addEventListener('click', () => {
+                customArea.value = `<div style="font-family:Inter,Arial,sans-serif;color:#1e293b;max-width:740px;margin:0 auto;border-top:10px solid {{accent_color}};padding:32px;background:#fff">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #e2e8f0;padding-bottom:20px">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px">{{logo_img}}<strong style="font-size:24px;color:#0f172a">{{company_name}}</strong></div>
+      <div style="font-size:12px;color:#64748b;margin-top:6px">{{tagline}} | {{doc_title}}</div>
+      <div style="font-size:11px;color:#64748b;margin-top:4px">{{address}}</div>
+      <div style="font-size:11px;color:#64748b">Tax/NTN: {{tax_id}} | {{support_phone}}</div>
+    </div>
+    <div style="text-align:right">
+      <span style="display:inline-block;background:#059669;color:#fff;padding:4px 12px;border-radius:999px;font-size:10px;font-weight:700">{{status}}</span>
+      <div style="font-size:13px;font-weight:700;margin-top:8px">{{invoice_no}}</div>
+      <div style="font-size:11px;color:#64748b">{{date}}</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin:20px 0;font-size:12px">
+    <div><div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase">Billed To</div><strong>{{customer_name}}</strong><div>{{customer_email}}</div></div>
+    <div style="text-align:right"><div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase">Payment</div><strong>{{payment_method}}</strong><div>Ref: {{payment_ref}}</div></div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:16px">
+    <thead><tr style="background:#f8fafc;border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1"><th style="padding:10px;text-align:left">Item</th><th style="padding:10px;text-align:center">Qty</th><th style="padding:10px;text-align:right">Total</th></tr></thead>
+    <tbody>{{items_rows}}</tbody>
+  </table>
+  <div style="text-align:right;margin-top:16px;font-size:13px">Subtotal: {{subtotal}}<br>Discount: {{discount}}<br><strong style="font-size:16px;color:#059669">Total: {{total}}</strong></div>
+  <div style="margin-top:24px;padding:12px;background:#f8fafc;border-radius:8px;font-size:11px;color:#64748b"><strong>Terms:</strong> {{terms_note}}</div>
+  <div style="margin-top:20px;border-top:1px solid #e2e8f0;padding-top:12px;font-size:11px;color:#64748b">{{footer_note}} — Contact: {{support_email}}</div>
+</div>`;
+                customChk.checked = true;
+                renderCustomPreview();
+            });
+
+            document.getElementById('inv-print-preview').addEventListener('click', () => {
+                if (customChk.checked && customArea.value.trim() !== '') {
+                    const w = window.open('', '_blank', 'width=820,height=900');
+                    if (w) { w.document.write(customFrame.srcdoc); w.document.close(); w.focus(); w.print(); }
+                } else {
+                    const w = window.open('', '_blank', 'width=820,height=900');
+                    if (w) { w.document.write('<!doctype html><html><head><title>Invoice Preview</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-6">' + visualPrev.outerHTML + '</body></html>'); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+                }
+            });
+
+            renderCustomPreview();
         })();
         </script>
     <?php endif; ?>

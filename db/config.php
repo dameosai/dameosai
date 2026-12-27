@@ -2095,32 +2095,93 @@ function get_project_stacks($pdo) {
  */
 function invoice_template_config(PDO $pdo): array {
     $defaults = [
+        'brand_mode' => 'both', // 'both' | 'logo' | 'name'
+        'logo_path' => '',
+        'logo_width' => '110',
         'company_name' => 'DAMEOSAI',
         'tagline' => app_absolute_url(),
+        'document_title_unpaid' => 'ORDER INVOICE',
+        'document_title_paid' => 'PAYMENT RECEIPT',
+        'invoice_prefix' => 'INV-',
+        'currency_label' => 'Rs.',
         'support_email' => trim((string)($_ENV['SMTP_USER_SUPPORT'] ?? $_ENV['SMTP_USER'] ?? '')),
+        'support_phone' => '',
         'address' => '',
         'tax_id' => '',
         'accent_color' => '#0066cc',
+        'terms_note' => 'All digital orders are subject to license verification terms.',
         'footer_note' => 'Thank you for your purchase with Dameosai!',
+        'show_customer_email' => '1',
+        'show_payment_ref' => '1',
+        'show_category' => '1',
+        'show_terms' => '1',
+        'custom_html_enabled' => '0',
+        'custom_html' => '',
     ];
+    $allow_empty = ['logo_path', 'support_phone', 'address', 'tax_id', 'terms_note', 'custom_html'];
     try {
         $stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'invoice_template_config' LIMIT 1");
         $stmt->execute();
         $saved = json_decode((string)$stmt->fetchColumn(), true);
         if (is_array($saved)) {
             foreach ($defaults as $k => $v) {
-                if (isset($saved[$k]) && is_string($saved[$k]) && ($k === 'address' || $k === 'tax_id' || trim($saved[$k]) !== '')) {
-                    $defaults[$k] = trim($saved[$k]);
+                if (isset($saved[$k]) && (is_string($saved[$k]) || is_numeric($saved[$k]))) {
+                    $val = trim((string)$saved[$k]);
+                    if (in_array($k, $allow_empty, true) || $val !== '') {
+                        $defaults[$k] = $val;
+                    }
                 }
             }
         }
     } catch (Throwable $e) {
         // Use defaults if setting is not yet saved
     }
+    if (!in_array($defaults['brand_mode'], ['both', 'logo', 'name'], true)) {
+        $defaults['brand_mode'] = 'both';
+    }
+    $lw = (int)$defaults['logo_width'];
+    $defaults['logo_width'] = (string)max(60, min(220, $lw > 0 ? $lw : 110));
     if (!preg_match('/^#[0-9a-fA-F]{6}$/', $defaults['accent_color'])) {
         $defaults['accent_color'] = '#0066cc';
     }
+    foreach (['show_customer_email', 'show_payment_ref', 'show_category', 'show_terms', 'custom_html_enabled'] as $flag) {
+        $defaults[$flag] = ($defaults[$flag] === '1') ? '1' : '0';
+    }
     return $defaults;
+}
+
+function pdf_prepare_logo_jpeg(string $abs_path): ?array {
+    if ($abs_path === '' || !is_file($abs_path)) return null;
+    $info = @getimagesize($abs_path);
+    if (!$info || empty($info[0]) || empty($info[1])) return null;
+    $mime = strtolower((string)($info['mime'] ?? ''));
+    if ($mime === 'image/jpeg' || $mime === 'image/jpg') {
+        $bytes = @file_get_contents($abs_path);
+        return ($bytes !== false && $bytes !== '') ? ['data' => $bytes, 'w' => (int)$info[0], 'h' => (int)$info[1]] : null;
+    }
+    if (!function_exists('imagecreatetruecolor') || !function_exists('imagejpeg')) {
+        return null;
+    }
+    $src = match ($mime) {
+        'image/png' => function_exists('imagecreatefrompng') ? @imagecreatefrompng($abs_path) : false,
+        'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($abs_path) : false,
+        'image/gif' => function_exists('imagecreatefromgif') ? @imagecreatefromgif($abs_path) : false,
+        default => false,
+    };
+    if (!$src) return null;
+    $w = imagesx($src);
+    $h = imagesy($src);
+    $canvas = imagecreatetruecolor($w, $h);
+    $white = imagecolorallocate($canvas, 255, 255, 255);
+    imagefilledrectangle($canvas, 0, 0, $w, $h, $white);
+    imagealphablending($canvas, true);
+    imagecopy($canvas, $src, 0, 0, 0, 0, $w, $h);
+    ob_start();
+    imagejpeg($canvas, null, 92);
+    $bytes = ob_get_clean();
+    imagedestroy($src);
+    imagedestroy($canvas);
+    return ($bytes !== false && $bytes !== '') ? ['data' => $bytes, 'w' => $w, 'h' => $h] : null;
 }
 
 function format_order_payment_method_label(?string $payment_method): string {
@@ -2200,25 +2261,68 @@ function generate_order_invoice_file($pdo, $order_identifier) {
         };
 
         $inv_tpl = invoice_template_config($pdo);
+        $brand_mode = $inv_tpl['brand_mode'];
+        $doc_title = $is_paid ? $inv_tpl['document_title_paid'] : $inv_tpl['document_title_unpaid'];
+        $currency_label = $inv_tpl['currency_label'];
+        $invoice_no = $inv_tpl['invoice_prefix'] . $safe_order_no;
+
         $hex = ltrim($inv_tpl['accent_color'], '#');
         $br = number_format(hexdec(substr($hex, 0, 2)) / 255, 2, '.', '');
         $bg = number_format(hexdec(substr($hex, 2, 2)) / 255, 2, '.', '');
         $bb = number_format(hexdec(substr($hex, 4, 2)) / 255, 2, '.', '');
         $brand_rgb = "{$br} {$bg} {$bb}";
 
+        // Resolve logo for PDF embedding when brand_mode is 'logo' or 'both'
+        $pdf_logo = null;
+        if ($brand_mode === 'logo' || $brand_mode === 'both') {
+            $logo_rel = trim((string)($inv_tpl['logo_path'] ?? ''));
+            if ($logo_rel === '') {
+                global $logo_path;
+                $logo_rel = trim((string)($logo_path ?? ''));
+            }
+            if ($logo_rel !== '') {
+                $logo_abs = resolve_upload_path($logo_rel, 'logo');
+                if ($logo_abs !== null) {
+                    $pdf_logo = pdf_prepare_logo_jpeg($logo_abs);
+                }
+            }
+        }
+
         // Top accent bar
         $draw_rect(0, 830, 595, 12, $brand_rgb);
 
-        // Header
-        $draw_text('F2', 24, 48, 782, $inv_tpl['company_name'], '0.04 0.07 0.12');
-        $draw_text('F1', 10, 48, 764, $inv_tpl['tagline'] . '  |  ' . $doc_title, '0.39 0.45 0.55');
+        // Header brand block (Logo only, Name only, or Both)
         $meta_y = 750;
+        if ($pdf_logo !== null) {
+            $lw = (float)max(60, min(180, (int)$inv_tpl['logo_width']));
+            $lh = round($lw * ($pdf_logo['h'] / max(1, $pdf_logo['w'])), 2);
+            if ($lh > 46) {
+                $lh = 46;
+                $lw = round($lh * ($pdf_logo['w'] / max(1, $pdf_logo['h'])), 2);
+            }
+            $logo_y = 808 - $lh;
+            $ops[] = "q {$lw} 0 0 {$lh} 48 {$logo_y} cm /Im1 Do Q";
+            if ($brand_mode === 'both') {
+                $draw_text('F2', 20, 48 + $lw + 10, $logo_y + ($lh / 2) - 6, $inv_tpl['company_name'], '0.04 0.07 0.12');
+            }
+            $tagline_y = $logo_y - 14;
+            $draw_text('F1', 10, 48, $tagline_y, $inv_tpl['tagline'] . '  |  ' . $doc_title, '0.39 0.45 0.55');
+            $meta_y = $tagline_y - 14;
+        } else {
+            $draw_text('F2', 24, 48, 782, $inv_tpl['company_name'], '0.04 0.07 0.12');
+            $draw_text('F1', 10, 48, 764, $inv_tpl['tagline'] . '  |  ' . $doc_title, '0.39 0.45 0.55');
+            $meta_y = 750;
+        }
+
         if ($inv_tpl['address'] !== '') {
-            $draw_text('F1', 8, 48, $meta_y, substr($inv_tpl['address'], 0, 68), '0.45 0.50 0.58');
+            $draw_text('F1', 8, 48, $meta_y, substr($inv_tpl['address'], 0, 72), '0.45 0.50 0.58');
             $meta_y -= 11;
         }
-        if ($inv_tpl['tax_id'] !== '') {
-            $draw_text('F1', 8, 48, $meta_y, 'Tax / NTN: ' . $inv_tpl['tax_id'], '0.45 0.50 0.58');
+        $tax_phone_line = [];
+        if ($inv_tpl['tax_id'] !== '') $tax_phone_line[] = 'Tax / NTN: ' . $inv_tpl['tax_id'];
+        if ($inv_tpl['support_phone'] !== '') $tax_phone_line[] = 'Phone: ' . $inv_tpl['support_phone'];
+        if (!empty($tax_phone_line)) {
+            $draw_text('F1', 8, 48, $meta_y, implode('  |  ', $tax_phone_line), '0.45 0.50 0.58');
         }
 
         // Status badge on right
@@ -2227,25 +2331,27 @@ function generate_order_invoice_file($pdo, $order_identifier) {
         $badge_x = 547 - $badge_w;
         $draw_rect($badge_x, 774, $badge_w, 22, "{$accent_r} {$accent_g} {$accent_b}");
         $draw_text('F2', 9, $badge_x + 12, 782, $badge_text, '1 1 1');
-        $draw_text('F2', 11, 380, 756, 'INV-' . $safe_order_no, '0.06 0.09 0.16');
+        $draw_text('F2', 11, 380, 756, $invoice_no, '0.06 0.09 0.16');
         $draw_text('F1', 9, 380, 742, 'Date: ' . $inv_date, '0.39 0.45 0.55');
 
-        $draw_line(48, 724, 547, 724, '0.89 0.91 0.94', 1.2);
+        $draw_line(48, 720, 547, 720, '0.89 0.91 0.94', 1.2);
 
         // Customer & Payment metadata
-        $draw_text('F2', 8, 48, 702, 'CUSTOMER DETAILS', '0.58 0.64 0.72');
-        $draw_text('F2', 11, 48, 686, (string)($order['user_name'] ?? 'Valued Customer'), '0.06 0.09 0.16');
-        $draw_text('F1', 10, 48, 671, (string)($order['user_email'] ?? ''), '0.28 0.33 0.41');
+        $draw_text('F2', 8, 48, 698, 'CUSTOMER DETAILS', '0.58 0.64 0.72');
+        $draw_text('F2', 11, 48, 682, (string)($order['user_name'] ?? 'Valued Customer'), '0.06 0.09 0.16');
+        if ($inv_tpl['show_customer_email'] === '1') {
+            $draw_text('F1', 10, 48, 667, (string)($order['user_email'] ?? ''), '0.28 0.33 0.41');
+        }
 
-        $draw_text('F2', 8, 320, 702, 'PAYMENT METHOD', '0.58 0.64 0.72');
-        $draw_text('F2', 11, 320, 686, $payment_label, '0.06 0.09 0.16');
-        $draw_text('F1', 10, 320, 671, 'Status: ' . $status_raw, '0.28 0.33 0.41');
-        if ($payment_ref !== '') {
-            $draw_text('F1', 9, 320, 657, 'Ref: ' . substr($payment_ref, 0, 40), '0.39 0.45 0.55');
+        $draw_text('F2', 8, 320, 698, 'PAYMENT METHOD', '0.58 0.64 0.72');
+        $draw_text('F2', 11, 320, 682, $payment_label, '0.06 0.09 0.16');
+        $draw_text('F1', 10, 320, 667, 'Status: ' . $status_raw, '0.28 0.33 0.41');
+        if ($inv_tpl['show_payment_ref'] === '1' && $payment_ref !== '') {
+            $draw_text('F1', 9, 320, 653, 'Ref: ' . substr($payment_ref, 0, 40), '0.39 0.45 0.55');
         }
 
         // Table Header
-        $table_y = 620;
+        $table_y = 616;
         $draw_rect(48, $table_y - 6, 499, 24, '0.96 0.97 0.98');
         $draw_text('F2', 8, 58, $table_y + 3, 'ITEM DESCRIPTION', '0.39 0.45 0.55');
         $draw_text('F2', 8, 325, $table_y + 3, 'QTY', '0.39 0.45 0.55');
@@ -2255,7 +2361,7 @@ function generate_order_invoice_file($pdo, $order_identifier) {
 
         $y = $table_y - 28;
         foreach ($items as $item) {
-            if ($y < 180) break;
+            if ($y < 190) break;
             $title = (string)($item['product_title'] ?? 'Product');
             if (strlen($title) > 44) $title = substr($title, 0, 41) . '...';
             $cat = (string)($item['product_category'] ?? 'Digital');
@@ -2264,48 +2370,65 @@ function generate_order_invoice_file($pdo, $order_identifier) {
             $line_total = $unit_price * $qty;
 
             $draw_text('F2', 10, 58, $y, $title, '0.09 0.12 0.18');
-            $draw_text('F1', 8, 58, $y - 12, 'Category: ' . $cat, '0.45 0.50 0.58');
+            if ($inv_tpl['show_category'] === '1') {
+                $draw_text('F1', 8, 58, $y - 12, 'Category: ' . $cat, '0.45 0.50 0.58');
+            }
             $draw_text('F1', 10, 330, $y - 2, (string)$qty, '0.28 0.33 0.41');
-            $draw_text('F1', 10, 385, $y - 2, 'Rs. ' . number_format($unit_price), '0.28 0.33 0.41');
-            $draw_text('F2', 10, 470, $y - 2, 'Rs. ' . number_format($line_total), '0.06 0.09 0.16');
+            $draw_text('F1', 10, 385, $y - 2, $currency_label . ' ' . number_format($unit_price), '0.28 0.33 0.41');
+            $draw_text('F2', 10, 470, $y - 2, $currency_label . ' ' . number_format($line_total), '0.06 0.09 0.16');
             $draw_line(48, $y - 22, 547, $y - 22, '0.92 0.94 0.96', 0.8);
             $y -= 36;
         }
 
         // Totals Block
-        $totals_y = max($y - 20, 120);
+        $totals_y = max($y - 20, 145);
         $subtotal = (float)($order['subtotal'] ?? $order['grand_total']);
         $discount = (float)($order['discount'] ?? 0);
         $grand_total = (float)($order['grand_total'] ?? 0);
 
         $draw_text('F1', 10, 355, $totals_y, 'Subtotal:', '0.39 0.45 0.55');
-        $draw_text('F1', 10, 465, $totals_y, 'Rs. ' . number_format($subtotal), '0.20 0.25 0.33');
+        $draw_text('F1', 10, 465, $totals_y, $currency_label . ' ' . number_format($subtotal), '0.20 0.25 0.33');
         $totals_y -= 18;
 
         if ($discount > 0) {
             $draw_text('F1', 10, 355, $totals_y, 'Discount:', '0.88 0.11 0.28');
-            $draw_text('F1', 10, 465, $totals_y, '-Rs. ' . number_format($discount), '0.88 0.11 0.28');
+            $draw_text('F1', 10, 465, $totals_y, '-' . $currency_label . ' ' . number_format($discount), '0.88 0.11 0.28');
             $totals_y -= 18;
         }
 
         $draw_line(350, $totals_y + 10, 547, $totals_y + 10, '0.82 0.85 0.89', 1.2);
         $total_label = $is_paid ? 'Amount Paid:' : 'Grand Total:';
         $draw_text('F2', 12, 355, $totals_y - 6, $total_label, '0.06 0.09 0.16');
-        $draw_text('F2', 12, 465, $totals_y - 6, 'Rs. ' . number_format($grand_total), $is_paid ? '0.02 0.59 0.41' : '0.00 0.40 0.80');
+        $draw_text('F2', 12, 465, $totals_y - 6, $currency_label . ' ' . number_format($grand_total), $is_paid ? '0.02 0.59 0.41' : '0.00 0.40 0.80');
+
+        // Optional Terms Note
+        if ($inv_tpl['show_terms'] === '1' && $inv_tpl['terms_note'] !== '') {
+            $draw_text('F2', 7, 48, 102, 'TERMS & NOTES', '0.58 0.64 0.72');
+            $draw_text('F1', 8, 48, 90, substr($inv_tpl['terms_note'], 0, 110), '0.45 0.50 0.58');
+        }
 
         // Footer
         $draw_line(48, 76, 547, 76, '0.91 0.93 0.96', 0.8);
         $draw_text('F1', 9, 48, 56, $inv_tpl['footer_note'], '0.45 0.50 0.58');
-        $draw_text('F1', 8, 48, 42, 'For support or inquiries, contact ' . $inv_tpl['support_email'], '0.58 0.64 0.72');
+        $contact_line = 'For support or inquiries, contact ' . $inv_tpl['support_email'];
+        if ($inv_tpl['support_phone'] !== '') {
+            $contact_line .= '  |  ' . $inv_tpl['support_phone'];
+        }
+        $draw_text('F1', 8, 48, 42, $contact_line, '0.58 0.64 0.72');
 
         $stream = implode("\n", $ops);
+        $xobj_resource = $pdf_logo !== null ? ' /XObject << /Im1 7 0 R >>' : '';
         $objects = [];
         $objects[1] = "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
         $objects[2] = "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n";
-        $objects[3] = "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n";
+        $objects[3] = "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{$xobj_resource} >> /Contents 6 0 R >>\nendobj\n";
         $objects[4] = "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n";
         $objects[5] = "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n";
         $objects[6] = "6 0 obj\n<< /Length " . strlen($stream) . " >>\nstream\n{$stream}\nendstream\nendobj\n";
+        if ($pdf_logo !== null) {
+            $img_data = $pdf_logo['data'];
+            $objects[7] = "7 0 obj\n<< /Type /XObject /Subtype /Image /Width {$pdf_logo['w']} /Height {$pdf_logo['h']} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " . strlen($img_data) . " >>\nstream\n{$img_data}\nendstream\nendobj\n";
+        }
 
         $pdf = "%PDF-1.4\n";
         $offsets = [0 => 0];
