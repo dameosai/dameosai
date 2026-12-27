@@ -2111,6 +2111,9 @@ function invoice_template_config(PDO $pdo): array {
         'accent_color' => '#0066cc',
         'terms_note' => 'All digital orders are subject to license verification terms.',
         'footer_note' => 'Thank you for your purchase with Dameosai!',
+        'footer_align' => 'left', // 'left' | 'center' | 'right'
+        'footer_image_path' => '',
+        'footer_image_width' => '90',
         'show_customer_email' => '1',
         'show_payment_ref' => '1',
         'show_category' => '1',
@@ -2118,7 +2121,7 @@ function invoice_template_config(PDO $pdo): array {
         'custom_html_enabled' => '0',
         'custom_html' => '',
     ];
-    $allow_empty = ['logo_path', 'support_phone', 'address', 'tax_id', 'terms_note', 'custom_html'];
+    $allow_empty = ['logo_path', 'support_phone', 'address', 'tax_id', 'terms_note', 'footer_image_path', 'custom_html'];
     try {
         $stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'invoice_template_config' LIMIT 1");
         $stmt->execute();
@@ -2139,6 +2142,11 @@ function invoice_template_config(PDO $pdo): array {
     if (!in_array($defaults['brand_mode'], ['both', 'logo', 'name'], true)) {
         $defaults['brand_mode'] = 'both';
     }
+    if (!in_array($defaults['footer_align'], ['left', 'center', 'right'], true)) {
+        $defaults['footer_align'] = 'left';
+    }
+    $fiw = (int)$defaults['footer_image_width'];
+    $defaults['footer_image_width'] = (string)max(40, min(240, $fiw > 0 ? $fiw : 90));
     $lw = (int)$defaults['logo_width'];
     $defaults['logo_width'] = (string)max(60, min(220, $lw > 0 ? $lw : 110));
     if (!preg_match('/^#[0-9a-fA-F]{6}$/', $defaults['accent_color'])) {
@@ -2407,28 +2415,80 @@ function generate_order_invoice_file($pdo, $order_identifier) {
             $draw_text('F1', 8, 48, 90, substr($inv_tpl['terms_note'], 0, 110), '0.45 0.50 0.58');
         }
 
-        // Footer
-        $draw_line(48, 76, 547, 76, '0.91 0.93 0.96', 0.8);
-        $draw_text('F1', 9, 48, 56, $inv_tpl['footer_note'], '0.45 0.50 0.58');
-        $contact_line = 'For support or inquiries, contact ' . $inv_tpl['support_email'];
-        if ($inv_tpl['support_phone'] !== '') {
-            $contact_line .= '  |  ' . $inv_tpl['support_phone'];
+        // Footer (supports optional embedded image & left/center/right alignment)
+        $draw_line(48, 92, 547, 92, '0.91 0.93 0.96', 0.8);
+        $footer_align = $inv_tpl['footer_align'];
+        $pdf_footer_img = null;
+        if (!empty($inv_tpl['footer_image_path'])) {
+            $fi_abs = resolve_upload_path($inv_tpl['footer_image_path'], 'logo');
+            if ($fi_abs !== null) {
+                $pdf_footer_img = pdf_prepare_logo_jpeg($fi_abs);
+            }
         }
-        $draw_text('F1', 8, 48, 42, $contact_line, '0.58 0.64 0.72');
+        $draw_aligned_text = static function (string $font, int $size, string $text, float $y, string $rgb, string $align) use ($draw_text): void {
+            $est_w = strlen($text) * ($size * 0.50);
+            $x = match ($align) {
+                'center' => max(48.0, (595.0 - $est_w) / 2.0),
+                'right' => max(48.0, 547.0 - $est_w),
+                default => 48.0,
+            };
+            $draw_text($font, $size, $x, $y, $text, $rgb);
+        };
+        if ($pdf_footer_img !== null) {
+            $fw = (float)max(40, min(200, (int)$inv_tpl['footer_image_width']));
+            $fh = round($fw * ($pdf_footer_img['h'] / max(1, $pdf_footer_img['w'])), 2);
+            if ($fh > 36) {
+                $fh = 36;
+                $fw = round($fh * ($pdf_footer_img['w'] / max(1, $pdf_footer_img['h'])), 2);
+            }
+            $fx = match ($footer_align) {
+                'center' => round((595.0 - $fw) / 2.0, 2),
+                'right' => round(547.0 - $fw, 2),
+                default => 48.0,
+            };
+            $ops[] = "q {$fw} 0 0 {$fh} {$fx} 54 cm /Im2 Do Q";
+            $draw_aligned_text('F1', 9, $inv_tpl['footer_note'], 40, '0.45 0.50 0.58', $footer_align);
+            $contact_line = 'For support or inquiries, contact ' . $inv_tpl['support_email'];
+            if ($inv_tpl['support_phone'] !== '') {
+                $contact_line .= '  |  ' . $inv_tpl['support_phone'];
+            }
+            $draw_aligned_text('F1', 8, $contact_line, 28, '0.58 0.64 0.72', $footer_align);
+        } else {
+            $draw_aligned_text('F1', 9, $inv_tpl['footer_note'], 68, '0.45 0.50 0.58', $footer_align);
+            $contact_line = 'For support or inquiries, contact ' . $inv_tpl['support_email'];
+            if ($inv_tpl['support_phone'] !== '') {
+                $contact_line .= '  |  ' . $inv_tpl['support_phone'];
+            }
+            $draw_aligned_text('F1', 8, $contact_line, 54, '0.58 0.64 0.72', $footer_align);
+        }
 
         $stream = implode("\n", $ops);
-        $xobj_resource = $pdf_logo !== null ? ' /XObject << /Im1 7 0 R >>' : '';
+        $xobj_entries = [];
+        $next_obj = 7;
         $objects = [];
-        $objects[1] = "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
-        $objects[2] = "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n";
-        $objects[3] = "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{$xobj_resource} >> /Contents 6 0 R >>\nendobj\n";
-        $objects[4] = "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n";
-        $objects[5] = "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n";
-        $objects[6] = "6 0 obj\n<< /Length " . strlen($stream) . " >>\nstream\n{$stream}\nendstream\nendobj\n";
         if ($pdf_logo !== null) {
+            $logo_obj = $next_obj++;
             $img_data = $pdf_logo['data'];
-            $objects[7] = "7 0 obj\n<< /Type /XObject /Subtype /Image /Width {$pdf_logo['w']} /Height {$pdf_logo['h']} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " . strlen($img_data) . " >>\nstream\n{$img_data}\nendstream\nendobj\n";
+            $xobj_entries[] = "/Im1 {$logo_obj} 0 R";
+            $objects[$logo_obj] = "{$logo_obj} 0 obj\n<< /Type /XObject /Subtype /Image /Width {$pdf_logo['w']} /Height {$pdf_logo['h']} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " . strlen($img_data) . " >>\nstream\n{$img_data}\nendstream\nendobj\n";
         }
+        if ($pdf_footer_img !== null) {
+            $fimg_obj = $next_obj++;
+            $fimg_data = $pdf_footer_img['data'];
+            $xobj_entries[] = "/Im2 {$fimg_obj} 0 R";
+            $objects[$fimg_obj] = "{$fimg_obj} 0 obj\n<< /Type /XObject /Subtype /Image /Width {$pdf_footer_img['w']} /Height {$pdf_footer_img['h']} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " . strlen($fimg_data) . " >>\nstream\n{$fimg_data}\nendstream\nendobj\n";
+        }
+        $xobj_resource = !empty($xobj_entries) ? ' /XObject << ' . implode(' ', $xobj_entries) . ' >>' : '';
+        $base_objects = [
+            1 => "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+            2 => "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+            3 => "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{$xobj_resource} >> /Contents 6 0 R >>\nendobj\n",
+            4 => "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+            5 => "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n",
+            6 => "6 0 obj\n<< /Length " . strlen($stream) . " >>\nstream\n{$stream}\nendstream\nendobj\n",
+        ];
+        $objects = $base_objects + $objects;
+        ksort($objects);
 
         $pdf = "%PDF-1.4\n";
         $offsets = [0 => 0];

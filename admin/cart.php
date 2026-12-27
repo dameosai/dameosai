@@ -149,12 +149,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $logo_width = (string)max(60, min(220, (int)($_POST['inv_logo_width'] ?? 110)));
         $inv_logo_path = $existing_inv['logo_path'];
+        $footer_align = strtolower(trim((string)($_POST['inv_footer_align'] ?? 'left')));
+        if (!in_array($footer_align, ['left', 'center', 'right'], true)) {
+            $footer_align = 'left';
+        }
+        $footer_image_width = (string)max(40, min(240, (int)($_POST['inv_footer_image_width'] ?? 90)));
+        $inv_footer_image_path = $existing_inv['footer_image_path'];
 
         if (!empty($_POST['inv_remove_logo'])) {
             if ($inv_logo_path !== '') {
                 delete_private_upload($inv_logo_path, 'logo');
             }
             $inv_logo_path = '';
+        }
+        if (!empty($_POST['inv_remove_footer_image'])) {
+            if ($inv_footer_image_path !== '') {
+                delete_private_upload($inv_footer_image_path, 'logo');
+            }
+            $inv_footer_image_path = '';
         }
 
         if (isset($_FILES['inv_logo_file']) && ($_FILES['inv_logo_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
@@ -184,6 +196,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        if ($error_message === '' && isset($_FILES['inv_footer_image_file']) && ($_FILES['inv_footer_image_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $file = $_FILES['inv_footer_image_file'];
+            $allowed_mimes = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/jpg' => 'jpg', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mime = finfo_file($finfo, $file['tmp_name']);
+            finfo_close($finfo);
+            if ($file['size'] > 2 * 1024 * 1024) {
+                $error_message = 'Footer image must be 2 MB or smaller.';
+            } elseif (!isset($allowed_mimes[$mime])) {
+                $error_message = 'Footer image must be PNG, JPG, WebP, or GIF.';
+            } else {
+                $logo_dir = upload_subdir('logo');
+                if (!is_dir($logo_dir)) {
+                    @mkdir($logo_dir, 0755, true);
+                }
+                $new_fimg = 'invoice_footer_' . bin2hex(random_bytes(8)) . '.' . $allowed_mimes[$mime];
+                if (move_uploaded_file($file['tmp_name'], $logo_dir . $new_fimg)) {
+                    if ($inv_footer_image_path !== '') {
+                        delete_private_upload($inv_footer_image_path, 'logo');
+                    }
+                    $inv_footer_image_path = 'uploads/logo/' . $new_fimg;
+                } else {
+                    $error_message = 'Failed to save uploaded footer image.';
+                }
+            }
+        }
+
         if ($error_message === '') {
             $inv_cfg = [
                 'brand_mode' => $brand_mode,
@@ -202,6 +241,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'accent_color' => $accent,
                 'terms_note' => trim((string)($_POST['inv_terms_note'] ?? '')),
                 'footer_note' => trim((string)($_POST['inv_footer_note'] ?? 'Thank you for your purchase with Dameosai!')) ?: 'Thank you for your purchase with Dameosai!',
+                'footer_align' => $footer_align,
+                'footer_image_path' => $inv_footer_image_path,
+                'footer_image_width' => $footer_image_width,
                 'show_customer_email' => isset($_POST['inv_show_customer_email']) ? '1' : '0',
                 'show_payment_ref' => isset($_POST['inv_show_payment_ref']) ? '1' : '0',
                 'show_category' => isset($_POST['inv_show_category']) ? '1' : '0',
@@ -826,13 +868,18 @@ include '../assets/php/admin_sidebar.php';
     <?php if ($tab === 'invoice'):
         $inv_logo_rel = trim((string)($invoice_template['logo_path'] ?: ($logo_path ?? '')));
         $inv_logo_url = $inv_logo_rel !== '' ? '../' . implode('/', array_map('rawurlencode', explode('/', ltrim(str_replace('\\', '/', $inv_logo_rel), '/')))) : '';
+        $inv_fimg_rel = trim((string)($invoice_template['footer_image_path'] ?? ''));
+        $inv_fimg_url = $inv_fimg_rel !== '' ? '../' . implode('/', array_map('rawurlencode', explode('/', ltrim(str_replace('\\', '/', $inv_fimg_rel), '/')))) : '';
+        $inv_footer_align = $invoice_template['footer_align'] ?? 'left';
+        $inv_footer_justify = $inv_footer_align === 'center' ? 'center' : ($inv_footer_align === 'right' ? 'flex-end' : 'flex-start');
         $inv_placeholders = [
             '{{logo_img}}', '{{company_name}}', '{{tagline}}', '{{doc_title}}',
             '{{invoice_no}}', '{{status}}', '{{date}}', '{{customer_name}}',
             '{{customer_email}}', '{{payment_method}}', '{{payment_ref}}',
             '{{items_rows}}', '{{subtotal}}', '{{discount}}', '{{total}}',
             '{{address}}', '{{tax_id}}', '{{support_email}}', '{{support_phone}}',
-            '{{terms_note}}', '{{footer_note}}', '{{accent_color}}',
+            '{{terms_note}}', '{{footer_img}}', '{{footer_note}}', '{{footer_align}}',
+            '{{accent_color}}',
         ];
     ?>
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -950,9 +997,43 @@ include '../assets/php/admin_sidebar.php';
                             <textarea id="inv-in-terms" name="inv_terms_note" rows="2" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs"><?php echo h($invoice_template['terms_note']); ?></textarea>
                         </div>
 
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Footer Note</label>
-                            <textarea id="inv-in-footer" name="inv_footer_note" rows="2" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs"><?php echo h($invoice_template['footer_note']); ?></textarea>
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Footer Settings (Image &amp; Alignment)</span>
+                                <code class="text-[9px] text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200">{{footer_img}}</code>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Footer Alignment <code class="text-[9px] font-normal text-slate-400">{{footer_align}}</code></label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <?php foreach (['left' => 'Left', 'center' => 'Center', 'right' => 'Right'] as $fa_key => $fa_label): ?>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="inv_footer_align" value="<?php echo $fa_key; ?>" <?php echo $inv_footer_align === $fa_key ? 'checked' : ''; ?> class="peer hidden">
+                                            <div class="text-center py-2 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-600 peer-checked:border-[#0066ff] peer-checked:bg-[#0066ff]/5 peer-checked:text-[#0066ff] transition-all">
+                                                <?php echo $fa_label; ?>
+                                            </div>
+                                        </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Footer Image (Stamp / Signature / QR)</label>
+                                    <input id="inv-in-fimg-file" type="file" name="inv_footer_image_file" accept="image/png,image/jpeg,image/webp,image/gif" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white file:text-[11px] file:font-semibold cursor-pointer">
+                                    <?php if ($inv_fimg_rel !== ''): ?>
+                                        <label class="inline-flex items-center gap-1.5 mt-1.5 text-[10px] text-rose-600 font-semibold cursor-pointer">
+                                            <input type="checkbox" name="inv_remove_footer_image" value="1" class="accent-rose-600"> Remove footer image
+                                        </label>
+                                    <?php endif; ?>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Image Width: <span id="inv-fimg-width-val"><?php echo h($invoice_template['footer_image_width']); ?></span>px</label>
+                                    <input id="inv-in-fimg-width" type="range" name="inv_footer_image_width" min="40" max="240" value="<?php echo h($invoice_template['footer_image_width']); ?>" class="w-full accent-[#0066ff] cursor-pointer mt-2">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Footer Note <code class="text-[9px] font-normal text-slate-400">{{footer_note}}</code></label>
+                                <textarea id="inv-in-footer" name="inv_footer_note" rows="2" required class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs"><?php echo h($invoice_template['footer_note']); ?></textarea>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
@@ -1068,7 +1149,10 @@ include '../assets/php/admin_sidebar.php';
                             <div id="inv-prev-terms"><?php echo h($invoice_template['terms_note']); ?></div>
                         </div>
 
-                        <div class="pt-5 border-t border-slate-100 text-[11px] text-slate-500 space-y-0.5">
+                        <div id="inv-prev-footer-wrap" class="pt-5 border-t border-slate-100 text-[11px] text-slate-500 space-y-2" style="text-align: <?php echo h($inv_footer_align); ?>;">
+                            <div id="inv-prev-fimg-box" class="flex <?php echo $inv_fimg_url === '' ? 'hidden' : ''; ?>" style="justify-content: <?php echo h($inv_footer_justify); ?>;">
+                                <img id="inv-prev-fimg" src="<?php echo h($inv_fimg_url); ?>" alt="Footer image" style="width: <?php echo (int)$invoice_template['footer_image_width']; ?>px; max-height: 70px; object-fit: contain;">
+                            </div>
                             <div id="inv-prev-footer"><?php echo h($invoice_template['footer_note']); ?></div>
                             <div class="text-[10px] text-slate-400">For support or inquiries, contact <span id="inv-prev-email"><?php echo h($invoice_template['support_email']); ?></span></div>
                         </div>
@@ -1091,6 +1175,40 @@ include '../assets/php/admin_sidebar.php';
             const customArea = document.getElementById('inv-in-custom-html');
             const logoImg = document.getElementById('inv-prev-logo');
             const companyEl = document.getElementById('inv-prev-company');
+            const fImgEl = document.getElementById('inv-prev-fimg');
+            const fImgBox = document.getElementById('inv-prev-fimg-box');
+            const footerWrap = document.getElementById('inv-prev-footer-wrap');
+
+            const defaultCustomHtml = `<div style="font-family:Inter,Arial,sans-serif;color:#1e293b;max-width:740px;margin:0 auto;border-top:10px solid {{accent_color}};padding:32px;background:#fff">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #e2e8f0;padding-bottom:20px;gap:16px">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px">{{logo_img}}<strong style="font-size:24px;color:#0f172a">{{company_name}}</strong></div>
+      <div style="font-size:12px;color:#64748b;margin-top:6px">{{tagline}} | {{doc_title}}</div>
+      <div style="font-size:11px;color:#64748b;margin-top:4px">{{address}}</div>
+      <div style="font-size:11px;color:#64748b">Tax/NTN: {{tax_id}} | {{support_phone}}</div>
+    </div>
+    <div style="text-align:right;white-space:nowrap">
+      <span style="display:inline-block;background:#059669;color:#fff;padding:4px 12px;border-radius:999px;font-size:10px;font-weight:700">{{status}}</span>
+      <div style="font-size:13px;font-weight:700;margin-top:8px">{{invoice_no}}</div>
+      <div style="font-size:11px;color:#64748b">{{date}}</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin:20px 0;font-size:12px">
+    <div><div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase">Billed To</div><strong>{{customer_name}}</strong><div>{{customer_email}}</div></div>
+    <div style="text-align:right"><div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase">Payment</div><strong>{{payment_method}}</strong><div>Ref: {{payment_ref}}</div></div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:16px">
+    <thead><tr style="background:#f8fafc;border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1"><th style="padding:10px;text-align:left">Item</th><th style="padding:10px;text-align:center">Qty</th><th style="padding:10px;text-align:right">Total</th></tr></thead>
+    <tbody>{{items_rows}}</tbody>
+  </table>
+  <div style="text-align:right;margin-top:16px;font-size:13px">Subtotal: {{subtotal}}<br>Discount: {{discount}}<br><strong style="font-size:16px;color:#059669">Total: {{total}}</strong></div>
+  <div style="margin-top:24px;padding:12px;background:#f8fafc;border-radius:8px;font-size:11px;color:#64748b"><strong>Terms:</strong> {{terms_note}}</div>
+  <div style="margin-top:20px;border-top:1px solid #e2e8f0;padding-top:16px;font-size:11px;color:#64748b;text-align:{{footer_align}}">
+    <div style="margin-bottom:8px">{{footer_img}}</div>
+    <div>{{footer_note}}</div>
+    <div style="font-size:10px;color:#94a3b8;margin-top:4px">For support or inquiries, contact {{support_email}} | {{support_phone}}</div>
+  </div>
+</div>`;
 
             const setMode = (mode) => {
                 const isCode = mode === 'code';
@@ -1098,6 +1216,10 @@ include '../assets/php/admin_sidebar.php';
                 codePanel.classList.toggle('hidden', !isCode);
                 fieldsBtn.className = isCode ? 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all cursor-pointer' : 'py-2 rounded-lg bg-white text-[#0066ff] shadow-sm transition-all cursor-pointer';
                 codeBtn.className = isCode ? 'py-2 rounded-lg bg-white text-[#0066ff] shadow-sm transition-all cursor-pointer' : 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all cursor-pointer';
+                if (isCode && customArea.value.trim() === '') {
+                    customArea.value = defaultCustomHtml;
+                    customChk.checked = true;
+                }
                 renderCustomPreview();
             };
             fieldsBtn.addEventListener('click', () => setMode('fields'));
@@ -1169,6 +1291,37 @@ include '../assets/php/admin_sidebar.php';
                 reader.readAsDataURL(f);
             });
 
+            const fimgWidthInput = document.getElementById('inv-in-fimg-width');
+            const fimgWidthVal = document.getElementById('inv-fimg-width-val');
+            if (fimgWidthInput && fImgEl) {
+                fimgWidthInput.addEventListener('input', () => {
+                    fImgEl.style.width = fimgWidthInput.value + 'px';
+                    if (fimgWidthVal) fimgWidthVal.textContent = fimgWidthInput.value;
+                    renderCustomPreview();
+                });
+            }
+
+            const applyFooterAlign = () => {
+                const align = document.querySelector('input[name="inv_footer_align"]:checked')?.value || 'left';
+                if (footerWrap) footerWrap.style.textAlign = align;
+                if (fImgBox) fImgBox.style.justifyContent = align === 'center' ? 'center' : (align === 'right' ? 'flex-end' : 'flex-start');
+                renderCustomPreview();
+            };
+            document.querySelectorAll('input[name="inv_footer_align"]').forEach(r => r.addEventListener('change', applyFooterAlign));
+
+            const fimgFileInput = document.getElementById('inv-in-fimg-file');
+            if (fimgFileInput) fimgFileInput.addEventListener('change', () => {
+                const f = fimgFileInput.files?.[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (fImgEl) fImgEl.src = e.target.result;
+                    if (fImgBox) fImgBox.classList.remove('hidden');
+                    applyFooterAlign();
+                };
+                reader.readAsDataURL(f);
+            });
+
             const bindChk = (chkId, targetId) => {
                 const chk = document.getElementById(chkId);
                 const t = document.getElementById(targetId);
@@ -1196,18 +1349,22 @@ include '../assets/php/admin_sidebar.php';
                 const curr = document.getElementById('inv-in-currency').value || 'Rs.';
                 const logoSrc = logoImg.getAttribute('src') || '';
                 const lw = widthInput.value || 110;
+                const fImgSrc = (fImgEl && fImgEl.getAttribute('src')) || '';
+                const fw = (fimgWidthInput && fimgWidthInput.value) || 90;
+                const fAlign = document.querySelector('input[name="inv_footer_align"]:checked')?.value || 'left';
+                const brandMode = document.querySelector('input[name="inv_brand_mode"]:checked')?.value || 'both';
                 const map = {
-                    '{{logo_img}}': logoSrc ? `<img src="${esc(logoSrc)}" style="width:${Number(lw)}px;max-height:54px;object-fit:contain" alt="Logo">` : '',
-                    '{{company_name}}': esc(document.getElementById('inv-in-company').value),
+                    '{{logo_img}}': (logoSrc && brandMode !== 'name') ? `<img src="${esc(logoSrc)}" style="width:${Number(lw)}px;max-height:54px;object-fit:contain" alt="Logo">` : '',
+                    '{{company_name}}': brandMode === 'logo' && logoSrc ? '' : esc(document.getElementById('inv-in-company').value),
                     '{{tagline}}': esc(document.getElementById('inv-in-tagline').value),
                     '{{doc_title}}': esc(document.getElementById('inv-in-title-paid').value),
                     '{{invoice_no}}': esc(document.getElementById('inv-in-prefix').value + 'orddevIXDX6I'),
                     '{{status}}': 'PAID',
                     '{{date}}': <?php echo json_encode(date('d M Y, h:i A')); ?>,
                     '{{customer_name}}': 'Sample Customer',
-                    '{{customer_email}}': 'customer@example.com',
+                    '{{customer_email}}': document.getElementById('inv-chk-email').checked ? 'customer@example.com' : '',
                     '{{payment_method}}': 'Rapid Gateway',
-                    '{{payment_ref}}': 'RG-78419203',
+                    '{{payment_ref}}': document.getElementById('inv-chk-ref').checked ? 'RG-78419203' : '',
                     '{{items_rows}}': `<tr><td style="padding:10px;border-bottom:1px solid #e2e8f0"><strong>Sample Software Product</strong></td><td style="padding:10px;text-align:center;border-bottom:1px solid #e2e8f0">1</td><td style="padding:10px;text-align:right;border-bottom:1px solid #e2e8f0">${esc(curr)} 7,000</td></tr>`,
                     '{{subtotal}}': esc(curr + ' 7,000'),
                     '{{discount}}': esc(curr + ' 0'),
@@ -1216,13 +1373,15 @@ include '../assets/php/admin_sidebar.php';
                     '{{tax_id}}': esc(document.getElementById('inv-in-tax').value),
                     '{{support_email}}': esc(document.getElementById('inv-in-email').value),
                     '{{support_phone}}': esc(document.getElementById('inv-in-phone').value),
-                    '{{terms_note}}': esc(document.getElementById('inv-in-terms').value),
+                    '{{terms_note}}': document.getElementById('inv-chk-terms').checked ? esc(document.getElementById('inv-in-terms').value) : '',
+                    '{{footer_img}}': fImgSrc ? `<img src="${esc(fImgSrc)}" style="width:${Number(fw)}px;max-height:70px;object-fit:contain" alt="Footer Image">` : '',
                     '{{footer_note}}': esc(document.getElementById('inv-in-footer').value),
+                    '{{footer_align}}': esc(fAlign),
                     '{{accent_color}}': esc(colorInput.value || '#0066cc'),
                 };
                 let html = customArea.value;
                 Object.keys(map).forEach(k => { html = html.split(k).join(map[k]); });
-                customFrame.srcdoc = html;
+                customFrame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:0;background:#fff;font-family:Inter,Arial,sans-serif;}</style></head><body>' + html + '</body></html>';
             };
             customChk.addEventListener('change', renderCustomPreview);
             customArea.addEventListener('input', renderCustomPreview);
@@ -1240,32 +1399,7 @@ include '../assets/php/admin_sidebar.php';
             });
 
             document.getElementById('inv-load-default-html').addEventListener('click', () => {
-                customArea.value = `<div style="font-family:Inter,Arial,sans-serif;color:#1e293b;max-width:740px;margin:0 auto;border-top:10px solid {{accent_color}};padding:32px;background:#fff">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #e2e8f0;padding-bottom:20px">
-    <div>
-      <div style="display:flex;align-items:center;gap:12px">{{logo_img}}<strong style="font-size:24px;color:#0f172a">{{company_name}}</strong></div>
-      <div style="font-size:12px;color:#64748b;margin-top:6px">{{tagline}} | {{doc_title}}</div>
-      <div style="font-size:11px;color:#64748b;margin-top:4px">{{address}}</div>
-      <div style="font-size:11px;color:#64748b">Tax/NTN: {{tax_id}} | {{support_phone}}</div>
-    </div>
-    <div style="text-align:right">
-      <span style="display:inline-block;background:#059669;color:#fff;padding:4px 12px;border-radius:999px;font-size:10px;font-weight:700">{{status}}</span>
-      <div style="font-size:13px;font-weight:700;margin-top:8px">{{invoice_no}}</div>
-      <div style="font-size:11px;color:#64748b">{{date}}</div>
-    </div>
-  </div>
-  <div style="display:flex;justify-content:space-between;margin:20px 0;font-size:12px">
-    <div><div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase">Billed To</div><strong>{{customer_name}}</strong><div>{{customer_email}}</div></div>
-    <div style="text-align:right"><div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase">Payment</div><strong>{{payment_method}}</strong><div>Ref: {{payment_ref}}</div></div>
-  </div>
-  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:16px">
-    <thead><tr style="background:#f8fafc;border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1"><th style="padding:10px;text-align:left">Item</th><th style="padding:10px;text-align:center">Qty</th><th style="padding:10px;text-align:right">Total</th></tr></thead>
-    <tbody>{{items_rows}}</tbody>
-  </table>
-  <div style="text-align:right;margin-top:16px;font-size:13px">Subtotal: {{subtotal}}<br>Discount: {{discount}}<br><strong style="font-size:16px;color:#059669">Total: {{total}}</strong></div>
-  <div style="margin-top:24px;padding:12px;background:#f8fafc;border-radius:8px;font-size:11px;color:#64748b"><strong>Terms:</strong> {{terms_note}}</div>
-  <div style="margin-top:20px;border-top:1px solid #e2e8f0;padding-top:12px;font-size:11px;color:#64748b">{{footer_note}} — Contact: {{support_email}}</div>
-</div>`;
+                customArea.value = defaultCustomHtml;
                 customChk.checked = true;
                 renderCustomPreview();
             });
