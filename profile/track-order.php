@@ -253,16 +253,27 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             </div>
                         </div>
 
-                        <!-- Screenshot Preview -->
-                        <?php if ($order['screenshot_path']): ?>
+                        <!-- Screenshot / Proof of Payment Preview -->
+                        <?php if (!empty($order['screenshot_path'])):
+                            $proof_rel = ltrim(str_replace('\\', '/', (string)$order['screenshot_path']), '/');
+                            $proof_url = $base_url . implode('/', array_map('rawurlencode', explode('/', $proof_rel)));
+                            $proof_ext = strtolower(pathinfo($proof_rel, PATHINFO_EXTENSION));
+                            $is_pdf_proof = ($proof_ext === 'pdf');
+                        ?>
                             <div class="pt-4 border-t border-slate-100 space-y-2">
                                 <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Transaction Proof Screenshot</h4>
-                                <a href="<?php echo h($order['screenshot_path']); ?>" target="_blank" class="block w-40 aspect-[3/4] bg-slate-50 rounded-xl overflow-hidden border border-slate-200 shadow-sm relative group cursor-zoom-in">
-                                    <img loading="lazy" decoding="async" src="<?php echo h($order['screenshot_path']); ?>" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300" alt="Proof">
-                                    <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
-                                        <span class="iconify text-xl" data-icon="solar:magnifer-zoom-in-bold"></span>
-                                    </div>
-                                </a>
+                                <?php if ($is_pdf_proof): ?>
+                                    <a href="<?php echo h($proof_url); ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-[#0066ff] transition-colors">
+                                        <span class="iconify text-lg" data-icon="solar:document-bold"></span> View Payment Proof (PDF)
+                                    </a>
+                                <?php else: ?>
+                                    <a href="<?php echo h($proof_url); ?>" target="_blank" rel="noopener" class="block w-48 aspect-[3/4] bg-slate-50 rounded-xl overflow-hidden border border-slate-200 shadow-sm relative group cursor-zoom-in">
+                                        <img loading="lazy" decoding="async" src="<?php echo h($proof_url); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="Proof of Payment">
+                                        <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                                            <span class="iconify text-xl" data-icon="solar:magnifer-zoom-in-bold"></span>
+                                        </div>
+                                    </a>
+                                <?php endif; ?>
                             </div>
                         <?php endif; ?>
                         

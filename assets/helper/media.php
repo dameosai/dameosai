@@ -70,13 +70,27 @@ if ($is_private) {
         }
     }
 
+    if (!$allowed && $subdir === 'screenshots' && !empty($current_user)) {
+        try {
+            $shot_stmt = $pdo->prepare('SELECT user_id FROM orders WHERE screenshot_path = ? LIMIT 1');
+            $shot_stmt->execute([$rel]);
+            $owner_id = $shot_stmt->fetchColumn();
+            if ($owner_id !== false && (string)$owner_id === (string)$current_user['id']) {
+                $allowed = true;
+            }
+        } catch (Throwable $e) {
+            $allowed = false;
+        }
+    }
+
     if (!$allowed) {
         http_response_code(empty($current_user) ? 401 : 403);
         exit('Access denied.');
     }
 
     header('Cache-Control: private, no-store, no-cache, must-revalidate');
-    header('Content-Disposition: attachment; filename="' . basename($file) . '"');
+    $disposition = ($subdir === 'screenshots' && in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif'], true)) ? 'inline' : 'attachment';
+    header('Content-Disposition: ' . $disposition . '; filename="' . basename($file) . '"');
 } else {
     if (!in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif', 'ico'], true)) {
         http_response_code(403);
