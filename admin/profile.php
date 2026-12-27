@@ -119,6 +119,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$profile_image_value = trim((string)($current_user['profile_image'] ?? ''));
+$is_remote_profile_image = $profile_image_value !== ''
+    && filter_var($profile_image_value, FILTER_VALIDATE_URL) !== false
+    && strtolower((string)parse_url($profile_image_value, PHP_URL_SCHEME)) === 'https';
+$profile_image_path = ltrim(str_replace('\\', '/', $profile_image_value), '/');
+$profile_image_url = $is_remote_profile_image
+    ? $profile_image_value
+    : '../' . implode('/', array_map('rawurlencode', explode('/', $profile_image_path)));
+
+$address_page_value = filter_var($_GET['addresses_page'] ?? 1, FILTER_VALIDATE_INT);
+$addresses_page = max(1, $address_page_value === false ? 1 : (int)$address_page_value);
+$address_page_size = 5;
+$addresses_total = 0;
+$address_pages = 1;
+$address_offset = 0;
+$saved_addresses = [];
+try {
+    $address_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM addresses WHERE user_id = ?");
+    $address_count_stmt->execute([$current_user['id']]);
+    $addresses_total = (int)$address_count_stmt->fetchColumn();
+    $address_pages = max(1, (int)ceil($addresses_total / $address_page_size));
+    $addresses_page = min($addresses_page, $address_pages);
+    $address_offset = ($addresses_page - 1) * $address_page_size;
+    $address_stmt = $pdo->prepare("SELECT id, address_type, name, street, city, state, phone, created_at FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT $address_page_size OFFSET $address_offset");
+    $address_stmt->execute([$current_user['id']]);
+    $saved_addresses = $address_stmt->fetchAll();
+} catch (PDOException $e) {
+    $saved_addresses = [];
+}
 ?>
 
 <main class="admin-workspace space-y-6">
@@ -154,9 +184,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <!-- Left panel: Avatar card and upload form -->
             <div class="workspace-card bg-white border border-slate-200/50 p-8 rounded-2xl text-center space-y-5 shadow-sm relative group">
-                <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-500/20 shadow-inner">
-                    <?php if (!empty($current_user['profile_image'])): ?>
-                        <img loading="lazy" decoding="async" src="<?php echo '../' . h($current_user['profile_image']); ?>" class="w-full h-full object-cover" alt="Avatar">
+                <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-[#0066ff]/20 shadow-inner">
+                    <?php if (!empty($profile_image_value)): ?>
+                        <img loading="lazy" decoding="async" src="<?php echo h($profile_image_url); ?>" class="w-full h-full object-cover" alt="Avatar" onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden')">
+                        <div class="hidden w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl">
+                            <span class="iconify" data-icon="solar:user-circle-bold"></span>
+                        </div>
                     <?php else: ?>
                         <div class="w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl">
                             <span class="iconify" data-icon="solar:user-circle-bold"></span>
@@ -249,10 +282,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <!-- Actions Panel (Save & Cancel, hidden initially) -->
                     <div id="form-actions-group" class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3 hidden">
-                        <button type="button" onclick="disableProfileEditing()" class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-650 hover:bg-slate-50 transition-all cursor-pointer">Cancel</button>
+                        <button type="button" onclick="disableProfileEditing()" class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">Cancel</button>
                         <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white px-6 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">Save Changes</button>
                     </div>
                 </form>
+            </div>
+
+            <!-- Saved Addresses Card (matching profile/profile.php) -->
+            <div class="workspace-card md:col-span-3 bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900">Saved Addresses</h3>
+                        <p class="mt-1 text-xs text-slate-500">Shipping and billing addresses saved during checkout.</p>
+                    </div>
+                    <a href="../checkout" class="text-xs font-semibold text-[#0066ff] hover:underline">Manage at checkout</a>
+                </div>
+                <?php if ($saved_addresses): ?>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <?php foreach ($saved_addresses as $address): ?>
+                            <article class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                                <div class="flex justify-between gap-3">
+                                    <strong class="text-xs text-slate-900"><?php echo h($address['name']); ?></strong>
+                                    <span class="rounded-full bg-[#0066ff]/10 px-2.5 py-1 text-[9px] font-semibold uppercase text-[#0066ff]"><?php echo h($address['address_type']); ?></span>
+                                </div>
+                                <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                                    <?php echo h($address['street']); ?><br>
+                                    <?php echo h($address['city']); ?><?php echo $address['state'] ? ', ' . h($address['state']) : ''; ?><br>
+                                    <?php echo h($address['phone']); ?>
+                                </p>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <p class="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500">No saved addresses yet. Address details are saved after checkout.</p>
+                <?php endif; ?>
+                <?php if ($address_pages > 1): ?>
+                    <nav aria-label="Saved address pagination" class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                        <span class="text-slate-500">Showing <?php echo $address_offset + 1; ?>–<?php echo min($addresses_total, $address_offset + count($saved_addresses)); ?> of <?php echo $addresses_total; ?></span>
+                        <span class="flex gap-2">
+                            <?php if ($addresses_page > 1): ?><a class="text-[#0066ff] hover:underline" href="?addresses_page=<?php echo $addresses_page - 1; ?>">Previous</a><?php endif; ?>
+                            <?php if ($addresses_page < $address_pages): ?><a class="text-[#0066ff] hover:underline" href="?addresses_page=<?php echo $addresses_page + 1; ?>">Next</a><?php endif; ?>
+                        </span>
+                    </nav>
+                <?php endif; ?>
             </div>
         </div>
     </div>
