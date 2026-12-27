@@ -275,13 +275,6 @@ if ($tab === 'applications') {
         <div class="alert alert-success text-xs mb-4"><?php echo h($success_message); ?></div>
     <?php endif; ?>
 
-    <!-- Navigation Tabs headers -->
-    <div class="workspace-tabs flex border-b border-slate-200">
-        <a href="learning?tab=applications" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'applications' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Student Applications</a>
-        <a href="learning?tab=details" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'details' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Credentials & LMS Accounts</a>
-        <a href="learning?tab=programs" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'programs' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Manage Programs</a>
-    </div>
-
     <!-- TAB 1: STUDENT APPLICATIONS -->
     <?php if ($tab === 'applications'): ?>
         <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">

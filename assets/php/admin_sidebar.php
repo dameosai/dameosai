@@ -20,19 +20,51 @@ $sidebar_groups = [
         ['dashboard', 'Dashboard', 'widget-2'], ['analytics', 'Analytics', 'chart-2'],
     ],
     'Marketplace' => [
-        ['services', 'Projects', 'box', [['services?section=projects&view=view', 'All projects', 'projects-view'], ['services?section=projects&view=add', 'Add projects', 'projects-add'], ['services?section=projects&view=edit', 'Edit projects', 'projects-edit'], ['services?section=categories&view=view', 'All categories', 'categories-view'], ['services?section=categories&view=add', 'Add categories', 'categories-add'], ['services?section=categories&view=edit', 'Edit categories', 'categories-edit'], ['services?section=stacks&view=view', 'All tech stacks', 'stacks-view'], ['services?section=stacks&view=add', 'Add tech stacks', 'stacks-add'], ['services?section=stacks&view=edit', 'Edit tech stacks', 'stacks-edit']]], ['service_quotes', 'Services & quotes', 'checklist'],
-        ['cart', 'Shopping carts', 'cart'], ['promotion', 'Promotions', 'ticket-sale'], ['license_api', 'License API', 'key'],
+        ['services', 'Projects', 'box', [['services?section=projects&view=view', 'All projects', 'projects-view'], ['services?section=projects&view=add', 'Add projects', 'projects-add'], ['services?section=projects&view=edit', 'Edit projects', 'projects-edit'], ['services?section=categories&view=view', 'All categories', 'categories-view'], ['services?section=categories&view=add', 'Add categories', 'categories-add'], ['services?section=categories&view=edit', 'Edit categories', 'categories-edit'], ['services?section=stacks&view=view', 'All tech stacks', 'stacks-view'], ['services?section=stacks&view=add', 'Add tech stacks', 'stacks-add'], ['services?section=stacks&view=edit', 'Edit tech stacks', 'stacks-edit']]],
+        ['service_quotes', 'Services & quotes', 'checklist', [
+            ['service_quotes?tab=quotes', 'Quote requests', 'quotes'],
+            ['service_quotes?tab=services', 'Service plans', 'services'],
+        ]],
+        ['cart', 'Shopping carts', 'cart', [
+            ['cart?tab=carts', 'Active carts', 'carts'],
+            ['cart?tab=orders', 'Placed orders', 'orders'],
+            ['cart?tab=bank', 'Bank details', 'bank'],
+            ['cart?tab=gateways', 'Payment gateways', 'gateways'],
+            ['cart?tab=invoice', 'Invoice template', 'invoice'],
+        ]],
+        ['promotion', 'Promotions', 'ticket-sale', [
+            ['promotion?tab=subscribers', 'Subscribers', 'subscribers'],
+            ['promotion?tab=coupons', 'Promo codes', 'coupons'],
+        ]],
+        ['license_api', 'License API', 'key'],
     ],
     'People & learning' => [
         ['user', 'Users', 'users-group-rounded'], ['messages', 'Inquiries', 'letter'],
-        ['support', 'Support tickets', 'chat-round-dots'], ['internship', 'Internships', 'square-academic-cap'], ['learning', 'Learning', 'notebook'],
+        ['support', 'Support tickets', 'chat-round-dots'],
+        ['internship', 'Internships', 'square-academic-cap', [
+            ['internship?tab=applications', 'Applications', 'applications'],
+            ['internship?tab=positions', 'Manage positions', 'positions'],
+        ]],
+        ['learning', 'Learning', 'notebook', [
+            ['learning?tab=applications', 'Applications', 'applications'],
+            ['learning?tab=details', 'Credentials & LMS', 'details'],
+            ['learning?tab=programs', 'Manage programs', 'programs'],
+        ]],
     ],
     'Website content' => [
         ['blog', 'Blog', 'notebook-bookmark', [
             ['blog?tab=posts', 'All posts', 'posts'], ['blog-editor', 'Create post', 'editor'],
             ['blog?tab=categories', 'Categories', 'categories'], ['blog?tab=tags', 'Tags', 'tags'],
         ]],
-        ['companies', 'Companies', 'buildings-2'], ['technologies', 'Technologies', 'code-square'], ['testimonials', 'Testimonials', 'star'],
+        ['companies', 'Companies', 'buildings-2', [
+            ['companies?tab=companies', 'Group companies', 'companies'],
+            ['companies?tab=team', 'Founders & board', 'team'],
+        ]],
+        ['technologies', 'Technologies', 'code-square'],
+        ['testimonials', 'Testimonials', 'star', [
+            ['testimonials?tab=pending', 'Pending moderation', 'pending'],
+            ['testimonials?tab=approved', 'Approved reviews', 'approved'],
+        ]],
     ],
     'Administration' => [
         ['setting', 'Settings', 'settings', [
@@ -79,7 +111,7 @@ $sidebar_groups = [
                             $active_tab = $project_section . '-' . $project_view;
                         }
                         if ($route === 'blog') $active_tab = $current_page === 'blog-editor' ? 'editor' : (in_array($sidebar_tab, ['posts','categories','tags'], true) ? $sidebar_tab : 'posts');
-                        if ($route === 'setting' && !in_array($active_tab, array_column($children, 2), true)) $active_tab = 'global';
+                        if ($children && $route !== 'services' && $route !== 'blog' && !in_array($active_tab, array_column($children, 2), true)) $active_tab = $children[0][2];
                     ?>
                     <li>
                         <?php if ($children): ?>

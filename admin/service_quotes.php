@@ -136,16 +136,6 @@ include '../assets/php/admin_sidebar.php';
             </div>
         <?php endif; ?>
 
-        <!-- Tabs Headers -->
-        <div class="workspace-tabs flex border-b border-slate-200">
-            <a href="?tab=quotes" class="px-5 py-3 border-b-2 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'quotes' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-400 hover:text-slate-650'; ?>">
-                Quote Requests inbox
-            </a>
-            <a href="?tab=services" class="px-5 py-3 border-b-2 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'services' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-400 hover:text-slate-650'; ?>">
-                Manage Service Plans
-            </a>
-        </div>
-
         <?php if ($tab === 'quotes'): ?>
             <!-- Quotes list view -->
             <div class="workspace-card bg-white rounded-2xl border border-slate-200/50 overflow-hidden shadow-sm">

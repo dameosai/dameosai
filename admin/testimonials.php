@@ -127,16 +127,6 @@ $reviews = $reviews_pagination['items'];
             </div>
         <?php endif; ?>
 
-        <!-- Tabs Headers -->
-        <div class="workspace-tabs flex border-b border-slate-200">
-            <a href="?tab=pending" class="px-5 py-3 border-b-2 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'pending' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-400 hover:text-slate-650'; ?>">
-                Pending Moderation
-            </a>
-            <a href="?tab=approved" class="px-5 py-3 border-b-2 font-semibold text-xs uppercase tracking-wider transition-colors <?php echo $tab === 'approved' ? 'border-[#0066cc] text-[#0066cc]' : 'border-transparent text-slate-400 hover:text-slate-650'; ?>">
-                Approved Reviews
-            </a>
-        </div>
-
         <!-- List reviews -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <?php if (count($reviews) > 0): ?>

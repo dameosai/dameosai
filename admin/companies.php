@@ -263,12 +263,6 @@ if ($tab === 'team') {
             <?php endif; ?>
         </div>
 
-        <!-- Navigation Tabs headers -->
-        <div class="workspace-tabs flex border-b border-slate-200">
-            <a href="companies?tab=companies" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'companies' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Group Companies</a>
-            <a href="companies?tab=team" class="px-5 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'team' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Founders & Board</a>
-        </div>
-
         <?php if (!empty($error_message)): ?>
             <div class="bg-red-50 border border-red-100 text-red-600 p-4 rounded-xl text-sm flex items-start gap-3">
                 <span class="iconify text-xl shrink-0 mt-0.5" data-icon="solar:danger-bold"></span>
