@@ -389,18 +389,22 @@ $devices_has_previous = $device_page > 1;
 include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
-<!-- Title Banner -->
-<section data-aos="fade-up" class="py-16 bg-slate-100 text-center border-b border-slate-200/50">
-    <div class="max-w-4xl mx-auto px-4">
-        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Control Panel</span>
-        <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">Account Settings</h1>
+<main id="main-content" class="site-page-content">
+<!-- Hero Banner (matching contact page design) -->
+<section data-aos="fade-up" class="relative sky-hero-bg px-4 pb-12 pt-16 text-center sm:pb-14 sm:pt-20 font-text">
+    <div class="mx-auto max-w-4xl space-y-4">
+        <span class="home-eyebrow">Control Panel</span>
+        <h1 class="home-hero-title font-display font-extrabold text-4xl text-[#0a0a0a] tracking-apple-tight sm:text-5xl">
+            Account Settings
+        </h1>
+        <span class="mx-auto block h-1 w-16 rounded-full bg-[#0066ff]" aria-hidden="true"></span>
     </div>
 </section>
 
-<!-- Settings content section -->
-<section data-aos="fade-up" class="py-16 bg-white">
-    <div class="max-w-5xl mx-auto px-4">
-        
+<!-- Settings content section (Full Width) -->
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text">
+    <div class="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+
         <!-- Alerts Feedback -->
         <?php if (!empty($error_message)): ?>
             <div class="alert alert-error text-xs mb-6"><?php echo h($error_message); ?></div>
@@ -409,34 +413,34 @@ include dirname(__DIR__) . '/assets/php/header.php';
             <div class="alert alert-success text-xs mb-6"><?php echo h($success_message); ?></div>
         <?php endif; ?>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-            
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
             <!-- Sidebar Navigation Links for Profile/Settings -->
-            <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
-                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+            <div data-aos="fade-up" class="lg:col-span-3 bg-white border border-slate-200/80 p-5 sm:p-6 rounded-[18px] shadow-sm space-y-2">
+                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a] transition-colors">
                     <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
                 </a>
-                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-600/10">
+                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#0066ff] text-white shadow-md shadow-[#0066ff]/20">
                     <span class="iconify text-lg" data-icon="solar:settings-bold"></span> Preferences Settings
                 </a>
-                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a] transition-colors">
                     <span class="iconify text-lg" data-icon="solar:clipboard-list-bold"></span> Track Order
                 </a>
             </div>
 
             <!-- Settings fields panels -->
-            <div class="md:col-span-2 space-y-6">
+            <div class="lg:col-span-9 space-y-6">
                 <!-- Tabs Navigation -->
-                <div class="flex border-b border-slate-200 pb-px mb-6 overflow-x-auto gap-4">
-                    <a href="setting?tab=notifications" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'notifications' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Notifications</a>
-                    <a href="setting?tab=password" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'password' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Change Password</a>
-                    <a href="setting?tab=devices" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'devices' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Active Devices</a>
-                    <a href="setting?tab=twofactor" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors <?php echo $tab === 'twofactor' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-450 hover:text-slate-700' ?>">Two-Step Verification</a>
+                <div class="bg-white border border-slate-200/80 rounded-[18px] px-5 pt-4 shadow-sm flex overflow-x-auto gap-6">
+                    <a href="setting?tab=notifications" class="pb-3.5 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'notifications' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-400 hover:text-[#0a0a0a]' ?>">Notifications</a>
+                    <a href="setting?tab=password" class="pb-3.5 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'password' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-400 hover:text-[#0a0a0a]' ?>">Change Password</a>
+                    <a href="setting?tab=devices" class="pb-3.5 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'devices' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-400 hover:text-[#0a0a0a]' ?>">Active Devices</a>
+                    <a href="setting?tab=twofactor" class="pb-3.5 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors <?php echo $tab === 'twofactor' ? 'border-[#0066ff] text-[#0066ff]' : 'border-transparent text-slate-400 hover:text-[#0a0a0a]' ?>">Two-Step Verification</a>
                 </div>
 
                 <!-- Notifications Toggles -->
                 <?php if ($tab === 'notifications'): ?>
-                <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 animate-fade-in">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm space-y-4 animate-fade-in">
                     <h3 class="font-heading font-bold text-lg text-slate-900">Notification Preferences</h3>
                     <form method="POST" action="" class="space-y-4">
                         <input type="hidden" name="update_prefs" value="1">
@@ -467,7 +471,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                 <!-- Form 2: Password Changer -->
                 <?php if ($tab === 'password'): ?>
-                <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 animate-fade-in">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm space-y-4 animate-fade-in">
                     <h3 class="font-heading font-bold text-lg text-slate-900">Change Password</h3>
                     <form method="POST" action="" class="space-y-4">
                         <input type="hidden" name="change_password" value="1">
@@ -504,7 +508,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                 <!-- Active Devices Tab Panel -->
                 <?php if ($tab === 'devices'): ?>
-                <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm space-y-6 animate-fade-in">
                     <div>
                         <h3 class="font-heading font-bold text-lg text-slate-900">Active Sessions</h3>
                         <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Location is based on the network IP recorded at sign-in. Your device’s GPS location is not accessed.</p>
@@ -564,7 +568,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                 <!-- Two-Step Verification Tab Panel -->
                 <?php if ($tab === 'twofactor'): ?>
-                <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 animate-fade-in">
+                <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm space-y-6 animate-fade-in">
                     <div>
                         <h3 class="font-heading font-bold text-lg text-slate-900">Two-Step Verification (MFA)</h3>
                         <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Protect your account from unauthorized entry by adding an additional layer of verification on login.</p>
@@ -670,6 +674,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
         </div>
     </div>
 </section>
+</main>
 
 <!-- Authenticator Setup Modal -->
 <?php if ($tab === 'twofactor' && empty($tfa_secret)): ?>

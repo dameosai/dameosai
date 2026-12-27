@@ -160,18 +160,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
-<!-- Title Banner -->
-<section data-aos="fade-up" class="py-16 bg-slate-100 text-center border-b border-slate-200/50">
-    <div class="max-w-4xl mx-auto px-4">
-        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Control Panel</span>
-        <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">My Account Profile</h1>
+<main id="main-content" class="site-page-content">
+<!-- Hero Banner (matching contact page design) -->
+<section data-aos="fade-up" class="relative sky-hero-bg px-4 pb-12 pt-16 text-center sm:pb-14 sm:pt-20 font-text">
+    <div class="mx-auto max-w-4xl space-y-4">
+        <span class="home-eyebrow">Control Panel</span>
+        <h1 class="home-hero-title font-display font-extrabold text-4xl text-[#0a0a0a] tracking-apple-tight sm:text-5xl">
+            My Account Profile
+        </h1>
+        <span class="mx-auto block h-1 w-16 rounded-full bg-[#0066ff]" aria-hidden="true"></span>
     </div>
 </section>
 
-<!-- Main Profile Management Section -->
-<section data-aos="fade-up" class="py-16 bg-white">
-    <div class="max-w-5xl mx-auto px-4">
-        
+<!-- Main Profile Management Section (Full Width) -->
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text">
+    <div class="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+
         <!-- Alerts Feedback -->
         <?php if (!empty($error_message)): ?>
             <div class="alert alert-error text-xs mb-6"><?php echo h($error_message); ?></div>
@@ -180,27 +184,27 @@ include dirname(__DIR__) . '/assets/php/header.php';
             <div class="alert alert-success text-xs mb-6"><?php echo h($success_message); ?></div>
         <?php endif; ?>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-            
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
             <!-- Sidebar Navigation Links for Profile/Settings -->
-            <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
-                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-600/10">
+            <div data-aos="fade-up" class="lg:col-span-3 bg-white border border-slate-200/80 p-5 sm:p-6 rounded-[18px] shadow-sm space-y-2">
+                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#0066ff] text-white shadow-md shadow-[#0066ff]/20">
                     <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
                 </a>
-                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a] transition-colors">
                     <span class="iconify text-lg" data-icon="solar:settings-bold"></span> Preferences Settings
                 </a>
-                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a] transition-colors">
                     <span class="iconify text-lg" data-icon="solar:clipboard-list-bold"></span> Track Order
                 </a>
             </div>
 
             <!-- Content Area (Avatar upload & Forms) -->
-            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-                
+            <div class="lg:col-span-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
                 <!-- Left Panel: Avatar update -->
-                <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl text-center space-y-4">
-                    <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-500/20 shadow-inner">
+                <div data-aos="fade-up" class="lg:col-span-4 bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm text-center space-y-4">
+                    <div class="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-[#0066ff]/20 shadow-inner">
                         <?php if (!empty($current_user['profile_image'])): ?>
                             <img loading="lazy" decoding="async" src="<?php echo h($profile_image_url); ?><?php echo $is_remote_profile_image ? '' : '?v=' . rawurlencode((string)(@filemtime(dirname(__DIR__) . '/' . $profile_image_path) ?: time())); ?>" class="w-full h-full object-cover" alt="Avatar" onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden')">
                             <div class="hidden w-full h-full bg-[#eff6ff] text-[#0066ff] flex items-center justify-center text-5xl"><span class="iconify" data-icon="solar:user-circle-bold"></span></div>
@@ -211,16 +215,16 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <?php endif; ?>
                     </div>
                     <div>
-                        <h3 class="font-heading font-bold text-slate-900"><?php echo h($current_user['name']); ?></h3>
+                        <h3 class="font-display font-bold text-lg text-[#0a0a0a]"><?php echo h($current_user['name']); ?></h3>
                         <span class="text-xs text-slate-400 uppercase font-mono tracking-wider"><?php echo h($current_user['role']); ?> Account</span>
                     </div>
-                    
+
                     <!-- Avatar File submit form (hidden initially) -->
-                    <form id="avatar-upload-form" method="POST" action="" enctype="multipart/form-data" class="space-y-3 pt-2 border-t border-slate-200/50 hidden">
+                    <form id="avatar-upload-form" method="POST" action="" enctype="multipart/form-data" class="space-y-3 pt-3 border-t border-slate-100 hidden">
                         <input type="hidden" name="upload_avatar" value="1">
                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                        
-                        <label class="block cursor-pointer bg-white border border-slate-200 hover:border-[#0066cc] text-[#0066cc] text-xs py-2 px-3 rounded-xl transition-all font-semibold active-scale">
+
+                        <label class="block cursor-pointer bg-white border border-slate-200 hover:border-[#0066ff] text-[#0066ff] text-xs py-2.5 px-4 rounded-xl transition-all font-semibold active-scale">
                             Select Avatar File
                             <input type="file" name="avatar_image" class="hidden" accept="image/*" onchange="this.form.submit()">
                         </label>
@@ -228,23 +232,11 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     </form>
                 </div>
 
-                <div data-aos="fade-up" class="md:col-span-3 bg-white border border-slate-200/70 p-6 rounded-2xl space-y-4">
-                    <div class="flex items-center justify-between gap-3"><div><h3 class="font-heading font-bold text-lg text-slate-900">Saved Addresses</h3><p class="mt-1 text-xs text-slate-500">Shipping and billing addresses saved during checkout.</p></div><a href="checkout" class="text-xs font-semibold text-[#0066ff] hover:underline">Manage at checkout</a></div>
-                    <?php if ($saved_addresses): ?>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <?php foreach ($saved_addresses as $address): ?>
-                                <article class="rounded-xl border border-slate-200 bg-slate-50/60 p-4"><div class="flex justify-between gap-3"><strong class="text-xs text-slate-900"><?php echo h($address['name']); ?></strong><span class="rounded-full bg-[#0066ff]/5 px-2.5 py-1 text-[9px] font-semibold uppercase text-[#0066ff]"><?php echo h($address['address_type']); ?></span></div><p class="mt-2 text-xs leading-relaxed text-slate-600"><?php echo h($address['street']); ?><br><?php echo h($address['city']); ?><?php echo $address['state'] ? ', ' . h($address['state']) : ''; ?><br><?php echo h($address['phone']); ?></p></article>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php else: ?><p class="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500">No saved addresses yet. Address details are saved after checkout.</p><?php endif; ?>
-                    <?php if ($address_pages > 1): ?><nav aria-label="Saved address pagination" class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs"><span class="text-slate-500">Showing <?php echo $address_offset + 1; ?>–<?php echo min($addresses_total, $address_offset + count($saved_addresses)); ?> of <?php echo $addresses_total; ?></span><span class="flex gap-2"><?php if ($addresses_page > 1): ?><a class="text-[#0066ff]" href="?addresses_page=<?php echo $addresses_page - 1; ?>">Previous</a><?php endif; ?><?php if ($addresses_page < $address_pages): ?><a class="text-[#0066ff]" href="?addresses_page=<?php echo $addresses_page + 1; ?>">Next</a><?php endif; ?></span></nav><?php endif; ?>
-                </div>
-
                 <!-- Right Panel: Profile Forms -->
-                <div class="md:col-span-2 bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4">
-                    <div class="flex justify-between items-center pb-2 border-b border-slate-100">
-                        <h3 class="font-heading font-bold text-lg text-slate-900">Profile Details</h3>
-                        <button type="button" id="edit-profile-trigger" onclick="enableProfileEditing()" class="flex items-center gap-1.5 bg-[#0066cc] hover:bg-[#0071e3] text-white px-3 py-1.5 rounded-xl text-[10px] font-bold shadow-sm transition-all active-scale">
+                <div class="lg:col-span-8 bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm space-y-4">
+                    <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                        <h3 class="font-display font-bold text-xl text-[#0a0a0a]">Profile Details</h3>
+                        <button type="button" id="edit-profile-trigger" onclick="enableProfileEditing()" class="flex items-center gap-1.5 bg-[#0066ff] hover:bg-[#0052cc] text-white px-4 py-2 rounded-full text-xs font-semibold shadow-md shadow-[#0066ff]/20 transition-all active-scale cursor-pointer">
                             <span class="iconify text-sm" data-icon="solar:pen-bold"></span> Edit Profile
                         </button>
                     </div>
@@ -308,15 +300,29 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         
                         <!-- Actions Panel (Save & Cancel, hidden initially) -->
                         <div id="form-actions-group" class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3 hidden">
-                            <button type="button" onclick="disableProfileEditing()" class="px-4 py-2.5 rounded-full text-xs font-semibold border border-slate-200 text-slate-650 hover:bg-slate-50 transition-all cursor-pointer">Cancel</button>
-                            <button type="submit" class="bg-[#0066cc] hover:bg-[#0071e3] text-white px-6 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all active-scale cursor-pointer">Save Changes</button>
+                            <button type="button" onclick="disableProfileEditing()" class="px-5 py-2.5 rounded-full text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">Cancel</button>
+                            <button type="submit" class="bg-[#0066ff] hover:bg-[#0052cc] text-white px-6 py-2.5 rounded-full text-xs font-semibold shadow-md shadow-[#0066ff]/20 transition-all active-scale cursor-pointer">Save Changes</button>
                         </div>
                     </form>
+                </div>
+
+                <!-- Saved Addresses Card (Full Width of Content Column) -->
+                <div data-aos="fade-up" class="lg:col-span-12 bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-display font-bold text-xl text-[#0a0a0a]">Saved Addresses</h3><p class="mt-1 text-xs text-slate-500">Shipping and billing addresses saved during checkout.</p></div><a href="checkout" class="text-xs font-semibold text-[#0066ff] hover:underline">Manage at checkout</a></div>
+                    <?php if ($saved_addresses): ?>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <?php foreach ($saved_addresses as $address): ?>
+                                <article class="rounded-xl border border-slate-200 bg-slate-50/60 p-4"><div class="flex justify-between gap-3"><strong class="text-xs text-[#0a0a0a]"><?php echo h($address['name']); ?></strong><span class="rounded-full bg-[#0066ff]/10 px-2.5 py-1 text-[9px] font-semibold uppercase text-[#0066ff]"><?php echo h($address['address_type']); ?></span></div><p class="mt-2 text-xs leading-relaxed text-slate-600"><?php echo h($address['street']); ?><br><?php echo h($address['city']); ?><?php echo $address['state'] ? ', ' . h($address['state']) : ''; ?><br><?php echo h($address['phone']); ?></p></article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?><p class="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500">No saved addresses yet. Address details are saved after checkout.</p><?php endif; ?>
+                    <?php if ($address_pages > 1): ?><nav aria-label="Saved address pagination" class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs"><span class="text-slate-500">Showing <?php echo $address_offset + 1; ?>–<?php echo min($addresses_total, $address_offset + count($saved_addresses)); ?> of <?php echo $addresses_total; ?></span><span class="flex gap-2"><?php if ($addresses_page > 1): ?><a class="text-[#0066ff]" href="?addresses_page=<?php echo $addresses_page - 1; ?>">Previous</a><?php endif; ?><?php if ($addresses_page < $address_pages): ?><a class="text-[#0066ff]" href="?addresses_page=<?php echo $addresses_page + 1; ?>">Next</a><?php endif; ?></span></nav><?php endif; ?>
                 </div>
             </div> <!-- End of Content Area -->
         </div> <!-- End of Main Grid -->
     </div>
 </section>
+</main>
 
 <!-- Forms toggler dependency hook -->
 <script src="<?php echo h($base_url); ?>assets/js/auth.js"></script>

@@ -66,35 +66,39 @@ try {
 include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 
-<!-- Title Banner -->
-<section data-aos="fade-up" class="py-16 bg-slate-100 text-center border-b border-slate-200/50 mt-8">
-    <div class="max-w-4xl mx-auto px-4">
-        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Outbox Logistics</span>
-        <h1 class="font-heading font-extrabold text-4xl text-slate-900 mt-1">Track My Orders</h1>
+<main id="main-content" class="site-page-content">
+<!-- Hero Banner (matching contact page design) -->
+<section data-aos="fade-up" class="relative sky-hero-bg px-4 pb-12 pt-16 text-center sm:pb-14 sm:pt-20 font-text">
+    <div class="mx-auto max-w-4xl space-y-4">
+        <span class="home-eyebrow">Outbox Logistics</span>
+        <h1 class="home-hero-title font-display font-extrabold text-4xl text-[#0a0a0a] tracking-apple-tight sm:text-5xl">
+            Track My Orders
+        </h1>
+        <span class="mx-auto block h-1 w-16 rounded-full bg-[#0066ff]" aria-hidden="true"></span>
     </div>
 </section>
 
-<!-- Main Portal section -->
-<section data-aos="fade-up" class="py-16 bg-white">
-    <div class="max-w-5xl mx-auto px-4">
+<!-- Main Portal section (Full Width) -->
+<section data-aos="fade-up" class="home-section bg-[#f8fafc] font-text">
+    <div class="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             
             <!-- Profile/Settings Navigation Sidebar (Identical to profile.php) -->
-            <div data-aos="fade-up" class="bg-slate-50 border border-slate-200/50 p-6 rounded-2xl space-y-2">
-                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+            <div data-aos="fade-up" class="lg:col-span-3 bg-white border border-slate-200/80 p-5 sm:p-6 rounded-[18px] shadow-sm space-y-2">
+                <a href="profile" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a] transition-colors">
                     <span class="iconify text-lg" data-icon="solar:user-bold"></span> Profile Details
                 </a>
-                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                <a href="setting" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0a0a0a] transition-colors">
                     <span class="iconify text-lg" data-icon="solar:settings-bold"></span> Preferences Settings
                 </a>
-                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-600/10">
+                <a href="track-order" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#0066ff] text-white shadow-md shadow-[#0066ff]/20">
                     <span class="iconify text-lg" data-icon="solar:clipboard-list-bold"></span> Track Order
                 </a>
             </div>
 
             <!-- Content Panel -->
-            <div class="md:col-span-2 space-y-6">
+            <div class="lg:col-span-9 space-y-6">
                 
                 <?php if (!empty($error_message)): ?>
                     <div class="alert alert-error text-xs p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl"><?php echo h($error_message); ?></div>
@@ -102,7 +106,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                 <?php if ($order): ?>
                     <!-- CASE 1: DISPLAY SPECIFIC ORDER STATUS TRACKER -->
-                    <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] space-y-6 shadow-sm">
                         
                         <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-100">
                             <div>
@@ -268,7 +272,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     </div>
                 <?php else: ?>
                     <!-- CASE 2: LIST OF ALL ORDERS & TRACK FINDER FORM -->
-                    <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-6 shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] space-y-6 shadow-sm">
                         <div class="border-b border-slate-100 pb-3">
                             <h3 class="font-heading font-extrabold text-lg text-slate-900">Track Order</h3>
                             <p class="text-xs text-slate-450 mt-1 font-light">Enter your unique order number below to check its validation status.</p>
@@ -276,13 +280,13 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         
                         <!-- Search form -->
                         <form method="GET" action="" class="flex gap-2">
-                            <input type="text" name="ord" required placeholder="e.g. orddev8A7F9E" class="flex-grow px-4 py-2.5 border-2 border-slate-200 bg-transparent text-xs rounded-xl outline-none focus:border-indigo-500 font-mono uppercase text-slate-800">
-                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-750 text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow-md transition-all cursor-pointer">Find</button>
+                            <input type="text" name="ord" required placeholder="e.g. orddev8A7F9E" class="flex-grow px-4 py-2.5 border border-slate-200 bg-white text-sm rounded-xl outline-none focus:border-[#0066ff] focus:ring-2 focus:ring-[#0066ff]/15 font-mono uppercase text-[#0a0a0a] transition-all">
+                            <button type="submit" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-7 py-2.5 rounded-full text-sm shadow-md shadow-[#0066ff]/20 transition-all cursor-pointer">Find</button>
                         </form>
                     </div>
 
                     <!-- User's Recent Orders List -->
-                    <div data-aos="fade-up" class="bg-white border border-slate-200/50 p-6 rounded-2xl space-y-4 shadow-sm">
+                    <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] space-y-4 shadow-sm">
                         <div class="border-b border-slate-100 pb-3">
                             <h3 class="font-heading font-bold text-base text-slate-900">Order History</h3>
                             <p class="text-xs text-slate-450 font-light mt-0.5">List of all orders placed through your developer account.</p>
@@ -316,7 +320,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                                     <?php endif; ?>
                                                 </td>
                                                 <td class="p-4 text-right">
-                                                    <a href="track-order?ord=<?php echo urlencode($my_ord['order_no']); ?>" class="text-indigo-600 hover:underline font-bold">Track &rarr;</a>
+                                                    <a href="track-order?ord=<?php echo urlencode($my_ord['order_no']); ?>" class="text-[#0066ff] hover:underline font-semibold">Track &rarr;</a>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
@@ -341,6 +345,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         </div>
                     </div>
 </section>
+</main>
 
 
 
