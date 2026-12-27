@@ -321,7 +321,7 @@ $oauth_stage = 'account lookup';
             $last_name = $parts[1] ?? '';
         }
 
-        $insert_stmt = $pdo->prepare("INSERT INTO users (id, name, email, password, role, oauth_provider, oauth_uid, first_name, last_name, profile_image, status) VALUES (?, ?, ?, ?, 'user', ?, ?, ?, ?, ?, 'active')");
+        $insert_stmt = $pdo->prepare("INSERT INTO users (id, name, email, password, role, oauth_provider, oauth_uid, first_name, last_name, profile_image, status, newsletter_enabled, security_alerts_enabled) VALUES (?, ?, ?, ?, 'user', ?, ?, ?, ?, ?, 'active', 0, 0)");
         $insert_stmt->execute([$user_id, $user_name, $user_email, $random_password, $provider, $provider_uid, $first_name, $last_name, $profile_img]);
         $oauth_stage = 'social account creation';
 

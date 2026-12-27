@@ -45,8 +45,8 @@ $reopen_authenticator_modal = !empty($_SESSION['setting_reopen_authenticator']);
 unset($_SESSION['setting_reopen_authenticator']);
 
 // Load preferences from DB for user notifications preferences
-$newsletter_pref = 1;
-$alerts_pref = 1;
+$newsletter_pref = 0;
+$alerts_pref = 0;
 $user_email = $current_user['email'];
 $user_phone = trim((string)($current_user['phone'] ?? ''));
 $tfa_method = null;

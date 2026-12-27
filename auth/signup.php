@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $account_created = false;
                     try {
                         $user_id = generate_user_id($pdo);
-                        $stmt = $pdo->prepare("INSERT INTO users (id, name, email, password, role, first_name, last_name, company_name, status, activation_token) VALUES (?, ?, ?, ?, 'user', ?, ?, ?, 'inactive', ?)");
+                        $stmt = $pdo->prepare("INSERT INTO users (id, name, email, password, role, first_name, last_name, company_name, status, activation_token, newsletter_enabled, security_alerts_enabled) VALUES (?, ?, ?, ?, 'user', ?, ?, ?, 'inactive', ?, 0, 0)");
                         $stmt->execute([$user_id, $name, $email, $hashed_password, $first_name, $last_name, $company_name, $activation_token]);
                         $account_created = true;
                         
