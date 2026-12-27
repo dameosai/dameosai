@@ -12,23 +12,13 @@ header('Content-Type: application/json');
 // Reset and debug endpoints are disabled in production to prevent cache bypass and header disclosure.
 $debug = false;
 
-// Detect client IP
+// Detect client IP (avoid spoofable proxy headers)
 $ip = '';
 $detection_source = 'REMOTE_ADDR';
 
 if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
     $ip = $_SERVER['HTTP_CF_CONNECTING_IP'];
     $detection_source = 'HTTP_CF_CONNECTING_IP';
-} elseif (!empty($_SERVER['HTTP_X_REAL_IP'])) {
-    $ip = $_SERVER['HTTP_X_REAL_IP'];
-    $detection_source = 'HTTP_X_REAL_IP';
-} elseif (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-    $ip = $_SERVER['HTTP_CLIENT_IP'];
-    $detection_source = 'HTTP_CLIENT_IP';
-} elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-    $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-    $ip = trim($ips[0]);
-    $detection_source = 'HTTP_X_FORWARDED_FOR';
 } else {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 }
@@ -123,6 +113,7 @@ if ($debug) {
 } else {
     echo json_encode([
         'country_code' => $country_code,
+        'ip' => $ip,
         'fallback' => $fallback
     ]);
 }

@@ -523,22 +523,40 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                     $is_current = ($sess['session_token'] === $current_session_token || (string)$sess['id'] === (string)$current_session_id);
                                     $device_label = $sess['device_info'] ?: 'Unknown Browser / OS';
                                     $ip_label = $sess['ip_address'] ?: 'Unknown IP';
-                                    $loc_label = $sess['location'] ?: 'Unknown Location';
-                                    $last_active_time = date('M d, Y H:i', strtotime($sess['last_active']));
+                                    $raw_loc = trim((string)($sess['location'] ?? ''));
+                                    $session_tz = '';
+                                    if (preg_match('/\(([A-Za-z_]+\/[A-Za-z0-9_+\-]+)\)/', $raw_loc, $tz_match) && in_array($tz_match[1], timezone_identifiers_list(), true)) {
+                                        $session_tz = $tz_match[1];
+                                    } elseif (preg_match('/^Country:\s*([A-Z]{2})$/i', $raw_loc, $cc_match)) {
+                                        $cname = country_code_to_name($cc_match[1]);
+                                        if ($cname !== '') {
+                                            $raw_loc = $cname;
+                                        }
+                                    }
+                                    $loc_label = $raw_loc !== '' ? $raw_loc : 'Location unavailable';
+                                    $ts = strtotime((string)$sess['last_active']);
+                                    $iso_time = $ts ? gmdate('c', $ts) : '';
+                                    if ($ts && $session_tz !== '') {
+                                        $dt = new DateTimeImmutable('@' . $ts);
+                                        $dt = $dt->setTimezone(new DateTimeZone($session_tz));
+                                        $last_active_time = $dt->format('M d, Y H:i T');
+                                    } else {
+                                        $last_active_time = $ts ? date('M d, Y H:i T', $ts) : 'Unknown time';
+                                    }
                                 ?>
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border <?php echo $is_current ? 'border-indigo-500/30 bg-indigo-50/5' : 'border-slate-100 bg-slate-50/30' ?> gap-4 transition-colors">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border <?php echo $is_current ? 'border-[#0066ff]/30 bg-[#0066ff]/5' : 'border-slate-100 bg-slate-50/40' ?> gap-4 transition-colors">
                                     <div class="flex items-start gap-3">
-                                        <span class="iconify text-2xl mt-0.5 <?php echo $is_current ? 'text-indigo-600' : 'text-slate-400' ?>" data-icon="<?php echo strpos(strtolower($device_label), 'windows') !== false || strpos(strtolower($device_label), 'mac') !== false || strpos(strtolower($device_label), 'linux') !== false ? 'solar:laptop-bold' : 'solar:smartphone-bold' ?>"></span>
+                                        <span class="iconify text-2xl mt-0.5 <?php echo $is_current ? 'text-[#0066ff]' : 'text-slate-400' ?>" data-icon="<?php echo strpos(strtolower($device_label), 'windows') !== false || strpos(strtolower($device_label), 'mac') !== false || strpos(strtolower($device_label), 'linux') !== false ? 'solar:laptop-bold' : 'solar:smartphone-bold' ?>"></span>
                                         <div>
                                             <div class="flex items-center gap-2">
-                                                <h4 class="text-xs font-bold text-slate-900"><?php echo h($device_label); ?></h4>
+                                                <h4 class="text-xs font-bold text-[#0a0a0a]"><?php echo h($device_label); ?></h4>
                                                 <?php if ($is_current): ?>
                                                     <span class="text-[9px] font-semibold text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">Current Device</span>
                                                 <?php endif; ?>
                                             </div>
-                                            <div class="text-[11px] text-slate-450 mt-1 font-light space-y-0.5">
+                                            <div class="text-[11px] text-slate-500 mt-1 font-light space-y-0.5">
                                                 <div>IP: <span class="font-mono"><?php echo h($ip_label); ?></span> &bull; Location: <span><?php echo h($loc_label); ?></span></div>
-                                                <div>Last active: <span><?php echo h($last_active_time); ?></span></div>
+                                                <div>Last active: <span data-session-time="<?php echo h($iso_time); ?>" data-session-tz="<?php echo h($session_tz); ?>"><?php echo h($last_active_time); ?></span></div>
                                             </div>
                                         </div>
                                     </div>
@@ -827,6 +845,22 @@ include dirname(__DIR__) . '/assets/php/header.php';
             }
         }
     }
+
+    // Format session timestamps into the session's country timezone (or browser local timezone).
+    document.querySelectorAll('[data-session-time]').forEach((el) => {
+        const iso = el.getAttribute('data-session-time');
+        if (!iso) return;
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return;
+        const tz = el.getAttribute('data-session-tz') || Intl.DateTimeFormat().resolvedOptions().timeZone;
+        try {
+            el.textContent = new Intl.DateTimeFormat('en-US', {
+                month: 'short', day: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: false,
+                timeZone: tz, timeZoneName: 'short'
+            }).format(d);
+        } catch (e) {}
+    });
 </script>
 
 

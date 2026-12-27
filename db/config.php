@@ -693,6 +693,119 @@ function app_base_url(): string {
     return '/';
 }
 
+function country_code_to_name(string $code): string {
+    $code = strtoupper(trim($code));
+    if (!preg_match('/^[A-Z]{2}$/', $code) || $code === 'XX' || $code === 'T1') {
+        return '';
+    }
+    if (class_exists('Locale')) {
+        $name = \Locale::getDisplayRegion('-' . $code, 'en');
+        if (is_string($name) && $name !== '' && strtoupper($name) !== $code) {
+            return $name;
+        }
+    }
+    static $common = [
+        'PK' => 'Pakistan', 'IN' => 'India', 'BD' => 'Bangladesh', 'AE' => 'United Arab Emirates',
+        'SA' => 'Saudi Arabia', 'GB' => 'United Kingdom', 'US' => 'United States', 'CA' => 'Canada',
+        'AU' => 'Australia', 'DE' => 'Germany', 'FR' => 'France', 'IT' => 'Italy', 'ES' => 'Spain',
+        'NL' => 'Netherlands', 'SE' => 'Sweden', 'NO' => 'Norway', 'DK' => 'Denmark', 'FI' => 'Finland',
+        'TR' => 'Turkey', 'MY' => 'Malaysia', 'SG' => 'Singapore', 'ID' => 'Indonesia', 'PH' => 'Philippines',
+        'CN' => 'China', 'JP' => 'Japan', 'KR' => 'South Korea', 'BR' => 'Brazil', 'MX' => 'Mexico',
+        'ZA' => 'South Africa', 'NG' => 'Nigeria', 'EG' => 'Egypt', 'QA' => 'Qatar', 'KW' => 'Kuwait',
+        'OM' => 'Oman', 'BH' => 'Bahrain', 'AF' => 'Afghanistan', 'LK' => 'Sri Lanka', 'NP' => 'Nepal',
+        'RU' => 'Russia', 'UA' => 'Ukraine', 'PL' => 'Poland', 'CH' => 'Switzerland', 'AT' => 'Austria',
+    ];
+    return $common[$code] ?? $code;
+}
+
+function resolve_ip_geo(string $ip): array {
+    $ip = trim($ip);
+    $is_local = ($ip === '' || $ip === '127.0.0.1' || $ip === '::1'
+        || preg_match('/^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/', $ip) === 1);
+
+    $country_code = strtoupper(trim((string)(
+        $_SERVER['HTTP_CF_IPCOUNTRY']
+        ?? $_SERVER['GEOIP_COUNTRY_CODE']
+        ?? $_SERVER['HTTP_X_COUNTRY_CODE']
+        ?? ''
+    )));
+    if ($country_code === 'XX' || $country_code === 'T1' || !preg_match('/^[A-Z]{2}$/', $country_code)) {
+        $country_code = '';
+    }
+    $city = trim((string)($_SERVER['HTTP_CF_IPCITY'] ?? ''));
+    $region = trim((string)($_SERVER['HTTP_CF_REGION'] ?? ''));
+    $timezone = trim((string)($_SERVER['HTTP_CF_TIMEZONE'] ?? ''));
+
+    // Cache lookup in session so repeated checks stay fast.
+    if (!$is_local && isset($_SESSION['geo_cache'][$ip]) && is_array($_SESSION['geo_cache'][$ip])) {
+        $cached = $_SESSION['geo_cache'][$ip];
+        if (!empty($cached['country_code']) && (!empty($cached['city']) || !empty($cached['timezone']))) {
+            return $cached;
+        }
+    }
+
+    // Perform fast TLS-verified lookup when edge headers do not supply full country/city/timezone.
+    if (!$is_local && ($country_code === '' || $city === '' || $timezone === '') && function_exists('curl_init')) {
+        $ch = curl_init('https://ipapi.co/' . rawurlencode($ip) . '/json/');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 2,
+            CURLOPT_TIMEOUT => 3,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_HTTPHEADER => ['Accept: application/json', 'User-Agent: DameosaiGeoIP/1.0'],
+        ]);
+        $raw = curl_exec($ch);
+        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($status === 200 && is_string($raw) && $raw !== '') {
+            $data = json_decode($raw, true);
+            if (is_array($data) && empty($data['error'])) {
+                if ($country_code === '' && !empty($data['country_code'])) {
+                    $cc = strtoupper(trim((string)$data['country_code']));
+                    if (preg_match('/^[A-Z]{2}$/', $cc)) {
+                        $country_code = $cc;
+                    }
+                }
+                if ($city === '' && !empty($data['city'])) {
+                    $city = trim((string)$data['city']);
+                }
+                if ($region === '' && !empty($data['region'])) {
+                    $region = trim((string)$data['region']);
+                }
+                if ($timezone === '' && !empty($data['timezone'])) {
+                    $tz_candidate = trim((string)$data['timezone']);
+                    if (in_array($tz_candidate, timezone_identifiers_list(), true)) {
+                        $timezone = $tz_candidate;
+                    }
+                }
+            }
+        }
+    }
+
+    $country_name = country_code_to_name($country_code);
+    if ($is_local) {
+        $label = 'Localhost';
+    } else {
+        $parts = array_filter([$city, $country_name !== '' ? $country_name : ($country_code !== '' ? $country_code : '')], 'strlen');
+        $label = !empty($parts) ? implode(', ', $parts) : 'Location unavailable';
+    }
+
+    $result = [
+        'ip' => $ip,
+        'country_code' => $country_code,
+        'country' => $country_name,
+        'city' => $city,
+        'region' => $region,
+        'timezone' => $timezone,
+        'label' => $label,
+    ];
+    if (!$is_local && $country_code !== '' && isset($_SESSION)) {
+        $_SESSION['geo_cache'][$ip] = $result;
+    }
+    return $result;
+}
+
 function get_client_ip(): string {
     $candidates = [];
     if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
@@ -1605,11 +1718,12 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
     $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
     $login_time = date('Y-m-d H:i:s');
     
-    // Record available edge country metadata without blocking sign-in on a third-party GeoIP request.
-    $country_code = strtoupper(trim($_SERVER['HTTP_CF_IPCOUNTRY'] ?? ''));
-    $location = preg_match('/^[A-Z]{2}$/', $country_code) && $country_code !== 'XX'
-        ? 'Country: ' . $country_code
-        : 'Location unavailable';
+    // Record client IP, country/city location, and local timezone cleanly.
+    $geo = resolve_ip_geo($user_ip);
+    $location = $geo['label'];
+    if (!empty($geo['timezone']) && $location !== 'Location unavailable' && $location !== 'Localhost') {
+        $location .= ' (' . $geo['timezone'] . ')';
+    }
     
     // Device parsing
     $device = 'Unknown Device / Browser';
