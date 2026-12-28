@@ -206,7 +206,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
     <header class="site-global-header <?php echo $current_page === 'index' ? 'site-global-header-home' : 'sticky top-3'; ?> z-50 text-slate-700 flex items-center px-4 sm:px-6 lg:px-8">
         <div class="site-header-shell max-w-7xl mx-auto w-full px-5 sm:px-7 lg:px-8 flex items-center justify-between">
             <!-- Left: Brand Logo -->
-            <a href="<?php echo $base_url; ?>" aria-label="<?php echo h($site_name); ?> home" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] tracking-tight active-scale">
+            <a href="<?php echo h(localized_app_url()); ?>" aria-label="<?php echo h($site_name); ?> home" class="flex items-center gap-2 font-display text-base font-extrabold text-[#0a0a0a] tracking-tight active-scale">
                 <?php if (!empty($logo_path)): ?>
                     <img src="<?php echo $base_url . h($logo_path); ?>" alt="<?php echo h($site_name); ?>" class="h-8 w-auto object-contain">
                 <?php else: ?>
@@ -219,7 +219,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
             <nav class="desktop-site-nav hidden md:flex items-center space-x-6 text-[13px] font-medium text-slate-600 px-6 py-2" aria-label="Main navigation">
                 <?php foreach ($header_menus as $menu): ?>
                     <?php 
-                    $target_url = $base_url . $menu['url'];
+                    $target_url = localized_app_url($menu['url']);
                     if (strpos($menu['url'], 'http://') === 0 || strpos($menu['url'], 'https://') === 0) {
                         $target_url = $menu['url'];
                     }
@@ -263,13 +263,13 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                                 <span class="text-slate-500 truncate block mt-0.5 text-left"><?php echo h($current_user['email']); ?></span>
                             </div>
                             <div class="p-1 space-y-0.5">
-                                <a href="<?php echo $base_url; ?>profile" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                <a href="<?php echo h(localized_app_url('profile')); ?>" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50">
                                     <span class="iconify" data-icon="solar:user-bold"></span> My Profile
                                 </a>
-                                <a href="<?php echo $base_url; ?>setting" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                <a href="<?php echo h(localized_app_url('setting')); ?>" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50">
                                     <span class="iconify" data-icon="solar:settings-bold"></span> Settings
                                 </a>
-                                <a href="<?php echo $base_url; ?>track-order" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                <a href="<?php echo h(localized_app_url('track-order')); ?>" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50">
                                     <span class="iconify" data-icon="solar:clipboard-list-bold"></span> Track Order
                                 </a>
                                 <?php if ($current_user['role'] === 'admin'): ?>

@@ -2,9 +2,12 @@
    Dameosai - Web UI & E-commerce System Core Script
    -------------------------------------------------- */
 
-// Helper: Format price in PKR format
+// Helper: Format price using active selected currency (falls back to PKR)
 function formatPKR(val) {
-    return "Rs. " + parseInt(val).toLocaleString();
+    if (typeof window.formatPrice === "function") {
+        return window.formatPrice(val);
+    }
+    return "Rs. " + parseInt(val || 0).toLocaleString();
 }
 
 // Toast Notification Engine
@@ -231,7 +234,7 @@ function updateCartUI(cart, subtotal) {
                     <p class="text-sm text-slate-400 dark:text-slate-500">Your cart is empty.</p>
                 </div>
             `;
-            if (cartSubtotalEl) cartSubtotalEl.textContent = "Rs. 0";
+            if (cartSubtotalEl) cartSubtotalEl.textContent = formatPKR(0);
             return;
         }
 
@@ -1078,8 +1081,9 @@ function renderCatalog(items) {
             `;
         }
 
+        const localeBase = window.localeBaseUrl || window.baseUrl;
         card.innerHTML = `
-            <div class="relative aspect-square bg-[#f5f5f7] dark:bg-[#2a2a2c] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='${window.baseUrl}projects/${slugify(item.title)}'">
+            <div class="relative aspect-square bg-[#f5f5f7] dark:bg-[#2a2a2c] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='${localeBase}projects/${slugify(item.title)}'">
                 <img src="${window.baseUrl + item.image}" alt="${h(item.title)}" class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-500 shadow-apple-product rounded-[12px]">
                 <div class="absolute top-2 left-2 flex flex-col gap-1">
                     ${badgesHtml}
@@ -1091,7 +1095,7 @@ function renderCatalog(items) {
             </div>
             <div class="flex flex-col flex-grow pt-4 font-text">
                 <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">${h(item.category)}</span>
-                <h4 class="font-display font-semibold text-[17px] text-[#1d1d1f] dark:text-white leading-snug hover:text-[#0066cc] dark:hover:text-[#2997ff] cursor-pointer flex-grow" onclick="window.location.href='${window.baseUrl}projects/${slugify(item.title)}'">${h(item.title)}</h4>
+                <h4 class="font-display font-semibold text-[17px] text-[#1d1d1f] dark:text-white leading-snug hover:text-[#0066cc] dark:hover:text-[#2997ff] cursor-pointer flex-grow" onclick="window.location.href='${localeBase}projects/${slugify(item.title)}'">${h(item.title)}</h4>
                 <p class="text-xs text-[#7a7a7a] line-clamp-2 mt-2 leading-relaxed font-normal">${h(item.short_description)}</p>
                 <div class="flex flex-wrap gap-1 mt-2.5 overflow-hidden">
                     ${techHtml}
@@ -1210,7 +1214,7 @@ function calculateCartTotals(subtotal) {
 
         if (discountRow) discountRow.classList.remove("hidden");
         if (discountPercentEl) discountPercentEl.textContent = appliedDiscount;
-        if (discountAmountEl) discountAmountEl.textContent = discountAmount.toLocaleString();
+        if (discountAmountEl) discountAmountEl.textContent = formatPKR(discountAmount).replace(/^[^\d]+/, '').trim();
         grandTotalEl.textContent = formatPKR(grandTotal);
 
         if (couponInput) {

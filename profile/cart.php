@@ -310,7 +310,7 @@ if ($current_user) {
                             </div>
                             <div id="summary-discount-row" class="flex justify-between text-emerald-600 hidden">
                                 <span>Discount (<span id="summary-discount-percent">0</span>%):</span>
-                                <span>-Rs. <span id="summary-discount-amount">0</span></span>
+                                <span>-<?php echo h(get_active_currency()['symbol']); ?> <span id="summary-discount-amount">0</span></span>
                             </div>
                             <div class="flex justify-between text-slate-550">
                                 <span>Federal VAT:</span>
@@ -425,7 +425,7 @@ if ($current_user) {
                                     </div>
                                 </td>
                                 <td class="p-5 text-sm font-semibold text-slate-700">
-                                    Rs. ${srv.price.toLocaleString()}
+                                    ${formatPKR(srv.price)}
                                 </td>
                                 <td class="p-5">
                                     <div class="flex items-center justify-center gap-2.5 border border-slate-200 rounded-lg px-2.5 py-1 w-fit bg-white mx-auto">
@@ -435,7 +435,7 @@ if ($current_user) {
                                     </div>
                                 </td>
                                 <td class="p-5 text-sm font-bold text-indigo-600">
-                                    Rs. ${lineTotal.toLocaleString()}
+                                    ${formatPKR(lineTotal)}
                                 </td>
                                 <td class="p-5 text-right">
                                     <button class="text-slate-450 hover:text-red-500 transition-colors p-1" onclick="removeFromCart('${srv.id}')">
@@ -478,11 +478,11 @@ if ($current_user) {
                             <div class="space-y-3.5 text-sm">
                                 <div class="flex justify-between text-slate-550">
                                     <span>Cart Subtotal:</span>
-                                    <span id="summary-subtotal">Rs. 0</span>
+                                    <span id="summary-subtotal"><?php echo h(format_price(0)); ?></span>
                                 </div>
                                 <div id="summary-discount-row" class="flex justify-between text-emerald-600 hidden">
                                     <span>Discount (<span id="summary-discount-percent">0</span>%):</span>
-                                    <span>-Rs. <span id="summary-discount-amount">0</span></span>
+                                    <span>-<?php echo h(get_active_currency()['symbol']); ?> <span id="summary-discount-amount">0</span></span>
                                 </div>
                                 <div class="flex justify-between text-slate-550">
                                     <span>Federal VAT:</span>
@@ -491,7 +491,7 @@ if ($current_user) {
                                 <hr class="border-slate-200">
                                 <div class="flex justify-between items-center font-bold text-slate-900">
                                     <span>Grand Total:</span>
-                                    <span id="summary-grand-total" class="font-heading text-lg text-indigo-600">Rs. 0</span>
+                                    <span id="summary-grand-total" class="font-heading text-lg text-indigo-600"><?php echo h(format_price(0)); ?></span>
                                 </div>
                             </div>
                             <!-- Promo / Discount Box -->

@@ -114,7 +114,7 @@ unset($product);
                 ?>
                     <!-- store-utility-card -->
                     <article class="home-product-slide mm-bento-card bg-white border border-slate-200/80 rounded-[18px] overflow-hidden flex flex-col group p-4 sm:p-5 hover:shadow-md transition-all duration-300 shadow-sm">
-                        <a href="projects/<?php echo h(slugify($product['title'])); ?>" class="relative aspect-[4/3] bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 sm:p-6" aria-label="View <?php echo h($product['title']); ?>">
+                        <a href="<?php echo h(localized_app_url('projects/' . slugify($product['title']))); ?>" class="relative aspect-[4/3] bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 sm:p-6" aria-label="View <?php echo h($product['title']); ?>">
                             <img loading="lazy" decoding="async" src="<?php echo h($product['image']); ?>" alt="" width="640" height="640" loading="lazy" decoding="async" class="h-full w-full object-contain group-hover:scale-[1.02] transition-transform duration-500 shadow-apple-product rounded-[12px]">
                             <div class="absolute top-2 left-2 z-10">
                                 <span class="bg-[#0066ff] text-white text-[9px] font-bold px-2 py-0.5 rounded-full"><?php echo !empty($product['best_seller']) ? 'Popular' : 'Featured'; ?></span>
@@ -128,7 +128,7 @@ unset($product);
                         </a>
                         <div class="flex flex-col flex-grow pt-4">
                             <span class="text-[10px] font-semibold uppercase tracking-widest text-[#0066ff] mb-1"><?php echo h($product['category']); ?></span>
-                            <h3 class="font-display font-semibold text-[17px] text-[#0a0a0a] leading-snug flex-grow"><a class="hover:text-[#0066ff]" href="projects/<?php echo h(slugify($product['title'])); ?>"><?php echo h($product['title']); ?></a></h3>
+                            <h3 class="font-display font-semibold text-[17px] text-[#0a0a0a] leading-snug flex-grow"><a class="hover:text-[#0066ff]" href="<?php echo h(localized_app_url('projects/' . slugify($product['title']))); ?>"><?php echo h($product['title']); ?></a></h3>
                             <div class="flex justify-between items-center mt-5 pt-3 border-t border-slate-200/80 shrink-0">
                                 <?php if ($allow_free_download): ?>
                                     <div class="flex flex-col">

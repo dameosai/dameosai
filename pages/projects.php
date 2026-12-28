@@ -311,8 +311,8 @@ if (isset($pdo)) {
                     <h4 class="font-display font-semibold text-xs uppercase tracking-wider text-[#7a7a7a] mb-2">Max License Budget</h4>
                     <input type="range" id="filter-price-slider" min="2000" max="10000" value="10000" class="w-full h-1 bg-[#e0e0e0] rounded-lg appearance-none cursor-pointer accent-[#0066ff]">
                     <div class="flex justify-between items-center text-xs text-[#7a7a7a]">
-                        <span>Rs. 2,000</span>
-                        <strong class="font-semibold text-[#1d1d1f] text-sm" id="filter-price-value">Rs. 10,000</strong>
+                        <span><?php echo h(format_price(2000)); ?></span>
+                        <strong class="font-semibold text-[#1d1d1f] text-sm" id="filter-price-value"><?php echo h(format_price(10000)); ?></strong>
                     </div>
                 </div>
             </aside>
@@ -333,7 +333,7 @@ if (isset($pdo)) {
                         $allow_free_download = $item_pricing['allow_free_download'];
                     ?>
                         <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 transition-all duration-300 shadow-sm" data-id="<?php echo $item['id']; ?>">
-                            <div class="relative aspect-square bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'">
+                            <div class="relative aspect-square bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='<?php echo h(localized_app_url('projects/' . slugify($item['title']))); ?>'">
                                 <img loading="lazy" decoding="async" src="<?php echo $base_url . h($item['image']); ?>" alt="<?php echo h($item['title']); ?>" class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-500 shadow-apple-product rounded-[12px]">
                                 <div class="absolute top-2 left-2 flex flex-col gap-1">
                                     <?php if (!empty($item['featured'])): ?>
@@ -355,7 +355,7 @@ if (isset($pdo)) {
                             </div>
                             <div class="flex flex-col flex-grow pt-4 font-text">
                                 <span class="text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1"><?php echo h($item['category']); ?></span>
-                                <h4 class="font-display font-semibold text-[17px] text-[#1d1d1f] leading-snug hover:text-[#0066ff] cursor-pointer flex-grow" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'"><?php echo h($item['title']); ?></h4>
+                                <h4 class="font-display font-semibold text-[17px] text-[#1d1d1f] leading-snug hover:text-[#0066ff] cursor-pointer flex-grow" onclick="window.location.href='<?php echo h(localized_app_url('projects/' . slugify($item['title']))); ?>'"><?php echo h($item['title']); ?></h4>
                                 <p class="text-xs text-[#7a7a7a] line-clamp-2 mt-2 leading-relaxed font-normal"><?php echo h($item['short_description']); ?></p>
                                 <?php if (!empty($item['tech_stack'])): ?>
                                     <div class="flex flex-wrap gap-1 mt-2.5 overflow-hidden">

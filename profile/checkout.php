@@ -602,7 +602,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         </div>
                         <div id="checkout-discount-row" class="flex justify-between text-emerald-600 hidden">
                             <span>Discount (<span id="checkout-discount-percent">0</span>%):</span>
-                            <span>-Rs. <span id="checkout-discount-amount">0</span></span>
+                            <span>-<?php echo h(get_active_currency()['symbol']); ?> <span id="checkout-discount-amount">0</span></span>
                         </div>
                         <div class="flex justify-between text-slate-550">
                             <span>Federal VAT:</span>
@@ -643,8 +643,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (discRow && discPct && discAmt && grandTotalEl) {
             discRow.classList.remove("hidden");
             discPct.textContent = promoDiscount;
-            discAmt.textContent = discountAmount.toLocaleString();
-            grandTotalEl.textContent = "Rs. " + grandTotal.toLocaleString();
+            discAmt.textContent = formatPKR(discountAmount).replace(/^[^\d]+/, '').trim();
+            grandTotalEl.textContent = formatPKR(grandTotal);
         }
     }
 });

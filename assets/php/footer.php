@@ -10,6 +10,50 @@ if (!isset($base_url)) {
 <!-- Footer Section -->
 <footer class="mt-auto site-footer bg-[#f8fafc] text-[#0a0a0a] border-t border-[#e2e8f0] py-16 relative z-10 font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <?php
+        $footer_contact_address = trim((string)($global_settings['contact_address'] ?? ''));
+        $footer_contact_email = trim((string)($global_settings['contact_email'] ?? ''));
+        $footer_contact_phone = trim((string)($global_settings['contact_phone'] ?? ''));
+        if ($footer_contact_address !== '' || $footer_contact_email !== '' || $footer_contact_phone !== ''):
+        ?>
+        <!-- Business Contact Strip (Row above footer columns) -->
+        <div class="mb-12 pb-8 border-b border-[#e2e8f0] grid grid-cols-1 md:grid-cols-3 gap-6">
+            <?php if ($footer_contact_address !== ''): ?>
+                <div class="flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-[#0066ff]/10 text-[#0066ff] flex items-center justify-center shrink-0">
+                        <span class="iconify text-lg" data-icon="solar:map-point-bold" aria-hidden="true"></span>
+                    </span>
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Address</span>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-0.5"><?php echo h($footer_contact_address); ?></p>
+                    </div>
+                </div>
+            <?php endif; ?>
+            <?php if ($footer_contact_email !== ''): ?>
+                <div class="flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-[#0066ff]/10 text-[#0066ff] flex items-center justify-center shrink-0">
+                        <span class="iconify text-lg" data-icon="solar:letter-bold" aria-hidden="true"></span>
+                    </span>
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Email</span>
+                        <a href="mailto:<?php echo h($footer_contact_email); ?>" class="text-xs sm:text-sm text-slate-700 hover:text-[#0066ff] transition-colors mt-0.5 block break-all"><?php echo h($footer_contact_email); ?></a>
+                    </div>
+                </div>
+            <?php endif; ?>
+            <?php if ($footer_contact_phone !== ''): ?>
+                <div class="flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-[#0066ff]/10 text-[#0066ff] flex items-center justify-center shrink-0">
+                        <span class="iconify text-lg" data-icon="solar:phone-bold" aria-hidden="true"></span>
+                    </span>
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Phone</span>
+                        <a href="tel:<?php echo h($footer_contact_phone); ?>" class="text-xs sm:text-sm text-slate-700 hover:text-[#0066ff] transition-colors mt-0.5 block"><?php echo h($footer_contact_phone); ?></a>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8">
             <!-- Branding -->
             <div class="space-y-4">
@@ -41,12 +85,24 @@ if (!isset($base_url)) {
                 $footer_locale_cur = function_exists('get_active_currency') ? get_active_currency() : ['code' => 'PKR', 'symbol' => 'Rs.'];
                 $footer_locale_catalog = function_exists('get_country_currency_catalog') ? get_country_currency_catalog() : [];
                 $footer_locale_country_name = $footer_locale_catalog[$footer_locale_cc]['name'] ?? $footer_locale_cc;
+                $footer_client_ip = function_exists('client_ip_address') ? client_ip_address() : ($_SERVER['REMOTE_ADDR'] ?? 'Unknown');
+                $footer_live_count = function_exists('get_live_visitor_count') ? get_live_visitor_count() : 1;
                 ?>
-                <div class="pt-2">
+                <div class="pt-2 space-y-2.5">
                     <button type="button" id="open-locale-modal-btn" class="inline-flex items-center gap-2 rounded-full border border-[#e0e0e0] bg-white hover:border-[#0066ff] px-3.5 py-2 text-xs font-semibold text-[#0a0a0a] shadow-sm transition-colors cursor-pointer">
                         <span class="iconify text-[#0066ff] text-sm" data-icon="solar:global-bold" aria-hidden="true"></span>
                         <span><?php echo h($footer_locale_country_name); ?> · <?php echo h($footer_locale_cur['code']); ?> (<?php echo h($footer_locale_cur['symbol']); ?>)</span>
                     </button>
+                    <div class="space-y-1 text-[11px] text-slate-500">
+                        <p class="flex items-center gap-1.5">
+                            <span class="iconify text-slate-400 text-xs" data-icon="solar:shield-network-bold" aria-hidden="true"></span>
+                            <span>Your IP: <strong class="font-mono text-slate-700"><?php echo h($footer_client_ip); ?></strong></span>
+                        </p>
+                        <p class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true"></span>
+                            <span>Live Visitors: <strong class="text-slate-700"><?php echo number_format($footer_live_count); ?></strong> online</span>
+                        </p>
+                    </div>
                 </div>
             </div>
             <!-- Categories -->
@@ -61,7 +117,7 @@ if (!isset($base_url)) {
                         } catch (PDOException $e) {}
                     }
                     foreach ($footer_services as $menu):
-                        $target_url = $base_url . $menu['url'];
+                        $target_url = localized_app_url($menu['url']);
                         if (strpos($menu['url'], 'http://') === 0 || strpos($menu['url'], 'https://') === 0) {
                             $target_url = $menu['url'];
                         }
@@ -82,7 +138,7 @@ if (!isset($base_url)) {
                         } catch (PDOException $e) {}
                     }
                     foreach ($footer_company as $menu):
-                        $target_url = $base_url . $menu['url'];
+                        $target_url = localized_app_url($menu['url']);
                         if (strpos($menu['url'], 'http://') === 0 || strpos($menu['url'], 'https://') === 0) {
                             $target_url = $menu['url'];
                         }
@@ -108,33 +164,6 @@ if (!isset($base_url)) {
                     <input type="email" name="email" placeholder="Your email address" class="w-full px-4 py-2 rounded-xl bg-white border border-[#e0e0e0] text-sm outline-none text-[#0a0a0a] placeholder:text-slate-500 focus:border-[#0066ff] transition-colors" required>
                     <button type="submit" class="w-full bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-semibold py-2 px-4 rounded-xl transition-colors active-scale">Subscribe</button>
                 </form>
-                <?php
-                $footer_contact_address = trim((string)($global_settings['contact_address'] ?? ''));
-                $footer_contact_email = trim((string)($global_settings['contact_email'] ?? ''));
-                $footer_contact_phone = trim((string)($global_settings['contact_phone'] ?? ''));
-                if ($footer_contact_address !== '' || $footer_contact_email !== '' || $footer_contact_phone !== ''):
-                ?>
-                <div class="mt-5 pt-4 border-t border-[#e2e8f0] space-y-2 text-xs leading-relaxed text-slate-600">
-                    <?php if ($footer_contact_address !== ''): ?>
-                        <p class="flex items-start gap-2">
-                            <span class="iconify text-[#0066ff] text-sm shrink-0 mt-0.5" data-icon="solar:map-point-bold" aria-hidden="true"></span>
-                            <span><?php echo h($footer_contact_address); ?></span>
-                        </p>
-                    <?php endif; ?>
-                    <?php if ($footer_contact_email !== ''): ?>
-                        <p class="flex items-center gap-2">
-                            <span class="iconify text-[#0066ff] text-sm shrink-0" data-icon="solar:letter-bold" aria-hidden="true"></span>
-                            <a href="mailto:<?php echo h($footer_contact_email); ?>" class="hover:text-[#0066ff] transition-colors break-all"><?php echo h($footer_contact_email); ?></a>
-                        </p>
-                    <?php endif; ?>
-                    <?php if ($footer_contact_phone !== ''): ?>
-                        <p class="flex items-center gap-2">
-                            <span class="iconify text-[#0066ff] text-sm shrink-0" data-icon="solar:phone-bold" aria-hidden="true"></span>
-                            <a href="tel:<?php echo h($footer_contact_phone); ?>" class="hover:text-[#0066ff] transition-colors"><?php echo h($footer_contact_phone); ?></a>
-                        </p>
-                    <?php endif; ?>
-                </div>
-                <?php endif; ?>
             </div>
         </div>
 
@@ -145,10 +174,10 @@ if (!isset($base_url)) {
             </p>
             <div>
                 <ul class="flex flex-wrap justify-center gap-x-4 gap-y-2">
-                    <li><a href="<?php echo $base_url; ?>policies/privacy-policy" class="hover:text-[#0066ff] transition-colors">Privacy Policy</a></li>
-                    <li><a href="<?php echo $base_url; ?>policies/term-and-condition" class="hover:text-[#0066ff] transition-colors">Terms of Service</a></li>
-                    <li><a href="<?php echo $base_url; ?>policies/refund-policy" class="hover:text-[#0066ff] transition-colors">Refund Policy</a></li>
-                    <li><a href="<?php echo $base_url; ?>policies/cookies" class="hover:text-[#0066ff] transition-colors">Cookie Policy</a></li>
+                    <li><a href="<?php echo h(localized_app_url('policies/privacy-policy')); ?>" class="hover:text-[#0066ff] transition-colors">Privacy Policy</a></li>
+                    <li><a href="<?php echo h(localized_app_url('policies/term-and-condition')); ?>" class="hover:text-[#0066ff] transition-colors">Terms of Service</a></li>
+                    <li><a href="<?php echo h(localized_app_url('policies/refund-policy')); ?>" class="hover:text-[#0066ff] transition-colors">Refund Policy</a></li>
+                    <li><a href="<?php echo h(localized_app_url('policies/cookies')); ?>" class="hover:text-[#0066ff] transition-colors">Cookie Policy</a></li>
                 </ul>
             </div>
             <p>Owned by <a href="https://entracloud.net/" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">entracloud</a></p>
@@ -299,6 +328,7 @@ $locale_chosen_cookie = !empty($_COOKIE['dameosai_locale_chosen']);
 <script>
     window.IS_USER_LOGGED_IN = <?php echo !empty($current_user) ? 'true' : 'false'; ?>;
     window.baseUrl = "<?php echo $base_url; ?>";
+    window.localeBaseUrl = "<?php echo h(localized_app_url()); ?>/";
     window.DAMEOSAI_CURRENCY = <?php echo json_encode([
         'code' => $locale_modal_cur['code'],
         'symbol' => $locale_modal_cur['symbol'],

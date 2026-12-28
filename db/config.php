@@ -1838,6 +1838,39 @@ function localized_app_url(string $path = '', ?string $country_code = null): str
     return $base . $cc . ($clean_path !== '' ? '/' . $clean_path : '');
 }
 
+/** Lightweight live active visitor counter (5-minute window, hashed IP+UA, zero DDL). */
+function get_live_visitor_count(): int {
+    $window_seconds = 300;
+    $now = time();
+    $file = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'dameosai_live_visitors.json';
+    $visitor_hash = substr(hash('sha256', client_ip_address() . '|' . (string)($_SERVER['HTTP_USER_AGENT'] ?? '')), 0, 16);
+
+    $data = [];
+    $fp = @fopen($file, 'c+');
+    if (!$fp) {
+        return 1;
+    }
+    if (@flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $decoded = $raw !== false && $raw !== '' ? json_decode($raw, true) : null;
+        if (is_array($decoded)) {
+            foreach ($decoded as $k => $ts) {
+                if (is_string($k) && is_numeric($ts) && ($now - (int)$ts) <= $window_seconds) {
+                    $data[$k] = (int)$ts;
+                }
+            }
+        }
+        $data[$visitor_hash] = $now;
+        @ftruncate($fp, 0);
+        @rewind($fp);
+        @fwrite($fp, json_encode($data));
+        @fflush($fp);
+        @flock($fp, LOCK_UN);
+    }
+    @fclose($fp);
+    return max(1, count($data));
+}
+
 /** Build a safe, absolute image URL for branded authentication emails. */
 function auth_brand_logos(): array {
     $site_name = trim((string)get_setting('site_name', 'Dameosai'));
