@@ -36,6 +36,18 @@ if (!isset($base_url)) {
                         </a>
                     <?php endforeach; ?>
                 </div>
+                <?php
+                $footer_locale_cc = function_exists('get_active_country_code') ? get_active_country_code() : 'PK';
+                $footer_locale_cur = function_exists('get_active_currency') ? get_active_currency() : ['code' => 'PKR', 'symbol' => 'Rs.'];
+                $footer_locale_catalog = function_exists('get_country_currency_catalog') ? get_country_currency_catalog() : [];
+                $footer_locale_country_name = $footer_locale_catalog[$footer_locale_cc]['name'] ?? $footer_locale_cc;
+                ?>
+                <div class="pt-2">
+                    <button type="button" id="open-locale-modal-btn" class="inline-flex items-center gap-2 rounded-full border border-[#e0e0e0] bg-white hover:border-[#0066ff] px-3.5 py-2 text-xs font-semibold text-[#0a0a0a] shadow-sm transition-colors cursor-pointer">
+                        <span class="iconify text-[#0066ff] text-sm" data-icon="solar:global-bold" aria-hidden="true"></span>
+                        <span><?php echo h($footer_locale_country_name); ?> · <?php echo h($footer_locale_cur['code']); ?> (<?php echo h($footer_locale_cur['symbol']); ?>)</span>
+                    </button>
+                </div>
             </div>
             <!-- Categories -->
             <div>
@@ -240,9 +252,117 @@ if (!isset($base_url)) {
     </div>
 </div>
 
+<!-- Country & Currency Selection Popup -->
+<?php
+$locale_modal_catalog = function_exists('get_country_currency_catalog') ? get_country_currency_catalog() : [];
+$locale_modal_currencies = function_exists('get_enabled_currencies') ? get_enabled_currencies() : [];
+$locale_modal_cc = function_exists('get_active_country_code') ? get_active_country_code() : 'PK';
+$locale_modal_cur = function_exists('get_active_currency') ? get_active_currency() : ['code' => 'PKR', 'symbol' => 'Rs.', 'rate' => 1.0, 'is_base' => 1];
+$locale_chosen_cookie = !empty($_COOKIE['dameosai_locale_chosen']);
+?>
+<div id="locale-selector-modal" role="dialog" aria-modal="true" aria-labelledby="locale-modal-heading" class="fixed inset-0 z-[9998] bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-[24px] max-w-md w-full p-6 sm:p-8 shadow-2xl relative space-y-5">
+        <button type="button" id="close-locale-modal-btn" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+            <span class="iconify text-lg" data-icon="solar:close-circle-bold"></span>
+        </button>
+        <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#0066ff]">
+                <span class="iconify text-sm" data-icon="solar:global-bold"></span> Region &amp; Currency
+            </span>
+            <h2 id="locale-modal-heading" class="font-display font-bold text-xl text-[#0a0a0a]">Choose your country &amp; currency</h2>
+            <p class="text-xs text-slate-500">Prices and applicable taxes will automatically adapt to your selected region.</p>
+        </div>
+        <form id="locale-selector-form" class="space-y-4">
+            <div>
+                <label for="locale-country-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Country / Region</label>
+                <select id="locale-country-select" name="country" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-sm text-[#0a0a0a] outline-none focus:border-[#0066ff]">
+                    <?php foreach ($locale_modal_catalog as $cc => $meta): ?>
+                        <option value="<?php echo h($cc); ?>" data-default-currency="<?php echo h($meta['currency']); ?>" <?php echo $locale_modal_cc === $cc ? 'selected' : ''; ?>><?php echo h($meta['name']); ?> (<?php echo h($cc); ?>)</option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label for="locale-currency-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Currency</label>
+                <select id="locale-currency-select" name="currency" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-sm text-[#0a0a0a] outline-none focus:border-[#0066ff]">
+                    <?php foreach ($locale_modal_currencies as $code => $cur): ?>
+                        <option value="<?php echo h($code); ?>" <?php echo $locale_modal_cur['code'] === $code ? 'selected' : ''; ?>><?php echo h($code); ?> — <?php echo h($cur['name']); ?> (<?php echo h($cur['symbol']); ?>)</option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-full bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold text-sm shadow-md transition-colors cursor-pointer">
+                Apply Region &amp; Currency
+            </button>
+        </form>
+    </div>
+</div>
+
 <script>
     window.IS_USER_LOGGED_IN = <?php echo !empty($current_user) ? 'true' : 'false'; ?>;
     window.baseUrl = "<?php echo $base_url; ?>";
+    window.DAMEOSAI_CURRENCY = <?php echo json_encode([
+        'code' => $locale_modal_cur['code'],
+        'symbol' => $locale_modal_cur['symbol'],
+        'rate' => (float)($locale_modal_cur['rate'] ?? 1.0),
+        'is_base' => !empty($locale_modal_cur['is_base']),
+        'country' => $locale_modal_cc,
+    ]); ?>;
+    window.formatPrice = function(baseAmount) {
+        const cur = window.DAMEOSAI_CURRENCY || { code: 'PKR', symbol: 'Rs.', rate: 1, is_base: true };
+        const n = parseFloat(baseAmount) || 0;
+        const val = cur.is_base ? n : n * (parseFloat(cur.rate) || 1);
+        const noDecimals = ['PKR', 'INR', 'JPY', 'KRW'].includes(cur.code) || (val >= 100 && Math.abs(val - Math.round(val)) < 0.005);
+        return cur.symbol + ' ' + val.toLocaleString(undefined, {
+            minimumFractionDigits: noDecimals ? 0 : 2,
+            maximumFractionDigits: noDecimals ? 0 : 2
+        });
+    };
+    (function() {
+        const modal = document.getElementById('locale-selector-modal');
+        const openBtn = document.getElementById('open-locale-modal-btn');
+        const closeBtn = document.getElementById('close-locale-modal-btn');
+        const form = document.getElementById('locale-selector-form');
+        const countrySel = document.getElementById('locale-country-select');
+        const currencySel = document.getElementById('locale-currency-select');
+        if (!modal) return;
+        const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+        const closeModal = () => { modal.classList.remove('flex'); modal.classList.add('hidden'); };
+        if (openBtn) openBtn.addEventListener('click', openModal);
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        if (countrySel && currencySel) {
+            countrySel.addEventListener('change', () => {
+                const opt = countrySel.options[countrySel.selectedIndex];
+                const defCur = opt ? opt.getAttribute('data-default-currency') : '';
+                if (defCur && Array.from(currencySel.options).some(o => o.value === defCur)) {
+                    currencySel.value = defCur;
+                }
+            });
+        }
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fd = new FormData();
+                fd.append('country', countrySel.value);
+                fd.append('currency', currencySel.value);
+                fd.append('return_path', window.location.pathname.replace(/^\/+/, ''));
+                try {
+                    const res = await fetch(window.baseUrl + 'locale', { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (data && data.success) {
+                        window.location.href = data.redirect_url || window.location.href;
+                    }
+                } catch (err) {
+                    closeModal();
+                }
+            });
+        }
+        <?php if (!$locale_chosen_cookie): ?>
+        if (!localStorage.getItem('dameosai_locale_prompted')) {
+            localStorage.setItem('dameosai_locale_prompted', '1');
+            window.setTimeout(openModal, 500);
+        }
+        <?php endif; ?>
+    })();
 </script>
 
 <script src="<?php echo $base_url; ?>assets/js/script.js?v=<?php echo file_exists(dirname(__DIR__) . '/js/script.js') ? filemtime(dirname(__DIR__) . '/js/script.js') : time(); ?>"></script>

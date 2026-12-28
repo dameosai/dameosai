@@ -109,7 +109,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <div class="pt-6 border-t border-slate-100 flex justify-between items-center">
                         <div>
                             <span class="text-[10px] text-[#7a7a7a] uppercase font-semibold">Starting from</span>
-                            <div class="text-sm font-semibold text-[#1d1d1f] font-display">Rs. <?php echo number_format($service['starting_price']); ?></div>
+                            <div class="text-sm font-semibold text-[#1d1d1f] font-display"><?php echo h(format_price((float)($service['starting_price']))); ?></div>
                         </div>
                         <button onclick="openQuoteModal('<?php echo h(addslashes($service['title'])); ?>')" class="bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold px-4 py-1.5 rounded-full text-xs transition-all active-scale">Request Quote</button>
                     </div>

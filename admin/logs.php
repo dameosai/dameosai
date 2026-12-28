@@ -4,11 +4,12 @@
  */
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 $page_title = "Activity Logs";
-include '../assets/php/admin_header.php';
-include '../assets/php/admin_sidebar.php';
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_admin_logs_error'] ?? '';
+$success_message = $_SESSION['flash_admin_logs_success'] ?? '';
+unset($_SESSION['flash_admin_logs_error'], $_SESSION['flash_admin_logs_success']);
 
 $filter = $_GET['filter'] ?? 'all';
 $allowed_filters = ['all', 'email', 'auth', 'system'];
@@ -36,7 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Failed to clear logs from the database.";
         }
     }
+    admin_prg_redirect('flash_admin_logs', $success_message, $error_message);
 }
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
 
 // Fetch logs count and compute pagination offset
 $limit = 10;

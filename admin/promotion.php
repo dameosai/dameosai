@@ -6,11 +6,12 @@ require_once '../db/config.php';
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 
 $page_title = "Promotions & Subscribers";
-include '../assets/php/admin_header.php';
-include '../assets/php/admin_sidebar.php';
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_admin_promotion_error'] ?? '';
+$success_message = $_SESSION['flash_admin_promotion_success'] ?? '';
+unset($_SESSION['flash_admin_promotion_error'], $_SESSION['flash_admin_promotion_success']);
 
 $tab = $_GET['tab'] ?? 'subscribers';
 
@@ -99,7 +100,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Failed to delete promo code.";
         }
     }
+    admin_prg_redirect('flash_admin_promotion', $success_message, $error_message);
 }
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
 
 // Fetch Records based on active tab
 $subscribers = [];

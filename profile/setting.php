@@ -108,6 +108,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh.";
     } 
+    // Action 1b: Update Country & Currency preference
+    elseif (isset($_POST['update_locale'])) {
+        $catalog = get_country_currency_catalog();
+        $enabled_cur = get_enabled_currencies();
+        $base_cur = get_base_currency();
+        $chosen_cc = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($_POST['country'] ?? 'PK')));
+        $chosen_cur = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($_POST['currency'] ?? $base_cur['code'])));
+        if (!isset($catalog[$chosen_cc])) {
+            $chosen_cc = 'PK';
+        }
+        if (!isset($enabled_cur[$chosen_cur])) {
+            $chosen_cur = $catalog[$chosen_cc]['currency'];
+            if (!isset($enabled_cur[$chosen_cur])) $chosen_cur = $base_cur['code'];
+        }
+        $_SESSION['user_country'] = $chosen_cc;
+        $_SESSION['user_currency'] = $chosen_cur;
+        $cookie_opts = [
+            'expires' => time() + (365 * 86400),
+            'path' => '/',
+            'secure' => is_https_connection(),
+            'httponly' => false,
+            'samesite' => 'Lax',
+        ];
+        setcookie('dameosai_country', $chosen_cc, $cookie_opts);
+        setcookie('dameosai_currency', $chosen_cur, $cookie_opts);
+        setcookie('dameosai_locale_chosen', '1', $cookie_opts);
+        $_SESSION['flash_setting_success'] = "Country and currency updated to {$catalog[$chosen_cc]['name']} ({$chosen_cur}).";
+        header('Location: ' . localized_app_url('setting?tab=notifications', $chosen_cc), true, 303);
+        exit;
+    }
     // Action 1: Update preferences
     elseif (isset($_POST['update_prefs'])) {
         $newsletter_pref = isset($_POST['newsletter']) ? 1 : 0;
@@ -465,6 +495,43 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         </div>
                         
                         <button type="submit" class="btn-primary py-2.5 rounded-xl text-xs font-semibold mt-2 cursor-pointer">Save Preferences</button>
+                    </form>
+                </div>
+
+                <!-- Country & Currency Preferences -->
+                <?php
+                $ps_catalog = get_country_currency_catalog();
+                $ps_currencies = get_enabled_currencies();
+                $ps_active_cc = get_active_country_code();
+                $ps_active_cur = get_active_currency();
+                ?>
+                <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm space-y-4 animate-fade-in">
+                    <div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900">Country &amp; Currency</h3>
+                        <p class="text-xs text-slate-500 mt-1">Choose your region and display currency across the marketplace, cart, and checkout.</p>
+                    </div>
+                    <form method="POST" action="" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                        <input type="hidden" name="update_locale" value="1">
+                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                        <div>
+                            <label for="profile-country" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Country / Region</label>
+                            <select id="profile-country" name="country" class="w-full px-4 py-2.5 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066ff]">
+                                <?php foreach ($ps_catalog as $cc => $meta): ?>
+                                    <option value="<?php echo h($cc); ?>" <?php echo $ps_active_cc === $cc ? 'selected' : ''; ?>><?php echo h($meta['name']); ?> (<?php echo h($cc); ?>)</option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="profile-currency" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Currency</label>
+                            <select id="profile-currency" name="currency" class="w-full px-4 py-2.5 rounded-xl border border-[#e0e0e0] bg-[#fafafc] text-sm outline-none text-[#1d1d1f] focus:border-[#0066ff]">
+                                <?php foreach ($ps_currencies as $code => $cur): ?>
+                                    <option value="<?php echo h($code); ?>" <?php echo $ps_active_cur['code'] === $code ? 'selected' : ''; ?>><?php echo h($code); ?> — <?php echo h($cur['name']); ?> (<?php echo h($cur['symbol']); ?>)</option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="btn-primary py-2.5 px-6 rounded-xl text-xs font-semibold cursor-pointer">Save Country &amp; Currency</button>
+                        </div>
                     </form>
                 </div>
                 <?php endif; ?>

@@ -5,8 +5,9 @@
 require_once dirname(__DIR__) . '/db/config.php';
 require_admin();
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_services_error'] ?? '';
+$success_message = $_SESSION['flash_services_success'] ?? '';
+unset($_SESSION['flash_services_error'], $_SESSION['flash_services_success']);
 
 // Check if services.discount_start_time column exists (read-only schema check)
 $has_discount_start_col = false;
@@ -596,6 +597,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($success_message)) {
         @unlink(dirname(__DIR__) . '/db/cache_homepage.json');
     }
+
+    admin_prg_redirect(
+        'flash_services',
+        $success_message,
+        $error_message,
+        'services?section=' . urlencode($section) . '&view=' . urlencode($view)
+    );
 }
 
 // Fetch DB resources

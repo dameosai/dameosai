@@ -1565,6 +1565,279 @@ function resolve_service_pricing(array $service, ?int $now = null): array {
     ];
 }
 
+/** Redirect after an admin POST using HTTP 303 PRG and session flash messages. */
+function admin_prg_redirect(string $flash_key, string $success = '', string $error = '', string $fallback_url = ''): void {
+    if ($success !== '') {
+        $_SESSION[$flash_key . '_success'] = $success;
+    }
+    if ($error !== '') {
+        $_SESSION[$flash_key . '_error'] = $error;
+    }
+    $target = $fallback_url !== '' ? $fallback_url : (string)($_SERVER['REQUEST_URI'] ?? '');
+    if ($target === '' || preg_match('#^(?:https?:)?//#i', $target) || str_contains($target, "\r") || str_contains($target, "\n")) {
+        $target = basename((string)($_SERVER['SCRIPT_NAME'] ?? 'dashboard'));
+    }
+    header('Location: ' . $target, true, 303);
+    exit;
+}
+
+/** Supported country catalog mapped to display name and default currency code. */
+function get_country_currency_catalog(): array {
+    return [
+        'PK' => ['name' => 'Pakistan', 'currency' => 'PKR'],
+        'US' => ['name' => 'United States', 'currency' => 'USD'],
+        'GB' => ['name' => 'United Kingdom', 'currency' => 'GBP'],
+        'AE' => ['name' => 'United Arab Emirates', 'currency' => 'AED'],
+        'SA' => ['name' => 'Saudi Arabia', 'currency' => 'SAR'],
+        'CA' => ['name' => 'Canada', 'currency' => 'CAD'],
+        'AU' => ['name' => 'Australia', 'currency' => 'AUD'],
+        'DE' => ['name' => 'Germany', 'currency' => 'EUR'],
+        'FR' => ['name' => 'France', 'currency' => 'EUR'],
+        'NL' => ['name' => 'Netherlands', 'currency' => 'EUR'],
+        'IT' => ['name' => 'Italy', 'currency' => 'EUR'],
+        'ES' => ['name' => 'Spain', 'currency' => 'EUR'],
+        'IE' => ['name' => 'Ireland', 'currency' => 'EUR'],
+        'IN' => ['name' => 'India', 'currency' => 'INR'],
+        'MY' => ['name' => 'Malaysia', 'currency' => 'MYR'],
+        'SG' => ['name' => 'Singapore', 'currency' => 'SGD'],
+        'QA' => ['name' => 'Qatar', 'currency' => 'QAR'],
+        'KW' => ['name' => 'Kuwait', 'currency' => 'KWD'],
+        'TR' => ['name' => 'Turkey', 'currency' => 'TRY'],
+        'NZ' => ['name' => 'New Zealand', 'currency' => 'NZD'],
+    ];
+}
+
+/** Default currencies seeded in memory until admin saves custom settings. */
+function default_currencies_config(): array {
+    return [
+        ['code' => 'PKR', 'name' => 'Pakistani Rupee', 'symbol' => 'Rs.', 'rate' => 1.0, 'enabled' => 1, 'is_base' => 1, 'auto_rate' => 0],
+        ['code' => 'USD', 'name' => 'US Dollar', 'symbol' => '$', 'rate' => 0.0036, 'enabled' => 1, 'is_base' => 0, 'auto_rate' => 1],
+        ['code' => 'EUR', 'name' => 'Euro', 'symbol' => '€', 'rate' => 0.0033, 'enabled' => 1, 'is_base' => 0, 'auto_rate' => 1],
+        ['code' => 'GBP', 'name' => 'British Pound', 'symbol' => '£', 'rate' => 0.0028, 'enabled' => 1, 'is_base' => 0, 'auto_rate' => 1],
+        ['code' => 'AED', 'name' => 'UAE Dirham', 'symbol' => 'AED', 'rate' => 0.0132, 'enabled' => 1, 'is_base' => 0, 'auto_rate' => 1],
+        ['code' => 'SAR', 'name' => 'Saudi Riyal', 'symbol' => 'SAR', 'rate' => 0.0135, 'enabled' => 1, 'is_base' => 0, 'auto_rate' => 1],
+    ];
+}
+
+/** Load configured currencies from the settings table. */
+function get_currencies_config(): array {
+    $raw = (string)get_setting('currencies_config', '');
+    $decoded = $raw !== '' ? json_decode($raw, true) : null;
+    if (!is_array($decoded) || empty($decoded)) {
+        return default_currencies_config();
+    }
+    $clean = [];
+    $has_base = false;
+    foreach ($decoded as $row) {
+        if (!is_array($row)) continue;
+        $code = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($row['code'] ?? '')));
+        if (strlen($code) !== 3) continue;
+        $is_base = !empty($row['is_base']) ? 1 : 0;
+        if ($is_base) $has_base = true;
+        $rate = $is_base ? 1.0 : max(0.000001, (float)($row['rate'] ?? 1.0));
+        $clean[] = [
+            'code' => $code,
+            'name' => trim((string)($row['name'] ?? $code)),
+            'symbol' => trim((string)($row['symbol'] ?? $code)),
+            'rate' => $rate,
+            'enabled' => $is_base ? 1 : (!empty($row['enabled']) ? 1 : 0),
+            'is_base' => $is_base,
+            'auto_rate' => $is_base ? 0 : (!empty($row['auto_rate']) ? 1 : 0),
+        ];
+    }
+    if (empty($clean)) return default_currencies_config();
+    if (!$has_base) {
+        $clean[0]['is_base'] = 1;
+        $clean[0]['enabled'] = 1;
+        $clean[0]['rate'] = 1.0;
+        $clean[0]['auto_rate'] = 0;
+    }
+    return $clean;
+}
+
+/** Return only enabled currencies indexed by uppercase ISO code. */
+function get_enabled_currencies(): array {
+    $out = [];
+    foreach (get_currencies_config() as $row) {
+        if (!empty($row['enabled'])) {
+            $out[$row['code']] = $row;
+        }
+    }
+    return $out;
+}
+
+/** Return the base currency row (default PKR). */
+function get_base_currency(): array {
+    foreach (get_currencies_config() as $row) {
+        if (!empty($row['is_base'])) return $row;
+    }
+    return ['code' => 'PKR', 'name' => 'Pakistani Rupee', 'symbol' => 'Rs.', 'rate' => 1.0, 'enabled' => 1, 'is_base' => 1, 'auto_rate' => 0];
+}
+
+/** Fetch live FX conversion rates from open.er-api.com (TLS verified, strict timeouts). */
+function fetch_live_currency_rates(string $base_code = 'PKR'): array {
+    $base_code = strtoupper(preg_replace('/[^A-Z]/i', '', $base_code));
+    if (strlen($base_code) !== 3) {
+        return ['success' => false, 'error' => 'Invalid base currency code.', 'rates' => []];
+    }
+    $url = 'https://open.er-api.com/v6/latest/' . rawurlencode($base_code);
+    $body = false;
+    $http_code = 0;
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        ]);
+        $body = curl_exec($ch);
+        $http_code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curl_err = curl_error($ch);
+        curl_close($ch);
+        if ($body === false || $http_code !== 200) {
+            error_log('Live FX fetch failed: HTTP ' . $http_code . ' ' . $curl_err);
+            return ['success' => false, 'error' => 'Could not fetch live exchange rates right now.', 'rates' => []];
+        }
+    } else {
+        $ctx = stream_context_create(['http' => ['timeout' => 8, 'method' => 'GET']]);
+        $body = @file_get_contents($url, false, $ctx);
+        if ($body === false) {
+            return ['success' => false, 'error' => 'Could not fetch live exchange rates (cURL unavailable).', 'rates' => []];
+        }
+    }
+
+    $data = json_decode((string)$body, true);
+    if (!is_array($data) || ($data['result'] ?? '') !== 'success' || !is_array($data['rates'] ?? null)) {
+        return ['success' => false, 'error' => 'Invalid response from exchange rate provider.', 'rates' => []];
+    }
+
+    $rates = [];
+    foreach ($data['rates'] as $code => $val) {
+        $c = strtoupper(trim((string)$code));
+        if (strlen($c) === 3 && is_numeric($val) && (float)$val > 0) {
+            $rates[$c] = (float)$val;
+        }
+    }
+    return ['success' => true, 'rates' => $rates, 'updated_at' => gmdate('Y-m-d H:i:s') . ' UTC'];
+}
+
+/** Load configured tax rates from the settings table. */
+function get_tax_rates_config(): array {
+    $raw = (string)get_setting('tax_rates_config', '');
+    $decoded = $raw !== '' ? json_decode($raw, true) : null;
+    if (!is_array($decoded)) return [];
+    $clean = [];
+    foreach ($decoded as $row) {
+        if (!is_array($row)) continue;
+        $cc = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($row['country_code'] ?? '')));
+        if (strlen($cc) !== 2) continue;
+        $rate = max(0.0, min(100.0, (float)($row['rate_percent'] ?? 0)));
+        $clean[] = [
+            'country_code' => $cc,
+            'country_name' => trim((string)($row['country_name'] ?? $cc)),
+            'tax_name' => trim((string)($row['tax_name'] ?? 'Tax')),
+            'rate_percent' => $rate,
+            'enabled' => !empty($row['enabled']) ? 1 : 0,
+        ];
+    }
+    return $clean;
+}
+
+/** Return applicable enabled tax rule for a country code, or null. */
+function get_applicable_tax(?string $country_code = null): ?array {
+    $cc = strtoupper(trim((string)($country_code ?? get_active_country_code())));
+    if (strlen($cc) !== 2) return null;
+    foreach (get_tax_rates_config() as $row) {
+        if (!empty($row['enabled']) && $row['country_code'] === $cc && $row['rate_percent'] > 0) {
+            return $row;
+        }
+    }
+    return null;
+}
+
+/** Resolve visitor's selected country code (URL prefix -> session -> cookie -> default PK). */
+function get_active_country_code(): string {
+    $catalog = get_country_currency_catalog();
+    $url_cc = strtoupper(trim((string)($_GET['country_code'] ?? '')));
+    if (strlen($url_cc) === 2 && isset($catalog[$url_cc])) {
+        return $url_cc;
+    }
+    $sess_cc = strtoupper(trim((string)($_SESSION['user_country'] ?? '')));
+    if (strlen($sess_cc) === 2 && isset($catalog[$sess_cc])) {
+        return $sess_cc;
+    }
+    $cookie_cc = strtoupper(trim((string)($_COOKIE['dameosai_country'] ?? '')));
+    if (strlen($cookie_cc) === 2 && isset($catalog[$cookie_cc])) {
+        return $cookie_cc;
+    }
+    return 'PK';
+}
+
+/** Resolve visitor's active currency row (session -> cookie -> URL country default -> base). */
+function get_active_currency(): array {
+    $enabled = get_enabled_currencies();
+    $base = get_base_currency();
+    $sess_cur = strtoupper(trim((string)($_SESSION['user_currency'] ?? '')));
+    if ($sess_cur !== '' && isset($enabled[$sess_cur])) {
+        return $enabled[$sess_cur];
+    }
+    $cookie_cur = strtoupper(trim((string)($_COOKIE['dameosai_currency'] ?? '')));
+    if ($cookie_cur !== '' && isset($enabled[$cookie_cur])) {
+        return $enabled[$cookie_cur];
+    }
+    $url_cc = strtoupper(trim((string)($_GET['country_code'] ?? '')));
+    $catalog = get_country_currency_catalog();
+    if ($url_cc !== '' && isset($catalog[$url_cc])) {
+        $mapped = $catalog[$url_cc]['currency'];
+        if (isset($enabled[$mapped])) {
+            return $enabled[$mapped];
+        }
+    }
+    return $enabled[$base['code']] ?? $base;
+}
+
+/** Convert an amount from the store base currency to the active (or given) currency. */
+function convert_price_from_base(float $amount, ?string $currency_code = null): float {
+    $enabled = get_enabled_currencies();
+    $cur = ($currency_code !== null && isset($enabled[strtoupper($currency_code)]))
+        ? $enabled[strtoupper($currency_code)]
+        : get_active_currency();
+    if (!empty($cur['is_base'])) {
+        return $amount;
+    }
+    return $amount * (float)($cur['rate'] ?? 1.0);
+}
+
+/** Format an amount stored in the base currency into the active (or given) display currency. */
+function format_price(float $base_amount, ?string $currency_code = null): string {
+    $enabled = get_enabled_currencies();
+    $cur = ($currency_code !== null && isset($enabled[strtoupper($currency_code)]))
+        ? $enabled[strtoupper($currency_code)]
+        : get_active_currency();
+    $converted = !empty($cur['is_base']) ? $base_amount : ($base_amount * (float)($cur['rate'] ?? 1.0));
+    $decimals = in_array($cur['code'], ['PKR', 'INR', 'JPY', 'KRW'], true) ? 0 : 2;
+    if ($converted >= 100 && $decimals === 2 && abs($converted - round($converted)) < 0.005) {
+        $decimals = 0;
+    }
+    return $cur['symbol'] . ' ' . number_format($converted, $decimals);
+}
+
+/** Build a public URL prefixed with the active lowercase country code (e.g. /pk/projects). */
+function localized_app_url(string $path = '', ?string $country_code = null): string {
+    $base = app_base_url();
+    $cc = strtolower(trim((string)($country_code ?? get_active_country_code())));
+    if (!preg_match('/^[a-z]{2}$/', $cc)) {
+        $cc = 'pk';
+    }
+    $clean_path = ltrim($path, '/');
+    return $base . $cc . ($clean_path !== '' ? '/' . $clean_path : '');
+}
+
 /** Build a safe, absolute image URL for branded authentication emails. */
 function auth_brand_logos(): array {
     $site_name = trim((string)get_setting('site_name', 'Dameosai'));

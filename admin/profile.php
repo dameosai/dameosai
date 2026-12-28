@@ -3,11 +3,12 @@
  * Dameosai - Admin Profile Panel
  */
 $page_title = "Admin Profile";
-include '../assets/php/admin_header.php';
-include '../assets/php/admin_sidebar.php';
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_admin_profile_error'] ?? '';
+$success_message = $_SESSION['flash_admin_profile_success'] ?? '';
+unset($_SESSION['flash_admin_profile_error'], $_SESSION['flash_admin_profile_success']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // CSRF Check
@@ -118,7 +119,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    admin_prg_redirect('flash_admin_profile', $success_message, $error_message);
 }
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
 
 $profile_image_value = trim((string)($current_user['profile_image'] ?? ''));
 $is_remote_profile_image = $profile_image_value !== ''

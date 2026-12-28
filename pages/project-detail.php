@@ -151,16 +151,16 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <span class="text-emerald-600 font-bold">Free Download</span>
                 <?php elseif ($is_100_discount): ?>
                     <span class="text-emerald-600 font-bold">Free Download</span>
-                    <span class="text-sm text-slate-400 line-through">Rs. <?php echo number_format($original_price); ?></span>
+                    <span class="text-sm text-slate-400 line-through"><?php echo h(format_price((float)($original_price))); ?></span>
                     <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">100% OFF</span>
                 <?php elseif ($is_discounted): ?>
-                    <span class="text-emerald-600 font-bold">Rs. <?php echo number_format($discounted_price); ?></span>
-                    <span class="text-sm text-slate-400 line-through">Rs. <?php echo number_format($original_price); ?></span>
+                    <span class="text-emerald-600 font-bold"><?php echo h(format_price((float)($discounted_price))); ?></span>
+                    <span class="text-sm text-slate-400 line-through"><?php echo h(format_price((float)($original_price))); ?></span>
                     <?php if ($discount_percent > 0): ?>
                         <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">-<?php echo (int)$discount_percent; ?>%</span>
                     <?php endif; ?>
                 <?php else: ?>
-                    Rs. <?php echo number_format($display_price); ?>
+                    <?php echo h(format_price((float)($display_price))); ?>
                 <?php endif; ?>
             </div>
             <?php if ($is_discounted && !empty($discount_end_time)): ?>

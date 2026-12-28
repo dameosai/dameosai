@@ -3,11 +3,12 @@
  * Dameosai - Admin Contact Inquiries Inbox
  */
 $page_title = "Inquiries Inbox";
-include '../assets/php/admin_header.php';
-include '../assets/php/admin_sidebar.php';
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_admin_messages_error'] ?? '';
+$success_message = $_SESSION['flash_admin_messages_success'] ?? '';
+unset($_SESSION['flash_admin_messages_error'], $_SESSION['flash_admin_messages_success']);
 
 // Handle actions (Delete Message)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -30,7 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Failed to delete message record.";
         }
     }
+    admin_prg_redirect('flash_admin_messages', $success_message, $error_message);
 }
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
 
 // Fetch all messages
 try {

@@ -68,7 +68,7 @@ $sidebar_groups = [
     ],
     'Administration' => [
         ['setting', 'Settings', 'settings', [
-            ['setting?tab=global', 'General settings', 'global'], ['setting?tab=social', 'Social sign-in', 'social'],
+            ['setting?tab=global', 'General settings', 'global'], ['setting?tab=currency-tax', 'Currency & tax', 'currency-tax'], ['setting?tab=social', 'Social sign-in', 'social'],
             ['setting?tab=captcha', 'Bot protection', 'captcha'], ['setting?tab=menus', 'Navigation menus', 'menus'],
             ['setting?tab=features', 'Feature highlights', 'features'], ['setting?tab=seo', 'Page SEO', 'seo'],
             ['setting?tab=robots', 'Crawlers & consent', 'robots'],

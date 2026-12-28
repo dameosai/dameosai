@@ -134,7 +134,7 @@ unset($product);
                                     <div class="flex flex-col">
                                         <span class="text-[15px] font-bold text-emerald-600">Free Download</span>
                                         <?php if ($is_100_discount): ?>
-                                            <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($p_info['original_price']); ?></span>
+                                            <span class="text-[10px] text-slate-400 line-through"><?php echo h(format_price((float)($p_info['original_price']))); ?></span>
                                         <?php endif; ?>
                                     </div>
                                     <a href="<?php echo $base_url; ?>download?id=<?php echo $product['id']; ?>" download class="h-8 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all flex items-center gap-1.5 active-scale shadow-sm" title="Free Download" onclick="event.stopPropagation();">
@@ -143,14 +143,14 @@ unset($product);
                                     </a>
                                 <?php elseif ($is_discounted): ?>
                                     <div class="flex flex-col">
-                                        <span class="text-[16px] font-bold text-emerald-600">Rs. <?php echo number_format($product['discounted_price']); ?></span>
-                                        <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($product['original_price']); ?></span>
+                                        <span class="text-[16px] font-bold text-emerald-600"><?php echo h(format_price((float)($product['discounted_price']))); ?></span>
+                                        <span class="text-[10px] text-slate-400 line-through"><?php echo h(format_price((float)($product['original_price']))); ?></span>
                                     </div>
                                         <button type="button" aria-label="Add <?php echo h($product['title']); ?> to cart" class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] text-[#0066ff] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" onclick="addToCart('<?php echo h($product['id']); ?>');">
                                         <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                     </button>
                                 <?php else: ?>
-                                    <span class="text-[17px] font-normal text-[#0a0a0a]">Rs. <?php echo number_format($product['price']); ?></span>
+                                    <span class="text-[17px] font-normal text-[#0a0a0a]"><?php echo h(format_price((float)($product['price']))); ?></span>
                                         <button type="button" aria-label="Add <?php echo h($product['title']); ?> to cart" class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] text-[#0066ff] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" onclick="addToCart('<?php echo h($product['id']); ?>');">
                                         <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                     </button>

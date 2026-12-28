@@ -203,7 +203,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                                 <h5 class="font-bold text-slate-900 truncate"><?php echo h($item['title']); ?></h5>
                                                 <span class="text-[10px] text-slate-400 font-mono">Qty: <?php echo $item['quantity']; ?></span>
                                             </div>
-                                            <span class="font-bold text-slate-700">Rs. <?php echo number_format($item['price'] * $item['quantity']); ?></span>
+                                            <span class="font-bold text-slate-700"><?php echo h(format_price((float)($item['price'] * $item['quantity']))); ?></span>
                                         </div>
                                         
                                         <?php if (!empty($download_link) || !empty($allocated_key)): ?>
@@ -229,17 +229,17 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs">
                             <div class="flex justify-between text-slate-500">
                                 <span>Subtotal:</span>
-                                <span>Rs. <?php echo number_format($order['subtotal']); ?></span>
+                                <span><?php echo h(format_price((float)($order['subtotal']))); ?></span>
                             </div>
                             <?php if ($order['discount'] > 0): ?>
                                 <div class="flex justify-between text-emerald-600 font-bold">
                                     <span>Coupon Discount (<?php echo h($order['coupon_code']); ?>):</span>
-                                    <span>-Rs. <?php echo number_format($order['discount']); ?></span>
+                                    <span>-<?php echo h(format_price((float)($order['discount']))); ?></span>
                                 </div>
                             <?php endif; ?>
                             <div class="flex justify-between items-center font-bold text-slate-900 text-sm pt-1 border-t border-slate-100/50">
                                 <span>Grand Total Paid:</span>
-                                <span class="text-indigo-600 font-heading">Rs. <?php echo number_format($order['grand_total']); ?></span>
+                                <span class="text-indigo-600 font-heading"><?php echo h(format_price((float)($order['grand_total']))); ?></span>
                             </div>
                         </div>
 
@@ -320,7 +320,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                             <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/20 transition-colors">
                                                 <td class="p-4 font-mono font-bold text-slate-800"><?php echo h($my_ord['order_no']); ?></td>
                                                 <td class="p-4 text-slate-500 font-mono"><?php echo date('Y-m-d H:i', strtotime($my_ord['created_at'])); ?></td>
-                                                <td class="p-4 font-bold text-slate-800">Rs. <?php echo number_format($my_ord['grand_total']); ?></td>
+                                                <td class="p-4 font-bold text-slate-800"><?php echo h(format_price((float)($my_ord['grand_total']))); ?></td>
                                                 <td class="p-4 text-center">
                                                     <?php if ($my_ord['status'] === 'Approved' || $my_ord['status'] === 'Completed'): ?>
                                                         <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-250">Approved</span>

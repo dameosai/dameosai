@@ -269,7 +269,7 @@ if ($current_user) {
                                                 </div>
                                             </td>
                                             <td class="p-5 text-sm font-semibold text-slate-700">
-                                                Rs. <?php echo number_format($item['price']); ?>
+                                                <?php echo h(format_price((float)($item['price']))); ?>
                                             </td>
                                             <td class="p-5">
                                                 <div class="flex items-center justify-center gap-2.5 border border-slate-200 rounded-lg px-2.5 py-1 w-fit bg-white mx-auto">
@@ -279,7 +279,7 @@ if ($current_user) {
                                                 </div>
                                             </td>
                                             <td class="p-5 text-sm font-bold text-indigo-600">
-                                                Rs. <?php echo number_format($item['price'] * $item['quantity']); ?>
+                                                <?php echo h(format_price((float)($item['price'] * $item['quantity']))); ?>
                                             </td>
                                             <td class="p-5 text-right">
                                                 <button class="text-slate-450 hover:text-red-500 transition-colors p-1" onclick="removeFromCart('<?php echo $item['service_id']; ?>')">
@@ -306,7 +306,7 @@ if ($current_user) {
                         <div class="space-y-3.5 text-sm">
                             <div class="flex justify-between text-slate-550">
                                 <span>Cart Subtotal:</span>
-                                <span id="summary-subtotal">Rs. <?php echo number_format($subtotal); ?></span>
+                                <span id="summary-subtotal"><?php echo h(format_price((float)($subtotal))); ?></span>
                             </div>
                             <div id="summary-discount-row" class="flex justify-between text-emerald-600 hidden">
                                 <span>Discount (<span id="summary-discount-percent">0</span>%):</span>
@@ -319,7 +319,7 @@ if ($current_user) {
                             <hr class="border-slate-200">
                             <div class="flex justify-between items-center font-bold text-slate-900">
                                 <span>Grand Total:</span>
-                                <span id="summary-grand-total" class="font-heading text-lg text-indigo-600">Rs. <?php echo number_format($subtotal); ?></span>
+                                <span id="summary-grand-total" class="font-heading text-lg text-indigo-600"><?php echo h(format_price((float)($subtotal))); ?></span>
                             </div>
                         </div>
 

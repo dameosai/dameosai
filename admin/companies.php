@@ -4,11 +4,12 @@
  */
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 $page_title = "Manage Group Companies";
-include '../assets/php/admin_header.php';
-include '../assets/php/admin_sidebar.php';
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_admin_companies_error'] ?? '';
+$success_message = $_SESSION['flash_admin_companies_success'] ?? '';
+unset($_SESSION['flash_admin_companies_error'], $_SESSION['flash_admin_companies_success']);
 
 // Handle CRUD operations
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -209,7 +210,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    admin_prg_redirect('flash_admin_companies', $success_message, $error_message);
 }
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
 
 $tab = $_GET['tab'] ?? 'companies';
 

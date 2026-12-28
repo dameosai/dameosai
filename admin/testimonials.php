@@ -4,11 +4,12 @@
  */
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 $page_title = "Manage Testimonials";
-include '../assets/php/admin_header.php';
-include '../assets/php/admin_sidebar.php';
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_admin_testimonials_error'] ?? '';
+$success_message = $_SESSION['flash_admin_testimonials_success'] ?? '';
+unset($_SESSION['flash_admin_testimonials_error'], $_SESSION['flash_admin_testimonials_success']);
 
 $tab = $_GET['tab'] ?? 'pending';
 
@@ -79,7 +80,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($success_message)) {
         @unlink(dirname(__DIR__) . '/db/cache_homepage.json');
     }
+    admin_prg_redirect('flash_admin_testimonials', $success_message, $error_message);
 }
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
 
 // Fetch testimonials based on tab
 try {

@@ -10,6 +10,7 @@ $settings_sections = [
     'google-analytics' => ['Google Analytics', 'Configure GA4 website measurement.'],
     'microsoft-clarity' => ['Microsoft Clarity', 'Configure session insights and heatmaps.'],
     'global' => ['General settings', 'Manage your brand, contact details and website availability.'],
+    'currency-tax' => ['Currency & tax', 'Manage multi-currency live exchange rates and country tax rules.'],
     'social' => ['Social sign-in', 'Configure the providers your customers can use to sign in.'],
     'captcha' => ['Bot protection', 'Choose where verification protects your forms.'],
     'menus' => ['Navigation menus', 'Organize links in your website header and footer.'],
@@ -32,6 +33,191 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($_POST['csrf_token'] ?? null) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh.";
     } 
+    // Action: Currency & Tax Management
+    elseif (isset($_POST['sync_live_rates'])) {
+        $tab = 'currency-tax';
+        $currencies = get_currencies_config();
+        $base = get_base_currency();
+        $fx = fetch_live_currency_rates($base['code']);
+        if (!$fx['success']) {
+            $error_message = $fx['error'] ?: 'Failed to fetch live exchange rates.';
+        } else {
+            $updated_count = 0;
+            foreach ($currencies as &$cur) {
+                if (!empty($cur['is_base'])) {
+                    $cur['rate'] = 1.0;
+                    continue;
+                }
+                if (!empty($cur['auto_rate']) && isset($fx['rates'][$cur['code']])) {
+                    $cur['rate'] = round((float)$fx['rates'][$cur['code']], 6);
+                    $updated_count++;
+                }
+            }
+            unset($cur);
+            try {
+                $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+                $encoded = json_encode($currencies, JSON_UNESCAPED_UNICODE);
+                $stmt->execute(['currencies_config', $encoded]);
+                $stmt->execute(['currency_rates_updated_at', $fx['updated_at']]);
+                get_setting('currencies_config', '', true);
+                $success_message = "Synced live rates for {$updated_count} currency(ies) against {$base['code']}.";
+                log_activity('system', 'Synced Live Currency Rates', "Base: {$base['code']}, Updated: {$updated_count}");
+            } catch (PDOException $e) {
+                $error_message = 'Database error while saving synced exchange rates.';
+            }
+        }
+    }
+    elseif (isset($_POST['save_currency'])) {
+        $tab = 'currency-tax';
+        $code = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($_POST['currency_code'] ?? '')));
+        $name = trim((string)($_POST['currency_name'] ?? ''));
+        $symbol = trim((string)($_POST['currency_symbol'] ?? ''));
+        $rate = (float)($_POST['currency_rate'] ?? 0);
+        $auto_rate = isset($_POST['currency_auto_rate']) ? 1 : 0;
+        $enabled = isset($_POST['currency_enabled']) ? 1 : 0;
+        if (strlen($code) !== 3 || $name === '' || $symbol === '') {
+            $error_message = 'Enter a valid 3-letter ISO currency code, name, and symbol.';
+        } else {
+            $currencies = get_currencies_config();
+            $base = get_base_currency();
+            if ($auto_rate && $code !== $base['code'] && $rate <= 0) {
+                $fx = fetch_live_currency_rates($base['code']);
+                if ($fx['success'] && isset($fx['rates'][$code])) {
+                    $rate = round((float)$fx['rates'][$code], 6);
+                }
+            }
+            if ($code !== $base['code'] && $rate <= 0) {
+                $error_message = 'Enter a positive fallback exchange rate (or verify internet access for live rate).';
+            } else {
+                $found = false;
+                foreach ($currencies as &$cur) {
+                    if ($cur['code'] === $code) {
+                        $cur['name'] = $name;
+                        $cur['symbol'] = $symbol;
+                        if (!empty($cur['is_base'])) {
+                            $cur['rate'] = 1.0;
+                            $cur['enabled'] = 1;
+                            $cur['auto_rate'] = 0;
+                        } else {
+                            $cur['rate'] = round($rate, 6);
+                            $cur['enabled'] = $enabled;
+                            $cur['auto_rate'] = $auto_rate;
+                        }
+                        $found = true;
+                        break;
+                    }
+                }
+                unset($cur);
+                if (!$found) {
+                    $currencies[] = [
+                        'code' => $code,
+                        'name' => $name,
+                        'symbol' => $symbol,
+                        'rate' => round($rate, 6),
+                        'enabled' => $enabled,
+                        'is_base' => 0,
+                        'auto_rate' => $auto_rate,
+                    ];
+                }
+                try {
+                    $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+                    $stmt->execute(['currencies_config', json_encode($currencies, JSON_UNESCAPED_UNICODE)]);
+                    get_setting('currencies_config', '', true);
+                    $success_message = $found ? "Currency {$code} updated." : "Currency {$code} added.";
+                    log_activity('system', 'Saved Currency', "Code: {$code}, Rate: {$rate}");
+                } catch (PDOException $e) {
+                    $error_message = 'Database error while saving currency.';
+                }
+            }
+        }
+    }
+    elseif (isset($_POST['delete_currency_code'])) {
+        $tab = 'currency-tax';
+        $del_code = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($_POST['delete_currency_code'] ?? '')));
+        $currencies = get_currencies_config();
+        $filtered = [];
+        $blocked_base = false;
+        foreach ($currencies as $cur) {
+            if ($cur['code'] === $del_code) {
+                if (!empty($cur['is_base'])) {
+                    $blocked_base = true;
+                    $filtered[] = $cur;
+                }
+                continue;
+            }
+            $filtered[] = $cur;
+        }
+        if ($blocked_base) {
+            $error_message = 'The store base currency cannot be deleted.';
+        } else {
+            try {
+                $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+                $stmt->execute(['currencies_config', json_encode(array_values($filtered), JSON_UNESCAPED_UNICODE)]);
+                get_setting('currencies_config', '', true);
+                $success_message = "Currency {$del_code} removed.";
+            } catch (PDOException $e) {
+                $error_message = 'Database error while removing currency.';
+            }
+        }
+    }
+    elseif (isset($_POST['save_tax_rate'])) {
+        $tab = 'currency-tax';
+        $catalog = get_country_currency_catalog();
+        $cc = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($_POST['tax_country_code'] ?? '')));
+        $tax_name = trim((string)($_POST['tax_name'] ?? 'Tax'));
+        $tax_rate = (float)($_POST['tax_rate_percent'] ?? -1);
+        $enabled = isset($_POST['tax_enabled']) ? 1 : 0;
+        if (strlen($cc) !== 2 || !isset($catalog[$cc])) {
+            $error_message = 'Select a valid country.';
+        } elseif ($tax_name === '' || $tax_rate < 0 || $tax_rate > 100) {
+            $error_message = 'Enter a tax label and percentage between 0 and 100.';
+        } else {
+            $taxes = get_tax_rates_config();
+            $found = false;
+            foreach ($taxes as &$tr) {
+                if ($tr['country_code'] === $cc) {
+                    $tr['country_name'] = $catalog[$cc]['name'];
+                    $tr['tax_name'] = $tax_name;
+                    $tr['rate_percent'] = round($tax_rate, 2);
+                    $tr['enabled'] = $enabled;
+                    $found = true;
+                    break;
+                }
+            }
+            unset($tr);
+            if (!$found) {
+                $taxes[] = [
+                    'country_code' => $cc,
+                    'country_name' => $catalog[$cc]['name'],
+                    'tax_name' => $tax_name,
+                    'rate_percent' => round($tax_rate, 2),
+                    'enabled' => $enabled,
+                ];
+            }
+            try {
+                $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+                $stmt->execute(['tax_rates_config', json_encode(array_values($taxes), JSON_UNESCAPED_UNICODE)]);
+                get_setting('tax_rates_config', '', true);
+                $success_message = "Tax rule for {$catalog[$cc]['name']} saved.";
+                log_activity('system', 'Saved Tax Rate', "Country: {$cc}, {$tax_name}: {$tax_rate}%");
+            } catch (PDOException $e) {
+                $error_message = 'Database error while saving tax rate.';
+            }
+        }
+    }
+    elseif (isset($_POST['delete_tax_country'])) {
+        $tab = 'currency-tax';
+        $del_cc = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($_POST['delete_tax_country'] ?? '')));
+        $taxes = array_values(array_filter(get_tax_rates_config(), static fn($tr) => $tr['country_code'] !== $del_cc));
+        try {
+            $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+            $stmt->execute(['tax_rates_config', json_encode($taxes, JSON_UNESCAPED_UNICODE)]);
+            get_setting('tax_rates_config', '', true);
+            $success_message = "Tax rule for {$del_cc} removed.";
+        } catch (PDOException $e) {
+            $error_message = 'Database error while removing tax rule.';
+        }
+    }
     // Action 1: Save Global Site Configuration
     elseif (isset($_POST['save_tracking_config'])) {
         $provider = $_POST['tracking_provider'] ?? '';
@@ -853,6 +1039,178 @@ include '../assets/php/admin_sidebar.php';
             <button type="submit" class="workspace-primary">Save configuration</button>
         </form>
     </section>
+    <?php endif; ?>
+
+    <!-- TAB: CURRENCY & TAX MANAGEMENT -->
+    <?php if ($tab === 'currency-tax'):
+        $currencies_list = get_currencies_config();
+        $base_currency = get_base_currency();
+        $rates_updated_at = (string)get_setting('currency_rates_updated_at', '');
+        $tax_rates_list = get_tax_rates_config();
+        $country_catalog = get_country_currency_catalog();
+    ?>
+        <div class="space-y-6">
+            <!-- Currencies Card -->
+            <section class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="font-heading font-extrabold text-base text-slate-900">Currencies &amp; Live Exchange Rates</h2>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Base currency: <strong><?php echo h($base_currency['code']); ?></strong>.
+                            <?php if ($rates_updated_at !== ''): ?>
+                                Last live sync: <span class="font-mono"><?php echo h($rates_updated_at); ?></span>
+                            <?php else: ?>
+                                Click <strong>Sync Live Rates</strong> to fetch real-time rates from the internet.
+                            <?php endif; ?>
+                        </p>
+                    </div>
+                    <form method="POST" action="setting?tab=currency-tax">
+                        <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                        <input type="hidden" name="sync_live_rates" value="1">
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-bold px-4 py-2.5 shadow-sm cursor-pointer">
+                            <span class="iconify text-base" data-icon="solar:refresh-circle-bold"></span> Sync Live Rates
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Add / Update Currency Form -->
+                <form method="POST" action="setting?tab=currency-tax" class="bg-slate-50 border border-slate-200/60 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end text-xs">
+                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                    <input type="hidden" name="save_currency" value="1">
+                    <div>
+                        <label for="cur-code" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">ISO Code *</label>
+                        <input id="cur-code" name="currency_code" type="text" maxlength="3" placeholder="USD" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white uppercase font-mono">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label for="cur-name" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Currency Name *</label>
+                        <input id="cur-name" name="currency_name" type="text" placeholder="US Dollar" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    </div>
+                    <div>
+                        <label for="cur-symbol" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Symbol *</label>
+                        <input id="cur-symbol" name="currency_symbol" type="text" maxlength="8" placeholder="$" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    </div>
+                    <div>
+                        <label for="cur-rate" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Rate vs <?php echo h($base_currency['code']); ?></label>
+                        <input id="cur-rate" name="currency_rate" type="number" step="0.000001" min="0" placeholder="Auto / 0.0036" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-3 text-[11px] text-slate-600">
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" name="currency_auto_rate" value="1" checked class="accent-[#0066ff]"> Live</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" name="currency_enabled" value="1" checked class="accent-emerald-600"> Active</label>
+                        </div>
+                        <button type="submit" class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-3 cursor-pointer">Save</button>
+                    </div>
+                </form>
+
+                <!-- Currencies Table -->
+                <div class="overflow-x-auto border border-slate-200/60 rounded-2xl">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                                <th class="p-3.5">Code</th>
+                                <th class="p-3.5">Name</th>
+                                <th class="p-3.5">Symbol</th>
+                                <th class="p-3.5">1 <?php echo h($base_currency['code']); ?> =</th>
+                                <th class="p-3.5">Mode</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($currencies_list as $cur): ?>
+                                <tr class="border-b border-slate-100 last:border-none">
+                                    <td class="p-3.5 font-mono font-bold text-slate-900"><?php echo h($cur['code']); ?><?php if (!empty($cur['is_base'])): ?> <span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Base</span><?php endif; ?></td>
+                                    <td class="p-3.5 text-slate-700"><?php echo h($cur['name']); ?></td>
+                                    <td class="p-3.5 font-semibold text-slate-800"><?php echo h($cur['symbol']); ?></td>
+                                    <td class="p-3.5 font-mono text-slate-700"><?php echo h(rtrim(rtrim(number_format((float)$cur['rate'], 6, '.', ''), '0'), '.')); ?></td>
+                                    <td class="p-3.5"><?php echo !empty($cur['auto_rate']) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700">Live Sync</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">Manual</span>'; ?></td>
+                                    <td class="p-3.5"><?php echo !empty($cur['enabled']) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Enabled</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700">Hidden</span>'; ?></td>
+                                    <td class="p-3.5 text-right">
+                                        <?php if (empty($cur['is_base'])): ?>
+                                            <form method="POST" action="setting?tab=currency-tax" class="inline">
+                                                <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                                <input type="hidden" name="delete_currency_code" value="<?php echo h($cur['code']); ?>">
+                                                <button type="submit" class="text-rose-500 hover:text-rose-700 font-bold text-[11px] px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer">Delete</button>
+                                            </form>
+                                        <?php else: ?>
+                                            <span class="text-slate-400 text-[11px]">Default</span>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tax Rates Card -->
+            <section class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="font-heading font-extrabold text-base text-slate-900">Country Tax Rates (VAT / GST / Sales Tax)</h2>
+                    <p class="text-xs text-slate-500 mt-1">Configure optional taxes applied based on the customer's selected country.</p>
+                </div>
+
+                <form method="POST" action="setting?tab=currency-tax" class="bg-slate-50 border border-slate-200/60 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end text-xs">
+                    <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                    <input type="hidden" name="save_tax_rate" value="1">
+                    <div>
+                        <label for="tax-country" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Country *</label>
+                        <select id="tax-country" name="tax_country_code" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                            <?php foreach ($country_catalog as $cc => $meta): ?>
+                                <option value="<?php echo h($cc); ?>"><?php echo h($meta['name']); ?> (<?php echo h($cc); ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tax-name" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tax Label *</label>
+                        <input id="tax-name" name="tax_name" type="text" placeholder="GST / VAT" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    </div>
+                    <div>
+                        <label for="tax-rate" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Rate (%) *</label>
+                        <input id="tax-rate" name="tax_rate_percent" type="number" step="0.01" min="0" max="100" placeholder="18" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-700 py-2 cursor-pointer">
+                        <input type="checkbox" name="tax_enabled" value="1" checked class="accent-emerald-600"> Enabled
+                    </label>
+                    <button type="submit" class="w-full rounded-xl bg-[#0066ff] hover:bg-[#0052cc] text-white font-bold py-2 px-3 cursor-pointer">Save Tax Rule</button>
+                </form>
+
+                <div class="overflow-x-auto border border-slate-200/60 rounded-2xl">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                                <th class="p-3.5">Country</th>
+                                <th class="p-3.5">Tax Name</th>
+                                <th class="p-3.5">Rate</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (!empty($tax_rates_list)): ?>
+                                <?php foreach ($tax_rates_list as $tr): ?>
+                                    <tr class="border-b border-slate-100 last:border-none">
+                                        <td class="p-3.5 font-semibold text-slate-900"><?php echo h($tr['country_name']); ?> <span class="text-slate-400 font-mono">(<?php echo h($tr['country_code']); ?>)</span></td>
+                                        <td class="p-3.5 text-slate-700"><?php echo h($tr['tax_name']); ?></td>
+                                        <td class="p-3.5 font-mono font-bold text-slate-900"><?php echo h(rtrim(rtrim(number_format((float)$tr['rate_percent'], 2, '.', ''), '0'), '.')); ?>%</td>
+                                        <td class="p-3.5"><?php echo !empty($tr['enabled']) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Enabled</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Disabled</span>'; ?></td>
+                                        <td class="p-3.5 text-right">
+                                            <form method="POST" action="setting?tab=currency-tax" class="inline">
+                                                <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                                <input type="hidden" name="delete_tax_country" value="<?php echo h($tr['country_code']); ?>">
+                                                <button type="submit" class="text-rose-500 hover:text-rose-700 font-bold text-[11px] px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr><td colspan="5" class="p-6 text-center text-slate-400">No country tax rules added yet.</td></tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
     <?php endif; ?>
 
     <!-- TAB 1: GLOBAL CONFIGURATION -->

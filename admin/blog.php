@@ -3,12 +3,13 @@
  * Dameosai - Admin Blog & Publication Manager
  */
 $page_title = "Manage Blog & Insights";
-include '../assets/php/admin_header.php';
-include '../assets/php/admin_sidebar.php';
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
 require_once '../assets/php/admin_pagination.php';
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_admin_blog_error'] ?? '';
+$success_message = $_SESSION['flash_admin_blog_success'] ?? '';
+unset($_SESSION['flash_admin_blog_error'], $_SESSION['flash_admin_blog_success']);
 
 if (!empty($_SESSION['toast_message'])) {
     if (($_SESSION['toast_type'] ?? 'success') === 'error') {
@@ -128,7 +129,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Failed to delete blog post: " . $e->getMessage();
         }
     }
+    admin_prg_redirect('flash_admin_blog', $success_message, $error_message);
 }
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
 
 // Fetch lists
 $posts_list = [];

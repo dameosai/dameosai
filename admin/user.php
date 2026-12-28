@@ -4,11 +4,12 @@
  */
 require_once dirname(__DIR__) . '/assets/php/admin_pagination.php';
 $page_title = "Manage Users";
-include '../assets/php/admin_header.php';
-include '../assets/php/admin_sidebar.php';
+require_once dirname(__DIR__) . '/db/config.php';
+require_admin();
 
-$error_message = '';
-$success_message = '';
+$error_message = $_SESSION['flash_admin_user_error'] ?? '';
+$success_message = $_SESSION['flash_admin_user_success'] ?? '';
+unset($_SESSION['flash_admin_user_error'], $_SESSION['flash_admin_user_success']);
 
 // Handle actions (Delete user / Edit user)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -83,7 +84,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    admin_prg_redirect('flash_admin_user', $success_message, $error_message);
 }
+include '../assets/php/admin_header.php';
+include '../assets/php/admin_sidebar.php';
 
 // Fetch all users list
 try {

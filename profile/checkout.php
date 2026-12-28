@@ -587,7 +587,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                     <h4 class="font-bold text-slate-900 truncate"><?php echo h($item['title']); ?></h4>
                                     <span class="text-[10px] text-slate-400 font-mono">Qty: <?php echo $item['quantity']; ?></span>
                                 </div>
-                                <span class="font-bold text-slate-700">Rs. <?php echo number_format($item['price'] * $item['quantity']); ?></span>
+                                <span class="font-bold text-slate-700"><?php echo h(format_price((float)($item['price'] * $item['quantity']))); ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -598,7 +598,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <div class="space-y-3 text-xs">
                         <div class="flex justify-between text-slate-550">
                             <span>Cart Subtotal:</span>
-                            <span>Rs. <?php echo number_format($subtotal); ?></span>
+                            <span><?php echo h(format_price((float)($subtotal))); ?></span>
                         </div>
                         <div id="checkout-discount-row" class="flex justify-between text-emerald-600 hidden">
                             <span>Discount (<span id="checkout-discount-percent">0</span>%):</span>
@@ -611,7 +611,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <hr class="border-slate-100">
                         <div class="flex justify-between items-center font-bold text-slate-900 text-sm">
                             <span>Grand Total:</span>
-                            <span id="checkout-grand-total" class="font-heading text-base text-indigo-650">Rs. <?php echo number_format($subtotal); ?></span>
+                            <span id="checkout-grand-total" class="font-heading text-base text-indigo-650"><?php echo h(format_price((float)($subtotal))); ?></span>
                         </div>
                     </div>
                 </div>
