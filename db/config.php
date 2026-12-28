@@ -1474,6 +1474,97 @@ function get_setting($key, $default = null, $reload = false) {
     return $global_settings[$key] ?? $default;
 }
 
+/**
+ * Resolve effective pricing, discount window, and free-download eligibility for a service/project.
+ */
+function resolve_service_pricing(array $service, ?int $now = null): array {
+    $now = $now ?? time();
+    $pricing_type = strtolower(trim((string)($service['pricing_type'] ?? 'pricing')));
+    if ($pricing_type !== 'free' && $pricing_type !== 'pricing') {
+        $pricing_type = 'pricing';
+    }
+
+    $original_price = max(0.0, (float)($service['original_price'] ?? 0.0));
+    $legacy_price = max(0.0, (float)($service['price'] ?? 0.0));
+    $discounted_price = max(0.0, (float)($service['discounted_price'] ?? 0.0));
+    $start_raw = trim((string)($service['discount_start_time'] ?? ''));
+    $end_raw = trim((string)($service['discount_end_time'] ?? ''));
+
+    $start_ts = $start_raw !== '' ? strtotime($start_raw) : false;
+    $end_ts = $end_raw !== '' ? strtotime($end_raw) : false;
+    $has_discount_window = ($start_ts !== false) || ($end_ts !== false);
+
+    if ($pricing_type === 'free') {
+        return [
+            'pricing_type' => 'free',
+            'is_free' => true,
+            'is_discounted' => false,
+            'is_100_discount' => false,
+            'allow_free_download' => true,
+            'discount_status' => 'none',
+            'discount_percent' => 0,
+            'original_price' => 0.0,
+            'discounted_price' => 0.0,
+            'active_price' => 0.0,
+            'discount_start_time' => null,
+            'discount_end_time' => null,
+            'discount_start_ts' => null,
+            'discount_end_ts' => null,
+        ];
+    }
+
+    $base_price = $original_price > 0 ? $original_price : $legacy_price;
+    $discount_status = 'none';
+    $is_discounted = false;
+    $is_100_discount = false;
+    $discount_percent = 0;
+    $active_price = $base_price;
+
+    if ($base_price > 0 && $has_discount_window) {
+        $has_started = ($start_ts === false) || ($start_ts <= $now);
+        $not_ended = ($end_ts === false) || ($end_ts > $now);
+        $valid_range = ($start_ts === false || $end_ts === false || $end_ts > $start_ts);
+        $has_discount_value = ($discounted_price < $base_price);
+
+        if ($valid_range && $has_discount_value) {
+            if (!$has_started) {
+                $discount_status = 'scheduled';
+                $discount_percent = $discounted_price <= 0 ? 100 : (int)round((($base_price - $discounted_price) / $base_price) * 100);
+            } elseif (!$not_ended) {
+                $discount_status = 'expired';
+            } else {
+                $discount_status = 'active';
+                $is_discounted = true;
+                if ($discounted_price <= 0) {
+                    $is_100_discount = true;
+                    $discount_percent = 100;
+                    $active_price = 0.0;
+                } else {
+                    $discount_percent = (int)round((($base_price - $discounted_price) / $base_price) * 100);
+                    $active_price = $discounted_price;
+                }
+            }
+        }
+    }
+
+    return [
+        'pricing_type' => 'pricing',
+        'is_free' => false,
+        'is_discounted' => $is_discounted,
+        'is_100_discount' => $is_100_discount,
+        'allow_free_download' => $is_100_discount,
+        'discount_status' => $discount_status,
+        'discount_percent' => $discount_percent,
+        'original_price' => $base_price,
+        'discounted_price' => $discounted_price,
+        'active_price' => $active_price,
+        'discount_start_time' => $start_ts !== false ? date('Y-m-d H:i:s', $start_ts) : null,
+        'discount_end_time' => $end_ts !== false ? date('Y-m-d H:i:s', $end_ts) : null,
+        'discount_start_ts' => $start_ts !== false ? $start_ts : null,
+        'discount_end_ts' => $end_ts !== false ? $end_ts : null,
+    ];
+}
+
 /** Build a safe, absolute image URL for branded authentication emails. */
 function auth_brand_logos(): array {
     $site_name = trim((string)get_setting('site_name', 'Dameosai'));

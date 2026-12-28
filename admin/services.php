@@ -8,6 +8,15 @@ require_admin();
 $error_message = '';
 $success_message = '';
 
+// Check if services.discount_start_time column exists (read-only schema check)
+$has_discount_start_col = false;
+try {
+    $col_check = $pdo->query("SHOW COLUMNS FROM services LIKE 'discount_start_time'");
+    $has_discount_start_col = (bool)$col_check->fetch(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $has_discount_start_col = false;
+}
+
 // Active Section & View Navigation
 $section = $_GET['section'] ?? 'projects';
 if (!in_array($section, ['projects', 'categories', 'stacks'])) {
@@ -318,17 +327,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($pricing_type === 'free') {
             $original_price = 0.0;
             $discounted_price = 0.0;
+            $discount_start_time = null;
             $discount_end_time = null;
             $price = 0.0;
         } else {
             $original_price = (float)($_POST['original_price'] ?? 0.0);
-            $discounted_price = (float)($_POST['discounted_price'] ?? 0.0);
-            $discount_end_time = !empty($_POST['discount_end_time']) ? $_POST['discount_end_time'] : null;
-            
-            $price = $original_price;
-            if ($discounted_price > 0 && !empty($discount_end_time) && strtotime($discount_end_time) > time()) {
-                $price = $discounted_price;
+            $discounted_price_raw = trim((string)($_POST['discounted_price'] ?? ''));
+            $discount_start_raw = trim((string)($_POST['discount_start_time'] ?? ''));
+            $discount_end_raw = trim((string)($_POST['discount_end_time'] ?? ''));
+
+            $start_ts = $discount_start_raw !== '' ? strtotime($discount_start_raw) : false;
+            $end_ts = $discount_end_raw !== '' ? strtotime($discount_end_raw) : false;
+
+            $discount_start_time = $start_ts !== false ? date('Y-m-d H:i:s', $start_ts) : null;
+            $discount_end_time = $end_ts !== false ? date('Y-m-d H:i:s', $end_ts) : null;
+
+            if ($discount_start_raw !== '' && $start_ts === false) {
+                $error_message = "Please enter a valid discount start date and time.";
+            } elseif ($discount_end_raw !== '' && $end_ts === false) {
+                $error_message = "Please enter a valid discount end date and time.";
+            } elseif ($start_ts !== false && $end_ts !== false && $end_ts <= $start_ts) {
+                $error_message = "Discount end date must be after the discount start date.";
             }
+
+            if ($discounted_price_raw === '') {
+                $discounted_price = 0.0;
+                $discount_start_time = null;
+                $discount_end_time = null;
+            } else {
+                $discounted_price = (float)$discounted_price_raw;
+                if ($discounted_price < 0) {
+                    $error_message = "Discount price cannot be negative.";
+                } elseif ($original_price > 0 && $discounted_price >= $original_price) {
+                    $error_message = "Discount price must be less than the original price.";
+                } elseif ($discounted_price == 0.0 && $discount_start_time === null && $discount_end_time === null) {
+                    $error_message = "Please select a discount start or end date for a 100% (Rs. 0) discount.";
+                }
+            }
+
+            $resolved_pricing = resolve_service_pricing([
+                'pricing_type' => 'pricing',
+                'price' => $original_price,
+                'original_price' => $original_price,
+                'discounted_price' => $discounted_price,
+                'discount_start_time' => $discount_start_time,
+                'discount_end_time' => $discount_end_time,
+            ]);
+            $price = $resolved_pricing['active_price'];
         }
         
         $demo_link_raw = trim($_POST['demo_link'] ?? '');
@@ -472,37 +517,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($error_message)) {
                 if ($id > 0) {
                     try {
-                        $stmt = $pdo->prepare("
-                            UPDATE services 
-                            SET title = ?, short_description = ?, full_description = ?, price = ?, category = ?, 
-                                image = ?, demo_link = ?, features = ?, tech_stack = ?, featured = ?, best_seller = ?,
-                                original_price = ?, discounted_price = ?, discount_end_time = ?, file_path = ?, screenshots = ?, pricing_type = ? 
-                            WHERE id = ?
-                        ");
-                        $stmt->execute([
-                            $title, $short_desc, $full_desc, $price, $category, 
-                            $image_path, $demo_link ?: null, $features, $tech_stack, $featured, $best_seller,
-                            $original_price, $discounted_price, $discount_end_time, $file_path, $screenshots_json, $pricing_type, $id
-                        ]);
+                        if ($has_discount_start_col) {
+                            $stmt = $pdo->prepare("
+                                UPDATE services 
+                                SET title = ?, short_description = ?, full_description = ?, price = ?, category = ?, 
+                                    image = ?, demo_link = ?, features = ?, tech_stack = ?, featured = ?, best_seller = ?,
+                                    original_price = ?, discounted_price = ?, discount_start_time = ?, discount_end_time = ?, file_path = ?, screenshots = ?, pricing_type = ? 
+                                WHERE id = ?
+                            ");
+                            $stmt->execute([
+                                $title, $short_desc, $full_desc, $price, $category, 
+                                $image_path, $demo_link ?: null, $features, $tech_stack, $featured, $best_seller,
+                                $original_price, $discounted_price, $discount_start_time, $discount_end_time, $file_path, $screenshots_json, $pricing_type, $id
+                            ]);
+                        } else {
+                            $stmt = $pdo->prepare("
+                                UPDATE services 
+                                SET title = ?, short_description = ?, full_description = ?, price = ?, category = ?, 
+                                    image = ?, demo_link = ?, features = ?, tech_stack = ?, featured = ?, best_seller = ?,
+                                    original_price = ?, discounted_price = ?, discount_end_time = ?, file_path = ?, screenshots = ?, pricing_type = ? 
+                                WHERE id = ?
+                            ");
+                            $stmt->execute([
+                                $title, $short_desc, $full_desc, $price, $category, 
+                                $image_path, $demo_link ?: null, $features, $tech_stack, $featured, $best_seller,
+                                $original_price, $discounted_price, $discount_end_time, $file_path, $screenshots_json, $pricing_type, $id
+                            ]);
+                        }
                         $success_message = "Project updated successfully.";
+                        if (!$has_discount_start_col && $discount_start_time !== null) {
+                            $success_message .= " Note: Run the database migration to add discount_start_time to save start dates.";
+                        }
                         log_activity('system', 'Updated Project', "ID: $id, Title: $title");
                     } catch (PDOException $e) {
                         $error_message = "Failed to update project: " . $e->getMessage();
                     }
                 } else {
                     try {
-                        $stmt = $pdo->prepare("
-                            INSERT INTO services 
-                            (title, short_description, full_description, price, category, image, demo_link, features, 
-                             tech_stack, featured, best_seller, original_price, discounted_price, discount_end_time, file_path, screenshots, pricing_type) 
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        ");
-                        $stmt->execute([
-                            $title, $short_desc, $full_desc, $price, $category, 
-                            $image_path, $demo_link ?: null, $features, $tech_stack, $featured, $best_seller,
-                            $original_price, $discounted_price, $discount_end_time, $file_path, $screenshots_json, $pricing_type
-                        ]);
+                        if ($has_discount_start_col) {
+                            $stmt = $pdo->prepare("
+                                INSERT INTO services 
+                                (title, short_description, full_description, price, category, image, demo_link, features, 
+                                 tech_stack, featured, best_seller, original_price, discounted_price, discount_start_time, discount_end_time, file_path, screenshots, pricing_type) 
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            ");
+                            $stmt->execute([
+                                $title, $short_desc, $full_desc, $price, $category, 
+                                $image_path, $demo_link ?: null, $features, $tech_stack, $featured, $best_seller,
+                                $original_price, $discounted_price, $discount_start_time, $discount_end_time, $file_path, $screenshots_json, $pricing_type
+                            ]);
+                        } else {
+                            $stmt = $pdo->prepare("
+                                INSERT INTO services 
+                                (title, short_description, full_description, price, category, image, demo_link, features, 
+                                 tech_stack, featured, best_seller, original_price, discounted_price, discount_end_time, file_path, screenshots, pricing_type) 
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            ");
+                            $stmt->execute([
+                                $title, $short_desc, $full_desc, $price, $category, 
+                                $image_path, $demo_link ?: null, $features, $tech_stack, $featured, $best_seller,
+                                $original_price, $discounted_price, $discount_end_time, $file_path, $screenshots_json, $pricing_type
+                            ]);
+                        }
                         $success_message = "Project added successfully.";
+                        if (!$has_discount_start_col && $discount_start_time !== null) {
+                            $success_message .= " Note: Run the database migration to add discount_start_time to save start dates.";
+                        }
                         log_activity('system', 'Created Project', "Title: $title");
                     } catch (PDOException $e) {
                         $error_message = "Failed to create project: " . $e->getMessage();
@@ -924,23 +1004,31 @@ include '../assets/php/admin_sidebar.php';
 
                             <!-- Pricing Tier Configurations Container -->
                             <div id="add-pricing-fields-container" class="bg-slate-50 p-5 rounded-2xl border border-slate-200/50 space-y-4">
-                                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 block border-b pb-1.5">Pricing & Promotional Discounts</span>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600">Pricing & Promotional Discounts</span>
+                                    <span class="text-[10px] text-slate-400">Tip: Enter <strong>0</strong> as discount price with dates for <strong>100% OFF (Free Download)</strong></span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                     <div class="space-y-1">
                                         <label for="add-srv-original-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                                             Original Price (PKR) <span class="text-rose-500">*</span>
                                         </label>
-                                        <input type="number" step="0.01" id="add-srv-original-price" name="original_price" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="15000">
+                                        <input type="number" step="0.01" min="0" id="add-srv-original-price" name="original_price" oninput="updateDiscountPreview('add')" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="15000">
                                     </div>
                                     <div class="space-y-1">
                                         <label for="add-srv-discounted-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Price (PKR)</label>
-                                        <input type="number" step="0.01" id="add-srv-discounted-price" name="discounted_price" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="12000 (Optional)">
+                                        <input type="number" step="0.01" min="0" id="add-srv-discounted-price" name="discounted_price" oninput="updateDiscountPreview('add')" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="12000 or 0 for Free">
                                     </div>
                                     <div class="space-y-1">
-                                        <label for="add-srv-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Limit Timer</label>
-                                        <input type="datetime-local" data-admin-picker="datetime" id="add-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
+                                        <label for="add-srv-discount-start" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Start Date</label>
+                                        <input type="datetime-local" data-admin-picker="datetime" id="add-srv-discount-start" name="discount_start_time" onchange="updateDiscountPreview('add')" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label for="add-srv-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount End Date</label>
+                                        <input type="datetime-local" data-admin-picker="datetime" id="add-srv-discount-end" name="discount_end_time" onchange="updateDiscountPreview('add')" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
                                     </div>
                                 </div>
+                                <div id="add-discount-preview" class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs"></div>
                             </div>
 
                             <!-- Multiple Tech Stacks Selection -->
@@ -1049,7 +1137,9 @@ include '../assets/php/admin_sidebar.php';
                         <?php if (count($services) > 0): ?>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                 <?php foreach ($services as $srv): 
-                                    $is_free = ($srv['pricing_type'] ?? '') === 'free' || ((float)$srv['original_price'] <= 0 && (float)$srv['price'] <= 0);
+                                    $pricing = resolve_service_pricing($srv);
+                                    $is_free = $pricing['is_free'];
+                                    $has_promo_display = in_array($pricing['discount_status'], ['active', 'scheduled'], true);
                                 ?>
                                     <div class="workspace-card bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
                                         <!-- Banner Image -->
@@ -1060,14 +1150,25 @@ include '../assets/php/admin_sidebar.php';
                                                     <?php echo h($srv['category']); ?>
                                                 </span>
                                             </div>
-                                            <div class="absolute top-2.5 right-2.5">
+                                            <div class="absolute top-2.5 right-2.5 flex flex-col items-end gap-1">
                                                 <?php if ($is_free): ?>
                                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm">
                                                         <span class="iconify" data-icon="solar:download-square-bold"></span> Free
                                                     </span>
+                                                <?php elseif ($pricing['is_100_discount']): ?>
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-sm">
+                                                        100% OFF · Free
+                                                    </span>
+                                                <?php elseif ($pricing['is_discounted']): ?>
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-sm">
+                                                        Rs. <?php echo number_format($pricing['active_price']); ?>
+                                                    </span>
+                                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-black/60 text-white line-through">
+                                                        Rs. <?php echo number_format($pricing['original_price']); ?>
+                                                    </span>
                                                 <?php else: ?>
                                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white shadow-sm">
-                                                        Rs. <?php echo number_format($srv['original_price']); ?>
+                                                        Rs. <?php echo number_format($pricing['original_price']); ?>
                                                     </span>
                                                 <?php endif; ?>
                                             </div>
@@ -1084,14 +1185,28 @@ include '../assets/php/admin_sidebar.php';
                                                 </p>
                                             </div>
 
-                                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                                                <span class="text-slate-400 font-medium">Status:</span>
+                                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                                                <span class="text-slate-400 font-medium">Pricing:</span>
                                                 <?php if ($is_free): ?>
                                                     <span class="font-bold text-emerald-600 flex items-center gap-1">
                                                         <span class="iconify" data-icon="solar:check-circle-bold"></span> Free Download
                                                     </span>
+                                                <?php elseif ($has_promo_display): ?>
+                                                    <div class="text-right">
+                                                        <div class="flex items-center justify-end gap-1.5">
+                                                            <span class="text-[11px] text-slate-400 line-through">Rs. <?php echo number_format($pricing['original_price']); ?></span>
+                                                            <?php if ($pricing['discounted_price'] <= 0): ?>
+                                                                <span class="font-bold text-emerald-600">Free (100% OFF)</span>
+                                                            <?php else: ?>
+                                                                <span class="font-bold text-emerald-600">Rs. <?php echo number_format($pricing['discounted_price']); ?></span>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                        <span class="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded <?php echo $pricing['discount_status'] === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'; ?>">
+                                                            <?php echo $pricing['discount_status'] === 'active' ? 'Active' : 'Scheduled'; ?> · -<?php echo (int)$pricing['discount_percent']; ?>%
+                                                        </span>
+                                                    </div>
                                                 <?php else: ?>
-                                                    <span class="font-bold text-indigo-600">Rs. <?php echo number_format($srv['original_price']); ?></span>
+                                                    <span class="font-bold text-indigo-600">Rs. <?php echo number_format($pricing['original_price']); ?></span>
                                                 <?php endif; ?>
                                             </div>
 
@@ -1135,7 +1250,8 @@ include '../assets/php/admin_sidebar.php';
                                 <tbody>
                                     <?php if (count($services) > 0): ?>
                                         <?php foreach ($services as $srv): 
-                                            $is_free = ($srv['pricing_type'] ?? '') === 'free' || ((float)$srv['original_price'] <= 0 && (float)$srv['price'] <= 0);
+                                            $pricing = resolve_service_pricing($srv);
+                                            $is_free = $pricing['is_free'];
                                             
                                             // Check category's has_keys attribute
                                             $cat_info = $categories_by_name[$srv['category']] ?? null;
@@ -1161,10 +1277,31 @@ include '../assets/php/admin_sidebar.php';
                                                             <span class="iconify text-xs" data-icon="solar:download-square-bold"></span> Free Download
                                                         </span>
                                                     <?php else: ?>
-                                                        <div class="font-bold text-slate-700">
-                                                            Rs. <?php echo number_format($srv['original_price']); ?>
-                                                            <?php if ($srv['discounted_price'] > 0 && !empty($srv['discount_end_time']) && strtotime($srv['discount_end_time']) > time()): ?>
-                                                                <span class="block text-indigo-600 text-[11px]">Promo: Rs. <?php echo number_format($srv['discounted_price']); ?></span>
+                                                        <div class="space-y-1">
+                                                            <?php if (in_array($pricing['discount_status'], ['active', 'scheduled'], true)): ?>
+                                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                                    <span class="text-slate-400 line-through text-[11px]">Rs. <?php echo number_format($pricing['original_price']); ?></span>
+                                                                    <?php if ($pricing['discounted_price'] <= 0): ?>
+                                                                        <span class="font-bold text-emerald-600">Free (100% OFF)</span>
+                                                                    <?php else: ?>
+                                                                        <span class="font-bold text-emerald-600">Rs. <?php echo number_format($pricing['discounted_price']); ?></span>
+                                                                    <?php endif; ?>
+                                                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold <?php echo $pricing['discount_status'] === 'active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'; ?>">
+                                                                        <?php echo $pricing['discount_status'] === 'active' ? 'Active' : 'Scheduled'; ?> · -<?php echo (int)$pricing['discount_percent']; ?>%
+                                                                    </span>
+                                                                </div>
+                                                                <?php if (!empty($pricing['discount_start_time']) || !empty($pricing['discount_end_time'])): ?>
+                                                                    <div class="text-[10px] text-slate-400">
+                                                                        <?php echo !empty($pricing['discount_start_time']) ? h(date('d M Y H:i', strtotime($pricing['discount_start_time']))) : 'Now'; ?>
+                                                                        &rarr;
+                                                                        <?php echo !empty($pricing['discount_end_time']) ? h(date('d M Y H:i', strtotime($pricing['discount_end_time']))) : 'No limit'; ?>
+                                                                    </div>
+                                                                <?php endif; ?>
+                                                            <?php else: ?>
+                                                                <div class="font-bold text-slate-700">Rs. <?php echo number_format($pricing['original_price']); ?></div>
+                                                                <?php if ($pricing['discount_status'] === 'expired'): ?>
+                                                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Discount Expired</span>
+                                                                <?php endif; ?>
                                                             <?php endif; ?>
                                                         </div>
                                                     <?php endif; ?>
@@ -1272,23 +1409,31 @@ include '../assets/php/admin_sidebar.php';
 
             <!-- Pricing Tier Configurations -->
             <div id="modal-pricing-fields-container" class="bg-slate-50 p-5 rounded-2xl border border-slate-200/50 space-y-4">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 block border-b pb-1.5">Pricing & Promotional Discounts</span>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600">Pricing & Promotional Discounts</span>
+                    <span class="text-[10px] text-slate-400">Enter <strong>0</strong> with dates for <strong>100% OFF (Free Download)</strong></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label for="modal-srv-original-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">
                             Original Price (PKR) <span class="text-rose-500">*</span>
                         </label>
-                        <input type="number" step="0.01" id="modal-srv-original-price" name="original_price" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="15000">
+                        <input type="number" step="0.01" min="0" id="modal-srv-original-price" name="original_price" oninput="updateDiscountPreview('modal')" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="15000">
                     </div>
                     <div class="space-y-1">
                         <label for="modal-srv-discounted-price" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Price (PKR)</label>
-                        <input type="number" step="0.01" id="modal-srv-discounted-price" name="discounted_price" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="12000 (Optional)">
+                        <input type="number" step="0.01" min="0" id="modal-srv-discounted-price" name="discounted_price" oninput="updateDiscountPreview('modal')" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-sm outline-none text-[#1d1d1f] focus:border-[#0066cc]" placeholder="12000 or 0 for Free">
                     </div>
                     <div class="space-y-1">
-                        <label for="modal-srv-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Limit Timer</label>
-                        <input type="datetime-local" data-admin-picker="datetime" id="modal-srv-discount-end" name="discount_end_time" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
+                        <label for="modal-srv-discount-start" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount Start Date</label>
+                        <input type="datetime-local" data-admin-picker="datetime" id="modal-srv-discount-start" name="discount_start_time" onchange="updateDiscountPreview('modal')" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="modal-srv-discount-end" class="block text-[10px] font-semibold uppercase tracking-widest text-[#7a7a7a] mb-1">Discount End Date</label>
+                        <input type="datetime-local" data-admin-picker="datetime" id="modal-srv-discount-end" name="discount_end_time" onchange="updateDiscountPreview('modal')" class="w-full px-4 py-2 bg-white rounded-full border border-[#e0e0e0] text-xs outline-none text-[#1d1d1f] focus:border-[#0066cc]">
                     </div>
                 </div>
+                <div id="modal-discount-preview" class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs"></div>
             </div>
 
             <!-- Tech Stacks Multiple Selection -->
@@ -1882,9 +2027,13 @@ function openEditServiceModal(service) {
     togglePricingSection(pricingType, 'modal');
 
     document.getElementById('modal-srv-original-price').value = (pricingType === 'free') ? '0' : service.original_price;
-    document.getElementById('modal-srv-discounted-price').value = service.discounted_price || '';
+    const hasDiscountWindow = !!(service.discount_start_time || service.discount_end_time);
+    const discVal = parseFloat(service.discounted_price || 0);
+    document.getElementById('modal-srv-discounted-price').value = (discVal > 0 || (hasDiscountWindow && service.discounted_price !== null && service.discounted_price !== '' && discVal === 0)) ? String(discVal) : '';
     
+    setAdminDateValue('modal-srv-discount-start', service.discount_start_time || '');
     setAdminDateValue('modal-srv-discount-end', service.discount_end_time || '');
+    updateDiscountPreview('modal');
 
     // Check pre-selected tech stacks
     const activeStacks = (service.tech_stack || '').split(',').map(s => s.trim().toLowerCase());
@@ -2138,6 +2287,60 @@ function h(text) {
     if (!text) return '';
     const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
     return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+}
+
+// Live preview of Original vs Discounted price (including 100% OFF Free Download)
+function updateDiscountPreview(context) {
+    const prefix = context === 'modal' ? 'modal-srv-' : 'add-srv-';
+    const preview = document.getElementById(context === 'modal' ? 'modal-discount-preview' : 'add-discount-preview');
+    if (!preview) return;
+
+    const origRaw = document.getElementById(prefix + 'original-price')?.value ?? '';
+    const discRaw = (document.getElementById(prefix + 'discounted-price')?.value ?? '').trim();
+    const startRaw = (document.getElementById(prefix + 'discount-start')?.value ?? '').trim();
+    const endRaw = (document.getElementById(prefix + 'discount-end')?.value ?? '').trim();
+
+    const orig = parseFloat(origRaw);
+    if (!origRaw || isNaN(orig) || orig <= 0 || discRaw === '') {
+        preview.classList.add('hidden');
+        preview.innerHTML = '';
+        return;
+    }
+
+    const disc = parseFloat(discRaw);
+    if (isNaN(disc) || disc < 0 || disc >= orig) {
+        preview.classList.remove('hidden');
+        preview.innerHTML = '<span class="text-rose-600 font-semibold">Discount price must be between 0 and less than Rs. ' + orig.toLocaleString() + '.</span>';
+        return;
+    }
+
+    const pct = disc === 0 ? 100 : Math.round(((orig - disc) / orig) * 100);
+    const now = Date.now();
+    const startMs = startRaw ? Date.parse(startRaw) : NaN;
+    const endMs = endRaw ? Date.parse(endRaw) : NaN;
+
+    let badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Active Preview</span>';
+    if (!isNaN(startMs) && !isNaN(endMs) && endMs <= startMs) {
+        badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">End date must be after start</span>';
+    } else if (!isNaN(startMs) && startMs > now) {
+        badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Scheduled</span>';
+    } else if (!isNaN(endMs) && endMs <= now) {
+        badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Expired</span>';
+    } else if (!startRaw && !endRaw && disc === 0) {
+        badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Select Start/End Date</span>';
+    }
+
+    const finalLabel = disc === 0
+        ? '<strong class="text-emerald-600">Free Download (Rs. 0 · 100% OFF)</strong>'
+        : '<strong class="text-emerald-600">Rs. ' + disc.toLocaleString() + ' (' + pct + '% OFF)</strong>';
+
+    preview.classList.remove('hidden');
+    preview.innerHTML =
+        '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="text-slate-500">Original: <span class="line-through font-medium">Rs. ' + orig.toLocaleString() + '</span></span>' +
+            '<span class="text-slate-300">&rarr;</span>' +
+            '<span>Discounted: ' + finalLabel + '</span>' +
+        '</div>' + badge;
 }
 
 // Backdrop clicks

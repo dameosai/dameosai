@@ -96,6 +96,33 @@ if (!isset($base_url)) {
                     <input type="email" name="email" placeholder="Your email address" class="w-full px-4 py-2 rounded-xl bg-white border border-[#e0e0e0] text-sm outline-none text-[#0a0a0a] placeholder:text-slate-500 focus:border-[#0066ff] transition-colors" required>
                     <button type="submit" class="w-full bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-semibold py-2 px-4 rounded-xl transition-colors active-scale">Subscribe</button>
                 </form>
+                <?php
+                $footer_contact_address = trim((string)($global_settings['contact_address'] ?? ''));
+                $footer_contact_email = trim((string)($global_settings['contact_email'] ?? ''));
+                $footer_contact_phone = trim((string)($global_settings['contact_phone'] ?? ''));
+                if ($footer_contact_address !== '' || $footer_contact_email !== '' || $footer_contact_phone !== ''):
+                ?>
+                <div class="mt-5 pt-4 border-t border-[#e2e8f0] space-y-2 text-xs leading-relaxed text-slate-600">
+                    <?php if ($footer_contact_address !== ''): ?>
+                        <p class="flex items-start gap-2">
+                            <span class="iconify text-[#0066ff] text-sm shrink-0 mt-0.5" data-icon="solar:map-point-bold" aria-hidden="true"></span>
+                            <span><?php echo h($footer_contact_address); ?></span>
+                        </p>
+                    <?php endif; ?>
+                    <?php if ($footer_contact_email !== ''): ?>
+                        <p class="flex items-center gap-2">
+                            <span class="iconify text-[#0066ff] text-sm shrink-0" data-icon="solar:letter-bold" aria-hidden="true"></span>
+                            <a href="mailto:<?php echo h($footer_contact_email); ?>" class="hover:text-[#0066ff] transition-colors break-all"><?php echo h($footer_contact_email); ?></a>
+                        </p>
+                    <?php endif; ?>
+                    <?php if ($footer_contact_phone !== ''): ?>
+                        <p class="flex items-center gap-2">
+                            <span class="iconify text-[#0066ff] text-sm shrink-0" data-icon="solar:phone-bold" aria-hidden="true"></span>
+                            <a href="tel:<?php echo h($footer_contact_phone); ?>" class="hover:text-[#0066ff] transition-colors"><?php echo h($footer_contact_phone); ?></a>
+                        </p>
+                    <?php endif; ?>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
 

@@ -17,35 +17,22 @@ if (isset($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVE
     switch ($action) {
         case 'get_catalog':
             try {
-                $stmt = $pdo->query("SELECT id, title, price, category, image, short_description, tech_stack, featured, best_seller, original_price, discounted_price, discount_end_time, pricing_type FROM services ORDER BY id DESC");
+                $stmt = $pdo->query("SELECT * FROM services ORDER BY id DESC");
                 $catalog = $stmt->fetchAll();
                 
                 // Dynamically resolve prices based on current time
                 $now = time();
                 foreach ($catalog as &$item) {
-                    $item['pricing_type'] = $item['pricing_type'] ?? 'pricing';
-                    $item['original_price'] = (float)($item['original_price'] ?? 0.0);
-                    $item['discounted_price'] = (float)($item['discounted_price'] ?? 0.0);
-                    
-                    if ($item['pricing_type'] === 'free') {
-                        $item['price'] = 0.0;
-                        $item['original_price'] = 0.0;
-                        $item['discounted_price'] = 0.0;
-                        continue;
-                    }
-
-                    if ($item['original_price'] <= 0) {
-                        $item['original_price'] = (float)$item['price'];
-                    }
-                    
-                    $active_price = $item['original_price'];
-                    if ($item['discounted_price'] > 0 && !empty($item['discount_end_time'])) {
-                        $end_time = strtotime($item['discount_end_time']);
-                        if ($end_time > $now) {
-                            $active_price = $item['discounted_price'];
-                        }
-                    }
-                    $item['price'] = $active_price;
+                    $resolved = resolve_service_pricing($item, $now);
+                    $item['pricing_type'] = $resolved['pricing_type'];
+                    $item['original_price'] = $resolved['original_price'];
+                    $item['discounted_price'] = $resolved['discounted_price'];
+                    $item['price'] = $resolved['active_price'];
+                    $item['is_free'] = $resolved['is_free'];
+                    $item['is_discounted'] = $resolved['is_discounted'];
+                    $item['is_100_discount'] = $resolved['is_100_discount'];
+                    $item['allow_free_download'] = $resolved['allow_free_download'];
+                    $item['discount_percent'] = $resolved['discount_percent'];
                 }
                 unset($item);
                 
@@ -339,14 +326,11 @@ if (isset($pdo)) {
                 </div>
                 <?php if (!empty($server_catalog)): ?>
                     <?php foreach ($server_catalog as $item):
-                        $is_free = (($item['pricing_type'] ?? '') === 'free') || ((float)($item['original_price'] ?? 0) <= 0 && (float)($item['price'] ?? 0) <= 0);
-                        $is_discounted = false;
-                        if (!$is_free && !empty($item['discounted_price']) && (float)$item['discounted_price'] > 0 && !empty($item['original_price']) && (float)$item['original_price'] > 0 && !empty($item['discount_end_time'])) {
-                            $end_time = strtotime($item['discount_end_time']);
-                            if ($end_time > time()) {
-                                $is_discounted = true;
-                            }
-                        }
+                        $item_pricing = resolve_service_pricing($item);
+                        $is_free = $item_pricing['is_free'];
+                        $is_discounted = $item_pricing['is_discounted'];
+                        $is_100_discount = $item_pricing['is_100_discount'];
+                        $allow_free_download = $item_pricing['allow_free_download'];
                     ?>
                         <div data-aos="fade-up" class="bg-white border border-slate-200/80 rounded-[18px] overflow-hidden flex flex-col h-full group p-6 hover:shadow-md hover:border-slate-350 transition-all duration-300 shadow-sm" data-id="<?php echo $item['id']; ?>">
                             <div class="relative aspect-square bg-[#f8fafc] rounded-[12px] overflow-hidden shrink-0 flex items-center justify-center p-4 cursor-pointer" onclick="window.location.href='<?php echo $base_url; ?>projects/<?php echo slugify($item['title']); ?>'">
@@ -359,9 +343,9 @@ if (isset($pdo)) {
                                         <span class="bg-[#f8fafc] text-[#1d1d1f] border border-slate-200/80 text-[9px] font-bold px-2 py-0.5 rounded-full">Best Seller</span>
                                     <?php endif; ?>
                                 </div>
-                                <?php if ($is_discounted): ?>
+                                <?php if ($is_discounted && !empty($item['discount_end_time'])): ?>
                                     <div class="absolute bottom-2 left-2 right-2 bg-indigo-600/90 backdrop-blur-xs text-white py-1.5 px-2.5 text-[9px] font-bold rounded-lg flex items-center justify-between tracking-wide shadow-sm z-10">
-                                        <span class="flex items-center gap-0.5"><span class="iconify text-[10px] text-yellow-300 animate-bounce" data-icon="solar:fire-bold"></span>Promo Offer</span>
+                                        <span class="flex items-center gap-0.5"><span class="iconify text-[10px] text-yellow-300 animate-bounce" data-icon="solar:fire-bold"></span><?php echo $is_100_discount ? '100% OFF' : 'Promo Offer'; ?></span>
                                         <span class="font-mono countdown-timer text-yellow-250 font-bold" data-endtime="<?php echo date('Y-m-d\TH:i:s', strtotime($item['discount_end_time'])); ?>">Loading...</span>
                                     </div>
                                 <?php endif; ?>
@@ -381,22 +365,27 @@ if (isset($pdo)) {
                                     </div>
                                 <?php endif; ?>
                                 <div class="flex justify-between items-center mt-5 pt-3 border-t border-slate-200/80 shrink-0">
-                                    <?php if ($is_free): ?>
-                                        <span class="text-[15px] font-bold text-emerald-600">Free Download</span>
+                                    <?php if ($allow_free_download): ?>
+                                        <div class="flex flex-col">
+                                            <span class="text-[15px] font-bold text-emerald-600">Free Download</span>
+                                            <?php if ($is_100_discount): ?>
+                                                <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($item_pricing['original_price']); ?></span>
+                                            <?php endif; ?>
+                                        </div>
                                         <a href="<?php echo $base_url; ?>download?id=<?php echo $item['id']; ?>" download="<?php echo slugify($item['title']); ?>.zip" class="h-8 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all flex items-center gap-1.5 active-scale shadow-sm" title="Free Download" onclick="return handleFreeDownloadClick(event, '<?php echo $item['id']; ?>', '<?php echo $base_url; ?>download?id=<?php echo $item['id']; ?>');">
                                             <svg class="w-3.5 h-3.5 shrink-0 inline-block fill-current" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12ZM12 6.25C12.4142 6.25 12.75 6.58579 12.75 7V12.1893L14.4697 10.4697C14.7626 10.1768 15.2374 10.1768 15.5303 10.4697C15.8232 10.7626 15.8232 11.2374 15.5303 11.5303L12.5303 14.5303C12.3897 14.671 12.1989 14.75 12 14.75C11.8011 14.75 11.6103 14.671 11.4697 14.5303L8.46967 11.5303C8.17678 11.2374 8.17678 10.7626 8.46967 10.4697C8.76256 10.1768 9.23744 10.1768 9.53033 10.4697L11.25 12.1893V7C11.25 6.58579 11.5858 6.25 12 6.25ZM8 16.25C7.58579 16.25 7.25 16.5858 7.25 17C7.25 17.4142 7.58579 17.75 8 17.75H16C16.4142 17.75 16.75 17.4142 16.75 17C16.75 16.5858 16.4142 16.25 16 16.25H8Z" clip-rule="evenodd"/></svg>
                                             <span>Download</span>
                                         </a>
                                     <?php elseif ($is_discounted): ?>
                                         <div class="flex flex-col">
-                                            <span class="text-[16px] font-bold text-emerald-600">Rs. <?php echo number_format($item['discounted_price']); ?></span>
-                                            <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($item['original_price']); ?></span>
+                                            <span class="text-[16px] font-bold text-emerald-600">Rs. <?php echo number_format($item_pricing['discounted_price']); ?></span>
+                                            <span class="text-[10px] text-slate-400 line-through">Rs. <?php echo number_format($item_pricing['original_price']); ?></span>
                                         </div>
                                         <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] text-[#0066ff] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $item['id']; ?>'); event.stopPropagation();">
                                             <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                         </button>
                                     <?php else: ?>
-                                        <span class="text-[17px] font-normal text-[#1d1d1f]">Rs. <?php echo number_format($item['price']); ?></span>
+                                        <span class="text-[17px] font-normal text-[#1d1d1f]">Rs. <?php echo number_format($item_pricing['original_price']); ?></span>
                                         <button class="w-8 h-8 rounded-full bg-[#0066ff]/10 hover:bg-[#0066ff] text-[#0066ff] hover:text-white transition-all flex items-center justify-center active-scale shadow-sm" title="Add to Cart" onclick="addToCart('<?php echo $item['id']; ?>'); event.stopPropagation();">
                                             <span class="iconify text-base" data-icon="solar:bag-bold"></span>
                                         </button>

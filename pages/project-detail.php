@@ -85,23 +85,17 @@ if (empty($screenshots)) {
     }
 }
 
-// Check if discount is active
-$is_discounted = false;
-$original_price = (float)($project['original_price'] ?? 0.0);
-$discounted_price = (float)($project['discounted_price'] ?? 0.0);
-$discount_end_time = $project['discount_end_time'] ?? null;
-
-$is_free = (($project['pricing_type'] ?? '') === 'free') || ((float)$original_price <= 0 && (float)$project['price'] <= 0);
-
-if (!$is_free && $discounted_price > 0 && $original_price > 0 && !empty($discount_end_time)) {
-    $end_timestamp = strtotime($discount_end_time);
-    if ($end_timestamp > time()) {
-        $is_discounted = true;
-    }
-}
-
-// Active displayed price
-$display_price = $is_free ? 0 : ($is_discounted ? $discounted_price : (($original_price > 0) ? $original_price : $project['price']));
+// Resolve pricing & discount window from backend settings
+$pricing = resolve_service_pricing($project);
+$is_free = $pricing['is_free'];
+$is_discounted = $pricing['is_discounted'];
+$is_100_discount = $pricing['is_100_discount'];
+$allow_free_download = $pricing['allow_free_download'];
+$discount_percent = $pricing['discount_percent'];
+$original_price = $pricing['original_price'];
+$discounted_price = $pricing['discounted_price'];
+$discount_end_time = $pricing['discount_end_time'];
+$display_price = $pricing['active_price'];
 
 // Check purchase status
 $purchased = false;
@@ -152,17 +146,24 @@ include dirname(__DIR__) . '/assets/php/header.php';
         </div>
         <div class="text-left md:text-right shrink-0 flex flex-col md:items-end gap-1">
             <span class="text-xs font-semibold uppercase tracking-widest text-[#7a7a7a]">License Price</span>
-            <div class="text-2xl font-semibold text-[#0a0a0a] flex items-baseline justify-end gap-2">
+            <div class="text-2xl font-semibold text-[#0a0a0a] flex items-baseline justify-end gap-2 flex-wrap">
                 <?php if ($is_free): ?>
                     <span class="text-emerald-600 font-bold">Free Download</span>
+                <?php elseif ($is_100_discount): ?>
+                    <span class="text-emerald-600 font-bold">Free Download</span>
+                    <span class="text-sm text-slate-400 line-through">Rs. <?php echo number_format($original_price); ?></span>
+                    <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">100% OFF</span>
                 <?php elseif ($is_discounted): ?>
                     <span class="text-emerald-600 font-bold">Rs. <?php echo number_format($discounted_price); ?></span>
                     <span class="text-sm text-slate-400 line-through">Rs. <?php echo number_format($original_price); ?></span>
+                    <?php if ($discount_percent > 0): ?>
+                        <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">-<?php echo (int)$discount_percent; ?>%</span>
+                    <?php endif; ?>
                 <?php else: ?>
                     Rs. <?php echo number_format($display_price); ?>
                 <?php endif; ?>
             </div>
-            <?php if ($is_discounted && !$is_free): ?>
+            <?php if ($is_discounted && !empty($discount_end_time)): ?>
                 <div class="inline-flex items-center gap-1.5 bg-[#0066ff] text-white text-[9px] font-bold px-2.5 py-1 rounded-full shadow-sm mt-0.5">
                     <span class="iconify text-[#ffcc00] animate-bounce text-xs" data-icon="solar:fire-bold"></span>
                     <span>PROMO LIMIT: <strong class="countdown-timer font-mono text-[#ffcc00] ml-0.5" data-endtime="<?php echo date('Y-m-d\TH:i:s', strtotime($discount_end_time)); ?>">Loading...</strong></span>
@@ -239,8 +240,8 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
                 <!-- Buttons Area (Add to Cart + Live Demo + Fav) -->
                 <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-slate-200/80/50">
-                    <?php if ($is_free): ?>
-                        <!-- Direct Free Download Button -->
+                    <?php if ($allow_free_download): ?>
+                        <!-- Direct Free Download Button (Free item or active 100% discount) -->
                         <a href="<?php echo $base_url; ?>download?id=<?php echo $project['id']; ?>" onclick="return handleFreeDownloadClick(event, '<?php echo $project['id']; ?>', '<?php echo $base_url; ?>download?id=<?php echo $project['id']; ?>');" download="<?php echo slugify($project['title']); ?>.zip" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-full font-semibold text-sm transition-all active-scale flex items-center justify-center gap-2 shadow-md">
                             <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12ZM12 6.25C12.4142 6.25 12.75 6.58579 12.75 7V12.1893L14.4697 10.4697C14.7626 10.1768 15.2374 10.1768 15.5303 10.4697C15.8232 10.7626 15.8232 11.2374 15.5303 11.5303L12.5303 14.5303C12.3897 14.671 12.1989 14.75 12 14.75C11.8011 14.75 11.6103 14.671 11.4697 14.5303L8.46967 11.5303C8.17678 11.2374 8.17678 10.7626 8.46967 10.4697C8.76256 10.1768 9.23744 10.1768 9.53033 10.4697L11.25 12.1893V7C11.25 6.58579 11.5858 6.25 12 6.25ZM8 16.25C7.58579 16.25 7.25 16.5858 7.25 17C7.25 17.4142 7.58579 17.75 8 17.75H16C16.4142 17.75 16.75 17.4142 16.75 17C16.75 16.5858 16.4142 16.25 16 16.25H8Z" clip-rule="evenodd"/></svg>
                             <span>Free Download</span>

@@ -77,9 +77,9 @@ if (!$service) {
 
 $id = (int)$service['id'];
 
-// Check if item is Free Download
-$is_free = (($service['pricing_type'] ?? '') === 'free') 
-    || ((float)($service['original_price'] ?? 0) <= 0 && (float)($service['price'] ?? 0) <= 0);
+// Check if item is Free Download (free pricing_type OR active 100% discount)
+$service_pricing = resolve_service_pricing($service);
+$is_free = $service_pricing['allow_free_download'];
 
 // Free and Paid downloads both require user login
 if (empty($current_user)) {
