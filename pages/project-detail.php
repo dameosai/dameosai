@@ -256,7 +256,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <?php elseif ($purchased): ?>
                         <!-- Download Source (For Verified Customers) -->
                         <?php if (!empty($download_url_user)): ?>
-                            <a href="<?php echo h($download_url_user); ?>" class="bg-emerald-650 hover:bg-emerald-750 text-white px-8 py-3 rounded-full font-semibold text-sm transition-all active-scale flex items-center justify-center gap-2 shadow-md">
+                            <a href="<?php echo h($download_url_user); ?>" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-full font-semibold text-sm transition-all active-scale flex items-center justify-center gap-2 shadow-md">
                                 <span class="iconify text-base" data-icon="solar:download-square-bold"></span> Download Source ZIP
                             </a>
                         <?php else: ?>
