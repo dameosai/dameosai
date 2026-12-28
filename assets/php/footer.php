@@ -80,30 +80,6 @@ if (!isset($base_url)) {
                         </a>
                     <?php endforeach; ?>
                 </div>
-                <?php
-                $footer_locale_cc = function_exists('get_active_country_code') ? get_active_country_code() : 'PK';
-                $footer_locale_cur = function_exists('get_active_currency') ? get_active_currency() : ['code' => 'PKR', 'symbol' => 'Rs.'];
-                $footer_locale_catalog = function_exists('get_country_currency_catalog') ? get_country_currency_catalog() : [];
-                $footer_locale_country_name = $footer_locale_catalog[$footer_locale_cc]['name'] ?? $footer_locale_cc;
-                $footer_client_ip = function_exists('client_ip_address') ? client_ip_address() : ($_SERVER['REMOTE_ADDR'] ?? 'Unknown');
-                $footer_live_count = function_exists('get_live_visitor_count') ? get_live_visitor_count() : 1;
-                ?>
-                <div class="pt-2 space-y-2.5">
-                    <button type="button" id="open-locale-modal-btn" class="inline-flex items-center gap-2 rounded-full border border-[#e0e0e0] bg-white hover:border-[#0066ff] px-3.5 py-2 text-xs font-semibold text-[#0a0a0a] shadow-sm transition-colors cursor-pointer">
-                        <span class="iconify text-[#0066ff] text-sm" data-icon="solar:global-bold" aria-hidden="true"></span>
-                        <span><?php echo h($footer_locale_country_name); ?> · <?php echo h($footer_locale_cur['code']); ?> (<?php echo h($footer_locale_cur['symbol']); ?>)</span>
-                    </button>
-                    <div class="space-y-1 text-[11px] text-slate-500">
-                        <p class="flex items-center gap-1.5">
-                            <span class="iconify text-slate-400 text-xs" data-icon="solar:shield-network-bold" aria-hidden="true"></span>
-                            <span>Your IP: <strong class="font-mono text-slate-700"><?php echo h($footer_client_ip); ?></strong></span>
-                        </p>
-                        <p class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true"></span>
-                            <span>Live Visitors: <strong class="text-slate-700"><?php echo number_format($footer_live_count); ?></strong> online</span>
-                        </p>
-                    </div>
-                </div>
             </div>
             <!-- Categories -->
             <div>
@@ -167,7 +143,33 @@ if (!isset($base_url)) {
             </div>
         </div>
 
-        <div class="mt-12 pt-8 border-t border-[#e2e8f0] text-center flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+        <!-- Region, Currency, IP & Live Visitors Row (Before Copyright) -->
+        <?php
+        $footer_locale_cc = function_exists('get_active_country_code') ? get_active_country_code() : 'PK';
+        $footer_locale_cur = function_exists('get_active_currency') ? get_active_currency() : ['code' => 'PKR', 'symbol' => 'Rs.'];
+        $footer_locale_catalog = function_exists('get_country_currency_catalog') ? get_country_currency_catalog() : [];
+        $footer_locale_country_name = $footer_locale_catalog[$footer_locale_cc]['name'] ?? $footer_locale_cc;
+        $footer_client_ip = function_exists('client_ip_address') ? client_ip_address() : ($_SERVER['REMOTE_ADDR'] ?? 'Unknown');
+        $footer_live_count = function_exists('get_live_visitor_count') ? get_live_visitor_count() : 1;
+        ?>
+        <div class="mt-10 pt-6 border-t border-[#e2e8f0] flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
+            <button type="button" id="open-locale-modal-btn" class="inline-flex items-center gap-2 rounded-full border border-[#e0e0e0] bg-white hover:border-[#0066ff] px-3.5 py-2 text-xs font-semibold text-[#0a0a0a] shadow-sm transition-colors cursor-pointer">
+                <span class="iconify text-[#0066ff] text-sm" data-icon="solar:global-bold" aria-hidden="true"></span>
+                <span><?php echo h($footer_locale_country_name); ?> · <?php echo h($footer_locale_cur['code']); ?> (<?php echo h($footer_locale_cur['symbol']); ?>)</span>
+            </button>
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-slate-500">
+                <p class="flex items-center gap-1.5">
+                    <span class="iconify text-[#0066ff] text-sm" data-icon="solar:shield-network-bold" aria-hidden="true"></span>
+                    <span>Your IP: <strong class="font-mono text-slate-700"><?php echo h($footer_client_ip); ?></strong></span>
+                </p>
+                <p class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true"></span>
+                    <span>Live Visitors: <strong class="text-slate-700"><?php echo number_format($footer_live_count); ?></strong> online</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-[#e2e8f0] text-center flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
             <p>
                 &copy; <span id="year"></span>
                 <a href="<?php echo $base_url; ?>" class="hover:text-[#0066ff] transition-colors">Dameosai</a>. All rights reserved.
