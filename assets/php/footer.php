@@ -349,6 +349,14 @@ $locale_chosen_cookie = !empty($_COOKIE['dameosai_locale_chosen']);
         'is_base' => !empty($locale_modal_cur['is_base']),
         'country' => $locale_modal_cc,
     ]); ?>;
+    <?php
+    $locale_active_tax = function_exists('get_applicable_tax') ? get_applicable_tax($locale_modal_cc) : null;
+    ?>
+    window.DAMEOSAI_TAX = <?php echo json_encode([
+        'name' => $locale_active_tax ? (string)$locale_active_tax['tax_name'] : 'Tax',
+        'rate' => $locale_active_tax ? (float)$locale_active_tax['rate_percent'] : 0.0,
+        'country' => $locale_modal_cc,
+    ]); ?>;
     window.formatPrice = function(baseAmount) {
         const cur = window.DAMEOSAI_CURRENCY || { code: 'PKR', symbol: 'Rs.', rate: 1, is_base: true };
         const n = parseFloat(baseAmount) || 0;

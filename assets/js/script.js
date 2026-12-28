@@ -270,22 +270,30 @@ function updateCartUI(cart, subtotal) {
         const grandTotalRowEl = document.getElementById("cart-drawer-grand-total-row");
         const grandTotalEl = document.getElementById("cart-drawer-grand-total");
 
-        if (typeof appliedDiscount !== 'undefined' && appliedDiscount > 0) {
-            const discountAmount = Math.round(subtotal * (appliedDiscount / 100));
-            const grandTotal = subtotal - discountAmount;
+        const taxCfg = window.DAMEOSAI_TAX || { name: 'Tax', rate: 0 };
+        const taxRate = Math.max(0, parseFloat(taxCfg.rate) || 0);
+        const taxLabelEl = document.getElementById("cart-drawer-tax-label");
+        const taxAmountEl = document.getElementById("cart-drawer-tax-amount");
+        const activeDisc = (typeof appliedDiscount !== 'undefined' && appliedDiscount > 0) ? appliedDiscount : 0;
+        const discountAmount = activeDisc > 0 ? Math.round(subtotal * (activeDisc / 100)) : 0;
+        const taxableAmount = Math.max(0, subtotal - discountAmount);
+        const taxAmount = taxRate > 0 ? (taxableAmount * (taxRate / 100)) : 0;
+        const grandTotal = taxableAmount + taxAmount;
 
+        if (activeDisc > 0) {
             if (discountRowEl && discountAmountEl && discountPercentEl) {
                 discountRowEl.classList.remove("hidden");
-                discountPercentEl.textContent = appliedDiscount;
+                discountPercentEl.textContent = activeDisc;
                 discountAmountEl.textContent = formatPKR(discountAmount);
-            }
-            if (grandTotalRowEl && grandTotalEl) {
-                grandTotalRowEl.classList.remove("hidden");
-                grandTotalEl.textContent = formatPKR(grandTotal);
             }
         } else {
             if (discountRowEl) discountRowEl.classList.add("hidden");
-            if (grandTotalRowEl) grandTotalRowEl.classList.add("hidden");
+        }
+        if (taxLabelEl) taxLabelEl.textContent = `${taxCfg.name || 'Tax'} (${taxRate}%):`;
+        if (taxAmountEl) taxAmountEl.textContent = formatPKR(taxAmount);
+        if (grandTotalRowEl && grandTotalEl) {
+            grandTotalRowEl.classList.remove("hidden");
+            grandTotalEl.textContent = formatPKR(grandTotal);
         }
     }
 }
@@ -1215,15 +1223,32 @@ function calculateCartTotals(subtotal) {
 
     subtotalEl.textContent = formatPKR(subtotal);
 
+    const taxCfg = window.DAMEOSAI_TAX || { name: 'Tax', rate: 0 };
+    const taxRate = Math.max(0, parseFloat(taxCfg.rate) || 0);
+    const summaryTaxLabel = document.getElementById("summary-tax-label");
+    const summaryTaxAmount = document.getElementById("summary-tax-amount");
+    const drawerTaxLabel = document.getElementById("cart-drawer-tax-label");
+    const drawerTaxAmount = document.getElementById("cart-drawer-tax-amount");
+
     const couponBtn = document.getElementById("coupon-btn");
 
     if (appliedDiscount > 0) {
         const discountAmount = subtotal * (appliedDiscount / 100);
-        const grandTotal = subtotal - discountAmount;
+        const taxable = Math.max(0, subtotal - discountAmount);
+        const taxAmount = taxRate > 0 ? (taxable * (taxRate / 100)) : 0;
+        const grandTotal = taxable + taxAmount;
 
         if (discountRow) discountRow.classList.remove("hidden");
         if (discountPercentEl) discountPercentEl.textContent = appliedDiscount;
         if (discountAmountEl) discountAmountEl.textContent = formatPKR(discountAmount).replace(/^[^\d]+/, '').trim();
+        if (summaryTaxLabel) summaryTaxLabel.textContent = `${taxCfg.name || 'Tax'} (${taxRate}%):`;
+        if (summaryTaxAmount) summaryTaxAmount.textContent = formatPKR(taxAmount);
+        if (drawerTaxLabel) drawerTaxLabel.textContent = `${taxCfg.name || 'Tax'} (${taxRate}%):`;
+        if (drawerTaxAmount) drawerTaxAmount.textContent = formatPKR(taxAmount);
+        if (drawerGrandTotalRowEl && drawerGrandTotalEl) {
+            drawerGrandTotalRowEl.classList.remove("hidden");
+            drawerGrandTotalEl.textContent = formatPKR(grandTotal);
+        }
         grandTotalEl.textContent = formatPKR(grandTotal);
 
         if (couponInput) {
@@ -1240,8 +1265,18 @@ function calculateCartTotals(subtotal) {
             feedback.textContent = `Promo code "${appliedCouponCode}" applied: ${appliedDiscount}% OFF!`;
         }
     } else {
+        const taxAmount = taxRate > 0 ? (subtotal * (taxRate / 100)) : 0;
+        const grandTotal = subtotal + taxAmount;
         if (discountRow) discountRow.classList.add("hidden");
-        grandTotalEl.textContent = formatPKR(subtotal);
+        if (summaryTaxLabel) summaryTaxLabel.textContent = `${taxCfg.name || 'Tax'} (${taxRate}%):`;
+        if (summaryTaxAmount) summaryTaxAmount.textContent = formatPKR(taxAmount);
+        if (drawerTaxLabel) drawerTaxLabel.textContent = `${taxCfg.name || 'Tax'} (${taxRate}%):`;
+        if (drawerTaxAmount) drawerTaxAmount.textContent = formatPKR(taxAmount);
+        if (drawerGrandTotalRowEl && drawerGrandTotalEl) {
+            drawerGrandTotalRowEl.classList.remove("hidden");
+            drawerGrandTotalEl.textContent = formatPKR(grandTotal);
+        }
+        grandTotalEl.textContent = formatPKR(grandTotal);
         if (couponInput) {
             couponInput.disabled = false;
         }

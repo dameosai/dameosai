@@ -313,13 +313,13 @@ if ($current_user) {
                                 <span>-<?php echo h(get_active_currency()['symbol']); ?> <span id="summary-discount-amount">0</span></span>
                             </div>
                             <div class="flex justify-between text-slate-550">
-                                <span>Federal VAT:</span>
-                                <span>Included</span>
+                                <span id="summary-tax-label"><?php echo h((get_applicable_tax()['tax_name'] ?? 'Tax') . ' (' . rtrim(rtrim(number_format((float)(get_applicable_tax()['rate_percent'] ?? 0), 2, '.', ''), '0'), '.') . '%):'); ?></span>
+                                <span id="summary-tax-amount"><?php echo h(format_price(round($subtotal * (((float)(get_applicable_tax()['rate_percent'] ?? 0)) / 100), 2))); ?></span>
                             </div>
                             <hr class="border-slate-200">
                             <div class="flex justify-between items-center font-bold text-slate-900">
                                 <span>Grand Total:</span>
-                                <span id="summary-grand-total" class="font-heading text-lg text-indigo-600"><?php echo h(format_price((float)($subtotal))); ?></span>
+                                <span id="summary-grand-total" class="font-heading text-lg text-indigo-600"><?php echo h(format_price($subtotal + round($subtotal * (((float)(get_applicable_tax()['rate_percent'] ?? 0)) / 100), 2))); ?></span>
                             </div>
                         </div>
 
@@ -485,8 +485,8 @@ if ($current_user) {
                                     <span>-<?php echo h(get_active_currency()['symbol']); ?> <span id="summary-discount-amount">0</span></span>
                                 </div>
                                 <div class="flex justify-between text-slate-550">
-                                    <span>Federal VAT:</span>
-                                    <span>Included</span>
+                                    <span id="summary-tax-label">Tax (0%):</span>
+                                    <span id="summary-tax-amount"><?php echo h(format_price(0)); ?></span>
                                 </div>
                                 <hr class="border-slate-200">
                                 <div class="flex justify-between items-center font-bold text-slate-900">

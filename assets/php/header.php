@@ -371,13 +371,17 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                     <span>Discount (<span id="cart-drawer-discount-percent">0</span>%):</span>
                     <span>-<span id="cart-drawer-discount-amount">Rs. 0</span></span>
                 </div>
-                <div id="cart-drawer-grand-total-row" class="flex justify-between items-center text-indigo-600 border-t border-slate-200/20 pt-2 hidden">
+                <div id="cart-drawer-tax-row" class="flex justify-between items-center text-slate-500 text-xs">
+                    <span id="cart-drawer-tax-label">Tax (0%):</span>
+                    <span id="cart-drawer-tax-amount">0</span>
+                </div>
+                <div id="cart-drawer-grand-total-row" class="flex justify-between items-center text-indigo-600 border-t border-slate-200/20 pt-2">
                     <span>Grand Total:</span>
                     <span id="cart-drawer-grand-total" class="font-heading text-base">Rs. 0</span>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
-                <a href="<?php echo $base_url; ?>cart" class="btn-secondary w-full text-xs font-semibold py-3 flex items-center justify-center">View Cart</a>
+                <a href="<?php echo h(localized_app_url('cart')); ?>" class="btn-secondary w-full text-xs font-semibold py-3 flex items-center justify-center">View Cart</a>
                 <button onclick="mockCheckout()" class="btn-primary w-full text-xs font-semibold py-3 flex items-center justify-center">Checkout</button>
             </div>
         </div>

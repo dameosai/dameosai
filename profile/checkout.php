@@ -619,13 +619,13 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             <span>-<?php echo h(get_active_currency()['symbol']); ?> <span id="checkout-discount-amount">0</span></span>
                         </div>
                         <div class="flex justify-between text-slate-550">
-                            <span>Federal VAT:</span>
-                            <span>Included</span>
+                            <span id="checkout-tax-label"><?php echo h((get_applicable_tax()['tax_name'] ?? 'Tax') . ' (' . rtrim(rtrim(number_format((float)(get_applicable_tax()['rate_percent'] ?? 0), 2, '.', ''), '0'), '.') . '%):'); ?></span>
+                            <span id="checkout-tax-amount"><?php echo h(format_price(round($subtotal * (((float)(get_applicable_tax()['rate_percent'] ?? 0)) / 100), 2))); ?></span>
                         </div>
                         <hr class="border-slate-100">
                         <div class="flex justify-between items-center font-bold text-slate-900 text-sm">
                             <span>Grand Total:</span>
-                            <span id="checkout-grand-total" class="font-heading text-base text-indigo-650"><?php echo h(format_price((float)($subtotal))); ?></span>
+                            <span id="checkout-grand-total" class="font-heading text-base text-indigo-650"><?php echo h(format_price($subtotal + round($subtotal * (((float)(get_applicable_tax()['rate_percent'] ?? 0)) / 100), 2))); ?></span>
                         </div>
                     </div>
                 </div>
@@ -647,7 +647,15 @@ document.addEventListener("DOMContentLoaded", () => {
         // Render discount calculations on Checkout sidebar
         const subtotal = <?php echo $subtotal; ?>;
         const discountAmount = Math.round(subtotal * (promoDiscount / 100));
-        const grandTotal = subtotal - discountAmount;
+        const taxable = Math.max(0, subtotal - discountAmount);
+        const taxCfg = window.DAMEOSAI_TAX || { name: 'Tax', rate: 0 };
+        const taxRate = Math.max(0, parseFloat(taxCfg.rate) || 0);
+        const taxAmount = taxRate > 0 ? (taxable * (taxRate / 100)) : 0;
+        const grandTotal = taxable + taxAmount;
+        const taxLbl = document.getElementById("checkout-tax-label");
+        const taxAmt = document.getElementById("checkout-tax-amount");
+        if (taxLbl) taxLbl.textContent = `${taxCfg.name || 'Tax'} (${taxRate}%):`;
+        if (taxAmt) taxAmt.textContent = formatPKR(taxAmount);
         
         const discRow = document.getElementById("checkout-discount-row");
         const discPct = document.getElementById("checkout-discount-percent");
