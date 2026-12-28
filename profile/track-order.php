@@ -42,6 +42,8 @@ if (!empty($ord_no)) {
     }
 }
 
+$filter_currency = strtoupper(preg_replace('/[^A-Z]/i', '', (string)($_GET['currency'] ?? '')));
+if (strlen($filter_currency) !== 3) $filter_currency = '';
 $orders_requested_page = filter_var($_GET['orders_page'] ?? 1, FILTER_VALIDATE_INT);
 $orders_page = max(1, $orders_requested_page === false ? 1 : (int)$orders_requested_page);
 $orders_per_page = 5;
@@ -49,14 +51,17 @@ $orders_offset = ($orders_page - 1) * $orders_per_page;
 // Fetch only the current user's visible order page.
 $my_orders = [];
 try {
-    $orders_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE user_id = ?");
-    $orders_count_stmt->execute([$current_user['id']]);
+    $cur_list_stmt = $pdo->prepare("SELECT DISTINCT currency_code FROM orders WHERE user_id = ? ORDER BY currency_code ASC");
+    $cur_list_stmt->execute([$current_user['id']]);
+    $user_order_currencies = array_filter(array_map('strval', $cur_list_stmt->fetchAll(PDO::FETCH_COLUMN)));
+    $orders_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE user_id = ?" . ($filter_currency !== '' ? " AND currency_code = ?" : ""));
+    $orders_count_stmt->execute($filter_currency !== '' ? [$current_user['id'], $filter_currency] : [$current_user['id']]);
     $orders_total = (int)$orders_count_stmt->fetchColumn();
     $orders_pages = max(1, (int)ceil($orders_total / $orders_per_page));
     $orders_page = min($orders_page, $orders_pages);
     $orders_offset = ($orders_page - 1) * $orders_per_page;
-    $my_stmt = $pdo->prepare("SELECT id, order_no, status, grand_total, created_at FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT $orders_per_page OFFSET $orders_offset");
-    $my_stmt->execute([$current_user['id']]);
+    $my_stmt = $pdo->prepare("SELECT id, order_no, status, grand_total, currency_code, country_code, created_at FROM orders WHERE user_id = ?" . ($filter_currency !== '' ? " AND currency_code = ?" : "") . " ORDER BY id DESC LIMIT $orders_per_page OFFSET $orders_offset");
+    $my_stmt->execute($filter_currency !== '' ? [$current_user['id'], $filter_currency] : [$current_user['id']]);
     $my_orders = $my_stmt->fetchAll();
 } catch (PDOException $e) {
     // Fail silently
@@ -203,7 +208,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                                 <h5 class="font-bold text-slate-900 truncate"><?php echo h($item['title']); ?></h5>
                                                 <span class="text-[10px] text-slate-400 font-mono">Qty: <?php echo $item['quantity']; ?></span>
                                             </div>
-                                            <span class="font-bold text-slate-700"><?php echo h(format_price((float)($item['price'] * $item['quantity']))); ?></span>
+                                            <span class="font-bold text-slate-700"><?php echo h(format_order_amount((float)($item['price'] * $item['quantity']), $order['currency_code'] ?? 'PKR')); ?></span>
                                         </div>
                                         
                                         <?php if (!empty($download_link) || !empty($allocated_key)): ?>
@@ -229,17 +234,17 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs">
                             <div class="flex justify-between text-slate-500">
                                 <span>Subtotal:</span>
-                                <span><?php echo h(format_price((float)($order['subtotal']))); ?></span>
+                                <span><?php echo h(format_order_amount((float)($order['subtotal']), $order['currency_code'] ?? 'PKR')); ?></span>
                             </div>
                             <?php if ($order['discount'] > 0): ?>
                                 <div class="flex justify-between text-emerald-600 font-bold">
                                     <span>Coupon Discount (<?php echo h($order['coupon_code']); ?>):</span>
-                                    <span>-<?php echo h(format_price((float)($order['discount']))); ?></span>
+                                    <span>-<?php echo h(format_order_amount((float)($order['discount']), $order['currency_code'] ?? 'PKR')); ?></span>
                                 </div>
                             <?php endif; ?>
                             <div class="flex justify-between items-center font-bold text-slate-900 text-sm pt-1 border-t border-slate-100/50">
                                 <span>Grand Total Paid:</span>
-                                <span class="text-indigo-600 font-heading"><?php echo h(format_price((float)($order['grand_total']))); ?></span>
+                                <span class="text-indigo-600 font-heading"><?php echo h(format_order_amount((float)($order['grand_total']), $order['currency_code'] ?? 'PKR')); ?></span>
                             </div>
                         </div>
 
@@ -300,7 +305,18 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] space-y-4 shadow-sm">
                         <div class="border-b border-slate-100 pb-3">
                             <h3 class="font-heading font-bold text-base text-slate-900">Order History</h3>
-                            <p class="text-xs text-slate-450 font-light mt-0.5">List of all orders placed through your developer account.</p>
+                            <p class="text-xs text-slate-450 font-light mt-0.5">Each order stays locked to the exact country &amp; currency used at checkout.</p>
+                            <?php if (!empty($user_order_currencies)): ?>
+                                <form method="GET" action="track-order" class="mt-2 flex items-center gap-2 text-xs">
+                                    <label for="filter-order-cur" class="text-slate-500 font-semibold">Filter by Currency:</label>
+                                    <select id="filter-order-cur" name="currency" onchange="this.form.submit()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 outline-none focus:border-[#0066ff]">
+                                        <option value="">All Currencies</option>
+                                        <?php foreach ($user_order_currencies as $c_opt): ?>
+                                            <option value="<?php echo h($c_opt); ?>" <?php echo $filter_currency === $c_opt ? 'selected' : ''; ?>><?php echo h($c_opt); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </form>
+                            <?php endif; ?>
                         </div>
 
                         <div class="overflow-x-auto">
@@ -320,7 +336,10 @@ include dirname(__DIR__) . '/assets/php/header.php';
                                             <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/20 transition-colors">
                                                 <td class="p-4 font-mono font-bold text-slate-800"><?php echo h($my_ord['order_no']); ?></td>
                                                 <td class="p-4 text-slate-500 font-mono"><?php echo date('Y-m-d H:i', strtotime($my_ord['created_at'])); ?></td>
-                                                <td class="p-4 font-bold text-slate-800"><?php echo h(format_price((float)($my_ord['grand_total']))); ?></td>
+                                                <td class="p-4 font-bold text-slate-800">
+                                                    <?php echo h(format_order_amount((float)$my_ord['grand_total'], $my_ord['currency_code'] ?? 'PKR')); ?>
+                                                    <span class="ml-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-200"><?php echo h(($my_ord['country_code'] ?? 'PK') . ' · ' . ($my_ord['currency_code'] ?? 'PKR')); ?></span>
+                                                </td>
                                                 <td class="p-4 text-center">
                                                     <?php if ($my_ord['status'] === 'Approved' || $my_ord['status'] === 'Completed'): ?>
                                                         <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-250">Approved</span>

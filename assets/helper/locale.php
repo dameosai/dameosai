@@ -34,6 +34,16 @@ if (!isset($enabled_currencies[$currency])) {
 $_SESSION['user_country'] = $country;
 $_SESSION['user_currency'] = $currency;
 
+// Persist to DB for logged-in users
+if (!empty($current_user['id'])) {
+    try {
+        $u_stmt = $pdo->prepare('UPDATE users SET country_code = ?, currency_code = ? WHERE id = ?');
+        $u_stmt->execute([$country, $currency, $current_user['id']]);
+    } catch (PDOException $e) {
+        error_log('User locale save failed: ' . $e->getMessage());
+    }
+}
+
 $cookie_opts = [
     'expires' => time() + (365 * 86400),
     'path' => '/',

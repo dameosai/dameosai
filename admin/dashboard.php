@@ -195,6 +195,42 @@ foreach ($overview_cards as [$label, $value, $icon, $url, $description]): ?>
 </section>
 
 <!-- Visual Charts Section -->
+<?php
+$dash_cashflow = [];
+try {
+    $dash_cashflow = $pdo->query("SELECT COALESCE(NULLIF(country_code,''), 'PK') AS cc, COALESCE(NULLIF(currency_code,''), 'PKR') AS cur, COUNT(*) AS order_count, SUM(grand_total) AS total_amount FROM orders WHERE status IN ('Approved', 'Completed', 'Paid') GROUP BY cc, cur ORDER BY order_count DESC, cur ASC LIMIT 8")->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $dash_cashflow = [];
+}
+if (!empty($dash_cashflow)):
+    $dash_catalog = get_country_currency_catalog();
+?>
+<section class="workspace-card bg-white border border-slate-200/50 p-6 rounded-2xl shadow-sm mb-8" aria-label="Revenue by country and currency">
+    <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+        <div>
+            <h3 class="font-heading font-extrabold text-sm text-slate-900">Cash Flow by Country &amp; Currency</h3>
+            <p class="text-[11px] text-slate-400">Approved, completed &amp; paid orders kept strictly in their original purchase currency.</p>
+        </div>
+        <a href="analytics" class="text-xs font-semibold text-[#0066ff] hover:underline">Full Analytics &rarr;</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <?php foreach ($dash_cashflow as $dc):
+            $dc_cc = strtoupper((string)$dc['cc']);
+            $dc_cur = strtoupper((string)$dc['cur']);
+        ?>
+            <div class="rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <span><?php echo h($dash_catalog[$dc_cc]['name'] ?? $dc_cc); ?></span>
+                    <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0066ff] border border-blue-200"><?php echo h($dc_cur); ?></span>
+                </div>
+                <div class="text-lg font-extrabold font-mono text-slate-900"><?php echo h(format_order_amount((float)$dc['total_amount'], $dc_cur)); ?></div>
+                <div class="text-[10px] text-slate-400"><?php echo number_format((int)$dc['order_count']); ?> order(s)</div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
+
 <section class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
     
     <!-- LINE GRAPH: Total Sales Performance (takes 2 columns) -->

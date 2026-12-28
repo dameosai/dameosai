@@ -1838,6 +1838,74 @@ function localized_app_url(string $path = '', ?string $country_code = null): str
     return $base . $cc . ($clean_path !== '' ? '/' . $clean_path : '');
 }
 
+/**
+ * Format a frozen order amount in the exact currency it was purchased in (never re-converted).
+ */
+function format_order_amount(float $amount, ?string $currency_code = null): string {
+    $code = strtoupper(trim((string)($currency_code ?: 'PKR')));
+    if (strlen($code) !== 3) {
+        $code = 'PKR';
+    }
+    $symbol = $code;
+    foreach (get_currencies_config() as $row) {
+        if ($row['code'] === $code) {
+            $symbol = $row['symbol'] ?: $code;
+            break;
+        }
+    }
+    if ($symbol === $code && $code === 'PKR') $symbol = 'Rs.';
+    if ($symbol === $code && $code === 'USD') $symbol = '$';
+    if ($symbol === $code && $code === 'EUR') $symbol = '€';
+    if ($symbol === $code && $code === 'GBP') $symbol = '£';
+    $decimals = in_array($code, ['PKR', 'INR', 'JPY', 'KRW'], true) ? 0 : 2;
+    if ($amount >= 100 && $decimals === 2 && abs($amount - round($amount)) < 0.005) {
+        $decimals = 0;
+    }
+    return $symbol . ' ' . number_format($amount, $decimals);
+}
+
+/**
+ * Safely add missing columns for discount start date, order currency/tax freezing, and user locale.
+ * Runs at most once per version per session using read-only SHOW COLUMNS checks before ALTER TABLE.
+ */
+function ensure_locale_currency_schema(PDO $pdo): void {
+    $schema_version = '2026-12-29-locale-v1';
+    if (isset($_SESSION['_locale_schema_ver']) && $_SESSION['_locale_schema_ver'] === $schema_version) {
+        return;
+    }
+    $migrations = [
+        'services' => [
+            'discount_start_time' => "ALTER TABLE `services` ADD COLUMN `discount_start_time` DATETIME DEFAULT NULL AFTER `discounted_price`",
+        ],
+        'orders' => [
+            'currency_code' => "ALTER TABLE `orders` ADD COLUMN `currency_code` VARCHAR(10) NOT NULL DEFAULT 'PKR' AFTER `grand_total`",
+            'country_code' => "ALTER TABLE `orders` ADD COLUMN `country_code` VARCHAR(10) NOT NULL DEFAULT 'PK' AFTER `currency_code`",
+            'exchange_rate' => "ALTER TABLE `orders` ADD COLUMN `exchange_rate` DECIMAL(14,6) NOT NULL DEFAULT 1.000000 AFTER `country_code`",
+            'tax_name' => "ALTER TABLE `orders` ADD COLUMN `tax_name` VARCHAR(60) DEFAULT NULL AFTER `exchange_rate`",
+            'tax_rate' => "ALTER TABLE `orders` ADD COLUMN `tax_rate` DECIMAL(5,2) NOT NULL DEFAULT 0.00 AFTER `tax_name`",
+            'tax_amount' => "ALTER TABLE `orders` ADD COLUMN `tax_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00 AFTER `tax_rate`",
+            'subtotal_base' => "ALTER TABLE `orders` ADD COLUMN `subtotal_base` DECIMAL(12,2) DEFAULT NULL AFTER `tax_amount`",
+        ],
+        'users' => [
+            'country_code' => "ALTER TABLE `users` ADD COLUMN `country_code` VARCHAR(10) NOT NULL DEFAULT 'PK'",
+            'currency_code' => "ALTER TABLE `users` ADD COLUMN `currency_code` VARCHAR(10) NOT NULL DEFAULT 'PKR'",
+        ],
+    ];
+    try {
+        foreach ($migrations as $table => $cols) {
+            foreach ($cols as $col => $sql) {
+                $chk = $pdo->query("SHOW COLUMNS FROM `{$table}` LIKE " . $pdo->quote($col));
+                if ($chk && !$chk->fetch(PDO::FETCH_ASSOC)) {
+                    $pdo->exec($sql);
+                }
+            }
+        }
+        $_SESSION['_locale_schema_ver'] = $schema_version;
+    } catch (PDOException $e) {
+        error_log('Locale/currency schema migration skipped: ' . $e->getMessage());
+    }
+}
+
 /** Lightweight live active visitor counter (5-minute window, hashed IP+UA, zero DDL). */
 function get_live_visitor_count(): int {
     $window_seconds = 300;
@@ -2101,6 +2169,15 @@ function login_user_session($user, $exp_duration = 86400, $redirect_url = null) 
     $current_user = $user;
     $_SESSION['user_id'] = $user['id'];
     $_SESSION['dameosai_user'] = $user;
+    // Sync user's saved country & currency from DB (falls back to current session/cookie choice)
+    $u_cc = strtoupper(trim((string)($user['country_code'] ?? '')));
+    $u_cur = strtoupper(trim((string)($user['currency_code'] ?? '')));
+    if (strlen($u_cc) === 2 && empty($_SESSION['user_country'])) {
+        $_SESSION['user_country'] = $u_cc;
+    }
+    if (strlen($u_cur) === 3 && empty($_SESSION['user_currency'])) {
+        $_SESSION['user_currency'] = $u_cur;
+    }
     $user_role = strtolower(trim($user['role'] ?? 'user'));
     if ($user_role === 'admin') {
         $_SESSION['admin_last_activity'] = time();
@@ -2916,6 +2993,11 @@ try {
     $global_settings = $settings_stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 } catch (PDOException $e) {
     $global_settings = [];
+}
+
+// Auto-ensure locale, multi-currency, tax, and discount_start_time columns exist (runs once per session)
+if (isset($pdo) && $pdo instanceof PDO) {
+    ensure_locale_currency_schema($pdo);
 }
 
 $db_maintenance = $global_settings['maintenance_mode'] ?? '0';

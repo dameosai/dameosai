@@ -176,14 +176,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $billing_address_formatted = "<strong>Billing Address</strong><br>" . h($billing_name) . "<br>" . h($billing_street) . "<br>" . h($billing_city) . ", " . h($billing_state) . "<br>Phone: " . h($billing_phone);
 
                         // 6. Save Order
-                        $order_stmt = $pdo->prepare("INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, coupon_code, shipping_address, billing_address, screenshot_path, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')");
-                        $order_stmt->execute([$current_user['id'], $order_no, $subtotal, $discount, $grand_total, $coupon_code, $shipping_address_formatted, $billing_address_formatted, $screenshot_path]);
+                        $ord_country = get_active_country_code();
+                        $ord_currency_row = get_active_currency();
+                        $ord_currency_code = $ord_currency_row['code'];
+                        $ord_fx_rate = !empty($ord_currency_row['is_base']) ? 1.0 : (float)($ord_currency_row['rate'] ?? 1.0);
+                        $ord_tax = get_applicable_tax($ord_country);
+                        $ord_tax_name = $ord_tax['tax_name'] ?? null;
+                        $ord_tax_rate = $ord_tax ? (float)$ord_tax['rate_percent'] : 0.0;
+                        $subtotal_base = $subtotal;
+                        $frozen_subtotal = round($subtotal * $ord_fx_rate, 2);
+                        $frozen_discount = round($discount * $ord_fx_rate, 2);
+                        $taxable_amount = max(0.0, $frozen_subtotal - $frozen_discount);
+                        $frozen_tax_amount = round($taxable_amount * ($ord_tax_rate / 100), 2);
+                        $frozen_grand_total = round($taxable_amount + $frozen_tax_amount, 2);
+                        $order_stmt = $pdo->prepare("INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, currency_code, country_code, exchange_rate, tax_name, tax_rate, tax_amount, subtotal_base, coupon_code, shipping_address, billing_address, screenshot_path, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')");
+                        $order_stmt->execute([$current_user['id'], $order_no, $frozen_subtotal, $frozen_discount, $frozen_grand_total, $ord_currency_code, $ord_country, $ord_fx_rate, $ord_tax_name, $ord_tax_rate, $frozen_tax_amount, $subtotal_base, $coupon_code, $shipping_address_formatted, $billing_address_formatted, $screenshot_path]);
                         $order_id = $pdo->lastInsertId();
 
                         // 7. Save Order Items
                         $item_stmt = $pdo->prepare("INSERT INTO order_items (order_id, service_id, quantity, price) VALUES (?, ?, ?, ?)");
                         foreach ($items as $item) {
-                            $item_stmt->execute([$order_id, $item['service_id'], $item['quantity'], $item['price']]);
+                            $frozen_item_price = round((float)$item['price'] * $ord_fx_rate, 2);
+                            $item_stmt->execute([$order_id, $item['service_id'], $item['quantity'], $frozen_item_price]);
                         }
 
                         // 8. Clear user's shopping cart

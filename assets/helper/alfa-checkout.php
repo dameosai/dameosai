@@ -150,11 +150,13 @@ $redirect_fields['RequestHash'] = alfa_gateway_encrypt(implode('&', $rd_pairs), 
 // Step 3: Persist Pending Payment order atomically before redirecting browser
 try {
     $pdo->beginTransaction();
+    $alfa_country = get_active_country_code();
+    $alfa_currency = 'PKR'; // Bank Alfalah APG settles in PKR
     $order_stmt = $pdo->prepare(
-        "INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, shipping_address, billing_address, status, payment_method, gateway_session_id)
-         VALUES (?, ?, ?, 0, ?, '', '', 'Pending Payment', 'alfa', ?)"
+        "INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, currency_code, country_code, exchange_rate, subtotal_base, shipping_address, billing_address, status, payment_method, gateway_session_id)
+         VALUES (?, ?, ?, 0, ?, ?, ?, 1.000000, ?, '', '', 'Pending Payment', 'alfa', ?)"
     );
-    $order_stmt->execute([$current_user['id'], $order_no, $amount, $amount, $auth_token]);
+    $order_stmt->execute([$current_user['id'], $order_no, $amount, $amount, $alfa_currency, $alfa_country, $amount, $auth_token]);
     $order_id = (int)$pdo->lastInsertId();
 
     $item_stmt = $pdo->prepare('INSERT INTO order_items (order_id, service_id, quantity, price) VALUES (?, ?, ?, ?)');

@@ -727,7 +727,10 @@ include '../assets/php/admin_sidebar.php';
                                             <div class="text-[10px] font-mono text-slate-500 mt-0.5">Ref: <?php echo h($order['payment_reference']); ?></div>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="p-5 text-right font-mono font-bold text-slate-800">Rs. <?php echo number_format($order['grand_total']); ?></td>
+                                    <td class="p-5 text-right font-mono font-bold text-slate-800">
+                                        <?php echo h(format_order_amount((float)$order['grand_total'], $order['currency_code'] ?? 'PKR')); ?>
+                                        <span class="block text-[9px] font-bold text-[#0066ff] mt-0.5"><?php echo h(($order['country_code'] ?? 'PK') . ' · ' . ($order['currency_code'] ?? 'PKR')); ?></span>
+                                    </td>
                                     <td class="p-5 text-center">
                                         <?php if ($is_gw_order): ?>
                                             <div class="mb-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">

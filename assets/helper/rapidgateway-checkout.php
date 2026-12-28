@@ -192,11 +192,13 @@ if (
 // Step 3: Persist order atomically after receiving the hosted checkout URL.
 try {
     $pdo->beginTransaction();
+    $rg_country = get_active_country_code();
+    $rg_currency = 'PKR'; // Rapid Gateway checkout settles in PKR
     $order_stmt = $pdo->prepare(
-        "INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, shipping_address, billing_address, status, payment_method)
-         VALUES (?, ?, ?, 0, ?, '', '', 'Pending Payment', 'gateway')"
+        "INSERT INTO orders (user_id, order_no, subtotal, discount, grand_total, currency_code, country_code, exchange_rate, subtotal_base, shipping_address, billing_address, status, payment_method)
+         VALUES (?, ?, ?, 0, ?, ?, ?, 1.000000, ?, '', '', 'Pending Payment', 'gateway')"
     );
-    $order_stmt->execute([$current_user['id'], $basket, $amount, $amount]);
+    $order_stmt->execute([$current_user['id'], $basket, $amount, $amount, $rg_currency, $rg_country, $amount]);
     $order_id = (int)$pdo->lastInsertId();
 
     $item_stmt = $pdo->prepare('INSERT INTO order_items (order_id, service_id, quantity, price) VALUES (?, ?, ?, ?)');

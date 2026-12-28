@@ -124,6 +124,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $_SESSION['user_country'] = $chosen_cc;
         $_SESSION['user_currency'] = $chosen_cur;
+        try {
+            $u_loc = $pdo->prepare('UPDATE users SET country_code = ?, currency_code = ? WHERE id = ?');
+            $u_loc->execute([$chosen_cc, $chosen_cur, $current_user['id']]);
+        } catch (PDOException $e) {
+            error_log('Profile locale DB save failed: ' . $e->getMessage());
+        }
         $cookie_opts = [
             'expires' => time() + (365 * 86400),
             'path' => '/',
