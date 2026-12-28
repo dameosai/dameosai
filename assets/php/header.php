@@ -171,28 +171,23 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
       window.dameosaiAnalyticsConfigured = true;
     </script>
     <?php endif; ?>
-    <?php if ($microsoft_clarity_id !== ''): ?>
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "100akgwotys");
+    </script>
     <script>
     window.dameosaiClarityConsent = function(choice) {
+        if (!window.clarity) return;
         const granted = choice && choice.analytics_storage === 'granted';
-        if (!granted && !window.clarity) return;
-        window.clarity = window.clarity || function() {
-            (window.clarity.q = window.clarity.q || []).push(arguments);
-        };
         window.clarity('consentv2', {
             analytics_Storage: granted ? 'granted' : 'denied',
             ad_Storage: choice && choice.ad_storage === 'granted' ? 'granted' : 'denied'
         });
-        if (granted && !window.dameosaiClarityLoaded) {
-            window.dameosaiClarityLoaded = true;
-            const script = document.createElement('script');
-            script.async = true;
-            script.src = 'https://www.clarity.ms/tag/' + <?php echo json_encode($microsoft_clarity_id); ?>;
-            document.head.appendChild(script);
-        }
     };
     </script>
-    <?php endif; ?>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
     <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
     <script defer src="<?php echo $base_url; ?>assets/js/page-motion.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/js/page-motion.js'); ?>"></script>
