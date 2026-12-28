@@ -91,6 +91,19 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
     <meta name="description" content="<?php echo h($seo_description); ?>" />
     <meta name="keywords" content="<?php echo h($seo_keywords); ?>" />
     <meta name="robots" content="<?php echo h($seo_robots); ?>" />
+    <?php
+    $bing_verify_code = '';
+    $bing_xml_path = dirname(__DIR__, 2) . '/BingSiteAuth.xml';
+    if (is_file($bing_xml_path)) {
+        $bing_xml = @file_get_contents($bing_xml_path);
+        if ($bing_xml && preg_match('/<user>\s*([A-Za-z0-9]+)\s*<\/user>/', $bing_xml, $bm)) {
+            $bing_verify_code = $bm[1];
+        }
+    }
+    if ($bing_verify_code !== ''):
+    ?>
+    <meta name="msvalidate.01" content="<?php echo h($bing_verify_code); ?>" />
+    <?php endif; ?>
     <?php if (!empty($seo_canonical)): ?>
     <link rel="canonical" href="<?php echo h($seo_canonical); ?>" />
     <?php endif; ?>

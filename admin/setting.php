@@ -1092,19 +1092,43 @@ include '../assets/php/admin_sidebar.php';
     <?php if (in_array($tab, ['google-analytics', 'microsoft-clarity'], true)):
         $is_google = $tab === 'google-analytics';
         $tracking_key = $is_google ? 'google_analytics_id' : 'microsoft_clarity_id';
+        $bing_xml_path = dirname(__DIR__) . '/BingSiteAuth.xml';
+        $bing_xml_code = '';
+        if (!$is_google && is_file($bing_xml_path)) {
+            $bing_xml = @file_get_contents($bing_xml_path);
+            if ($bing_xml && preg_match('/<user>\s*([A-Za-z0-9]+)\s*<\/user>/', $bing_xml, $bm)) {
+                $bing_xml_code = $bm[1];
+            }
+        }
     ?>
-    <section class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm">
+    <section class="bg-white border border-slate-200/50 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+        <?php if ($is_google): ?>
         <form method="POST" class="space-y-6">
             <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
             <input type="hidden" name="save_tracking_config" value="1">
             <input type="hidden" name="tracking_provider" value="<?php echo h($tab); ?>">
-            <div><label for="tracking-id" class="block text-sm font-semibold mb-2"><?php echo $is_google ? 'GA4 Measurement ID' : 'Clarity Project ID'; ?></label>
-            <input id="tracking-id" name="tracking_id" type="text" maxlength="34" autocomplete="off" spellcheck="false" class="w-full rounded-xl border border-slate-200 p-3" placeholder="<?php echo $is_google ? 'G-XXXXXXXXXX' : 'Clarity project ID'; ?>" value="<?php echo h($settings[$tracking_key] ?? ''); ?>">
+            <div><label for="tracking-id" class="block text-sm font-semibold mb-2">GA4 Measurement ID</label>
+            <input id="tracking-id" name="tracking_id" type="text" maxlength="34" autocomplete="off" spellcheck="false" class="w-full rounded-xl border border-slate-200 p-3" placeholder="G-XXXXXXXXXX" value="<?php echo h($settings[$tracking_key] ?? ''); ?>">
             <p class="text-sm text-slate-500 mt-2">Enter only the ID. Leave empty and save to disable this integration.</p></div>
-            <p class="text-sm text-slate-600"><?php echo $is_google ? 'Find your Measurement ID in Google Analytics > Admin > Data streams > Web. Google consent defaults to denied until visitor preferences are applied.' : 'Find your Project ID in Microsoft Clarity > Settings > Setup. Clarity loads only after analytics consent is granted.'; ?></p>
+            <p class="text-sm text-slate-600">Find your Measurement ID in Google Analytics > Admin > Data streams > Web. Google consent defaults to denied until visitor preferences are applied.</p>
             <p class="text-sm text-slate-500">Saving an ID does not verify data collection. Confirm incoming visits in your provider dashboard.</p>
             <button type="submit" class="workspace-primary">Save configuration</button>
         </form>
+        <?php else: ?>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-1">
+                <p class="font-bold">Microsoft Clarity is active directly in <code>&lt;head&gt;</code></p>
+                <p class="text-xs text-emerald-800">Project snippet <code>100akgwotys</code> is installed directly inside <code>assets/php/header.php</code> and <code>assets/php/admin_header.php</code> as required by Microsoft Clarity. No extra ID entry is needed here.</p>
+            </div>
+            <div class="rounded-xl border border-blue-200 bg-blue-50/60 p-4 text-sm text-slate-800 space-y-1">
+                <p class="font-bold text-[#0066ff]">Bing / Microsoft Webmaster Tools</p>
+                <?php if ($bing_xml_code !== ''): ?>
+                    <p class="text-xs text-slate-700">Verified via <code>BingSiteAuth.xml</code> and <code>&lt;meta name="msvalidate.01"&gt;</code> in <code>header.php</code> (code: <code><?php echo h($bing_xml_code); ?></code>).</p>
+                    <p class="text-xs"><a href="<?php echo h(app_base_url() . 'BingSiteAuth.xml'); ?>" target="_blank" rel="noopener" class="font-semibold text-[#0066ff] hover:underline">View BingSiteAuth.xml &rarr;</a></p>
+                <?php else: ?>
+                    <p class="text-xs text-amber-700">Place <code>BingSiteAuth.xml</code> in your project root directory to enable automatic verification.</p>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
     </section>
     <?php endif; ?>
 
