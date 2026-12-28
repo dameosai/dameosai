@@ -1534,8 +1534,9 @@ function resolve_service_pricing(array $service, ?int $now = null): array {
         $has_started = ($start_ts === false) || ($start_ts <= $now);
         $not_ended = ($end_ts === false) || ($end_ts > $now);
         $valid_range = ($start_ts === false || $end_ts === false || $end_ts > $start_ts);
+        $same_price_100_off = ($discounted_price > 0 && abs($discounted_price - $base_price) < 0.005);
         $has_paid_discount = ($discounted_price > 0 && $discounted_price < $base_price);
-        $has_free_discount = ($explicit_free_discount && $discounted_price <= 0);
+        $has_free_discount = $same_price_100_off || ($explicit_free_discount && $discounted_price <= 0);
 
         if ($valid_range && ($has_paid_discount || $has_free_discount)) {
             if (!$has_started) {

@@ -361,11 +361,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $discounted_price = (float)$discounted_price_raw;
                 if ($discounted_price < 0) {
                     $error_message = "Discount price cannot be negative.";
-                } elseif ($original_price > 0 && $discounted_price >= $original_price) {
-                    $error_message = "Discount price must be less than the original price.";
-                } elseif ($discounted_price == 0.0 && $discount_start_time === null && $discount_end_time === null) {
-                    $error_message = "Please select a discount start or end date for a 100% (Rs. 0) discount.";
-                } elseif ($discounted_price == 0.0) {
+                } elseif ($original_price > 0 && $discounted_price > $original_price) {
+                    $error_message = "Discount price cannot be greater than the original price.";
+                } elseif (($discounted_price == 0.0 || ($original_price > 0 && abs($discounted_price - $original_price) < 0.005)) && $discount_start_time === null && $discount_end_time === null) {
+                    $error_message = "Please select a discount start or end date for a 100% (Free Download) discount.";
+                } elseif ($discounted_price == 0.0 || ($original_price > 0 && abs($discounted_price - $original_price) < 0.005)) {
                     $discount_is_free = 1;
                 }
             }
@@ -1019,7 +1019,7 @@ include '../assets/php/admin_sidebar.php';
                             <div id="add-pricing-fields-container" class="bg-slate-50 p-5 rounded-2xl border border-slate-200/50 space-y-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5">
                                     <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600">Pricing & Promotional Discounts</span>
-                                    <span class="text-[10px] text-slate-400">Tip: Enter <strong>0</strong> as discount price with dates for <strong>100% OFF (Free Download)</strong></span>
+                                    <span class="text-[10px] text-slate-400">Tip: Enter <strong>same as Original</strong> (or <strong>0</strong>) with dates for <strong>100% OFF (Free Download)</strong></span>
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                     <div class="space-y-1">
@@ -1424,7 +1424,7 @@ include '../assets/php/admin_sidebar.php';
             <div id="modal-pricing-fields-container" class="bg-slate-50 p-5 rounded-2xl border border-slate-200/50 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5">
                     <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600">Pricing & Promotional Discounts</span>
-                    <span class="text-[10px] text-slate-400">Enter <strong>0</strong> with dates for <strong>100% OFF (Free Download)</strong></span>
+                    <span class="text-[10px] text-slate-400">Same as Original (or <strong>0</strong>) with dates = <strong>100% OFF (Free Download)</strong></span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1">
@@ -2321,13 +2321,14 @@ function updateDiscountPreview(context) {
     }
 
     const disc = parseFloat(discRaw);
-    if (isNaN(disc) || disc < 0 || disc >= orig) {
+    if (isNaN(disc) || disc < 0 || disc > orig) {
         preview.classList.remove('hidden');
-        preview.innerHTML = '<span class="text-rose-600 font-semibold">Discount price must be between 0 and less than Rs. ' + orig.toLocaleString() + '.</span>';
+        preview.innerHTML = '<span class="text-rose-600 font-semibold">Discount price must be between 0 and Rs. ' + orig.toLocaleString() + '.</span>';
         return;
     }
 
-    const pct = disc === 0 ? 100 : Math.round(((orig - disc) / orig) * 100);
+    const isFullDiscount = (disc === 0 || Math.abs(disc - orig) < 0.005);
+    const pct = isFullDiscount ? 100 : Math.round(((orig - disc) / orig) * 100);
     const now = Date.now();
     const startMs = startRaw ? Date.parse(startRaw) : NaN;
     const endMs = endRaw ? Date.parse(endRaw) : NaN;
@@ -2339,12 +2340,12 @@ function updateDiscountPreview(context) {
         badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Scheduled</span>';
     } else if (!isNaN(endMs) && endMs <= now) {
         badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Expired</span>';
-    } else if (!startRaw && !endRaw && disc === 0) {
+    } else if (!startRaw && !endRaw && isFullDiscount) {
         badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Select Start/End Date</span>';
     }
 
-    const finalLabel = disc === 0
-        ? '<strong class="text-emerald-600">Free Download (Rs. 0 · 100% OFF)</strong>'
+    const finalLabel = isFullDiscount
+        ? '<strong class="text-emerald-600">Free Download (100% OFF)</strong>'
         : '<strong class="text-emerald-600">Rs. ' + disc.toLocaleString() + ' (' + pct + '% OFF)</strong>';
 
     preview.classList.remove('hidden');
