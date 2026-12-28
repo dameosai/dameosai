@@ -1498,6 +1498,7 @@ function resolve_service_pricing(array $service, ?int $now = null): array {
     $discounted_price = max(0.0, (float)($service['discounted_price'] ?? 0.0));
     $start_raw = trim((string)($service['discount_start_time'] ?? ''));
     $end_raw = trim((string)($service['discount_end_time'] ?? ''));
+    $explicit_free_discount = !empty($service['discount_is_free']);
 
     $start_ts = $start_raw !== '' ? strtotime($start_raw) : false;
     $end_ts = $end_raw !== '' ? strtotime($end_raw) : false;
@@ -1533,18 +1534,19 @@ function resolve_service_pricing(array $service, ?int $now = null): array {
         $has_started = ($start_ts === false) || ($start_ts <= $now);
         $not_ended = ($end_ts === false) || ($end_ts > $now);
         $valid_range = ($start_ts === false || $end_ts === false || $end_ts > $start_ts);
-        $has_discount_value = ($discounted_price < $base_price);
+        $has_paid_discount = ($discounted_price > 0 && $discounted_price < $base_price);
+        $has_free_discount = ($explicit_free_discount && $discounted_price <= 0);
 
-        if ($valid_range && $has_discount_value) {
+        if ($valid_range && ($has_paid_discount || $has_free_discount)) {
             if (!$has_started) {
                 $discount_status = 'scheduled';
-                $discount_percent = $discounted_price <= 0 ? 100 : (int)round((($base_price - $discounted_price) / $base_price) * 100);
+                $discount_percent = $has_free_discount ? 100 : (int)round((($base_price - $discounted_price) / $base_price) * 100);
             } elseif (!$not_ended) {
                 $discount_status = 'expired';
             } else {
                 $discount_status = 'active';
                 $is_discounted = true;
-                if ($discounted_price <= 0) {
+                if ($has_free_discount) {
                     $is_100_discount = true;
                     $discount_percent = 100;
                     $active_price = 0.0;
@@ -1590,30 +1592,50 @@ function admin_prg_redirect(string $flash_key, string $success = '', string $err
     exit;
 }
 
-/** Supported country catalog mapped to display name and default currency code. */
+/** Supported country catalog (193+ countries grouped by region) mapped to name, currency, symbol & region. */
 function get_country_currency_catalog(): array {
-    return [
-        'PK' => ['name' => 'Pakistan', 'currency' => 'PKR'],
-        'US' => ['name' => 'United States', 'currency' => 'USD'],
-        'GB' => ['name' => 'United Kingdom', 'currency' => 'GBP'],
-        'AE' => ['name' => 'United Arab Emirates', 'currency' => 'AED'],
-        'SA' => ['name' => 'Saudi Arabia', 'currency' => 'SAR'],
-        'CA' => ['name' => 'Canada', 'currency' => 'CAD'],
-        'AU' => ['name' => 'Australia', 'currency' => 'AUD'],
-        'DE' => ['name' => 'Germany', 'currency' => 'EUR'],
-        'FR' => ['name' => 'France', 'currency' => 'EUR'],
-        'NL' => ['name' => 'Netherlands', 'currency' => 'EUR'],
-        'IT' => ['name' => 'Italy', 'currency' => 'EUR'],
-        'ES' => ['name' => 'Spain', 'currency' => 'EUR'],
-        'IE' => ['name' => 'Ireland', 'currency' => 'EUR'],
-        'IN' => ['name' => 'India', 'currency' => 'INR'],
-        'MY' => ['name' => 'Malaysia', 'currency' => 'MYR'],
-        'SG' => ['name' => 'Singapore', 'currency' => 'SGD'],
-        'QA' => ['name' => 'Qatar', 'currency' => 'QAR'],
-        'KW' => ['name' => 'Kuwait', 'currency' => 'KWD'],
-        'TR' => ['name' => 'Turkey', 'currency' => 'TRY'],
-        'NZ' => ['name' => 'New Zealand', 'currency' => 'NZD'],
+    static $catalog = null;
+    if ($catalog !== null) return $catalog;
+    $path = dirname(__DIR__) . '/assets/helper/world_countries.php';
+    if (is_file($path)) {
+        $loaded = require $path;
+        if (is_array($loaded)) {
+            $catalog = $loaded;
+            return $catalog;
+        }
+    }
+    $catalog = [
+        'PK' => ['name' => 'Pakistan', 'currency' => 'PKR', 'currency_name' => 'Pakistani Rupee', 'symbol' => 'Rs.', 'region' => 'Asia'],
+        'US' => ['name' => 'United States', 'currency' => 'USD', 'currency_name' => 'US Dollar', 'symbol' => '$', 'region' => 'Americas'],
     ];
+    return $catalog;
+}
+
+/** Detect visitor's country code from IP once per session (via edge header or TLS-verified lookup). */
+function detect_ip_country_code(): string {
+    if (!empty($_SESSION['_ip_detected_country'])) {
+        return (string)$_SESSION['_ip_detected_country'];
+    }
+    $catalog = get_country_currency_catalog();
+    $code = '';
+    $cf_cc = strtoupper(trim((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')));
+    if (strlen($cf_cc) === 2 && isset($catalog[$cf_cc])) {
+        $code = $cf_cc;
+    } elseif (function_exists('resolve_ip_geo')) {
+        $geo = resolve_ip_geo(client_ip_address());
+        $label = (string)($geo['country'] ?? '');
+        if ($label !== '') {
+            foreach ($catalog as $cc => $meta) {
+                if (strcasecmp($meta['name'], $label) === 0) {
+                    $code = $cc;
+                    break;
+                }
+            }
+        }
+    }
+    $detected = $code !== '' ? $code : 'PK';
+    $_SESSION['_ip_detected_country'] = $detected;
+    return $detected;
 }
 
 /** Default currencies seeded in memory until admin saves custom settings. */
@@ -1784,10 +1806,10 @@ function get_active_country_code(): string {
     if (strlen($cookie_cc) === 2 && isset($catalog[$cookie_cc])) {
         return $cookie_cc;
     }
-    return 'PK';
+    return detect_ip_country_code();
 }
 
-/** Resolve visitor's active currency row (session -> cookie -> URL country default -> base). */
+/** Resolve visitor's active currency row (session -> cookie -> URL/IP country default -> base). */
 function get_active_currency(): array {
     $enabled = get_enabled_currencies();
     $base = get_base_currency();
@@ -1799,10 +1821,10 @@ function get_active_currency(): array {
     if ($cookie_cur !== '' && isset($enabled[$cookie_cur])) {
         return $enabled[$cookie_cur];
     }
-    $url_cc = strtoupper(trim((string)($_GET['country_code'] ?? '')));
+    $active_cc = get_active_country_code();
     $catalog = get_country_currency_catalog();
-    if ($url_cc !== '' && isset($catalog[$url_cc])) {
-        $mapped = $catalog[$url_cc]['currency'];
+    if ($active_cc !== '' && isset($catalog[$active_cc])) {
+        $mapped = $catalog[$active_cc]['currency'];
         if (isset($enabled[$mapped])) {
             return $enabled[$mapped];
         }
@@ -1878,13 +1900,14 @@ function format_order_amount(float $amount, ?string $currency_code = null): stri
  * Runs at most once per version per session using read-only SHOW COLUMNS checks before ALTER TABLE.
  */
 function ensure_locale_currency_schema(PDO $pdo): void {
-    $schema_version = '2026-12-29-locale-v1';
+    $schema_version = '2026-12-29-locale-v2';
     if (isset($_SESSION['_locale_schema_ver']) && $_SESSION['_locale_schema_ver'] === $schema_version) {
         return;
     }
     $migrations = [
         'services' => [
             'discount_start_time' => "ALTER TABLE `services` ADD COLUMN `discount_start_time` DATETIME DEFAULT NULL AFTER `discounted_price`",
+            'discount_is_free' => "ALTER TABLE `services` ADD COLUMN `discount_is_free` TINYINT(1) NOT NULL DEFAULT 0 AFTER `discount_end_time`",
         ],
         'orders' => [
             'currency_code' => "ALTER TABLE `orders` ADD COLUMN `currency_code` VARCHAR(10) NOT NULL DEFAULT 'PKR' AFTER `grand_total`",

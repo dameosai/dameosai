@@ -330,12 +330,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $discounted_price = 0.0;
             $discount_start_time = null;
             $discount_end_time = null;
+            $discount_is_free = 0;
             $price = 0.0;
         } else {
             $original_price = (float)($_POST['original_price'] ?? 0.0);
             $discounted_price_raw = trim((string)($_POST['discounted_price'] ?? ''));
             $discount_start_raw = trim((string)($_POST['discount_start_time'] ?? ''));
             $discount_end_raw = trim((string)($_POST['discount_end_time'] ?? ''));
+            $discount_is_free = 0;
 
             $start_ts = $discount_start_raw !== '' ? strtotime($discount_start_raw) : false;
             $end_ts = $discount_end_raw !== '' ? strtotime($discount_end_raw) : false;
@@ -363,6 +365,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error_message = "Discount price must be less than the original price.";
                 } elseif ($discounted_price == 0.0 && $discount_start_time === null && $discount_end_time === null) {
                     $error_message = "Please select a discount start or end date for a 100% (Rs. 0) discount.";
+                } elseif ($discounted_price == 0.0) {
+                    $discount_is_free = 1;
                 }
             }
 
@@ -373,6 +377,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'discounted_price' => $discounted_price,
                 'discount_start_time' => $discount_start_time,
                 'discount_end_time' => $discount_end_time,
+                'discount_is_free' => $discount_is_free,
             ]);
             $price = $resolved_pricing['active_price'];
         }
@@ -523,13 +528,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 UPDATE services 
                                 SET title = ?, short_description = ?, full_description = ?, price = ?, category = ?, 
                                     image = ?, demo_link = ?, features = ?, tech_stack = ?, featured = ?, best_seller = ?,
-                                    original_price = ?, discounted_price = ?, discount_start_time = ?, discount_end_time = ?, file_path = ?, screenshots = ?, pricing_type = ? 
+                                    original_price = ?, discounted_price = ?, discount_start_time = ?, discount_end_time = ?, discount_is_free = ?, file_path = ?, screenshots = ?, pricing_type = ? 
                                 WHERE id = ?
                             ");
                             $stmt->execute([
                                 $title, $short_desc, $full_desc, $price, $category, 
                                 $image_path, $demo_link ?: null, $features, $tech_stack, $featured, $best_seller,
-                                $original_price, $discounted_price, $discount_start_time, $discount_end_time, $file_path, $screenshots_json, $pricing_type, $id
+                                $original_price, $discounted_price, $discount_start_time, $discount_end_time, $discount_is_free, $file_path, $screenshots_json, $pricing_type, $id
                             ]);
                         } else {
                             $stmt = $pdo->prepare("
@@ -559,13 +564,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $stmt = $pdo->prepare("
                                 INSERT INTO services 
                                 (title, short_description, full_description, price, category, image, demo_link, features, 
-                                 tech_stack, featured, best_seller, original_price, discounted_price, discount_start_time, discount_end_time, file_path, screenshots, pricing_type) 
-                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                 tech_stack, featured, best_seller, original_price, discounted_price, discount_start_time, discount_end_time, discount_is_free, file_path, screenshots, pricing_type) 
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             ");
                             $stmt->execute([
                                 $title, $short_desc, $full_desc, $price, $category, 
                                 $image_path, $demo_link ?: null, $features, $tech_stack, $featured, $best_seller,
-                                $original_price, $discounted_price, $discount_start_time, $discount_end_time, $file_path, $screenshots_json, $pricing_type
+                                $original_price, $discounted_price, $discount_start_time, $discount_end_time, $discount_is_free, $file_path, $screenshots_json, $pricing_type
                             ]);
                         } else {
                             $stmt = $pdo->prepare("

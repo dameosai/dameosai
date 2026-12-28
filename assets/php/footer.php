@@ -307,8 +307,19 @@ $locale_chosen_cookie = !empty($_COOKIE['dameosai_locale_chosen']);
             <div>
                 <label for="locale-country-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Country / Region</label>
                 <select id="locale-country-select" name="country" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-sm text-[#0a0a0a] outline-none focus:border-[#0066ff]">
-                    <?php foreach ($locale_modal_catalog as $cc => $meta): ?>
-                        <option value="<?php echo h($cc); ?>" data-default-currency="<?php echo h($meta['currency']); ?>" <?php echo $locale_modal_cc === $cc ? 'selected' : ''; ?>><?php echo h($meta['name']); ?> (<?php echo h($cc); ?>)</option>
+                    <?php
+                    $grouped_countries = [];
+                    foreach ($locale_modal_catalog as $cc => $meta) {
+                        $reg = $meta['region'] ?? 'Other';
+                        $grouped_countries[$reg][$cc] = $meta;
+                    }
+                    foreach ($grouped_countries as $region_name => $region_items):
+                    ?>
+                        <optgroup label="<?php echo h($region_name); ?>">
+                            <?php foreach ($region_items as $cc => $meta): ?>
+                                <option value="<?php echo h($cc); ?>" data-default-currency="<?php echo h($meta['currency']); ?>" <?php echo $locale_modal_cc === $cc ? 'selected' : ''; ?>><?php echo h($meta['name']); ?> (<?php echo h($cc); ?>)</option>
+                            <?php endforeach; ?>
+                        </optgroup>
                     <?php endforeach; ?>
                 </select>
             </div>

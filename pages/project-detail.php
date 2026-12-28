@@ -7,7 +7,7 @@ $base_url = app_base_url();
 
 $slug = trim((string)($_GET['slug'] ?? ''));
 if ($slug === '') {
-    header('Location: ' . $base_url . 'projects', true, 302);
+    header('Location: ' . localized_app_url('projects'), true, 302);
     exit;
 }
 
@@ -31,7 +31,7 @@ if (!$project) {
     http_response_code(404);
     $page_title = 'Project Not Found - Dameosai';
     include dirname(__DIR__) . '/assets/php/header.php';
-    echo '<main class="mx-auto max-w-3xl px-4 py-20 text-center"><h1 class="text-3xl font-bold text-slate-900">Project not found</h1><p class="mt-3 text-slate-600">This project may have been removed or its link has changed.</p><a class="mt-6 inline-flex rounded-full bg-[#0066ff] px-6 py-3 font-semibold text-white" href="' . h($base_url . 'projects') . '">Browse projects</a></main>';
+    echo '<main class="mx-auto max-w-3xl px-4 py-20 text-center"><h1 class="text-3xl font-bold text-slate-900">Project not found</h1><p class="mt-3 text-slate-600">This project may have been removed or its link has changed.</p><a class="mt-6 inline-flex rounded-full bg-[#0066ff] px-6 py-3 font-semibold text-white" href="' . h(localized_app_url('projects')) . '">Browse projects</a></main>';
     include dirname(__DIR__) . '/assets/php/footer.php';
     exit;
 }
@@ -137,7 +137,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 <section data-aos="fade-up" class="relative sky-hero-bg py-12 sm:py-16 border-b border-slate-200/80 font-text">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="space-y-2">
-            <a href="<?php echo $base_url; ?>projects" class="text-xs font-semibold text-[#0066ff] hover:underline flex items-center gap-1">
+            <a href="<?php echo h(localized_app_url('projects')); ?>" class="text-xs font-semibold text-[#0066ff] hover:underline flex items-center gap-1">
                 &larr; Back to Marketplace
             </a>
             <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-[#0a0a0a] tracking-apple-tight home-hero-title">

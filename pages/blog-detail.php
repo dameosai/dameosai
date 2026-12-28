@@ -129,14 +129,14 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <article data-aos="fade-up" class="lg:col-span-8 space-y-8 bg-white border border-slate-200/80 rounded-[18px] p-5 sm:p-8 shadow-sm">
                     
                     <!-- Back navigation link -->
-                    <a href="<?php echo $base_url; ?>blog" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0066ff] transition-colors uppercase tracking-wider">
+                    <a href="<?php echo h(localized_app_url('blog')); ?>" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0066ff] transition-colors uppercase tracking-wider">
                         <span class="iconify" data-icon="solar:arrow-left-linear"></span> Back to Insights
                     </a>
                     
                     <!-- Post Header Meta -->
                     <div class="space-y-4">
                         <?php if (!empty($post['category_name'])): ?>
-                            <a href="<?php echo $base_url; ?>blog?category=<?php echo h($post['category_slug']); ?>" class="inline-block bg-[#eff6ff] border border-[#0066ff]/20 text-[#0066ff] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                            <a href="<?php echo h(localized_app_url('blog')); ?>?category=<?php echo h($post['category_slug']); ?>" class="inline-block bg-[#eff6ff] border border-[#0066ff]/20 text-[#0066ff] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                                 <?php echo h($post['category_name']); ?>
                             </a>
                         <?php endif; ?>
@@ -170,7 +170,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Topic Tags</h4>
                             <div class="flex flex-wrap gap-2">
                                 <?php foreach ($post_tags as $tag): ?>
-                                    <a href="<?php echo $base_url; ?>blog?tag=<?php echo h($tag['slug']); ?>" class="text-[10px] font-semibold bg-slate-50 border border-slate-200 px-3 py-1 rounded-full text-slate-600 hover:border-[#0066ff] hover:text-[#0066ff] transition-all">
+                                    <a href="<?php echo h(localized_app_url('blog')); ?>?tag=<?php echo h($tag['slug']); ?>" class="text-[10px] font-semibold bg-slate-50 border border-slate-200 px-3 py-1 rounded-full text-slate-600 hover:border-[#0066ff] hover:text-[#0066ff] transition-all">
                                         #<?php echo h($tag['name']); ?>
                                     </a>
                                 <?php endforeach; ?>
@@ -227,7 +227,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                         <ul class="space-y-2.5">
                             <?php foreach ($categories as $cat): ?>
                                 <li>
-                                    <a href="<?php echo $base_url; ?>blog?category=<?php echo h($cat['slug']); ?>" class="flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-[#0066ff] transition-colors <?php echo ($post['category_slug'] ?? '') === $cat['slug'] ? 'text-[#0066ff]' : ''; ?>">
+                                    <a href="<?php echo h(localized_app_url('blog')); ?>?category=<?php echo h($cat['slug']); ?>" class="flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-[#0066ff] transition-colors <?php echo ($post['category_slug'] ?? '') === $cat['slug'] ? 'text-[#0066ff]' : ''; ?>">
                                         <span><?php echo h($cat['name']); ?></span>
                                         <span class="bg-slate-100 px-2 py-0.5 rounded-full text-[10px] text-slate-500"><?php echo $cat['post_count']; ?></span>
                                     </a>
@@ -243,7 +243,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             <ul class="space-y-3.5">
                                 <?php foreach ($recent_posts as $recent): ?>
                                     <li class="space-y-1">
-                                        <a href="<?php echo $base_url; ?>blog/<?php echo h($recent['slug']); ?>" class="block text-xs font-bold text-slate-800 hover:text-[#0066ff] transition-colors leading-snug">
+                                        <a href="<?php echo h(localized_app_url('blog')); ?>/<?php echo h($recent['slug']); ?>" class="block text-xs font-bold text-slate-800 hover:text-[#0066ff] transition-colors leading-snug">
                                             <?php echo h($recent['title']); ?>
                                         </a>
                                         <span class="block text-[9px] text-slate-400 font-light"><?php echo date('M d, Y', strtotime($recent['created_at'])); ?></span>
@@ -305,7 +305,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     </p>
                 </div>
                 
-                <a href="<?php echo $base_url; ?>blog" class="inline-block bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-semibold px-6 py-2.5 rounded-full transition-colors active-scale shadow-sm">
+                <a href="<?php echo h(localized_app_url('blog')); ?>" class="inline-block bg-[#0066ff] hover:bg-[#0052cc] text-white text-xs font-semibold px-6 py-2.5 rounded-full transition-colors active-scale shadow-sm">
                     Back to Blog list
                 </a>
             </div>

@@ -43,7 +43,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                     <nav class="text-xs text-slate-400 flex items-center gap-2">
                         <a href="<?php echo $base_url; ?>" class="hover:text-[#0066ff] transition-colors">Resources</a>
                         <span>/</span>
-                        <a href="<?php echo $base_url; ?>support" class="hover:text-[#0066ff] transition-colors">Help Center</a>
+                        <a href="<?php echo h(localized_app_url('support')); ?>" class="hover:text-[#0066ff] transition-colors">Help Center</a>
                         <span>/</span>
                         <span class="text-slate-800 font-medium">FAQs</span>
                     </nav>

@@ -33,6 +33,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($_POST['csrf_token'] ?? null) || !verify_csrf_token($_POST['csrf_token'])) {
         $error_message = "Security token validation failed. Please refresh.";
     } 
+    // Action: Bulk Import Currencies by World Region (online live rates)
+    elseif (isset($_POST['bulk_import_region'])) {
+        $tab = 'currency-tax';
+        $selected_region = trim((string)($_POST['region'] ?? 'all'));
+        $allowed_regions = ['all', 'Asia', 'Middle East', 'Europe', 'Americas', 'Africa', 'Oceania'];
+        if (!in_array($selected_region, $allowed_regions, true)) {
+            $error_message = 'Invalid region selected.';
+        } else {
+            $catalog = get_country_currency_catalog();
+            $currencies = get_currencies_config();
+            $base = get_base_currency();
+            $existing_by_code = [];
+            foreach ($currencies as $idx => $cur) {
+                $existing_by_code[$cur['code']] = $idx;
+            }
+            $fx = fetch_live_currency_rates($base['code']);
+            $live_rates = $fx['success'] ? $fx['rates'] : [];
+            $added = 0;
+            $updated = 0;
+            $seen_codes = [];
+
+            foreach ($catalog as $cc => $meta) {
+                $region = $meta['region'] ?? '';
+                if ($selected_region !== 'all' && $region !== $selected_region) continue;
+                $code = strtoupper(trim((string)($meta['currency'] ?? '')));
+                if (strlen($code) !== 3 || isset($seen_codes[$code])) continue;
+                $seen_codes[$code] = true;
+                if ($code === $base['code']) continue;
+
+                $rate = isset($live_rates[$code]) ? round((float)$live_rates[$code], 6) : 0.0;
+                if (isset($existing_by_code[$code])) {
+                    $idx = $existing_by_code[$code];
+                    if ($rate > 0 && !empty($currencies[$idx]['auto_rate'])) {
+                        $currencies[$idx]['rate'] = $rate;
+                        $updated++;
+                    }
+                    $currencies[$idx]['enabled'] = 1;
+                } else {
+                    if ($rate <= 0) continue; // Only add currencies with a verified live rate
+                    $currencies[] = [
+                        'code' => $code,
+                        'name' => $meta['currency_name'] ?? $code,
+                        'symbol' => $meta['symbol'] ?? $code,
+                        'rate' => $rate,
+                        'enabled' => 1,
+                        'is_base' => 0,
+                        'auto_rate' => 1,
+                    ];
+                    $existing_by_code[$code] = count($currencies) - 1;
+                    $added++;
+                }
+            }
+            try {
+                $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+                $stmt->execute(['currencies_config', json_encode(array_values($currencies), JSON_UNESCAPED_UNICODE)]);
+                if ($fx['success']) {
+                    $stmt->execute(['currency_rates_updated_at', $fx['updated_at']]);
+                }
+                get_setting('currencies_config', '', true);
+                $label = $selected_region === 'all' ? 'All Regions' : $selected_region;
+                $success_message = "Bulk import ({$label}): {$added} added, {$updated} updated" . ($fx['success'] ? ' with live online rates.' : ' (live FX unavailable).');
+                log_activity('system', 'Bulk Imported Region Currencies', "Region: {$label}, Added: {$added}, Updated: {$updated}");
+            } catch (PDOException $e) {
+                $error_message = 'Database error while saving bulk imported currencies.';
+            }
+        }
+    }
     // Action: Currency & Tax Management
     elseif (isset($_POST['sync_live_rates'])) {
         $tab = 'currency-tax';
@@ -1071,6 +1138,27 @@ include '../assets/php/admin_sidebar.php';
                             <span class="iconify text-base" data-icon="solar:refresh-circle-bold"></span> Sync Live Rates
                         </button>
                     </form>
+                </div>
+
+                <!-- Bulk Region Import (193+ World Countries & Currencies) -->
+                <div class="bg-blue-50/50 border border-blue-200/60 rounded-2xl p-5 space-y-3">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#0066ff]">Bulk Import Countries &amp; Currencies by Region (Live Online Rates)</h3>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Add all active world currencies region-wise (193+ countries across Asia, Middle East, Europe, Americas, Africa &amp; Oceania) with live exchange rates.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <?php foreach (['all' => 'All Regions (193+)', 'Asia' => 'Asia', 'Middle East' => 'Middle East', 'Europe' => 'Europe', 'Americas' => 'Americas', 'Africa' => 'Africa', 'Oceania' => 'Oceania'] as $reg_key => $reg_label): ?>
+                            <form method="POST" action="setting?tab=currency-tax" class="inline">
+                                <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                <input type="hidden" name="bulk_import_region" value="1">
+                                <input type="hidden" name="region" value="<?php echo h($reg_key); ?>">
+                                <button type="submit" class="inline-flex items-center gap-1.5 rounded-full border <?php echo $reg_key === 'all' ? 'border-[#0066ff] bg-[#0066ff] text-white hover:bg-[#0052cc]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#0066ff] hover:text-[#0066ff]'; ?> px-3.5 py-1.5 text-[11px] font-bold transition-colors cursor-pointer">
+                                    <span class="iconify text-xs" data-icon="solar:global-bold"></span>
+                                    <span><?php echo h($reg_label); ?></span>
+                                </button>
+                            </form>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
 
                 <!-- Add / Update Currency Form -->
