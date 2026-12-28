@@ -107,6 +107,11 @@ function send_order_placed_email(PDO $pdo, int $order_id, string $method_label =
         $discount = (float)($order['discount'] ?? 0);
         $subtotal = (float)($order['subtotal'] ?? $order['grand_total']);
         $grand_total = (float)($order['grand_total'] ?? 0);
+        $order_cur = strtoupper(trim((string)($order['currency_code'] ?? 'PKR')));
+        $order_cc = strtoupper(trim((string)($order['country_code'] ?? 'PK')));
+        $order_tax = (float)($order['tax_amount'] ?? 0);
+        $order_tax_name = trim((string)($order['tax_name'] ?? 'Tax'));
+        $order_tax_rate = (float)($order['tax_rate'] ?? 0);
         $message_body = '
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e5ea; border-radius: 12px; padding: 25px; background-color: #ffffff;">
             <div style="text-align: center; margin-bottom: 20px;">
@@ -130,9 +135,11 @@ function send_order_placed_email(PDO $pdo, int $order_id, string $method_label =
                     <tr><td style="padding: 6px 0; color: #7a7a7a;">Order Number:</td><td style="padding: 6px 0; font-weight: bold;">' . h($order_no) . '</td></tr>
                     <tr><td style="padding: 6px 0; color: #7a7a7a;">Payment Method:</td><td style="padding: 6px 0;">' . h($method_label) . '</td></tr>
                     <tr><td style="padding: 6px 0; color: #7a7a7a;">Status:</td><td style="padding: 6px 0; font-weight: bold; color: #d97706;">Pending Payment</td></tr>
-                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Subtotal:</td><td style="padding: 6px 0;">Rs. ' . number_format($subtotal) . '</td></tr>'
-                    . ($discount > 0 ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">Discount:</td><td style="padding: 6px 0; color: #e11d48;">-Rs. ' . number_format($discount) . '</td></tr>' : '') . '
-                    <tr><td style="padding: 6px 0; color: #7a7a7a; font-weight: bold;">Grand Total:</td><td style="padding: 6px 0; font-weight: bold; color: #0066cc;">Rs. ' . number_format($grand_total) . '</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Region / Currency:</td><td style="padding: 6px 0; font-weight: bold;">' . h($order_cc . ' / ' . $order_cur) . '</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Subtotal:</td><td style="padding: 6px 0;">' . h(format_order_amount($subtotal, $order_cur)) . '</td></tr>'
+                    . ($discount > 0 ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">Discount:</td><td style="padding: 6px 0; color: #e11d48;">-' . h(format_order_amount($discount, $order_cur)) . '</td></tr>' : '')
+                    . ($order_tax > 0 ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">' . h($order_tax_name) . ' (' . h(rtrim(rtrim(number_format($order_tax_rate, 2, '.', ''), '0'), '.')) . '%):</td><td style="padding: 6px 0;">' . h(format_order_amount($order_tax, $order_cur)) . '</td></tr>' : '') . '
+                    <tr><td style="padding: 6px 0; color: #7a7a7a; font-weight: bold;">Grand Total:</td><td style="padding: 6px 0; font-weight: bold; color: #0066cc;">' . h(format_order_amount($grand_total, $order_cur)) . '</td></tr>
                 </table>
             </div>
             <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #7a7a7a;">
@@ -253,9 +260,11 @@ function send_order_paid_receipt_email(PDO $pdo, int $order_id, string $payment_
                     <tr><td style="padding: 6px 0; color: #7a7a7a;">Payment Method:</td><td style="padding: 6px 0;">' . h($method_label) . '</td></tr>'
                     . ($ref_display !== '' ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">Payment Reference:</td><td style="padding: 6px 0; font-family: monospace;">' . h($ref_display) . '</td></tr>' : '') . '
                     <tr><td style="padding: 6px 0; color: #7a7a7a;">Payment Status:</td><td style="padding: 6px 0; font-weight: bold; color: #047857;">PAID</td></tr>
-                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Subtotal:</td><td style="padding: 6px 0;">Rs. ' . number_format($subtotal) . '</td></tr>'
-                    . ($discount > 0 ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">Discount:</td><td style="padding: 6px 0; color: #e11d48;">-Rs. ' . number_format($discount) . '</td></tr>' : '') . '
-                    <tr><td style="padding: 6px 0; color: #7a7a7a; font-weight: bold;">Amount Paid:</td><td style="padding: 6px 0; font-weight: bold; color: #047857;">Rs. ' . number_format($grand_total) . '</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Region / Currency:</td><td style="padding: 6px 0; font-weight: bold;">' . h(strtoupper(trim((string)($order['country_code'] ?? 'PK'))) . ' / ' . strtoupper(trim((string)($order['currency_code'] ?? 'PKR')))) . '</td></tr>
+                    <tr><td style="padding: 6px 0; color: #7a7a7a;">Subtotal:</td><td style="padding: 6px 0;">' . h(format_order_amount($subtotal, $order['currency_code'] ?? 'PKR')) . '</td></tr>'
+                    . ($discount > 0 ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">Discount:</td><td style="padding: 6px 0; color: #e11d48;">-' . h(format_order_amount($discount, $order['currency_code'] ?? 'PKR')) . '</td></tr>' : '')
+                    . ((float)($order['tax_amount'] ?? 0) > 0 ? '<tr><td style="padding: 6px 0; color: #7a7a7a;">' . h(trim((string)($order['tax_name'] ?? 'Tax'))) . ' (' . h(rtrim(rtrim(number_format((float)($order['tax_rate'] ?? 0), 2, '.', ''), '0'), '.')) . '%):</td><td style="padding: 6px 0;">' . h(format_order_amount((float)$order['tax_amount'], $order['currency_code'] ?? 'PKR')) . '</td></tr>' : '') . '
+                    <tr><td style="padding: 6px 0; color: #7a7a7a; font-weight: bold;">Amount Paid:</td><td style="padding: 6px 0; font-weight: bold; color: #047857;">' . h(format_order_amount($grand_total, $order['currency_code'] ?? 'PKR')) . '</td></tr>
                 </table>
             </div>'
             . ($delivery_html !== '' ? '<hr style="border: 0; border-top: 1px solid #eeeeee;"><div style="margin: 20px 0;"><h3 style="color: #1d1d1f; font-size: 14px; margin-bottom: 8px;">Your Downloads &amp; License Keys</h3>' . $delivery_html . '</div>' : '') . '
@@ -2745,7 +2754,12 @@ function generate_order_invoice_file($pdo, $order_identifier) {
         $inv_tpl = invoice_template_config($pdo);
         $brand_mode = $inv_tpl['brand_mode'];
         $doc_title = $is_paid ? $inv_tpl['document_title_paid'] : $inv_tpl['document_title_unpaid'];
-        $currency_label = $inv_tpl['currency_label'];
+        $order_cur_code = strtoupper(trim((string)($order['currency_code'] ?? '')));
+        $order_cc_code = strtoupper(trim((string)($order['country_code'] ?? 'PK')));
+        $currency_label = ($order_cur_code !== '' && strlen($order_cur_code) === 3)
+            ? ($order_cur_code === 'PKR' ? 'Rs.' : $order_cur_code)
+            : $inv_tpl['currency_label'];
+        $pdf_decimals = in_array($order_cur_code ?: 'PKR', ['PKR', 'INR', 'JPY', 'KRW'], true) ? 0 : 2;
         $invoice_no = $inv_tpl['invoice_prefix'] . $safe_order_no;
 
         $hex = ltrim($inv_tpl['accent_color'], '#');
@@ -2856,8 +2870,8 @@ function generate_order_invoice_file($pdo, $order_identifier) {
                 $draw_text('F1', 8, 58, $y - 12, 'Category: ' . $cat, '0.45 0.50 0.58');
             }
             $draw_text('F1', 10, 330, $y - 2, (string)$qty, '0.28 0.33 0.41');
-            $draw_text('F1', 10, 385, $y - 2, $currency_label . ' ' . number_format($unit_price), '0.28 0.33 0.41');
-            $draw_text('F2', 10, 470, $y - 2, $currency_label . ' ' . number_format($line_total), '0.06 0.09 0.16');
+            $draw_text('F1', 10, 385, $y - 2, $currency_label . ' ' . number_format($unit_price, $pdf_decimals), '0.28 0.33 0.41');
+            $draw_text('F2', 10, 470, $y - 2, $currency_label . ' ' . number_format($line_total, $pdf_decimals), '0.06 0.09 0.16');
             $draw_line(48, $y - 22, 547, $y - 22, '0.92 0.94 0.96', 0.8);
             $y -= 36;
         }
@@ -2869,19 +2883,28 @@ function generate_order_invoice_file($pdo, $order_identifier) {
         $grand_total = (float)($order['grand_total'] ?? 0);
 
         $draw_text('F1', 10, 355, $totals_y, 'Subtotal:', '0.39 0.45 0.55');
-        $draw_text('F1', 10, 465, $totals_y, $currency_label . ' ' . number_format($subtotal), '0.20 0.25 0.33');
+        $draw_text('F1', 10, 465, $totals_y, $currency_label . ' ' . number_format($subtotal, $pdf_decimals), '0.20 0.25 0.33');
         $totals_y -= 18;
 
         if ($discount > 0) {
             $draw_text('F1', 10, 355, $totals_y, 'Discount:', '0.88 0.11 0.28');
-            $draw_text('F1', 10, 465, $totals_y, '-' . $currency_label . ' ' . number_format($discount), '0.88 0.11 0.28');
+            $draw_text('F1', 10, 465, $totals_y, '-' . $currency_label . ' ' . number_format($discount, $pdf_decimals), '0.88 0.11 0.28');
+            $totals_y -= 18;
+        }
+
+        $inv_tax_amt = (float)($order['tax_amount'] ?? 0);
+        if ($inv_tax_amt > 0) {
+            $inv_tax_lbl = trim((string)($order['tax_name'] ?? 'Tax')) . ' (' . rtrim(rtrim(number_format((float)($order['tax_rate'] ?? 0), 2, '.', ''), '0'), '.') . '%):';
+            $draw_text('F1', 10, 355, $totals_y, $inv_tax_lbl, '0.39 0.45 0.55');
+            $draw_text('F1', 10, 465, $totals_y, $currency_label . ' ' . number_format($inv_tax_amt, $pdf_decimals), '0.20 0.25 0.33');
             $totals_y -= 18;
         }
 
         $draw_line(350, $totals_y + 10, 547, $totals_y + 10, '0.82 0.85 0.89', 1.2);
         $total_label = $is_paid ? 'Amount Paid:' : 'Grand Total:';
         $draw_text('F2', 12, 355, $totals_y - 6, $total_label, '0.06 0.09 0.16');
-        $draw_text('F2', 12, 465, $totals_y - 6, $currency_label . ' ' . number_format($grand_total), $is_paid ? '0.02 0.59 0.41' : '0.00 0.40 0.80');
+        $draw_text('F2', 12, 465, $totals_y - 6, $currency_label . ' ' . number_format($grand_total, $pdf_decimals), $is_paid ? '0.02 0.59 0.41' : '0.00 0.40 0.80');
+        $draw_text('F1', 8, 355, $totals_y - 20, 'Region: ' . $order_cc_code . ' | Currency: ' . ($order_cur_code ?: 'PKR'), '0.45 0.50 0.58');
 
         // Optional Terms Note
         if ($inv_tpl['show_terms'] === '1' && $inv_tpl['terms_note'] !== '') {

@@ -237,16 +237,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     </tr>
                                     <tr>
                                         <td style="padding: 6px 0; color: #7a7a7a;">Subtotal:</td>
-                                        <td style="padding: 6px 0;">Rs. ' . number_format($subtotal) . '</td>
+                                        <td style="padding: 6px 0;">' . h(format_order_amount($frozen_subtotal, $ord_currency_code)) . '</td>
                                     </tr>
                                     ' . ($discount > 0 ? '
                                     <tr>
                                         <td style="padding: 6px 0; color: #7a7a7a;">Discount:</td>
-                                        <td style="padding: 6px 0; color: #e11d48;">-Rs. ' . number_format($discount) . '</td>
+                                        <td style="padding: 6px 0; color: #e11d48;">-' . h(format_order_amount($frozen_discount, $ord_currency_code)) . '</td>
                                     </tr>' : '') . '
                                     <tr>
                                         <td style="padding: 6px 0; color: #7a7a7a; font-weight: bold;">Grand Total:</td>
-                                        <td style="padding: 6px 0; font-weight: bold; color: #0066cc;">Rs. ' . number_format($grand_total) . '</td>
+                                        <td style="padding: 6px 0; font-weight: bold; color: #0066cc;">' . h(format_order_amount($frozen_grand_total, $ord_currency_code)) . '</td>
                                     </tr>
                                 </table>
                             </div>

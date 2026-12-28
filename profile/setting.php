@@ -281,6 +281,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    // Action: Master ON/OFF toggle for Two-Step Verification (preserves saved configuration)
+    elseif (isset($_POST['toggle_2fa_master'])) {
+        $desired_state = ($_POST['mfa_master_state'] ?? '') === '1';
+        $has_configured = ($verified_email !== '' || $verified_whatsapp !== '' || !empty($tfa_secret));
+        if ($desired_state) {
+            if (!$has_configured) {
+                $_SESSION['flash_setting_error'] = 'Configure at least one verification method first.';
+            } else {
+                $target_method = next_enabled_mfa_method($verified_email, $verified_whatsapp, (string)$tfa_secret);
+                $stmt = $pdo->prepare('UPDATE users SET two_factor_method = ? WHERE id = ?');
+                $stmt->execute([$target_method, $current_user['id']]);
+                $_SESSION['flash_setting_success'] = 'Two-Step Verification turned ON using ' . strtoupper($target_method) . '.';
+                log_activity('auth', '2FA Master Toggled ON', 'Method: ' . $target_method);
+            }
+        } else {
+            $stmt = $pdo->prepare("UPDATE users SET two_factor_method = 'none' WHERE id = ?");
+            $stmt->execute([$current_user['id']]);
+            $_SESSION['flash_setting_success'] = 'Two-Step Verification turned OFF. Your saved setup is preserved so you can turn it back ON anytime.';
+            log_activity('auth', '2FA Master Toggled OFF', 'Saved methods preserved');
+        }
+        header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
+        exit;
+    }
     elseif (isset($_POST['disable_email_2fa'])) {
         $next_method = $tfa_method === 'email' ? next_enabled_mfa_method('', $verified_whatsapp_phone, $tfa_secret) : $tfa_method;
         $pdo->prepare('UPDATE users SET two_factor_email = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
@@ -660,9 +683,28 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <!-- Two-Step Verification Tab Panel -->
                 <?php if ($tab === 'twofactor'): ?>
                 <div data-aos="fade-up" class="bg-white border border-slate-200/80 p-6 sm:p-8 rounded-[18px] shadow-sm space-y-6 animate-fade-in">
-                    <div>
-                        <h3 class="font-heading font-bold text-lg text-slate-900">Two-Step Verification (MFA)</h3>
-                        <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Protect your account from unauthorized entry by adding an additional layer of verification on login.</p>
+                    <?php
+                    $mfa_has_any = ($verified_email !== '' || $verified_whatsapp !== '' || !empty($tfa_secret));
+                    $mfa_is_on = $mfa_has_any && $tfa_method !== 'none' && $tfa_method !== '';
+                    ?>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h3 class="font-heading font-bold text-lg text-slate-900">Two-Step Verification (MFA)</h3>
+                            <p class="text-xs text-slate-450 mt-1 font-light leading-relaxed">Protect your account from unauthorized entry by adding an additional layer of verification on login.</p>
+                        </div>
+                        <?php if ($mfa_has_any): ?>
+                            <form method="POST" action="setting?tab=twofactor" class="shrink-0">
+                                <input type="hidden" name="csrf_token" value="<?php echo h(generate_csrf_token()); ?>">
+                                <input type="hidden" name="toggle_2fa_master" value="1">
+                                <input type="hidden" name="mfa_master_state" value="<?php echo $mfa_is_on ? '0' : '1'; ?>">
+                                <button type="submit" role="switch" aria-checked="<?php echo $mfa_is_on ? 'true' : 'false'; ?>" class="inline-flex items-center gap-2.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer <?php echo $mfa_is_on ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200'; ?>" title="<?php echo $mfa_is_on ? 'Turn OFF (keeps saved setup)' : 'Turn ON'; ?>">
+                                    <span class="relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors <?php echo $mfa_is_on ? 'bg-emerald-600' : 'bg-slate-400'; ?>">
+                                        <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform mt-0.5 <?php echo $mfa_is_on ? 'translate-x-4 ml-0.5' : 'translate-x-0.5'; ?>"></span>
+                                    </span>
+                                    <span><?php echo $mfa_is_on ? 'ON' : 'OFF (Paused)'; ?></span>
+                                </button>
+                            </form>
+                        <?php endif; ?>
                     </div>
 
                     <div class="space-y-5">
