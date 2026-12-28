@@ -28,7 +28,8 @@ RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
 RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.php [NC]
 RewriteRule ^ %{REQUEST_SCHEME}://%{HTTP_HOST}%1 [R=301,L,QSA]
 
-# Country-code localized routes: domain/{cc}/{page} (e.g. /pk/projects, /us/contact, /ae/projects/slug)
+# Country-code localized routes: domain/{cc}/ and domain/{cc}/{page}
+RewriteRule ^([a-z]{2})/index(?:\.php)?/?$ /$1/ [NC,R=301,L,QSA]
 RewriteRule ^([a-z]{2})/?$ index.php?country_code=$1 [NC,L,QSA]
 RewriteRule ^([a-z]{2})/(about|blog|blog-detail|companies|contact|faq|internship|learning|learning-details|project-detail|projects|services|support)/?$ pages/$2.php?country_code=$1 [NC,L,QSA]
 RewriteRule ^([a-z]{2})/projects/([^/]+)/?$ pages/project-detail.php?country_code=$1&slug=$2 [NC,L,QSA]

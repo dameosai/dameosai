@@ -341,7 +341,7 @@ $locale_chosen_cookie = !empty($_COOKIE['dameosai_locale_chosen']);
 <script>
     window.IS_USER_LOGGED_IN = <?php echo !empty($current_user) ? 'true' : 'false'; ?>;
     window.baseUrl = "<?php echo $base_url; ?>";
-    window.localeBaseUrl = "<?php echo h(localized_app_url()); ?>/";
+    window.localeBaseUrl = "<?php echo h(localized_app_url()); ?>";
     window.DAMEOSAI_CURRENCY = <?php echo json_encode([
         'code' => $locale_modal_cur['code'],
         'symbol' => $locale_modal_cur['symbol'],

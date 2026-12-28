@@ -3,6 +3,9 @@
  * Dameosai - Database Configuration & Security Helpers
  */
 
+// Ensure consistent Pakistan Standard Time for discount start/end windows and timestamps
+date_default_timezone_set('Asia/Karachi');
+
 // Security: Hide X-Powered-By and Server headers
 @header_remove('X-Powered-By');
 @header_remove('Server');
@@ -1530,30 +1533,33 @@ function resolve_service_pricing(array $service, ?int $now = null): array {
     $discount_percent = 0;
     $active_price = $base_price;
 
-    if ($base_price > 0 && $has_discount_window) {
-        $has_started = ($start_ts === false) || ($start_ts <= $now);
-        $not_ended = ($end_ts === false) || ($end_ts > $now);
-        $valid_range = ($start_ts === false || $end_ts === false || $end_ts > $start_ts);
+    if ($base_price > 0) {
         $same_price_100_off = ($discounted_price > 0 && abs($discounted_price - $base_price) < 0.005);
         $has_paid_discount = ($discounted_price > 0 && $discounted_price < $base_price);
-        $has_free_discount = $same_price_100_off || ($explicit_free_discount && $discounted_price <= 0);
+        $has_free_discount = ($same_price_100_off && $has_discount_window) || ($explicit_free_discount && $discounted_price <= 0 && $has_discount_window);
 
-        if ($valid_range && ($has_paid_discount || $has_free_discount)) {
-            if (!$has_started) {
-                $discount_status = 'scheduled';
-                $discount_percent = $has_free_discount ? 100 : (int)round((($base_price - $discounted_price) / $base_price) * 100);
-            } elseif (!$not_ended) {
-                $discount_status = 'expired';
-            } else {
-                $discount_status = 'active';
-                $is_discounted = true;
-                if ($has_free_discount) {
-                    $is_100_discount = true;
-                    $discount_percent = 100;
-                    $active_price = 0.0;
+        if ($has_paid_discount || $has_free_discount) {
+            $has_started = ($start_ts === false) || ($start_ts <= $now);
+            $not_ended = ($end_ts === false) || ($end_ts > $now);
+            $valid_range = ($start_ts === false || $end_ts === false || $end_ts > $start_ts);
+
+            if ($valid_range) {
+                if ($has_discount_window && !$has_started) {
+                    $discount_status = 'scheduled';
+                    $discount_percent = $has_free_discount ? 100 : (int)round((($base_price - $discounted_price) / $base_price) * 100);
+                } elseif ($has_discount_window && !$not_ended) {
+                    $discount_status = 'expired';
                 } else {
-                    $discount_percent = (int)round((($base_price - $discounted_price) / $base_price) * 100);
-                    $active_price = $discounted_price;
+                    $discount_status = 'active';
+                    $is_discounted = true;
+                    if ($has_free_discount) {
+                        $is_100_discount = true;
+                        $discount_percent = 100;
+                        $active_price = 0.0;
+                    } else {
+                        $discount_percent = (int)round((($base_price - $discounted_price) / $base_price) * 100);
+                        $active_price = $discounted_price;
+                    }
                 }
             }
         }
@@ -1867,7 +1873,10 @@ function localized_app_url(string $path = '', ?string $country_code = null): str
         $cc = 'pk';
     }
     $clean_path = ltrim($path, '/');
-    return $base . $cc . ($clean_path !== '' ? '/' . $clean_path : '');
+    if ($clean_path === '' || strtolower($clean_path) === 'index' || strtolower($clean_path) === 'index.php') {
+        return $base . $cc . '/';
+    }
+    return $base . $cc . '/' . $clean_path;
 }
 
 /**

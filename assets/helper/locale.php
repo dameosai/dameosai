@@ -56,8 +56,11 @@ setcookie('dameosai_currency', $currency, $cookie_opts);
 setcookie('dameosai_locale_chosen', '1', $cookie_opts);
 
 $current_path = trim((string)($_POST['return_path'] ?? ''), '/');
-// Strip existing leading 2-letter country code if present
+// Strip existing leading 2-letter country code and trailing index/index.php
 $current_path = preg_replace('#^[a-z]{2}(?:/|$)#i', '', $current_path);
+if (preg_match('#^index(?:\.php)?$#i', $current_path)) {
+    $current_path = '';
+}
 // Never rewrite admin/auth/api/assets/uploads paths with country code
 $skip_prefix = (bool)preg_match('#^(admin|auth|api|assets|uploads|system|logs)(?:/|$)#i', $current_path);
 $redirect_url = $skip_prefix
