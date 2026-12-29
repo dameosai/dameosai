@@ -290,8 +290,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     $exp_duration = 1800;
                                 }
                                 
-                                // Redirect based on user role with open redirection defense
+                                // Redirect based on user role & platform with open redirection defense
                                 $user_role = strtolower(trim($user['role'] ?? 'user'));
+                                $user_platform = strtolower(trim((string)($user['platform'] ?? ($user_role === 'admin' ? 'all' : 'dameosai'))));
+                                if ($user_role !== 'admin' && ($user_platform === 'lms' || in_array($user_role, ['teacher', 'student'], true))) {
+                                    $lms_url = rtrim((string)($_ENV['LMS_SITE_URL'] ?? 'https://lms.dameosai.com'), '/');
+                                    $error_message = 'This account is for DameosAI LMS only. Please sign in at ' . $lms_url . '.';
+                                    log_auth_event('User Login Blocked', [
+                                        'User ID' => (string)$user['id'],
+                                        'Role' => $user_role,
+                                        'Platform' => $user_platform,
+                                        'Reason' => 'LMS-only account attempted DameosAI portal login',
+                                    ]);
+                                } else {
                                 $redirect_url = ($user_role === 'admin') ? '../admin/dashboard' : '../index';
                                 if (!empty($_GET['redirect'])) {
                                     $parsed = parse_url($_GET['redirect']);
@@ -378,6 +389,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         'Second Factor' => 'none',
                                     ]);
                                     login_user_session($user, $exp_duration, $redirect_url);
+                                }
                                 }
                             }
                         } else {

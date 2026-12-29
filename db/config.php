@@ -81,6 +81,26 @@ function ensure_learning_details_token_columns(PDO $pdo): void {
     if (!in_array('details_token_expires_at', $columns, true)) $pdo->exec("ALTER TABLE learning_applications ADD COLUMN details_token_expires_at DATETIME NULL");
 }
 
+function ensure_users_platform_role_schema(PDO $pdo): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+    try {
+        $cols = $pdo->query("SELECT COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME IN ('role', 'platform')")->fetchAll(PDO::FETCH_KEY_PAIR);
+        if (isset($cols['role']) && (!str_contains(strtolower((string)$cols['role']), 'teacher') || !str_contains(strtolower((string)$cols['role']), 'student'))) {
+            $pdo->exec("ALTER TABLE users MODIFY COLUMN role ENUM('admin','user','teacher','student') NOT NULL DEFAULT 'user'");
+        }
+        if (!isset($cols['platform'])) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN platform VARCHAR(30) NOT NULL DEFAULT 'all' AFTER role");
+            $pdo->exec("UPDATE users SET platform = 'all' WHERE role = 'admin'");
+            $pdo->exec("UPDATE users SET platform = 'lms' WHERE role IN ('teacher','student')");
+            $pdo->exec("UPDATE users SET platform = 'dameosai' WHERE role = 'user'");
+        }
+    } catch (Throwable $e) {
+        error_log('Users platform/role schema check failed: ' . $e->getMessage());
+    }
+}
+
 function generate_unique_order_no(PDO $pdo, string $prefix = 'orddev', int $length = 6): string {
     $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     $max = strlen($chars) - 1;
@@ -659,6 +679,7 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false, // Critical for SQL injection defense
     ];
     $pdo = new PDO($dsn, $db_user, $db_pass, $options);
+    ensure_users_platform_role_schema($pdo);
     $phone_column = $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'phone'")->fetchColumn();
     if (!(int)$phone_column) { $pdo->exec("ALTER TABLE users ADD COLUMN phone VARCHAR(30) NULL AFTER email"); }
     $mfa_columns = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME IN ('two_factor_email', 'two_factor_whatsapp_phone')")->fetchAll(PDO::FETCH_COLUMN);
