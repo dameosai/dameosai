@@ -2,7 +2,7 @@
 /**
  * Dameosai - Project Details View Page
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 $base_url = app_base_url();
 
 $slug = trim((string)($_GET['slug'] ?? ''));

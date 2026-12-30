@@ -2,7 +2,7 @@
 /**
  * Dameosai - Checkout Portal & Order Placement
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 ensure_rapid_gateway_order_columns($pdo);
 
 // If guest, redirect to cart page which will trigger the login modal

@@ -2,7 +2,7 @@
 /**
  * Dameosai - Secure Personal Details Submission Form
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 
 ensure_learning_details_token_columns($pdo);
 

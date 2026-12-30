@@ -2,7 +2,7 @@
 /**
  * Dameosai - Account Preferences & Settings Panel
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 require_login(); // Route guard: enforce user login
 
 $page_title = "Account Settings";

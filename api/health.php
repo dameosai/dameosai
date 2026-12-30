@@ -7,7 +7,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 
 $db_ok = false;
 try {
-    require_once dirname(__DIR__) . '/db/config.php';
+    require_once dirname(__DIR__) . '/assets/helper/helper.php';
     if (isset($pdo) && $pdo instanceof PDO) {
         $db_ok = ((int)$pdo->query('SELECT 1')->fetchColumn() === 1);
     }

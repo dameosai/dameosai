@@ -2,7 +2,7 @@
 /**
  * Dameosai - Custom IT & Software Development Services
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 
 $error_message = '';
 $success_message = $_SESSION['flash_services_success'] ?? '';

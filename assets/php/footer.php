@@ -127,9 +127,9 @@ if (!isset($base_url)) {
             <div>
                 <h4 class="text-[#0a0a0a] font-semibold text-sm uppercase tracking-wider mb-4">Company Portals</h4>
                 <ul class="space-y-1.5 text-sm leading-relaxed text-slate-600">
-                    <li><a href="https://lms.dameosai.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">DameosLMS</a></li>
+                    <li><a href="<?php echo h(dai_lms_url()); ?>" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">DameosLMS</a></li>
                     <li><a href="https://mail.dameosai.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">Dameosmail</a></li>
-                    <li><a href="https://pms.dameosai.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">DameosPMS</a></li>
+                    <li><a href="<?php echo h(dai_pms_url()); ?>" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">DameosPMS</a></li>
                 </ul>
             </div>
             <!-- Subscribe -->
@@ -176,10 +176,11 @@ if (!isset($base_url)) {
             </p>
             <div>
                 <ul class="flex flex-wrap justify-center gap-x-4 gap-y-2">
-                    <li><a href="<?php echo h(localized_app_url('policies/privacy-policy')); ?>" class="hover:text-[#0066ff] transition-colors">Privacy Policy</a></li>
-                    <li><a href="<?php echo h(localized_app_url('policies/term-and-condition')); ?>" class="hover:text-[#0066ff] transition-colors">Terms of Service</a></li>
-                    <li><a href="<?php echo h(localized_app_url('policies/refund-policy')); ?>" class="hover:text-[#0066ff] transition-colors">Refund Policy</a></li>
-                    <li><a href="<?php echo h(localized_app_url('policies/cookies')); ?>" class="hover:text-[#0066ff] transition-colors">Cookie Policy</a></li>
+                    <li><a href="<?php echo h(dai_policies_url('privacy-policy')); ?>" class="hover:text-[#0066ff] transition-colors">Privacy Policy</a></li>
+                    <li><a href="<?php echo h(dai_policies_url('term-and-condition')); ?>" class="hover:text-[#0066ff] transition-colors">Terms of Service</a></li>
+                    <li><a href="<?php echo h(dai_policies_url('refund-policy')); ?>" class="hover:text-[#0066ff] transition-colors">Refund Policy</a></li>
+                    <li><a href="<?php echo h(dai_policies_url('cookies')); ?>" class="hover:text-[#0066ff] transition-colors">Cookie Policy</a></li>
+                    <li><a href="<?php echo h(dai_policies_url('account-deletion')); ?>" class="hover:text-[#0066ff] transition-colors">Account Deletion</a></li>
                 </ul>
             </div>
             <p>Owned by <a href="https://entracloud.net/" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">entracloud</a></p>
@@ -269,11 +270,11 @@ if (!isset($base_url)) {
                 </p>
             </div>
             <div class="pt-4 flex flex-col gap-3">
-                <a id="login-modal-signin-btn" href="<?php echo $base_url; ?>auth/login" class="w-full py-3.5 px-6 rounded-full bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold text-sm transition-all shadow-md active-scale flex items-center justify-center gap-2">
+                <a id="login-modal-signin-btn" href="<?php echo h(dai_auth_url('login')); ?>" class="w-full py-3.5 px-6 rounded-full bg-[#0066ff] hover:bg-[#0052cc] text-white font-semibold text-sm transition-all shadow-md active-scale flex items-center justify-center gap-2">
                     <span class="iconify text-lg" data-icon="solar:login-2-bold"></span>
                     <span>Sign In to Your Account</span>
                 </a>
-                <a id="login-modal-signup-btn" href="<?php echo $base_url; ?>auth/signup" class="w-full py-3.5 px-6 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-[#0a0a0a] font-semibold text-sm transition-all border border-[#e0e0e0] active-scale flex items-center justify-center gap-2">
+                <a id="login-modal-signup-btn" href="<?php echo h(dai_auth_url('signup')); ?>" class="w-full py-3.5 px-6 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-[#0a0a0a] font-semibold text-sm transition-all border border-[#e0e0e0] active-scale flex items-center justify-center gap-2">
                     <span class="iconify text-lg" data-icon="solar:user-plus-bold"></span>
                     <span>Create Free Account</span>
                 </a>

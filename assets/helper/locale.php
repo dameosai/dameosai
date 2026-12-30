@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Delegates catalog, validation, slug normalization, and cookie
  * handling to centralized components/components/countries.php.
  * ============================================================ */
-require_once dirname(__DIR__, 2) . '/db/config.php';
+require_once dirname(__DIR__, 2) . '/assets/helper/helper.php';
 
 $liveRoot    = '/home/sites/31a/f/ff536b85a5';
 $centralRoot = is_file($liveRoot . '/.env') ? $liveRoot : dirname(__DIR__, 3);

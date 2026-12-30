@@ -2,7 +2,7 @@
 /**
  * Dameosai - Shopping Cart & Checkout Portal
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 
 // Helper: Calculate database cart subtotal
 function get_db_cart_summary($pdo, $user_id) {

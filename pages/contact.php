@@ -2,7 +2,7 @@
 /**
  * Dameosai - Contact Information & Messaging Portal
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 
 $page_title = "Contact Us";
 $error_message = '';

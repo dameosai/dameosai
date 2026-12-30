@@ -2,7 +2,7 @@
 /**
  * Dameosai - User Profile Panel
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 require_login(); // Route guard: enforce user login
 $phone_stmt = $pdo->prepare('SELECT phone FROM users WHERE id = ?');
 $phone_stmt->execute([$current_user['id']]);
@@ -326,7 +326,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
 <!-- Forms toggler dependency hook -->
 <script src="<?php echo h($base_url); ?>assets/js/auth.js"></script>
-<script src="<?php echo h($base_url); ?>assets/js/phone-country.js"></script>
+
 
 <script>
 // Cache original values

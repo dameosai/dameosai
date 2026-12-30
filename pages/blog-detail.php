@@ -16,7 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !empty($slug) && strpos($
     exit;
 }
 
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 $base_url = app_base_url();
 
 $post = null;

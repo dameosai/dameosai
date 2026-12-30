@@ -2,7 +2,7 @@
 /**
  * Dameosai - Order Tracking Portal
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 require_login(); // Force route guard
 
 $page_title = "Track Orders";

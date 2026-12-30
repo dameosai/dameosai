@@ -3,7 +3,7 @@
  * Dameosai - Global Header Partial
  */
 // Include database configuration on every page
-require_once dirname(__DIR__, 2) . '/db/config.php';
+require_once dirname(__DIR__, 2) . '/assets/helper/helper.php';
 
 // Reuse loaded settings; only validated provider IDs reach script contexts.
 $google_analytics_id = (string)($global_settings['google_analytics_id'] ?? '');
@@ -120,31 +120,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
     <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: ['class', '[data-theme="dark"]'],
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Sreda', 'Roboto Slab', 'Inter', 'sans-serif'],
-              display: ['Sreda', 'Roboto Slab', 'Inter', 'sans-serif'],
-              text: ['Sreda', 'Roboto Slab', 'Inter', 'sans-serif'],
-            }
-          }
-        }
-      }
-    </script>
-    <script>
-      (function() {
-        document.documentElement.setAttribute("data-theme", "light");
-        document.documentElement.classList.remove("dark");
-        try { localStorage.setItem("dameosai_theme", "light"); } catch (error) { /* Storage may be disabled. */ }
-      })();
-    </script>
-    
-    <!-- Custom CSS -->
+    <!-- Standalone Stylesheet (Tailwind CDN Removed) -->
     <link rel="stylesheet" href="<?php echo $base_url; ?>assets/css/style.css?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/css/style.css'); ?>" />
     
     <!-- Iconify Icons -->
@@ -202,8 +178,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
     };
     </script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
-    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-    <script defer src="<?php echo $base_url; ?>assets/js/page-motion.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/assets/js/page-motion.js'); ?>"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" defer></script>
     <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body class="bg-white text-[#0a0a0a] font-sans min-h-screen flex flex-col">
@@ -281,11 +256,11 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                                     <span class="iconify" data-icon="solar:clipboard-list-bold"></span> Track Order
                                 </a>
                                 <?php if ($current_user['role'] === 'admin'): ?>
-                                    <a href="<?php echo $base_url; ?>admin/dashboard" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#0066cc] hover:bg-[#0066cc]/5">
+                                    <a href="<?php echo h(dai_admin_url('dashboard')); ?>" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#0066cc] hover:bg-[#0066cc]/5">
                                         <span class="iconify" data-icon="solar:key-bold"></span> Admin Panel
                                     </a>
                                 <?php endif; ?>
-                                <a href="<?php echo $base_url; ?>auth/login?logout=1" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-red-500 hover:bg-red-50 text-left">
+                                <a href="<?php echo h(dai_auth_url('login?logout=1')); ?>" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-red-500 hover:bg-red-50 text-left">
                                     <span class="iconify" data-icon="solar:logout-bold"></span> Log Out
                                 </a>
                             </div>
@@ -301,7 +276,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                                 <span class="text-slate-500 block mt-0.5 text-left">Explore Premium Code</span>
                             </div>
                             <div class="p-1">
-                                <a href="<?php echo $base_url; ?>auth/login" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#0066ff] hover:bg-[#0066ff]/5">
+                                <a href="<?php echo h(dai_auth_url('login')); ?>" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#0066ff] hover:bg-[#0066ff]/5">
                                     <span class="iconify" data-icon="solar:login-bold"></span> Sign In / Signup
                                 </a>
                             </div>
@@ -410,8 +385,8 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
             </div>
             
             <div class="flex flex-col gap-3 pt-2">
-                <a href="<?php echo $base_url; ?>auth/login" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-bold py-3 rounded-xl text-xs text-center shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors active-scale">Sign In</a>
-                <a href="<?php echo $base_url; ?>auth/register" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs text-center cursor-pointer transition-colors active-scale">Create Account</a>
+                <a href="<?php echo h(dai_auth_url('login')); ?>" class="bg-[#0066cc] hover:bg-[#0071e3] text-white font-bold py-3 rounded-xl text-xs text-center shadow-lg shadow-indigo-600/10 cursor-pointer transition-colors active-scale">Sign In</a>
+                <a href="<?php echo h(dai_auth_url('signup')); ?>" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs text-center cursor-pointer transition-colors active-scale">Create Account</a>
             </div>
         </div>
     </div>

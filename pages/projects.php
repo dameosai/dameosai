@@ -2,7 +2,7 @@
 /**
  * Dameosai - Projects Marketplace Catalog & API Endpoints
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 
 // =======================================================
 // AJAX / API REQUEST HANDLERS

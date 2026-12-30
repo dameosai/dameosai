@@ -2,7 +2,7 @@
 /**
  * Dameosai - Support Tickets Portal
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 
 // Run auto-close ticket cleanup: auto-close replied tickets older than 24 hours
 try {

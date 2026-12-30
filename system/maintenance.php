@@ -3,7 +3,7 @@
  * Dameosai - Under Scheduled Maintenance Page
  * Self-contained file to prevent database query loops or header redirect conflicts.
  */
-require_once dirname(__DIR__) . '/db/config.php';
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
 $base_url = app_base_url();
 
 // If maintenance mode is turned off, redirect to index
