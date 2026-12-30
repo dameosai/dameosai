@@ -1620,15 +1620,17 @@ function admin_prg_redirect(string $flash_key, string $success = '', string $err
     exit;
 }
 
-/** Supported country catalog (193+ countries grouped by region) mapped to name, currency, symbol & region. */
+/** Supported country catalog (198 countries) sourced from centralized components/components/countries.php. */
 function get_country_currency_catalog(): array {
     static $catalog = null;
     if ($catalog !== null) return $catalog;
-    $path = dirname(__DIR__) . '/assets/helper/world_countries.php';
+    $liveRoot    = '/home/sites/31a/f/ff536b85a5';
+    $centralRoot = is_file($liveRoot . '/.env') ? $liveRoot : dirname(__DIR__, 2);
+    $path        = $centralRoot . '/components/components/countries.php';
     if (is_file($path)) {
-        $loaded = require $path;
-        if (is_array($loaded)) {
-            $catalog = $loaded;
+        require_once $path;
+        if (function_exists('dameos_country_currency_catalog')) {
+            $catalog = dameos_country_currency_catalog();
             return $catalog;
         }
     }
