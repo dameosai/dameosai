@@ -137,7 +137,154 @@ if (!function_exists('dai_handle_locale_request')) {
 }
 
 /* ------------------------------------------------------------
- * 3. Direct Endpoint Dispatcher (When Called via .htaccess)
+ * 3. Page & Profile PHP Handlers (DB-Split Aware)
+ * ------------------------------------------------------------ */
+if (!function_exists('dai_handle_contact_submit')) {
+    /**
+     * Handles POST contact form submission into support_db.messages.
+     * @return array{error: string, success: string}
+     */
+    function dai_handle_contact_submit(): array
+    {
+        $error   = '';
+        $success = (string) ($_SESSION['flash_contact_success'] ?? '');
+        unset($_SESSION['flash_contact_success']);
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            return ['error' => $error, 'success' => $success];
+        }
+
+        if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+            return ['error' => 'Security token validation failed. Please refresh and try again.', 'success' => ''];
+        }
+        if (!verify_recaptcha('contact')) {
+            return ['error' => 'reCAPTCHA verification failed. Please verify you are not a robot.', 'success' => ''];
+        }
+
+        $name    = trim((string) ($_POST['name'] ?? ''));
+        $email   = trim((string) ($_POST['email'] ?? ''));
+        $subject = trim((string) ($_POST['subject'] ?? ''));
+        $message = trim((string) ($_POST['message'] ?? ''));
+
+        if ($name === '' || $email === '' || $subject === '' || $message === '') {
+            return ['error' => 'All fields are required.', 'success' => ''];
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['error' => 'Please enter a valid email address.', 'success' => ''];
+        }
+
+        try {
+            $stmt = support_db()->prepare('INSERT INTO messages (name, email, subject, message) VALUES (?, ?, ?, ?)');
+            $stmt->execute([$name, $email, $subject, $message]);
+            dai_log('contact', 'info', 'contact_received', 'Saved contact inquiry.', ['subject' => $subject]);
+            $_SESSION['flash_contact_success'] = 'Thank you! Your message has been sent successfully. We will get back to you shortly.';
+            header('Location: ' . app_base_url() . 'contact', true, 303);
+            exit;
+        } catch (Throwable $e) {
+            dai_log('contact', 'error', 'contact_save_failed', 'Failed saving contact inquiry.', ['error' => $e->getMessage()]);
+            return ['error' => 'An error occurred while saving your message. Please try again later.', 'success' => ''];
+        }
+    }
+}
+
+if (!function_exists('dai_get_contact_page_data')) {
+    /** @return array{contact_email: string, contact_phone: string, contact_address: string, map_embed_link: string, contact_socials: array<int, array<string, mixed>>} */
+    function dai_get_contact_page_data(): array
+    {
+        $settings = function_exists('dameos_load_site_settings') ? dameos_load_site_settings() : [];
+        return [
+            'contact_email'   => (string) ($settings['contact_email'] ?? ''),
+            'contact_phone'   => (string) ($settings['contact_phone'] ?? ''),
+            'contact_address' => (string) ($settings['contact_address'] ?? ''),
+            'map_embed_link'  => (string) ($settings['map_embed_link'] ?? ''),
+            'contact_socials' => function_exists('dameos_load_social_links') ? dameos_load_social_links() : [],
+        ];
+    }
+}
+
+if (!function_exists('dai_handle_quote_submit')) {
+    /**
+     * Handles POST service quote submission into dai_db.quote_requests.
+     * @return array{error: string, success: string}
+     */
+    function dai_handle_quote_submit(): array
+    {
+        $error   = '';
+        $success = (string) ($_SESSION['flash_services_success'] ?? '');
+        unset($_SESSION['flash_services_success']);
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !isset($_POST['submit_quote'])) {
+            return ['error' => $error, 'success' => $success];
+        }
+
+        if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+            return ['error' => 'Security token validation failed. Please refresh.', 'success' => ''];
+        }
+        if (!verify_recaptcha('services')) {
+            return ['error' => 'reCAPTCHA verification failed. Please verify you are not a robot.', 'success' => ''];
+        }
+
+        $name    = trim((string) ($_POST['name'] ?? ''));
+        $email   = trim((string) ($_POST['email'] ?? ''));
+        $service = trim((string) ($_POST['service'] ?? ''));
+        $details = trim((string) ($_POST['details'] ?? ''));
+
+        if ($name === '' || $email === '' || $service === '' || $details === '') {
+            return ['error' => 'All form fields are required.', 'success' => ''];
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['error' => 'Please enter a valid email address.', 'success' => ''];
+        }
+
+        try {
+            $stmt = dai_db()->prepare('INSERT INTO quote_requests (name, email, service, details) VALUES (?, ?, ?, ?)');
+            $stmt->execute([$name, $email, $service, $details]);
+            dai_log('services', 'info', 'quote_received', 'Saved service quote request.', ['service' => $service]);
+            $_SESSION['flash_services_success'] = 'Thank you! Your quote request has been submitted successfully. We will get back to you within 24 hours.';
+            header('Location: ' . app_base_url() . 'services', true, 303);
+            exit;
+        } catch (Throwable $e) {
+            dai_log('services', 'error', 'quote_save_failed', 'Failed saving quote request.', ['error' => $e->getMessage()]);
+            return ['error' => 'An error occurred while saving your request. Please try again.', 'success' => ''];
+        }
+    }
+}
+
+if (!function_exists('dai_get_custom_services')) {
+    /** @return array<int, array<string, mixed>> */
+    function dai_get_custom_services(): array
+    {
+        try {
+            return dai_db()->query('SELECT * FROM custom_services WHERE status = 1 ORDER BY id ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            dai_log('services', 'warning', 'services_load_failed', 'Failed loading custom services.', ['error' => $e->getMessage()]);
+            return [];
+        }
+    }
+}
+
+if (!function_exists('dai_get_companies_grouped')) {
+    /** @return array{parent: array<int, array<string, mixed>>, sister: array<int, array<string, mixed>>, child: array<int, array<string, mixed>>} */
+    function dai_get_companies_grouped(): array
+    {
+        $grouped = ['parent' => [], 'sister' => [], 'child' => []];
+        try {
+            $rows = admin_db()->query('SELECT * FROM companies ORDER BY sort_order ASC, name ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            foreach ($rows as $row) {
+                $type = strtolower(trim((string) ($row['type'] ?? '')));
+                if (isset($grouped[$type])) {
+                    $grouped[$type][] = $row;
+                }
+            }
+        } catch (Throwable $e) {
+            dai_log('companies', 'warning', 'companies_load_failed', 'Failed loading companies from admin DB.', ['error' => $e->getMessage()]);
+        }
+        return $grouped;
+    }
+}
+
+/* ------------------------------------------------------------
+ * 4. Direct Endpoint Dispatcher (When Called via .htaccess)
  * ------------------------------------------------------------ */
 if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
     $action = strtolower(trim((string) ($_GET['action'] ?? '')));

@@ -4,48 +4,10 @@
  */
 require_once dirname(__DIR__) . '/assets/helper/helper.php';
 
-$error_message = '';
-$success_message = $_SESSION['flash_services_success'] ?? '';
-unset($_SESSION['flash_services_success']);
-
-// Handle Quote Form Submit
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_quote'])) {
-    // CSRF Check
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        $error_message = "Security token validation failed. Please refresh.";
-    } elseif (!verify_recaptcha('services')) {
-        $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
-    } else {
-        $name = trim($_POST['name'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $service = trim($_POST['service'] ?? '');
-        $details = trim($_POST['details'] ?? '');
-        
-        if (empty($name) || empty($email) || empty($service) || empty($details)) {
-            $error_message = "All form fields are required.";
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error_message = "Please enter a valid email address.";
-        } else {
-            try {
-                $stmt = $pdo->prepare("INSERT INTO quote_requests (name, email, service, details) VALUES (?, ?, ?, ?)");
-                $stmt->execute([$name, $email, $service, $details]);
-                log_activity('system', 'Received Service Quote Request', "From: $name ($email)\nService: $service");
-                $_SESSION['flash_services_success'] = "Thank you! Your quote request has been submitted successfully. We will get back to you within 24 hours.";
-                header('Location: ' . app_base_url() . 'services', true, 303);
-                exit;
-            } catch (PDOException $e) {
-                $error_message = "An error occurred while saving your request. Please try again.";
-            }
-        }
-    }
-}
-
-try {
-    $custom_services_stmt = $pdo->query("SELECT * FROM custom_services WHERE status = 1 ORDER BY id ASC");
-    $custom_services_list = $custom_services_stmt->fetchAll();
-} catch (PDOException $e) {
-    $custom_services_list = [];
-}
+$quote_form           = dai_handle_quote_submit();
+$error_message        = $quote_form['error'];
+$success_message      = $quote_form['success'];
+$custom_services_list = dai_get_custom_services();
 
 $page_title = "Custom Software Services";
 include dirname(__DIR__) . '/assets/php/header.php';

@@ -4,59 +4,16 @@
  */
 require_once dirname(__DIR__) . '/assets/helper/helper.php';
 
-$page_title = "Contact Us";
-$error_message = '';
-$success_message = $_SESSION['flash_contact_success'] ?? '';
-unset($_SESSION['flash_contact_success']);
-
-// Handle Contact Form Submit
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // CSRF verification
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        $error_message = "Security token validation failed. Please refresh and try again.";
-    } elseif (!verify_recaptcha('contact')) {
-        $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
-    } else {
-        $name = trim($_POST['name'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $subject = trim($_POST['subject'] ?? '');
-        $message = trim($_POST['message'] ?? '');
-        
-        if (empty($name) || empty($email) || empty($subject) || empty($message)) {
-            $error_message = "All fields are required.";
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error_message = "Please enter a valid email address.";
-        } else {
-            // Save to MySQL DB
-            try {
-                $stmt = $pdo->prepare("INSERT INTO messages (name, email, subject, message) VALUES (?, ?, ?, ?)");
-                $stmt->execute([$name, $email, $subject, $message]);
-                
-                log_activity('system', 'Received Contact Inquiry', "From: $name ($email)\nSubject: $subject");
-                $_SESSION['flash_contact_success'] = "Thank you! Your message has been sent successfully. We will get back to you shortly.";
-                header('Location: ' . app_base_url() . 'contact', true, 303);
-                exit;
-            } catch (PDOException $e) {
-                $error_message = "An error occurred while saving your message. Please try again later.";
-            }
-        }
-    }
-}
-
-// Fetch site contact settings from database
-try {
-    $stmt = $pdo->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('contact_email', 'contact_phone', 'contact_address', 'map_embed_link')");
-    $settings = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
-} catch (PDOException $e) {
-    $settings = [];
-}
-
-$contact_email = $settings['contact_email'] ?? '';
-$contact_phone = $settings['contact_phone'] ?? '';
-$contact_address = $settings['contact_address'] ?? '';
-$map_embed_link = $settings['map_embed_link'] ?? '';
-$contact_socials = [];
-try { $contact_socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_order ASC, id ASC")->fetchAll(); } catch (PDOException $e) {}
+$page_title      = "Contact Us";
+$contact_form    = dai_handle_contact_submit();
+$error_message   = $contact_form['error'];
+$success_message = $contact_form['success'];
+$contact_data    = dai_get_contact_page_data();
+$contact_email   = $contact_data['contact_email'];
+$contact_phone   = $contact_data['contact_phone'];
+$contact_address = $contact_data['contact_address'];
+$map_embed_link  = $contact_data['map_embed_link'];
+$contact_socials = $contact_data['contact_socials'];
 include dirname(__DIR__) . '/assets/php/header.php';
 ?>
 <main id="main-content" class="site-page-content">

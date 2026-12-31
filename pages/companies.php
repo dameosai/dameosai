@@ -5,28 +5,10 @@
 $page_title = "Group Companies";
 include dirname(__DIR__) . '/assets/php/header.php';
 
-// Fetch all companies grouped by type
-try {
-    // Parent Companies
-    $parent_stmt = $pdo->prepare("SELECT * FROM companies WHERE type = 'parent' ORDER BY sort_order ASC, name ASC");
-    $parent_stmt->execute();
-    $parent_companies = $parent_stmt->fetchAll();
-
-    // Sister Companies
-    $sister_stmt = $pdo->prepare("SELECT * FROM companies WHERE type = 'sister' ORDER BY sort_order ASC, name ASC");
-    $sister_stmt->execute();
-    $sister_companies = $sister_stmt->fetchAll();
-
-    // Child Companies (Subsidiaries)
-    $child_stmt = $pdo->prepare("SELECT * FROM companies WHERE type = 'child' ORDER BY sort_order ASC, name ASC");
-    $child_stmt->execute();
-    $child_companies = $child_stmt->fetchAll();
-
-} catch (PDOException $e) {
-    $parent_companies = [];
-    $sister_companies = [];
-    $child_companies = [];
-}
+$companies_grouped = dai_get_companies_grouped();
+$parent_companies  = $companies_grouped['parent'];
+$sister_companies  = $companies_grouped['sister'];
+$child_companies   = $companies_grouped['child'];
 ?>
 
 <!-- Title Banner -->
