@@ -766,8 +766,8 @@ document.querySelector('form[enctype="multipart/form-data"]').addEventListener('
         payload.set('shipping_phone', phoneInput.value.trim());
     }
     const endpoint = provider === 'alfa'
-        ? '<?php echo h(app_base_url()); ?>assets/helper/alfa-checkout'
-        : '<?php echo h(app_base_url()); ?>assets/helper/rapidgateway-checkout';
+        ? '<?php echo h(app_base_url()); ?>assets/helper/helper.php?action=alfa-checkout'
+        : '<?php echo h(app_base_url()); ?>assets/helper/helper.php?action=rapidgateway-checkout';
     try {
         const response = await fetch(endpoint, { method: 'POST', body: payload });
         const result = await response.json();

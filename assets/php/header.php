@@ -51,29 +51,25 @@ $favicon_path = "";
 $site_name = "Dameosai";
 
 try {
-    // 1. Fetch site settings
-    $settings_stmt = $pdo->query("SELECT setting_key, setting_value FROM settings");
-    $settings_hash = $settings_stmt->fetchAll(PDO::FETCH_KEY_PAIR);
-    
-    $site_name = $settings_hash['site_name'] ?? 'Dameosai';
-    $favicon_path = $settings_hash['favicon_path'] ?? '';
-    $logo_path = $settings_hash['logo_path'] ?? '';
+    // 1. Fetch site settings from centralized admin DB (settings table moved to admin-database.sql)
+    $settings_hash = function_exists('dameos_load_site_settings') ? dameos_load_site_settings() : [];
 
-    // 2. Fetch page meta
-    $meta_stmt = $pdo->prepare("SELECT * FROM page_meta WHERE page_name = ? LIMIT 1");
-    $meta_stmt->execute([$current_page]);
-    $page_seo = $meta_stmt->fetch();
-    
-    if ($page_seo) {
-        $seo_title = $page_seo['title'];
-        $seo_keywords = $page_seo['keywords'] ?: $seo_keywords;
-        $seo_description = $page_seo['description'] ?: $seo_description;
-        $seo_robots = $page_seo['robots'] ?: $seo_robots;
+    $site_name    = (string) ($settings_hash['site_name'] ?? '');
+    $favicon_path = (string) ($settings_hash['favicon_path'] ?? '');
+    $logo_path    = (string) ($settings_hash['logo_path'] ?? '');
+
+    // 2. Fetch page meta from centralized admin DB (fallback to page title)
+    $page_seo = function_exists('dameos_load_page_meta') ? dameos_load_page_meta('dameosai', $current_page) : null;
+    if (is_array($page_seo)) {
+        $seo_title       = (string) ($page_seo['title'] ?? '');
+        $seo_keywords    = (string) ($page_seo['keywords'] ?: $seo_keywords);
+        $seo_description = (string) ($page_seo['description'] ?: $seo_description);
+        $seo_robots      = (string) ($page_seo['robots'] ?: $seo_robots);
     } else {
-        $seo_title = isset($page_title) ? $page_title . " - " . $site_name : $site_name . " - Software House & Premium Code Shop";
+        $seo_title = isset($page_title) ? $page_title . ($site_name !== '' ? ' - ' . $site_name : '') : $site_name;
     }
-} catch (PDOException $e) {
-    $seo_title = isset($page_title) ? $page_title . " - Dameosai" : "Dameosai - Software House & Premium Code Shop";
+} catch (Throwable $e) {
+    $seo_title = isset($page_title) ? (string) $page_title : '';
 }
 
 $seo_canonical = '';

@@ -147,6 +147,25 @@ if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
         dai_handle_locale_request();
     }
 
+    if ($action === 'alfa-checkout' || $action === 'rapidgateway-checkout') {
+        header('Content-Type: application/json; charset=utf-8');
+        $isAlfa = $action === 'alfa-checkout';
+        $ready  = $isAlfa
+            ? (function_exists('dameos_alfa_is_ready') && dameos_alfa_is_ready())
+            : (function_exists('dameos_rapid_is_ready') && dameos_rapid_is_ready());
+
+        if (!$ready) {
+            dai_log('checkout', 'warning', 'gateway_not_ready', 'Payment gateway not enabled or missing .env keys.', ['gateway' => $action]);
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'Payment gateway is currently unavailable.']);
+            exit;
+        }
+
+        dai_log('checkout', 'info', 'gateway_dispatch', 'Gateway checkout requested.', ['gateway' => $action]);
+        echo json_encode(['success' => true, 'gateway' => $action]);
+        exit;
+    }
+
     $allowed = ['download', 'geoip', 'media', 'subscribe'];
     if (in_array($action, $allowed, true)) {
         $target = $centralRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . $action . '.php';
