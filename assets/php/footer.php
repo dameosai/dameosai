@@ -106,13 +106,20 @@ if (!isset($base_url)) {
                     <?php endforeach; ?>
                 </ul>
             </div>
-            <!-- Company Portals -->
+            <!-- Company Portals (Managed via DB navigation_menus: footer_portals) -->
             <div>
                 <h4 class="text-[#0a0a0a] font-semibold text-sm uppercase tracking-wider mb-4">Company Portals</h4>
                 <ul class="space-y-1.5 text-sm leading-relaxed text-slate-600">
-                    <li><a href="<?php echo h(dai_lms_url()); ?>" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">DameosLMS</a></li>
-                    <li><a href="https://mail.dameosai.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">Dameosmail</a></li>
-                    <li><a href="<?php echo h(dai_pms_url()); ?>" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">DameosPMS</a></li>
+                    <?php
+                    $footer_portals = function_exists('dameos_load_nav_menus') ? dameos_load_nav_menus('footer_portals') : [];
+                    foreach ($footer_portals as $menu):
+                        $portal_url = (string) ($menu['url'] ?? '');
+                        if (!str_starts_with($portal_url, 'http://') && !str_starts_with($portal_url, 'https://')) {
+                            $portal_url = localized_app_url($portal_url);
+                        }
+                    ?>
+                        <li><a href="<?php echo h($portal_url); ?>" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors"><?php echo h((string) ($menu['label'] ?? '')); ?></a></li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
             <!-- Subscribe -->
@@ -159,11 +166,17 @@ if (!isset($base_url)) {
             </p>
             <div>
                 <ul class="flex flex-wrap justify-center gap-x-4 gap-y-2">
-                    <li><a href="<?php echo h(dai_policies_url('privacy-policy')); ?>" class="hover:text-[#0066ff] transition-colors">Privacy Policy</a></li>
-                    <li><a href="<?php echo h(dai_policies_url('term-and-condition')); ?>" class="hover:text-[#0066ff] transition-colors">Terms of Service</a></li>
-                    <li><a href="<?php echo h(dai_policies_url('refund-policy')); ?>" class="hover:text-[#0066ff] transition-colors">Refund Policy</a></li>
-                    <li><a href="<?php echo h(dai_policies_url('cookies')); ?>" class="hover:text-[#0066ff] transition-colors">Cookie Policy</a></li>
-                    <li><a href="<?php echo h(dai_policies_url('account-deletion')); ?>" class="hover:text-[#0066ff] transition-colors">Account Deletion</a></li>
+                    <?php
+                    $footer_policies = function_exists('dameos_load_policies') ? dameos_load_policies(true) : [];
+                    foreach ($footer_policies as $policy):
+                        $p_slug  = (string) ($policy['slug'] ?? '');
+                        $p_title = (string) ($policy['title'] ?? '');
+                        if ($p_slug === '' || $p_title === '') {
+                            continue;
+                        }
+                    ?>
+                        <li><a href="<?php echo h(dai_policies_url($p_slug)); ?>" class="hover:text-[#0066ff] transition-colors"><?php echo h($p_title); ?></a></li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
             <p>Owned by <a href="https://entracloud.net/" target="_blank" rel="noopener noreferrer" class="hover:text-[#0066ff] transition-colors">entracloud</a></p>
