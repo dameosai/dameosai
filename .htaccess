@@ -37,7 +37,6 @@ RewriteRule ^([a-z]{2})/blog/([^/]+)/?$ pages/blog-detail.php?country_code=$1&sl
 RewriteRule ^([a-z]{2})/profile/?$ profile/profile.php?country_code=$1 [NC,L,QSA]
 RewriteRule ^([a-z]{2})/profile/(profile|cart|checkout|review|setting|track-order)/?$ profile/$2.php?country_code=$1 [NC,L,QSA]
 RewriteRule ^([a-z]{2})/(cart|checkout|review|setting|track-order)/?$ profile/$2.php?country_code=$1 [NC,L,QSA]
-RewriteRule ^([a-z]{2})/policies/(cookies|privacy-policy|refund-policy|term-and-condition)/?$ policies/$2.php?country_code=$1 [NC,L,QSA]
 
 # Route moved public pages while keeping their clean, existing URLs.
 RewriteRule ^(about|blog|blog-detail|companies|contact|faq|internship|learning|learning-details|project-detail|projects|services|support)/?$ pages/$1.php [NC,L,QSA]
