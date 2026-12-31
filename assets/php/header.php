@@ -31,8 +31,13 @@ if (isset($pdo)) {
     }
 }
 
-// Active navigation helper
+// Active navigation helper & per-file structured page log (logs/dameosai-{page}.log)
 $current_page = basename($_SERVER['SCRIPT_NAME'], '.php');
+if (function_exists('dai_log')) {
+    dai_log($current_page, 'info', 'page_view', 'DameosAI page rendered.', [
+        'method' => (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+    ]);
+}
 function is_active($page, $current_page) {
     return $current_page === $page ? 'text-indigo-600 font-semibold' : 'text-slate-600 hover:text-indigo-600 font-medium';
 }

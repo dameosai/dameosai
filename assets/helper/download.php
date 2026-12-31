@@ -1,1 +1,0 @@
-<?php\ndeclare(strict_types=1);\n\nrequire_once __DIR__ . '/helper.php';\n\ = \ . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'download.php';\nif (is_file(\)) {\n    require \;\n    exit;\n}\nhttp_response_code(503);\nexit('Service unavailable.');\n

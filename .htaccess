@@ -56,12 +56,12 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^blog/([^/]+)/?$ pages/blog-detail.php?slug=$1 [NC,L,QSA]
 
-# Route uploaded files through the private uploads media proxy
-RewriteRule ^uploads/(.*)$ assets/helper/media.php?path=uploads/$1 [NC,L,QSA]
+# Route uploaded files through the single centralized helper proxy
+RewriteRule ^uploads/(.*)$ assets/helper/helper.php?action=media&path=uploads/$1 [NC,L,QSA]
 
-# Route moved request handlers and system pages.
-RewriteRule ^(download|geoip|locale|subscribe)/?$ assets/helper/$1.php [NC,L,QSA]
-RewriteRule ^assets/helper/(download|geoip|locale|subscribe)/?$ assets/helper/$1.php [NC,L,QSA]
+# Route request handlers through the single helper dispatcher
+RewriteRule ^(download|geoip|locale|subscribe)/?$ assets/helper/helper.php?action=$1 [NC,L,QSA]
+RewriteRule ^assets/helper/(download|geoip|locale|subscribe)/?$ assets/helper/helper.php?action=$1 [NC,L,QSA]
 RewriteRule ^maintenance/?$ system/maintenance.php [NC,L,QSA]
 RewriteRule ^system/(coming-soon|maintenance)/?$ system/$1.php [NC,L,QSA]
 RewriteRule ^system/errors/([0-9]{3})/?$ system/errors/$1.php [NC,L,QSA]
