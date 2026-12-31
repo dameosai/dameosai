@@ -15,7 +15,7 @@ $token = trim($_GET['token'] ?? '');
 $app = null;
 if ($app_id > 0) {
     try {
-        $stmt = $pdo->prepare("SELECT a.*, p.title AS program_title FROM learning_applications a JOIN learning_programs p ON a.program_id = p.id WHERE a.id = ?");
+        $stmt = lms_db()->prepare("SELECT a.*, p.title AS program_title FROM learning_applications a JOIN learning_programs p ON a.program_id = p.id WHERE a.id = ?");
         $stmt->execute([$app_id]);
         $app = $stmt->fetch();
     } catch (PDOException $e) {
@@ -91,7 +91,7 @@ if ($is_valid_token && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (empty($error_message)) {
                 try {
-                    $stmt = $pdo->prepare("UPDATE learning_applications SET first_name = ?, last_name = ?, dob = ?, residential_address = ?, permanent_address = ?, cnic = ?, guardian_name = ?, gender = ?, blood_group = ?, profile_image = ?, details_submitted = 1, details_token_hash = NULL, details_token_expires_at = NULL WHERE id = ? AND status = 'reviewed' AND details_submitted = 0 AND details_token_hash = ? AND details_token_expires_at > NOW()");
+                    $stmt = lms_db()->prepare("UPDATE learning_applications SET first_name = ?, last_name = ?, dob = ?, residential_address = ?, permanent_address = ?, cnic = ?, guardian_name = ?, gender = ?, blood_group = ?, profile_image = ?, details_submitted = 1, details_token_hash = NULL, details_token_expires_at = NULL WHERE id = ? AND status = 'reviewed' AND details_submitted = 0 AND details_token_hash = ? AND details_token_expires_at > NOW()");
                     $stmt->execute([$first_name, $last_name, $dob, $residential_address, $permanent_address, $cnic, $guardian_name, $gender, $blood_group, $profile_image_path, $app_id, hash('sha256', $token)]);
                     if ($stmt->rowCount() !== 1) {
                         @unlink($dest_path);

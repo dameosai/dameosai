@@ -4,7 +4,7 @@
  */
 require_once dirname(__DIR__) . '/assets/helper/helper.php';
 require_login(); // Route guard: enforce user login
-$phone_stmt = $pdo->prepare('SELECT phone FROM users WHERE id = ?');
+$phone_stmt = auth_db()->prepare('SELECT phone FROM users WHERE id = ?');
 $phone_stmt->execute([$current_user['id']]);
 $current_user['phone'] = $phone_stmt->fetchColumn() ?: '';
 
@@ -25,13 +25,13 @@ $address_page_size = 5;
 $address_offset = ($addresses_page - 1) * $address_page_size;
 
 try {
-    $address_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM addresses WHERE user_id = ?");
+    $address_count_stmt = auth_db()->prepare("SELECT COUNT(*) FROM addresses WHERE user_id = ?");
     $address_count_stmt->execute([$current_user['id']]);
     $addresses_total = (int)$address_count_stmt->fetchColumn();
     $address_pages = max(1, (int)ceil($addresses_total / $address_page_size));
     $addresses_page = min($addresses_page, $address_pages);
     $address_offset = ($addresses_page - 1) * $address_page_size;
-    $address_stmt = $pdo->prepare("SELECT id, address_type, name, street, city, state, phone, created_at FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT $address_page_size OFFSET $address_offset");
+    $address_stmt = auth_db()->prepare("SELECT id, address_type, name, street, city, state, phone, created_at FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT $address_page_size OFFSET $address_offset");
     $address_stmt->execute([$current_user['id']]);
     $saved_addresses = $address_stmt->fetchAll();
 } catch (PDOException $e) {
@@ -64,13 +64,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Please enter a valid email address.";
         } else {
             // Check email uniqueness (excluding current user)
-            $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ? AND id != ?");
+            $stmt = auth_db()->prepare("SELECT id FROM users WHERE email = ? AND id != ?");
             $stmt->execute([$email, $current_user['id']]);
             if ($stmt->fetch()) {
                 $error_message = "This email is already in use by another user.";
             } else {
                 try {
-                    $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ?, phone = ?, first_name = ?, last_name = ?, company_name = ? WHERE id = ?");
+                    $stmt = auth_db()->prepare("UPDATE users SET name = ?, email = ?, phone = ?, first_name = ?, last_name = ?, company_name = ? WHERE id = ?");
                     $stmt->execute([$name, $email, $phone ?: null, $first_name ?: null, $last_name ?: null, $company_name ?: null, $current_user['id']]);
                     
                     $success_message = "Profile details updated successfully.";
@@ -133,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     // Delete old profile picture if exists on disk
                     // Save to database
-                    $stmt = $pdo->prepare("UPDATE users SET profile_image = ? WHERE id = ?");
+                    $stmt = auth_db()->prepare("UPDATE users SET profile_image = ? WHERE id = ?");
                     $stmt->execute([$db_path, $current_user['id']]);
 
                     if ($current_user['profile_image'] && strpos($current_user['profile_image'], 'default') === false) {

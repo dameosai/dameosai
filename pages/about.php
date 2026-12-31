@@ -11,7 +11,7 @@ $co_founders = [];
 $directors = [];
 
 try {
-    $stmt = $pdo->query("SELECT * FROM team_members ORDER BY sort_order ASC, id ASC");
+    $stmt = admin_db()->query("SELECT * FROM team_members ORDER BY sort_order ASC, id ASC");
     $members = $stmt->fetchAll();
     
     foreach ($members as $member) {

@@ -8,7 +8,7 @@ $error_message = '';
 $success_message = $_SESSION['flash_internship_success'] ?? '';
 unset($_SESSION['flash_internship_success']);
 
-$compensation_column = $pdo->query("SHOW COLUMNS FROM internship_positions LIKE 'compensation_type'")->fetch();
+$compensation_column = hrms_db()->query("SHOW COLUMNS FROM internship_positions LIKE 'compensation_type'")->fetch();
 if (!$compensation_column) $pdo->exec("ALTER TABLE internship_positions ADD COLUMN compensation_type ENUM('paid','unpaid') NOT NULL DEFAULT 'unpaid'");
 
 // Handle Career/Internship application upload
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
             $error_message = "All core fields are required.";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error_message = "Please enter a valid email address.";
-        } elseif (!($position_stmt = $pdo->prepare("SELECT title FROM internship_positions WHERE id = ? AND last_date >= CURRENT_DATE() LIMIT 1")) || !$position_stmt->execute([$position_id]) || !($position = (string)$position_stmt->fetchColumn())) {
+        } elseif (!($position_stmt = hrms_db()->prepare("SELECT title FROM internship_positions WHERE id = ? AND last_date >= CURRENT_DATE() LIMIT 1")) || !$position_stmt->execute([$position_id]) || !($position = (string)$position_stmt->fetchColumn())) {
             $error_message = "This internship is no longer accepting applications.";
         } elseif (!isset($_FILES['resume']) || $_FILES['resume']['error'] !== UPLOAD_ERR_OK) {
             $error_message = "Please upload your resume file.";
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_career'])) {
                     
                     // Save to Database
                     try {
-                        $stmt = $pdo->prepare("INSERT INTO internships (name, email, phone, position, resume_path, cover_letter, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')");
+                        $stmt = hrms_db()->prepare("INSERT INTO internships (name, email, phone, position, resume_path, cover_letter, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')");
                         $stmt->execute([$name, $email, $phone, $position, $db_resume_path, $cover_letter]);
                         
                         log_activity('system', 'Received Internship Application', "Applicant: $name ($email)\nPosition: $position");
@@ -107,7 +107,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
 
 // Fetch all active internship positions from the database
 try {
-    $stmt = $pdo->query("SELECT * FROM internship_positions ORDER BY id ASC");
+    $stmt = hrms_db()->query("SELECT * FROM internship_positions ORDER BY id ASC");
     $internships_list = $stmt->fetchAll();
     $open_internships = array_values(array_filter($internships_list, static fn($item) => !empty($item['last_date']) && $item['last_date'] >= date('Y-m-d')));
 } catch (PDOException $e) {

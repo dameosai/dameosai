@@ -31,7 +31,7 @@ if ($active_session_cookie) {
 $current_session_id = $_SESSION['user_session_id'] ?? null;
 if (!$current_session_id && $current_session_token !== '') {
     try {
-        $current_session_stmt = $pdo->prepare("SELECT id FROM user_sessions WHERE session_token = ? AND user_id = ? LIMIT 1");
+        $current_session_stmt = auth_db()->prepare("SELECT id FROM user_sessions WHERE session_token = ? AND user_id = ? LIMIT 1");
         $current_session_stmt->execute([$current_session_token, $current_user['id']]);
         $current_session_id = $current_session_stmt->fetchColumn() ?: null;
     } catch (PDOException $e) {}
@@ -62,7 +62,7 @@ function next_enabled_mfa_method(string $email, string $whatsapp_phone, ?string 
 }
 
 try {
-    $pref_stmt = $pdo->prepare("SELECT newsletter_enabled, security_alerts_enabled, email, phone, two_factor_method, two_factor_email, two_factor_whatsapp_phone, two_factor_secret FROM users WHERE id = ?");
+    $pref_stmt = auth_db()->prepare("SELECT newsletter_enabled, security_alerts_enabled, email, phone, two_factor_method, two_factor_email, two_factor_whatsapp_phone, two_factor_secret FROM users WHERE id = ?");
     $pref_stmt->execute([$current_user['id']]);
     $user_prefs = $pref_stmt->fetch();
     if ($user_prefs) {
@@ -83,7 +83,7 @@ $devices_total = 0;
 $devices_pages = 1;
 try {
     if ($tab === 'devices') {
-        $device_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM user_sessions WHERE user_id = ?");
+        $device_count_stmt = auth_db()->prepare("SELECT COUNT(*) FROM user_sessions WHERE user_id = ?");
         $device_count_stmt->execute([$current_user['id']]);
         $devices_total = (int)$device_count_stmt->fetchColumn();
         $devices_pages = max(1, (int)ceil($devices_total / $device_page_size));
@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_country'] = $chosen_cc;
         $_SESSION['user_currency'] = $chosen_cur;
         try {
-            $u_loc = $pdo->prepare('UPDATE users SET country_code = ?, currency_code = ? WHERE id = ?');
+            $u_loc = auth_db()->prepare('UPDATE users SET country_code = ?, currency_code = ? WHERE id = ?');
             $u_loc->execute([$chosen_cc, $chosen_cur, $current_user['id']]);
         } catch (PDOException $e) {
             error_log('Profile locale DB save failed: ' . $e->getMessage());
@@ -151,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         try {
             // Save to Database
-            $upd_stmt = $pdo->prepare("UPDATE users SET newsletter_enabled = ?, security_alerts_enabled = ? WHERE id = ?");
+            $upd_stmt = auth_db()->prepare("UPDATE users SET newsletter_enabled = ?, security_alerts_enabled = ? WHERE id = ?");
             $upd_stmt->execute([$newsletter_pref, $alerts_pref, $current_user['id']]);
             
             $_SESSION['newsletter_enabled'] = $newsletter_pref;
@@ -194,7 +194,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Confirm password does not match new password.";
         } else {
             // Verify old password against database hash
-            $stmt = $pdo->prepare("SELECT password FROM users WHERE id = ?");
+            $stmt = auth_db()->prepare("SELECT password FROM users WHERE id = ?");
             $stmt->execute([$current_user['id']]);
             $user_db = $stmt->fetch();
             
@@ -203,13 +203,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $new_hash = hash_password_secure($new_pass);
                 $current_token = (string)($_SESSION['user_session_token'] ?? '');
                 $pdo->beginTransaction();
-                $stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
+                $stmt = auth_db()->prepare("UPDATE users SET password = ? WHERE id = ?");
                 $stmt->execute([$new_hash, $current_user['id']]);
                 if ($current_token !== '') {
-                    $rev = $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ? AND session_token <> ?");
+                    $rev = auth_db()->prepare("DELETE FROM user_sessions WHERE user_id = ? AND session_token <> ?");
                     $rev->execute([$current_user['id'], $current_token]);
                 } else {
-                    $rev = $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ?");
+                    $rev = auth_db()->prepare("DELETE FROM user_sessions WHERE user_id = ?");
                     $rev->execute([$current_user['id']]);
                 }
                 $pdo->commit();
@@ -232,7 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $session_id = (int)($_POST['session_id'] ?? 0);
         if ($session_id > 0) {
             try {
-                $del_stmt = $pdo->prepare("DELETE FROM user_sessions WHERE id = ? AND user_id = ?");
+                $del_stmt = auth_db()->prepare("DELETE FROM user_sessions WHERE id = ? AND user_id = ?");
                 $del_stmt->execute([$session_id, $current_user['id']]);
                 if ((string)$session_id === (string)$current_session_id) {
                     unset($_SESSION['user_session_id'], $_SESSION['user_session_token']);
@@ -290,13 +290,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['flash_setting_error'] = 'Configure at least one verification method first.';
             } else {
                 $target_method = next_enabled_mfa_method($verified_email, $verified_whatsapp, (string)$tfa_secret);
-                $stmt = $pdo->prepare('UPDATE users SET two_factor_method = ? WHERE id = ?');
+                $stmt = auth_db()->prepare('UPDATE users SET two_factor_method = ? WHERE id = ?');
                 $stmt->execute([$target_method, $current_user['id']]);
                 $_SESSION['flash_setting_success'] = 'Two-Step Verification turned ON using ' . strtoupper($target_method) . '.';
                 log_activity('auth', '2FA Master Toggled ON', 'Method: ' . $target_method);
             }
         } else {
-            $stmt = $pdo->prepare("UPDATE users SET two_factor_method = 'none' WHERE id = ?");
+            $stmt = auth_db()->prepare("UPDATE users SET two_factor_method = 'none' WHERE id = ?");
             $stmt->execute([$current_user['id']]);
             $_SESSION['flash_setting_success'] = 'Two-Step Verification turned OFF. Your saved setup is preserved so you can turn it back ON anytime.';
             log_activity('auth', '2FA Master Toggled OFF', 'Saved methods preserved');
@@ -306,7 +306,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     elseif (isset($_POST['disable_email_2fa'])) {
         $next_method = $tfa_method === 'email' ? next_enabled_mfa_method('', $verified_whatsapp_phone, $tfa_secret) : $tfa_method;
-        $pdo->prepare('UPDATE users SET two_factor_email = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
+        auth_db()->prepare('UPDATE users SET two_factor_email = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
         unset($_SESSION['pending_email_2fa_user'], $_SESSION['pending_email_2fa_email'], $_SESSION['pending_email_2fa_hash'], $_SESSION['pending_email_2fa_exp'], $_SESSION['pending_email_2fa_attempts']);
         $_SESSION['flash_setting_success'] = 'Email verification disabled.';
         header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
@@ -322,7 +322,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             && password_verify($submitted_code, (string)($_SESSION['pending_email_2fa_hash'] ?? ''));
         if ($valid_pending) {
             $selected = $tfa_method ?: 'email';
-            $pdo->prepare('UPDATE users SET two_factor_email = ?, two_factor_method = ? WHERE id = ?')->execute([$user_email, $selected, $current_user['id']]);
+            auth_db()->prepare('UPDATE users SET two_factor_email = ?, two_factor_method = ? WHERE id = ?')->execute([$user_email, $selected, $current_user['id']]);
             unset($_SESSION['pending_email_2fa_user'], $_SESSION['pending_email_2fa_email'], $_SESSION['pending_email_2fa_hash'], $_SESSION['pending_email_2fa_exp'], $_SESSION['pending_email_2fa_attempts']);
             $_SESSION['flash_setting_success'] = 'Email verification enabled. Choose your preferred sign-in method below.';
             header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
@@ -361,7 +361,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     elseif (isset($_POST['disable_whatsapp_2fa'])) {
         $next_method = $tfa_method === 'whatsapp' ? next_enabled_mfa_method($verified_email, '', $tfa_secret) : $tfa_method;
-        $pdo->prepare('UPDATE users SET two_factor_whatsapp_phone = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
+        auth_db()->prepare('UPDATE users SET two_factor_whatsapp_phone = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
         unset($_SESSION['pending_whatsapp_user'], $_SESSION['pending_whatsapp_phone'], $_SESSION['pending_whatsapp_code_hash'], $_SESSION['pending_whatsapp_exp'], $_SESSION['pending_whatsapp_attempts']);
         $_SESSION['flash_setting_success'] = 'WhatsApp verification disabled.';
         header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
@@ -378,7 +378,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             && password_verify($submitted_code, (string)($_SESSION['pending_whatsapp_code_hash'] ?? ''));
         if ($valid) {
             $selected = $tfa_method ?: 'whatsapp';
-            $pdo->prepare('UPDATE users SET two_factor_whatsapp_phone = ?, two_factor_method = ? WHERE id = ?')->execute([$pending_phone, $selected, $current_user['id']]);
+            auth_db()->prepare('UPDATE users SET two_factor_whatsapp_phone = ?, two_factor_method = ? WHERE id = ?')->execute([$pending_phone, $selected, $current_user['id']]);
             unset($_SESSION['pending_whatsapp_user'], $_SESSION['pending_whatsapp_phone'], $_SESSION['pending_whatsapp_code_hash'], $_SESSION['pending_whatsapp_exp'], $_SESSION['pending_whatsapp_attempts']);
             $_SESSION['flash_setting_success'] = 'WhatsApp verification enabled. Choose your preferred sign-in method below.';
             header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
@@ -394,7 +394,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = 'Setup session expired. Refresh the page and try again.';
         } elseif (verify_totp_code($temp_secret, $code)) {
             $selected = $tfa_method ?: 'authenticator';
-            $pdo->prepare('UPDATE users SET two_factor_secret = ?, two_factor_method = ? WHERE id = ?')->execute([$temp_secret, $selected, $current_user['id']]);
+            auth_db()->prepare('UPDATE users SET two_factor_secret = ?, two_factor_method = ? WHERE id = ?')->execute([$temp_secret, $selected, $current_user['id']]);
             unset($_SESSION['temp_2fa_secret']);
             $_SESSION['flash_setting_success'] = 'Authenticator enabled. Choose your preferred sign-in method below.';
             header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
@@ -405,7 +405,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     elseif (isset($_POST['disable_2fa'])) {
         $next_method = $tfa_method === 'authenticator' ? next_enabled_mfa_method($verified_email, $verified_whatsapp_phone, null) : $tfa_method;
-        $pdo->prepare('UPDATE users SET two_factor_secret = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
+        auth_db()->prepare('UPDATE users SET two_factor_secret = NULL, two_factor_method = ? WHERE id = ?')->execute([$next_method, $current_user['id']]);
         $_SESSION['flash_setting_success'] = 'Authenticator disabled.';
         header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
         exit;
@@ -420,7 +420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($enabled[$selected])) {
             $error_message = 'Set up that verification method before selecting it.';
         } else {
-            $pdo->prepare('UPDATE users SET two_factor_method = ? WHERE id = ?')->execute([$selected, $current_user['id']]);
+            auth_db()->prepare('UPDATE users SET two_factor_method = ? WHERE id = ?')->execute([$selected, $current_user['id']]);
             $_SESSION['flash_setting_success'] = 'Sign-in verification method updated.';
             header('Location: ' . app_base_url() . 'setting?tab=twofactor', true, 303);
             exit;

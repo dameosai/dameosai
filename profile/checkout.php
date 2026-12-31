@@ -35,7 +35,7 @@ if (count($items) === 0) {
 }
 
 // Fetch company bank details
-$b_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
+$b_stmt = admin_db()->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
 $b_stmt->execute();
 $company_bank = $b_stmt->fetchColumn() ?: "Bank Details are not configured currently.";
 $rapid_gateway = rapid_gateway_config($pdo);
@@ -43,7 +43,7 @@ $alfa_gateway = alfa_gateway_config($pdo);
 $any_gateway_enabled = !empty($rapid_gateway['enabled']) || !empty($alfa_gateway['enabled']);
 
 // Fetch user's existing addresses
-$addr_stmt = $pdo->prepare("SELECT id, address_type, name, street, city, state, phone FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT 20");
+$addr_stmt = auth_db()->prepare("SELECT id, address_type, name, street, city, state, phone FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT 20");
 $addr_stmt->execute([$current_user['id']]);
 $user_addresses = $addr_stmt->fetchAll();
 
@@ -123,10 +123,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $pdo->beginTransaction();
 
                         // 1. Save shipping address if not exists
-                        $addr_check = $pdo->prepare("SELECT id FROM addresses WHERE user_id = ? AND street = ? AND city = ? LIMIT 1");
+                        $addr_check = auth_db()->prepare("SELECT id FROM addresses WHERE user_id = ? AND street = ? AND city = ? LIMIT 1");
                         $addr_check->execute([$current_user['id'], $shipping_street, $shipping_city]);
                         if (!$addr_check->fetchColumn()) {
-                            $addr_ins = $pdo->prepare("INSERT INTO addresses (user_id, address_type, name, street, city, state, phone) VALUES (?, 'shipping', ?, ?, ?, ?, ?)");
+                            $addr_ins = auth_db()->prepare("INSERT INTO addresses (user_id, address_type, name, street, city, state, phone) VALUES (?, 'shipping', ?, ?, ?, ?, ?)");
                             $addr_ins->execute([$current_user['id'], $shipping_name, $shipping_street, $shipping_city, $shipping_state, $shipping_phone]);
                         }
 
@@ -134,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if (!$billing_same) {
                             $addr_check->execute([$current_user['id'], $billing_street, $billing_city]);
                             if (!$addr_check->fetchColumn()) {
-                                $addr_ins = $pdo->prepare("INSERT INTO addresses (user_id, address_type, name, street, city, state, phone) VALUES (?, 'billing', ?, ?, ?, ?, ?)");
+                                $addr_ins = auth_db()->prepare("INSERT INTO addresses (user_id, address_type, name, street, city, state, phone) VALUES (?, 'billing', ?, ?, ?, ?, ?)");
                                 $addr_ins->execute([$current_user['id'], $billing_name, $billing_street, $billing_city, $billing_state, $billing_phone]);
                             }
                         }

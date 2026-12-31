@@ -15,12 +15,12 @@ foreach (['mobile' => 'VARCHAR(30) NULL', 'verification_channel' => 'VARCHAR(12)
 }
 
 function learning_open_program(PDO $pdo, int $program_id): ?array {
-    $stmt = $pdo->prepare("SELECT * FROM learning_programs WHERE id = ? AND (last_date IS NULL OR last_date >= CURRENT_DATE()) LIMIT 1");
+    $stmt = lms_db()->prepare("SELECT * FROM learning_programs WHERE id = ? AND (last_date IS NULL OR last_date >= CURRENT_DATE()) LIMIT 1");
     $stmt->execute([$program_id]);
     $program = $stmt->fetch();
     if (!$program) return null;
     $seats = (int)($program['total_seats'] ?: 50);
-    $count = $pdo->prepare("SELECT COUNT(*) FROM learning_applications WHERE program_id = ? AND status IN ('pending', 'reviewed', 'accepted')");
+    $count = lms_db()->prepare("SELECT COUNT(*) FROM learning_applications WHERE program_id = ? AND status IN ('pending', 'reviewed', 'accepted')");
     $count->execute([$program_id]);
     return (int)$count->fetchColumn() < $seats ? $program : null;
 }
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send_
         'expires' => time() + ($whatsapp_code !== null ? 600 : 300), 'attempts' => 0, 'verified' => false, 'price' => $active_price,
         'last_sent_at' => time(), 'resend_count' => 0,
     ];
-    $bank_stmt = $pdo->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
+    $bank_stmt = admin_db()->prepare("SELECT setting_value FROM settings WHERE setting_key = 'bank_details' LIMIT 1");
     $bank_stmt->execute();
     echo json_encode(['success' => true, 'original_price' => number_format((float)$program['original_price'], 2), 'discounted_price' => number_format((float)$active_price, 2), 'has_discount' => $has_discount, 'bank_details' => (string)($bank_stmt->fetchColumn() ?: 'Bank details unavailable')]);
     exit;
@@ -163,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_learning_verify
                     $error_message = 'Could not save the payment proof. Try again.';
                 } else {
                     try {
-                        $stmt = $pdo->prepare("INSERT INTO learning_applications (program_id, name, email, mobile, cover_letter, payment_screenshot, verification_channel, payment_method, verification_code, is_verified, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'bank', NULL, 1, 'pending')");
+                        $stmt = lms_db()->prepare("INSERT INTO learning_applications (program_id, name, email, mobile, cover_letter, payment_screenshot, verification_channel, payment_method, verification_code, is_verified, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'bank', NULL, 1, 'pending')");
                         $stmt->execute([$app['program_id'], $app['name'], $app['email'], $app['mobile'], $app['cover_letter'], $screenshot_path, $app['channel']]);
                         unset($_SESSION['learning_app']);
                         log_activity('system', 'Received Verified Learning Program Application', 'Application ID: ' . $pdo->lastInsertId());
@@ -188,7 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_learning_verify
 
 // Fetch all active learning programs
 try {
-    $stmt = $pdo->query("SELECT * FROM learning_programs ORDER BY id ASC");
+    $stmt = lms_db()->query("SELECT * FROM learning_programs ORDER BY id ASC");
     $programs = $stmt->fetchAll();
     $open_programs = [];
     foreach ($programs as $candidate) {
@@ -264,7 +264,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                             <!-- Live seats / status badge -->
                             <div class="absolute top-3 left-3 flex flex-col gap-1.5 z-20">
                                 <?php
-                                $count_stmt = $pdo->prepare("SELECT COUNT(*) FROM learning_applications WHERE program_id = ? AND status IN ('pending', 'reviewed', 'accepted')");
+                                $count_stmt = lms_db()->prepare("SELECT COUNT(*) FROM learning_applications WHERE program_id = ? AND status IN ('pending', 'reviewed', 'accepted')");
                                 $count_stmt->execute([$program['id']]);
                                 $taken_seats = $count_stmt->fetchColumn();
                                 $total_seats = (int)($program['total_seats'] ?: 50);

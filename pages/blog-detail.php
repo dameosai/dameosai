@@ -83,7 +83,7 @@ if (!empty($slug)) {
 
 $social_links = [];
 try {
-    $social_links = $pdo->query("SELECT * FROM social_links ORDER BY sort_order ASC, id ASC")->fetchAll();
+    $social_links = admin_db()->query("SELECT * FROM social_links ORDER BY sort_order ASC, id ASC")->fetchAll();
 } catch (PDOException $e) {}
 
 // Build per-post SEO overrides from page_meta ('blog/' . slug)
@@ -91,7 +91,7 @@ $site_root = rtrim($_ENV['SITE_URL'] ?? ((is_https_connection() ? 'https://' : '
 if ($post) {
     $post_meta = null;
     try {
-        $pm_stmt = $pdo->prepare("SELECT * FROM page_meta WHERE page_name = ? LIMIT 1");
+        $pm_stmt = admin_db()->prepare("SELECT * FROM page_meta WHERE page_name = ? LIMIT 1");
         $pm_stmt->execute(['blog/' . $post['slug']]);
         $post_meta = $pm_stmt->fetch();
     } catch (PDOException $e) {}

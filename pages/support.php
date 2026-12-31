@@ -38,7 +38,7 @@ function generate_support_ticket_id() {
 function generate_unique_ticket_id($pdo) {
     do {
         $ticket_id = generate_support_ticket_id();
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM support_tickets WHERE ticket_id = ?");
+        $stmt = support_db()->prepare("SELECT COUNT(*) FROM support_tickets WHERE ticket_id = ?");
         $stmt->execute([$ticket_id]);
         $count = $stmt->fetchColumn();
     } while ($count > 0);
@@ -134,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $attachments_json = !empty($attachments) ? json_encode($attachments) : null;
 
                             $pdo->beginTransaction();
-                            $stmt = $pdo->prepare("INSERT INTO support_tickets (ticket_id, name, email, subject, message, attachments, status) VALUES (?, ?, ?, ?, ?, ?, 'open')");
+                            $stmt = support_db()->prepare("INSERT INTO support_tickets (ticket_id, name, email, subject, message, attachments, status) VALUES (?, ?, ?, ?, ?, ?, 'open')");
                             $stmt->execute([$ticket_id, $name, $email, $subject, $message, $attachments_json]);
                             $pdo->commit();
                             
@@ -210,17 +210,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 // Verify ticket exists
-                $stmt = $pdo->prepare("SELECT id FROM support_tickets WHERE ticket_id = ?");
+                $stmt = support_db()->prepare("SELECT id FROM support_tickets WHERE ticket_id = ?");
                 $stmt->execute([$ticket_id]);
                 $ticket = $stmt->fetch();
                 
                 if ($ticket) {
                     // Insert response message into support_ticket_replies
-                    $ins = $pdo->prepare("INSERT INTO support_ticket_replies (ticket_id, sender, message) VALUES (?, 'user', ?)");
+                    $ins = support_db()->prepare("INSERT INTO support_ticket_replies (ticket_id, sender, message) VALUES (?, 'user', ?)");
                     $ins->execute([$ticket_id, $reply_message]);
                     
                     // Mark ticket status as 'open' again so admin sees new replies
-                    $upd = $pdo->prepare("UPDATE support_tickets SET status = 'open', updated_at = CURRENT_TIMESTAMP WHERE ticket_id = ?");
+                    $upd = support_db()->prepare("UPDATE support_tickets SET status = 'open', updated_at = CURRENT_TIMESTAMP WHERE ticket_id = ?");
                     $upd->execute([$ticket_id]);
                     
                     $success_message = "Your reply has been added successfully.";
@@ -241,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $closed_id = trim($_POST['closed_ticket_id'] ?? '');
         try {
             // Fetch closed ticket details
-            $stmt = $pdo->prepare("SELECT * FROM support_tickets WHERE ticket_id = ? AND status = 'closed'");
+            $stmt = support_db()->prepare("SELECT * FROM support_tickets WHERE ticket_id = ? AND status = 'closed'");
             $stmt->execute([$closed_id]);
             $old_ticket = $stmt->fetch();
             
@@ -255,11 +255,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $attachments_json = $old_ticket['attachments'];
                 
-                $ins = $pdo->prepare("INSERT INTO support_tickets (ticket_id, name, email, subject, message, attachments, status) VALUES (?, ?, ?, ?, ?, ?, 'open')");
+                $ins = support_db()->prepare("INSERT INTO support_tickets (ticket_id, name, email, subject, message, attachments, status) VALUES (?, ?, ?, ?, ?, ?, 'open')");
                 $ins->execute([$new_id, $old_ticket['name'], $old_ticket['email'], $new_subject, $old_ticket['message'], $attachments_json]);
                 
                 // Add initial system message log reply
-                $rep_stmt = $pdo->prepare("INSERT INTO support_ticket_replies (ticket_id, sender, message) VALUES (?, 'admin', ?)");
+                $rep_stmt = support_db()->prepare("INSERT INTO support_ticket_replies (ticket_id, sender, message) VALUES (?, 'admin', ?)");
                 $rep_stmt->execute([$new_id, "System: This support ticket has been reopened from closed ticket #" . $closed_id . "."]);
                 
                 log_activity('system', 'Reopened Support Ticket', "Old Ticket: $closed_id\nNew Ticket: $new_id");
@@ -325,13 +325,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $replies = [];
 if ($tab === 'track' && !empty($search_ticket_id)) {
     try {
-        $search_stmt = $pdo->prepare("SELECT * FROM support_tickets WHERE ticket_id = ?");
+        $search_stmt = support_db()->prepare("SELECT * FROM support_tickets WHERE ticket_id = ?");
         $search_stmt->execute([$search_ticket_id]);
         $searched_ticket = $search_stmt->fetch();
         
         if ($searched_ticket) {
             // Load replies thread
-            $replies_stmt = $pdo->prepare("SELECT * FROM support_ticket_replies WHERE ticket_id = ? ORDER BY id ASC");
+            $replies_stmt = support_db()->prepare("SELECT * FROM support_ticket_replies WHERE ticket_id = ? ORDER BY id ASC");
             $replies_stmt->execute([$search_ticket_id]);
             $replies = $replies_stmt->fetchAll();
         } else {
