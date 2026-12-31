@@ -64,14 +64,7 @@ if (!isset($base_url)) {
                 </p>
                 <?php endif; ?>
         <?php
-                $socials = [];
-                if (isset($pdo)) {
-                    try {
-                        $socials = $pdo->query("SELECT * FROM social_links ORDER BY sort_order ASC, id ASC")->fetchAll();
-                    } catch (PDOException $e) {
-                        // Fail silently
-                    }
-                }
+                $socials = function_exists('dameos_load_social_links') ? dameos_load_social_links() : [];
                 ?>
                 <div class="flex flex-wrap gap-4 text-slate-500">
                     <?php foreach ($socials as $social): ?>
@@ -86,12 +79,7 @@ if (!isset($base_url)) {
                 <h4 class="text-[#0a0a0a] font-semibold text-sm uppercase tracking-wider mb-4">Our Services</h4>
                 <ul class="space-y-1.5 text-sm leading-relaxed text-slate-600">
                     <?php
-                    $footer_services = [];
-                    if (isset($pdo)) {
-                        try {
-                            $footer_services = $pdo->query("SELECT * FROM navigation_menus WHERE position = 'footer_services' ORDER BY sort_order ASC, id ASC")->fetchAll();
-                        } catch (PDOException $e) {}
-                    }
+                    $footer_services = function_exists('dameos_load_nav_menus') ? dameos_load_nav_menus('footer_services') : [];
                     foreach ($footer_services as $menu):
                         $target_url = localized_app_url($menu['url']);
                         if (strpos($menu['url'], 'http://') === 0 || strpos($menu['url'], 'https://') === 0) {
@@ -107,12 +95,7 @@ if (!isset($base_url)) {
                 <h4 class="text-[#0a0a0a] font-semibold text-sm uppercase tracking-wider mb-4">Company</h4>
                 <ul class="space-y-1.5 text-sm leading-relaxed text-slate-600">
                     <?php
-                    $footer_company = [];
-                    if (isset($pdo)) {
-                        try {
-                            $footer_company = $pdo->query("SELECT * FROM navigation_menus WHERE position = 'footer_company' ORDER BY sort_order ASC, id ASC")->fetchAll();
-                        } catch (PDOException $e) {}
-                    }
+                    $footer_company = function_exists('dameos_load_nav_menus') ? dameos_load_nav_menus('footer_company') : [];
                     foreach ($footer_company as $menu):
                         $target_url = localized_app_url($menu['url']);
                         if (strpos($menu['url'], 'http://') === 0 || strpos($menu['url'], 'https://') === 0) {

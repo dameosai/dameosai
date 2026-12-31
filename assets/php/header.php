@@ -21,15 +21,8 @@ $profile_avatar_src = $profile_avatar_is_remote
     ? $profile_avatar_value
     : $base_url . implode('/', array_map('rawurlencode', explode('/', ltrim(str_replace('\\', '/', $profile_avatar_value), '/'))));
 
-// Fetch header navigation links from database
-$header_menus = [];
-if (isset($pdo)) {
-    try {
-        $header_menus = $pdo->query("SELECT * FROM navigation_menus WHERE position = 'header' ORDER BY sort_order ASC, id ASC")->fetchAll();
-    } catch (PDOException $e) {
-        // Fail silently
-    }
-}
+// Fetch header navigation links from centralized admin DB (navigation_menus)
+$header_menus = function_exists('dameos_load_nav_menus') ? dameos_load_nav_menus('header') : [];
 
 // Active navigation helper & per-file structured page log (logs/dameosai-{page}.log)
 $current_page = basename($_SERVER['SCRIPT_NAME'], '.php');
