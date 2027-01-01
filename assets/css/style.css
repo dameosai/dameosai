@@ -101,6 +101,14 @@ img, video {
     color: inherit;
     line-height: 1;
 }
+@media (min-width: 768px) {
+    .site-global-header button.mobile-menu-btn,
+    .site-global-header button.md\:hidden,
+    #site-mobile-nav,
+    .md\:hidden {
+        display: none !important;
+    }
+}
 .site-global-header .iconify,
 a .iconify,
 button .iconify {
