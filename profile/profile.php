@@ -15,8 +15,10 @@ $base_url = app_base_url();
 $userId   = (string) ($current_user['id'] ?? '');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        $error_message = 'Security token check failed. Please refresh and try again.';
+    if (function_exists('dameos_post_exceeded_limit') && dameos_post_exceeded_limit()) {
+        $_SESSION['flash_profile_error'] = 'The selected image exceeds the server upload size limit. Please choose a smaller image.';
+    } elseif (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $_SESSION['flash_profile_error'] = 'Security token check failed. Please refresh and try again.';
     } else {
         $res = dameos_profile_update($userId, $_POST, $_FILES['avatar_image'] ?? null);
         if ($res['ok']) {
@@ -30,12 +32,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         } else {
             $_SESSION['flash_profile_error'] = $res['error'];
         }
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            session_write_close();
-        }
-        header('Location: ' . $base_url . 'profile', true, 303);
-        exit;
     }
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    header('Location: ' . $base_url . 'profile/profile', true, 303);
+    exit;
 }
 
 $profile_user = dameos_profile_load_user($userId) ?? $current_user;
@@ -99,7 +101,7 @@ include dirname(__DIR__) . '/assets/php/header.php';
                 <?php echo dameos_render_profile_card($profile_user, [
                     'csrf_token'      => generate_csrf_token(),
                     'csrf_name'       => 'csrf_token',
-                    'action'          => $base_url . 'profile',
+                    'action'          => $base_url . 'profile/profile',
                     'eyebrow'         => 'Account Profile',
                     'heading'         => 'Personal Information',
                     'subtitle'        => 'Your profile details and photo stay synchronized across Dameosai, Admin, and LMS.',

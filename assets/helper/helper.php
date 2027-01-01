@@ -286,7 +286,7 @@ if (!function_exists('dai_get_companies_grouped')) {
 /* ------------------------------------------------------------
  * 4. Direct Endpoint Dispatcher (When Called via .htaccess)
  * ------------------------------------------------------------ */
-if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === realpath(__FILE__)) {
     $action = strtolower(trim((string) ($_GET['action'] ?? '')));
     dai_log('helper', 'info', 'dispatch', 'Endpoint action dispatched.', ['action' => $action]);
 
