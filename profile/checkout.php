@@ -7,7 +7,7 @@ ensure_rapid_gateway_order_columns($pdo);
 
 // If guest, redirect to cart page which will trigger the login modal
 if (!$current_user) {
-    header("Location: cart");
+    header("Location: " . localized_app_url("cart"), true, 303);
     exit;
 }
 
@@ -30,7 +30,7 @@ $subtotal = $cart_data['subtotal'];
 
 // Redirect if cart is empty
 if (count($items) === 0) {
-    header("Location: cart");
+    header("Location: " . localized_app_url("cart"), true, 303);
     exit;
 }
 

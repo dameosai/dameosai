@@ -1,13 +1,21 @@
 <?php
 /**
- * Dameosai - Shared Error Page Renderer
+ * Dameosai - Branded UI Error Page Renderer
+ * Used centrally by all portals via https://dameosai.com/system/errors/{code}
  */
+$liveRoot    = '/home/sites/31a/f/ff536b85a5';
+$centralRoot = is_file($liveRoot . '/.env') ? $liveRoot : dirname(__DIR__, 3);
+$centralCfg  = $centralRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php';
+if (is_file($centralCfg)) {
+    @require_once $centralCfg;
+}
+
 function render_error_page(
     int $code,
     string $title,
     string $message,
     string $icon_svg,
-    string $cta_label = 'Back to home',
+    string $cta_label = 'Back to Home',
     string $cta_href = '/',
     ?string $secondary_label = null,
     ?string $secondary_href = null
@@ -18,13 +26,23 @@ function render_error_page(
         header('Cache-Control: no-store, no-cache, must-revalidate');
     }
 
-    $digits = str_split((string)$code);
-    $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
-    $safe_title = $esc($title);
-    $safe_msg = $esc($message);
-    $safe_cta = $esc($cta_label);
-    $safe_href = $esc($cta_href);
+    $siteUrl  = function_exists('dai_site_url') ? rtrim(dai_site_url(), '/') : 'https://dameosai.com';
+    $authUrl  = function_exists('dai_auth_url') ? rtrim(dai_auth_url('login'), '/') : 'https://auth.dameosai.com/login';
+    $settings = function_exists('dameos_load_site_settings') ? dameos_load_site_settings() : [];
+    $siteName = trim((string) ($settings['site_name'] ?? 'Dameosai')) ?: 'Dameosai';
+    $logoPath = trim((string) ($settings['logo_path'] ?? ''));
+    $favPath  = trim((string) ($settings['favicon_path'] ?? ''));
 
+    if ($cta_href === '/' && $siteUrl !== '') {
+        $cta_href = $siteUrl . '/';
+    }
+    if ($secondary_label === null && in_array($code, [401, 403, 419], true)) {
+        $secondary_label = 'Sign In';
+        $secondary_href  = $authUrl;
+    }
+
+    $digits = str_split((string) $code);
+    $esc    = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
     $middle_is_zero = (count($digits) === 3 && $digits[1] === '0');
     ?>
 <!DOCTYPE html>
@@ -33,86 +51,131 @@ function render_error_page(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?php echo $code . ' — ' . $safe_title; ?> | Dameosai</title>
+    <title><?php echo $code . ' — ' . $esc($title) . ' | ' . $esc($siteName); ?></title>
+    <?php if ($favPath !== ''): ?>
+        <link rel="icon" type="image/png" href="<?php echo $esc($siteUrl . '/' . ltrim($favPath, '/')); ?>">
+    <?php endif; ?>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { height: 100%; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #ffffff;
-            background-image: radial-gradient(#dbe3ee 1px, transparent 1px);
-            background-size: 28px 28px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            background: #f8fafc;
+            background-image:
+                radial-gradient(at 15% 15%, rgba(0, 102, 255, 0.08) 0, transparent 45%),
+                radial-gradient(at 85% 85%, rgba(0, 102, 255, 0.06) 0, transparent 45%),
+                radial-gradient(#dbe3ee 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px;
             color: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+        .err-nav {
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .err-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #0a0a0a;
+            font-weight: 800;
+            font-size: 16px;
+        }
+        .err-brand img { height: 32px; width: auto; object-fit: contain; }
+        .err-brand-dot {
+            width: 30px; height: 30px; border-radius: 9px;
+            background: #0066ff; color: #fff;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 13px;
+        }
+        .err-status-pill {
+            font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+            color: #0066ff; background: #eff6ff; border: 1px solid #bfdbfe;
+            padding: 6px 14px; border-radius: 999px;
+        }
+        .err-stage {
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 24px;
-            -webkit-font-smoothing: antialiased;
         }
-        .wrap {
-            max-width: 620px;
+        .err-card {
+            max-width: 580px;
             width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid #e2e8f0;
+            border-radius: 28px;
+            padding: clamp(32px, 5vw, 52px) clamp(24px, 5vw, 44px);
+            box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.12);
             text-align: center;
         }
         .code {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: clamp(8px, 2vw, 18px);
-            margin-bottom: 24px;
+            gap: clamp(8px, 2vw, 16px);
+            margin-bottom: 22px;
             user-select: none;
             line-height: 1;
         }
         .digit {
-            font-size: clamp(92px, 22vw, 178px);
+            font-size: clamp(76px, 16vw, 136px);
             font-weight: 800;
             letter-spacing: -0.04em;
             color: #0a0a0a;
         }
         .ring {
-            width: clamp(86px, 20vw, 154px);
-            height: clamp(86px, 20vw, 154px);
+            width: clamp(72px, 15vw, 120px);
+            height: clamp(72px, 15vw, 120px);
             border-radius: 9999px;
-            border: clamp(16px, 3.6vw, 28px) solid #0066ff;
+            border: clamp(12px, 2.8vw, 22px) solid #0066ff;
             background: #ffffff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 12px 28px rgba(0, 102, 255, 0.18);
         }
-        .ring svg {
-            width: 56%;
-            height: 56%;
-            color: #0a0a0a;
-        }
+        .ring svg { width: 52%; height: 52%; color: #0a0a0a; }
         .badge {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             padding: 6px 14px;
             border-radius: 9999px;
             background: #eff6ff;
             border: 1px solid #bfdbfe;
             color: #0066ff;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
         }
-        .badge svg { width: 16px; height: 16px; }
+        .badge svg { width: 15px; height: 15px; }
         h1 {
-            font-size: clamp(28px, 5vw, 44px);
+            font-size: clamp(24px, 4vw, 34px);
             font-weight: 800;
             letter-spacing: -0.025em;
             color: #0a0a0a;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
         p {
-            font-size: clamp(14px, 2vw, 16px);
+            font-size: 15px;
             line-height: 1.65;
             color: #64748b;
-            max-width: 460px;
-            margin: 0 auto 30px;
+            max-width: 440px;
+            margin: 0 auto 28px;
         }
         .actions {
             display: flex;
@@ -125,17 +188,21 @@ function render_error_page(
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 13px 28px;
+            min-height: 44px;
+            padding: 11px 26px;
             border-radius: 9999px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             text-decoration: none;
+            cursor: pointer;
             transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
         }
         .btn:active { transform: scale(0.97); }
         .btn-primary {
             background: #0066ff;
             color: #ffffff;
+            border: 1px solid #0066ff;
+            box-shadow: 0 10px 24px -6px rgba(0, 102, 255, 0.35);
         }
         .btn-primary:hover { background: #0052cc; }
         .btn-secondary {
@@ -144,36 +211,60 @@ function render_error_page(
             border: 1px solid #e2e8f0;
         }
         .btn-secondary:hover { border-color: #0066ff; color: #0066ff; }
+        .err-foot {
+            text-align: center;
+            padding: 18px 24px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
     </style>
 </head>
 <body>
-    <main class="wrap" role="main">
-        <?php if ($middle_is_zero): ?>
-            <div class="code" aria-label="Error <?php echo $code; ?>">
-                <span class="digit"><?php echo $esc($digits[0]); ?></span>
-                <span class="ring" aria-hidden="true"><?php echo $icon_svg; ?></span>
-                <span class="digit"><?php echo $esc($digits[2]); ?></span>
-            </div>
-        <?php else: ?>
-            <div class="badge" aria-hidden="true">
-                <?php echo $icon_svg; ?>
-                <span>HTTP <?php echo $code; ?></span>
-            </div>
-            <div class="code" aria-label="Error <?php echo $code; ?>">
-                <span class="digit"><?php echo $code; ?></span>
-            </div>
-        <?php endif; ?>
-
-        <h1><?php echo $safe_title; ?></h1>
-        <p><?php echo $safe_msg; ?></p>
-
-        <div class="actions">
-            <a href="<?php echo $safe_href; ?>" class="btn btn-primary"><?php echo $safe_cta; ?></a>
-            <?php if ($secondary_label !== null && $secondary_href !== null): ?>
-                <a href="<?php echo $esc($secondary_href); ?>" class="btn btn-secondary"><?php echo $esc($secondary_label); ?></a>
+    <header class="err-nav">
+        <a href="<?php echo $esc($siteUrl . '/'); ?>" class="err-brand">
+            <?php if ($logoPath !== ''): ?>
+                <img src="<?php echo $esc($siteUrl . '/' . ltrim($logoPath, '/')); ?>" alt="<?php echo $esc($siteName); ?>">
+            <?php else: ?>
+                <span class="err-brand-dot">D</span>
+                <span><?php echo $esc($siteName); ?></span>
             <?php endif; ?>
+        </a>
+        <span class="err-status-pill">Error <?php echo $code; ?></span>
+    </header>
+
+    <main class="err-stage" role="main">
+        <div class="err-card">
+            <?php if ($middle_is_zero): ?>
+                <div class="code" aria-label="Error <?php echo $code; ?>">
+                    <span class="digit"><?php echo $esc($digits[0]); ?></span>
+                    <span class="ring" aria-hidden="true"><?php echo $icon_svg; ?></span>
+                    <span class="digit"><?php echo $esc($digits[2]); ?></span>
+                </div>
+            <?php else: ?>
+                <div class="badge" aria-hidden="true">
+                    <?php echo $icon_svg; ?>
+                    <span>HTTP <?php echo $code; ?></span>
+                </div>
+                <div class="code" aria-label="Error <?php echo $code; ?>">
+                    <span class="digit"><?php echo $code; ?></span>
+                </div>
+            <?php endif; ?>
+
+            <h1><?php echo $esc($title); ?></h1>
+            <p><?php echo $esc($message); ?></p>
+
+            <div class="actions">
+                <a href="<?php echo $esc($cta_href); ?>" class="btn btn-primary"><?php echo $esc($cta_label); ?></a>
+                <?php if ($secondary_label !== null && $secondary_href !== null): ?>
+                    <a href="<?php echo $esc($secondary_href); ?>" class="btn btn-secondary"><?php echo $esc($secondary_label); ?></a>
+                <?php else: ?>
+                    <button type="button" onclick="history.back()" class="btn btn-secondary">Go Back</button>
+                <?php endif; ?>
+            </div>
         </div>
     </main>
+
+    <footer class="err-foot">&copy; <?php echo date('Y'); ?> <?php echo $esc($siteName); ?>. All rights reserved.</footer>
 </body>
 </html>
 <?php

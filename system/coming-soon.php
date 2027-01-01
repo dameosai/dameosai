@@ -1,0 +1,84 @@
+<?php
+/**
+ * Dameosai - Branded UI Coming Soon Page
+ */
+require_once dirname(__DIR__) . '/assets/helper/helper.php';
+$base_url      = function_exists('dai_site_url') ? dai_site_url() : app_base_url();
+$settings      = function_exists('dameos_load_site_settings') ? dameos_load_site_settings() : [];
+$site_name     = trim((string) ($settings['site_name'] ?? 'Dameosai')) ?: 'Dameosai';
+$favicon_path  = trim((string) ($settings['favicon_path'] ?? ''));
+$logo_path     = trim((string) ($settings['logo_path'] ?? ''));
+$contact_email = trim((string) ($settings['contact_email'] ?? 'support@dameosai.com'));
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coming Soon - <?php echo h($site_name); ?></title>
+    <?php if ($favicon_path !== ''): ?>
+        <link rel="icon" type="image/png" href="<?php echo h(rtrim($base_url, '/') . '/' . ltrim($favicon_path, '/')); ?>" />
+    <?php endif; ?>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+            background: #f8fafc;
+            background-image:
+                radial-gradient(at 15% 15%, rgba(0, 102, 255, 0.1) 0, transparent 45%),
+                radial-gradient(at 85% 85%, rgba(0, 102, 255, 0.06) 0, transparent 45%),
+                radial-gradient(#dbe3ee 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px;
+            color: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+        }
+        .cs-nav { max-width: 1120px; width: 100%; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+        .cs-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #0a0a0a; font-weight: 800; font-size: 16px; }
+        .cs-brand img { height: 32px; width: auto; }
+        .cs-pill { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0066ff; background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 14px; border-radius: 999px; }
+        .cs-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .cs-card { max-width: 580px; width: 100%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 28px; padding: clamp(32px, 5vw, 52px); box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.12); text-align: center; }
+        .cs-icon { width: 72px; height: 72px; margin: 0 auto 22px; border-radius: 22px; background: #eff6ff; color: #0066ff; display: flex; align-items: center; justify-content: center; }
+        h1 { font-size: clamp(26px, 4.5vw, 38px); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 12px; }
+        p { font-size: 15px; line-height: 1.65; color: #64748b; margin-bottom: 28px; }
+        .cs-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 26px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; }
+        .btn-primary { background: #0066ff; color: #fff; box-shadow: 0 10px 24px -6px rgba(0, 102, 255, 0.35); }
+        .btn-primary:hover { background: #0052cc; }
+        .btn-outline { background: #fff; color: #0a0a0a; border: 1px solid #e2e8f0; }
+        .btn-outline:hover { border-color: #0066ff; color: #0066ff; }
+        .cs-foot { text-align: center; padding: 18px 24px; font-size: 12px; color: #94a3b8; }
+    </style>
+</head>
+<body>
+    <header class="cs-nav">
+        <a href="<?php echo h($base_url); ?>" class="cs-brand">
+            <?php if ($logo_path !== ''): ?>
+                <img src="<?php echo h(rtrim($base_url, '/') . '/' . ltrim($logo_path, '/')); ?>" alt="<?php echo h($site_name); ?>">
+            <?php else: ?>
+                <span><?php echo h($site_name); ?></span>
+            <?php endif; ?>
+        </a>
+        <span class="cs-pill">Launching Soon</span>
+    </header>
+
+    <main class="cs-stage">
+        <div class="cs-card">
+            <div class="cs-icon" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h1>Something Great Is Coming</h1>
+            <p>This experience is currently in development and will be launching soon on <?php echo h($site_name); ?>.</p>
+            <div class="cs-actions">
+                <a href="<?php echo h($base_url); ?>" class="btn btn-primary">Explore <?php echo h($site_name); ?></a>
+                <a href="mailto:<?php echo h($contact_email); ?>" class="btn btn-outline">Contact Us</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="cs-foot">&copy; <?php echo date('Y'); ?> <?php echo h($site_name); ?>. All rights reserved.</footer>
+</body>
+</html>

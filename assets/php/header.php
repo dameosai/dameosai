@@ -154,13 +154,15 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
       window.dameosaiAnalyticsConfigured = true;
     </script>
     <?php endif; ?>
+    <?php if (!empty($microsoft_clarity_id)): ?>
     <script type="text/javascript">
         (function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
             t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
             y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "100akgwotys");
+        })(window, document, "clarity", "script", <?php echo json_encode($microsoft_clarity_id); ?>);
     </script>
+    <?php endif; ?>
     <script>
     window.dameosaiClarityConsent = function(choice) {
         if (!window.clarity) return;
@@ -249,8 +251,13 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                                 <a href="<?php echo h(localized_app_url('track-order')); ?>" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50">
                                     <span class="iconify" data-icon="solar:clipboard-list-bold"></span> Track Order
                                 </a>
-                                <?php if ($current_user['role'] === 'admin'): ?>
-                                    <a href="<?php echo h(dai_admin_url('dashboard')); ?>" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#0066cc] hover:bg-[#0066cc]/5">
+                                <?php
+                                $hdrRole = strtolower((string) ($current_user['role'] ?? 'user'));
+                                $canAdminHub = in_array($hdrRole, ['admin', 'super-admin'], true)
+                                    || (function_exists('dameos_rbac_can_access_portal') && dameos_rbac_can_access_portal($hdrRole, 'central'));
+                                ?>
+                                <?php if ($canAdminHub): ?>
+                                    <a href="<?php echo h(dai_admin_url('index')); ?>" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#0066cc] hover:bg-[#0066cc]/5">
                                         <span class="iconify" data-icon="solar:key-bold"></span> Admin Panel
                                     </a>
                                 <?php endif; ?>
@@ -284,7 +291,6 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                 </button>
             </div>
         </div>
-    </div>
     <!-- Mobile Navigation Menu Dropdown -->
     <nav id="site-mobile-nav" aria-label="Mobile navigation" class="md:hidden nav-menu hidden border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 py-3 space-y-2 z-30 absolute inset-x-0 top-full rounded-2xl shadow-lg">
         <?php foreach ($header_menus as $menu): ?>
