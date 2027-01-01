@@ -76,7 +76,6 @@ Options -Indexes -MultiViews
 ErrorDocument 401 /system/errors/401
 ErrorDocument 403 /system/errors/403
 ErrorDocument 404 /system/errors/404
-ErrorDocument 419 /system/errors/419
 ErrorDocument 429 /system/errors/429
 ErrorDocument 500 /system/errors/500
 ErrorDocument 503 /system/errors/503
@@ -117,8 +116,6 @@ RedirectMatch 404 /\.(?!well-known/)
     # Security: Hide X-Powered-By and Server headers
     Header unset X-Powered-By
     Header always unset X-Powered-By
-    Header unset Server
-    Header always unset Server
 
     Header set X-Frame-Options "SAMEORIGIN"
     Header set X-Content-Type-Options "nosniff"
