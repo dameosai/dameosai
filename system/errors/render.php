@@ -1,15 +1,57 @@
 <?php
 /**
- * Dameosai - Branded UI Error Page Renderer
+ * Dameosai - Branded UI Error Page Renderer (100% Standalone & Crash-Proof)
  * Used centrally by all portals via https://dameosai.com/system/errors/{code}
+ * NEVER requires config.php unconditionally so 500/503 pages always render even if DB/config fails.
  */
-$liveRoot    = '/home/sites/31a/f/ff536b85a5';
-$centralRoot = is_file($liveRoot . '/.env') ? $liveRoot : dirname(__DIR__, 3);
-$centralCfg  = $centralRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php';
-if (is_file($centralCfg)) {
-    @require_once $centralCfg;
+if (!function_exists('dameos_error_read_env_value')) {
+    function dameos_error_read_env_value(string $key, string $default = ''): string
+    {
+        if (function_exists('dameos_env')) {
+            $v = trim((string) (dameos_env($key, '') ?? ''));
+            if ($v !== '') {
+                return $v;
+            }
+        }
+        if (!empty($_ENV[$key])) {
+            return trim((string) $_ENV[$key]);
+        }
+        static $parsed = null;
+        if ($parsed === null) {
+            $parsed = [];
+            $candidates = [
+                '/home/sites/31a/f/ff536b85a5/.env',
+                dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . '.env',
+            ];
+            foreach ($candidates as $envFile) {
+                if (!is_file($envFile) || !is_readable($envFile)) {
+                    continue;
+                }
+                $lines = @file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+                if (!is_array($lines)) {
+                    continue;
+                }
+                foreach ($lines as $line) {
+                    $line = trim($line);
+                    if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+                        continue;
+                    }
+                    [$k, $val] = explode('=', $line, 2);
+                    $k = trim($k);
+                    $val = trim($val);
+                    if ((str_starts_with($val, '"') && str_ends_with($val, '"')) || (str_starts_with($val, "'") && str_ends_with($val, "'"))) {
+                        $val = substr($val, 1, -1);
+                    }
+                    $parsed[$k] = $val;
+                }
+                break;
+            }
+        }
+        return isset($parsed[$key]) && $parsed[$key] !== '' ? $parsed[$key] : $default;
+    }
 }
 
+if (!function_exists('render_error_page')) {
 function render_error_page(
     int $code,
     string $title,
@@ -26,15 +68,30 @@ function render_error_page(
         header('Cache-Control: no-store, no-cache, must-revalidate');
     }
 
-    $siteUrl  = function_exists('dai_site_url') ? rtrim(dai_site_url(), '/') : 'https://dameosai.com';
-    $authUrl  = function_exists('dai_auth_url') ? rtrim(dai_auth_url('login'), '/') : 'https://auth.dameosai.com/login';
-    $settings = function_exists('dameos_load_site_settings') ? dameos_load_site_settings() : [];
+    $siteUrl  = rtrim(dameos_error_read_env_value('SITE_URL', 'https://dameosai.com'), '/');
+    $authBase = rtrim(dameos_error_read_env_value('AUTH_SITE_URL', 'https://auth.dameosai.com'), '/');
+    $authUrl  = $authBase !== '' ? $authBase . '/login' : 'https://auth.dameosai.com/login';
+
+    $settings = [];
+    // Only touch DB settings when config is already safely loaded and this is not a 500/503 failure
+    if (!in_array($code, [500, 503], true) && defined('DAMEOS_CENTRAL_CONFIG_LOADED') && function_exists('dameos_load_site_settings')) {
+        try {
+            $settings = dameos_load_site_settings();
+        } catch (Throwable $e) {
+            $settings = [];
+        }
+    }
     $siteName = trim((string) ($settings['site_name'] ?? 'Dameosai')) ?: 'Dameosai';
     $logoPath = trim((string) ($settings['logo_path'] ?? ''));
     $favPath  = trim((string) ($settings['favicon_path'] ?? ''));
 
     if ($cta_href === '/' && $siteUrl !== '') {
         $cta_href = $siteUrl . '/';
+    } elseif (str_starts_with($cta_href, '/') && !str_starts_with($cta_href, '//') && $siteUrl !== '') {
+        $cta_href = $siteUrl . $cta_href;
+    }
+    if ($secondary_href !== null && str_starts_with($secondary_href, '/') && !str_starts_with($secondary_href, '//') && $siteUrl !== '') {
+        $secondary_href = $siteUrl . $secondary_href;
     }
     if ($secondary_label === null && in_array($code, [401, 403, 419], true)) {
         $secondary_label = 'Sign In';
@@ -269,4 +326,5 @@ function render_error_page(
 </html>
 <?php
     exit;
+}
 }
