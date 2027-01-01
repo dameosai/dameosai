@@ -31,8 +31,8 @@ if ($active_session_cookie) {
 $current_session_id = $_SESSION['user_session_id'] ?? null;
 if (!$current_session_id && $current_session_token !== '') {
     try {
-        $current_session_stmt = auth_db()->prepare("SELECT id FROM user_sessions WHERE session_token = ? AND user_id = ? LIMIT 1");
-        $current_session_stmt->execute([$current_session_token, $current_user['id']]);
+        $current_session_stmt = auth_db()->prepare("SELECT id FROM user_sessions WHERE (session_token = ? OR session_token = ?) AND user_id = ? LIMIT 1");
+        $current_session_stmt->execute([$current_session_token, hash('sha256', $current_session_token), $current_user['id']]);
         $current_session_id = $current_session_stmt->fetchColumn() ?: null;
     } catch (PDOException $e) {}
 }
@@ -97,7 +97,7 @@ try {
     } else {
         $session_sql .= " LIMIT 1";
     }
-    $sess_stmt = $pdo->prepare($session_sql);
+    $sess_stmt = auth_db()->prepare($session_sql);
     $sess_stmt->execute([$current_user['id']]);
     $sessions = $sess_stmt->fetchAll();
     
@@ -201,18 +201,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($user_db && password_verify($old_pass, $user_db['password'])) {
                 // Hash and save new password, then revoke all other active sessions
                 $new_hash = hash_password_secure($new_pass);
-                $current_token = (string)($_SESSION['user_session_token'] ?? '');
-                $pdo->beginTransaction();
-                $stmt = auth_db()->prepare("UPDATE users SET password = ? WHERE id = ?");
+                $current_token = (string)($_SESSION['user_session_token'] ?? ($_SESSION['auth_session_token'] ?? ''));
+                $authPdo = auth_db();
+                $authPdo->beginTransaction();
+                $stmt = $authPdo->prepare("UPDATE users SET password = ? WHERE id = ?");
                 $stmt->execute([$new_hash, $current_user['id']]);
                 if ($current_token !== '') {
-                    $rev = auth_db()->prepare("DELETE FROM user_sessions WHERE user_id = ? AND session_token <> ?");
-                    $rev->execute([$current_user['id'], $current_token]);
+                    $rev = $authPdo->prepare("DELETE FROM user_sessions WHERE user_id = ? AND session_token <> ? AND session_token <> ?");
+                    $rev->execute([$current_user['id'], $current_token, hash('sha256', $current_token)]);
                 } else {
-                    $rev = auth_db()->prepare("DELETE FROM user_sessions WHERE user_id = ?");
+                    $rev = $authPdo->prepare("DELETE FROM user_sessions WHERE user_id = ?");
                     $rev->execute([$current_user['id']]);
                 }
-                $pdo->commit();
+                $authPdo->commit();
                 if (session_status() === PHP_SESSION_ACTIVE) {
                     session_regenerate_id(true);
                 }
@@ -250,8 +251,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     // Enroll each method independently; two_factor_method chooses the sign-in challenge.
     elseif (isset($_POST['start_email_2fa'])) {
-        $cd_rl = check_rate_limit($pdo, 'mfa_email_cd', (string)$current_user['id'], 1, 60);
-        $hr_rl = $cd_rl['allowed'] ? check_rate_limit($pdo, 'mfa_email_hr', (string)$current_user['id'], 5, 3600) : $cd_rl;
+        $cd_rl = check_rate_limit(auth_db(), 'mfa_email_cd', (string)$current_user['id'], 1, 60);
+        $hr_rl = $cd_rl['allowed'] ? check_rate_limit(auth_db(), 'mfa_email_hr', (string)$current_user['id'], 5, 3600) : $cd_rl;
         if (!$cd_rl['allowed']) {
             $error_message = 'Please wait ' . $cd_rl['retry_after'] . ' seconds before requesting another email code.';
         } elseif (!$hr_rl['allowed']) {
@@ -336,8 +337,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($phone === '') {
             $error_message = 'Add and save a mobile number in your profile first.';
         } else {
-            $cd_rl = check_rate_limit($pdo, 'mfa_wa_cd', (string)$current_user['id'], 1, 60);
-            $hr_rl = $cd_rl['allowed'] ? check_rate_limit($pdo, 'mfa_wa_hr', (string)$current_user['id'], 5, 3600) : $cd_rl;
+            $cd_rl = check_rate_limit(auth_db(), 'mfa_wa_cd', (string)$current_user['id'], 1, 60);
+            $hr_rl = $cd_rl['allowed'] ? check_rate_limit(auth_db(), 'mfa_wa_hr', (string)$current_user['id'], 5, 3600) : $cd_rl;
             if (!$cd_rl['allowed']) {
                 $error_message = 'Please wait ' . $cd_rl['retry_after'] . ' seconds before requesting another WhatsApp code.';
             } elseif (!$hr_rl['allowed']) {

@@ -225,12 +225,7 @@ if (!empty($custom_seo) && is_array($custom_seo)) {
                 <div class="account-dropdown-wrapper relative inline-block">
                     <?php if ($current_user): ?>
                         <button type="button" aria-label="Account menu" aria-expanded="false" aria-controls="account-dropdown-menu" class="account-avatar-btn flex items-center justify-center rounded-full hover:ring-1 hover:ring-[#0066cc] transition-all" id="account-dropdown-btn">
-                            <?php if (!empty($current_user['profile_image'])): ?>
-                                <img src="<?php echo h($profile_avatar_src); ?>" class="w-6 h-6 rounded-full object-cover" alt="Profile" onerror="this.hidden=true;this.nextElementSibling.classList.remove('hidden')">
-                                <span class="hidden iconify text-xl text-[#0066ff]" data-icon="solar:user-circle-bold" aria-hidden="true"></span>
-                            <?php else: ?>
-                                <span class="iconify text-xl text-[#0066ff]" data-icon="solar:user-circle-bold"></span>
-            <?php endif; ?>
+                            <?php echo dameos_render_avatar($current_user, ['size' => 30, 'font_size' => 11, 'alt' => (string) ($current_user['name'] ?? 'Profile')]); ?>
                         </button>
                         <!-- Logged-in Menu -->
                         <div class="absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1 hidden" id="account-dropdown-menu">

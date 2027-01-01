@@ -108,11 +108,11 @@ if (!function_exists('dai_handle_locale_request')) {
         $_SESSION['user_country']  = $country;
         $_SESSION['user_currency'] = $currency;
 
-        if (!empty($current_user['id']) && isset($pdo)) {
+        if (!empty($current_user['id'])) {
             try {
-                $stmt = $pdo->prepare('UPDATE users SET country_code = ?, currency_code = ? WHERE id = ?');
+                $stmt = auth_db()->prepare('UPDATE users SET country_code = ?, currency_code = ? WHERE id = ?');
                 $stmt->execute([$country, $currency, $current_user['id']]);
-            } catch (PDOException $e) {
+            } catch (Throwable $e) {
                 dai_log('locale', 'error', 'locale_save_failed', 'Failed updating user locale.', ['error' => $e->getMessage()]);
             }
         }
